@@ -358,9 +358,9 @@ Following the founder's Phase 4 first-principles UI simplification (`#128`), dec
 ### 9.1 Technical Specification for Invisible Paper Integration
 - **Ink Palette:** Crisp architectural drafting pen charcoal (`#1C1F24`) with restrained secondary accents in Deep Prussian indigo (`#1E4466`) and parallel hatching — zero watercolor/gray background washes, zero bounding boxes, zero text/numerals.
 - **Pure `#FFFFFF` Normalization & Optical Scaling Pipeline:** Every `1024×1024` generated master underwent deterministic white-point normalization (`[0..244] → [0..255]`), tight ink bounding-box centering with an `8%` pure-white margin, crisp Lanczos resampling to **`512×512`** (`>4.7×` Retina oversampling for `108px` headers), and outer-border clamp guaranteeing **`min(R,G,B) = 255`** on all outer pixels so CSS `mix-blend-mode: multiply` melts each drawing seamlessly into Warm Alabaster (`#F7F4EE`) and Soft Ivory (`#FDFCF9`) with zero rectangular edge box.
-- **Staged Byte-Identical Locations:** `/Users/katic/Documents/Projects/Lattice/assets/illustrations/sketch_*.png` and `/Users/katic/Documents/Projects/Lattice/apps/web/public/illustrations/sketch_*.png` (12/12 matched verbatim to `DEFAULT_THEME_SKETCH_MAP` in `apps/web/src/data/store.ts`; total 12-file payload `~1.58 MB` vs `~7.9 MB` unoptimized).
+- **Staged Byte-Identical Locations:** `/Users/katic/Documents/Projects/Lattice/assets/illustrations/sketch_*.png` and `/Users/katic/Documents/Projects/Lattice/apps/web/public/illustrations/sketch_*.png` (16/16 matched verbatim to `DEFAULT_THEME_SKETCH_MAP` in `apps/web/src/data/store.ts`; total 16-file payload `~2.09 MB`).
 
-### 9.2 High-Resolution Visual & Border-Whiteness Audit (12 / 12 Approved)
+### 9.2 High-Resolution Visual & Border-Whiteness Audit (16 / 16 Approved)
 
 | # | Staged Filename (`public/illustrations/`) | Mapped `theme_id` | Final Size (`512×512`) | Outer-8px Min RGB | Visual Inspection Verdict (Zero Text / Zero Seam) |
 | :-: | :--- | :--- | :---: | :---: | :--- |
@@ -376,3 +376,7 @@ Following the founder's Phase 4 first-principles UI simplification (`#128`), dec
 | 10 | `sketch_transition_watch.png` | `thm_disruption_ai_ev_digital` | `135.3 KB` | `255` | **PASS:** Mechanical spur gear intersecting translucent Prussian-indigo optical plane (0 warning arrows). |
 | 11 | `sketch_negative_wc.png` | `thm_negative_wc_pricing_power` | `95.1 KB` | `255` | **PASS:** Bauhaus precision balance scale in calm equilibrium w/ indigo beam & weights. |
 | 12 | `sketch_railway_modernisation.png` | `thm_railway_modernisation` | `85.7 KB` | `255` | **PASS:** Aerodynamic intercity trainset gliding cleanly along curved elevated viaduct rails. |
+| 13 | `sketch_urbanisation.png` | `thm_urbanisation` & Growing Cities | `188.2 KB` | `255` | **PASS:** Isometric residential/commercial towers, elevated metro viaduct w/ train & municipal water pipe. |
+| 14 | `sketch_sip_economy.png` | `thm_sip_economy` & Savings/Financial System | `105.4 KB` | `255` | **PASS:** Stepped compounding columns linked via Prussian-indigo conduits through central clearing ring. |
+| 15 | `sketch_water_wastewater.png` | `thm_water_wastewater` & Utilities | `107.2 KB` | `255` | **PASS:** Circular water clarifier basin w/ rotating scraper bridge plumbed into twin filter vessels. |
+| 16 | `sketch_diagnostics_health.png` | `thm_diagnostic_test_kits`, Healthcare | `114.0 KB` | `255` | **PASS:** Precision microscope objective barrel, petri dish & unmarked lateral-flow cassette (single indigo line). |

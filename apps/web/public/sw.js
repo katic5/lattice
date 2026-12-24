@@ -1,13 +1,15 @@
 /**
- * Lattice Stage-1 Offline-Capable Service Worker
+ * Lattice Stage-1 Offline-Capable Service Worker (Phase 5 — Complete NIFTY 500 Atlas)
  *
- * Strategy:
- * - Static app shell & theme plates: stale-while-revalidate for effortless local speed.
- * - Atlas snapshot & EOD quotes JSON: network-first with cache fallback so refreshed
- *   local snapshots load immediately while remaining readable offline.
+ * Freshness Strategy (Part IV §11 Change Handling):
+ * - Bumped cache key purges stale pre-500 snapshots immediately on activation.
+ * - /data/*.json and document navigations use network-first (`cache: "no-cache"`)
+ *   with cache fallback so returning clients always see the current NIFTY 500 snapshot
+ *   after reconnecting, while remaining readable offline.
+ * - Illustrations & hashed assets use stale-while-revalidate for effortless speed.
  */
 
-const CACHE_NAME = "lattice-atlas-v1";
+const CACHE_NAME = "lattice-atlas-v5-20261224";
 const APP_SHELL_URLS = [
   "/",
   "/index.html",
@@ -41,10 +43,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for JSON data snapshots so freshly synced NSE EOD quotes appear immediately
-  if (url.pathname.startsWith("/data/")) {
+  // Network-first with cache fallback for JSON data snapshots & HTML shell
+  if (url.pathname.startsWith("/data/") || request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
@@ -57,7 +59,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate for editorial plates and static assets
+  // Stale-while-revalidate for technical sketches and static build assets
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

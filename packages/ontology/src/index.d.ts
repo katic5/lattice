@@ -5,6 +5,14 @@ import type {
   ValueChainEdgeType,
 } from "../../contracts/src/classification.d.ts";
 import type { PastelFamilyId, ThemeArchetypeId } from "../../tokens/src/tokens.d.ts";
+import type {
+  CreateSearchIndexInput,
+  LatticeSearchIndex,
+  Nifty500RosterSnapshot,
+  RosterIssuerRecord,
+} from "./search.d.ts";
+
+export * from "./search.d.ts";
 
 export interface ArchetypeRecord {
   readonly order: number;
@@ -153,12 +161,48 @@ export declare const LAUNCH_DATASET: {
   readonly threeHopDiscoveryTrail: typeof ROBOTICS_VERIFIED_SEED.threeHopDiscoveryTrail;
 };
 
+export declare const NIFTY500_ROSTER: Nifty500RosterSnapshot;
+export declare const THEME_CATALOGUE: Record<string, unknown>;
+export declare const NIFTY500_ATLAS: {
+  readonly schemaVersion: string;
+  readonly universe: string;
+  readonly asOfDate: string;
+  readonly auditSource: string;
+  readonly rosterMeta: Record<string, unknown>;
+  readonly abbMarch2026CanonicalEvent: Record<string, unknown>;
+  readonly sonacomsQ2Fy27CanonicalEvent: Record<string, unknown>;
+  readonly archetypes: readonly ArchetypeRecord[];
+  readonly families: readonly Record<string, unknown>[];
+  readonly themeCards: readonly ThemeCard[];
+  readonly companies: readonly SeedCompanyRecord[];
+  readonly moneyFlowJourneys: readonly Record<string, unknown>[];
+  readonly curatedHomepageThemeIds: readonly string[];
+  readonly curatedDiscoveryPrompts: readonly Record<string, unknown>[];
+  readonly curatedInquiries: readonly Record<string, unknown>[];
+  readonly homeJuxtapositions: readonly Record<string, unknown>[];
+  readonly acrossIndustries: readonly Record<string, unknown>[];
+  readonly crossSectorConnections: readonly Record<string, unknown>[];
+  readonly deprecatedThemeRedirects: Readonly<Record<string, string>>;
+  readonly knownOutsideUniverse: readonly Record<string, unknown>[];
+  readonly financialCharacteristicsCatalog: Readonly<Record<string, Record<string, unknown>>>;
+};
+
 export declare function loadOntology(): {
   readonly archetypes: readonly ArchetypeRecord[];
   readonly themes: readonly LaunchThemeRecord[];
   readonly seed: typeof ROBOTICS_VERIFIED_SEED;
   readonly launchDataset: typeof LAUNCH_DATASET;
+  readonly nifty500Roster: Nifty500RosterSnapshot;
+  readonly themeCatalogue: typeof THEME_CATALOGUE;
+  readonly nifty500Atlas: typeof NIFTY500_ATLAS;
 };
+
+export declare function getRosterIssuerById(companyId: string): RosterIssuerRecord | null;
+export declare function getRosterIssuerBySymbol(nseSymbol: string): RosterIssuerRecord | null;
+export declare function getRosterIssuerByIsin(isin: string): RosterIssuerRecord | null;
+export declare function createDefaultSearchIndex(
+  overrides?: CreateSearchIndexInput
+): LatticeSearchIndex;
 
 export declare function getArchetypeById(archetypeId: string): ArchetypeRecord | null;
 export declare function getThemeById(themeId: string): LaunchThemeRecord | null;
@@ -217,4 +261,44 @@ export declare function getGroupedLaunchThemeRoster(themeId: string): {
   };
   readonly exitedOrDivested: readonly CompanyThemeMembership[];
 } | null;
+export declare function getAtlasThemeCardById(themeId: string): ThemeCard | null;
+export declare function getAtlasCompanyBySymbol(nseSymbol: string): SeedCompanyRecord | null;
+export declare function getCompanyAtlasMemberships(nseSymbol: string): {
+  readonly active: readonly {
+    readonly themeId: string;
+    readonly themeName: string;
+    readonly member: CompanyThemeMembership;
+  }[];
+  readonly exited: readonly {
+    readonly themeId: string;
+    readonly themeName: string;
+    readonly member: CompanyThemeMembership;
+  }[];
+};
+export declare function isCompanyActiveInAtlasTheme(nseSymbol: string, themeId: string): boolean;
+export declare function getGroupedAtlasThemeRoster(themeId: string): {
+  readonly themeId: string;
+  readonly name: string;
+  readonly activeCount: number;
+  readonly exitedCount: number;
+  readonly groups: {
+    readonly AT_SCALE: CompanyThemeMembership[];
+    readonly SCALING_ORDER_BOOK: CompanyThemeMembership[];
+    readonly PILOT_MOU_RD: CompanyThemeMembership[];
+  };
+  readonly exitedOrDivested: readonly CompanyThemeMembership[];
+} | null;
 export declare function validateOntologyIntegrity(): OntologyIntegrityReport;
+export declare function validateAtlasIntegrity(): {
+  readonly ok: boolean;
+  readonly errors: string[];
+  readonly stats: {
+    readonly companiesCount: number;
+    readonly liveThemesCount: number;
+    readonly totalActiveMemberships: number;
+    readonly totalExitedMemberships: number;
+    readonly verifiedExcerptCount: number;
+    readonly latticeSummaryCount: number;
+    readonly forwardReachableSymbolsCount: number;
+  };
+};

@@ -44,5 +44,8 @@ jobs:
       - name: Typecheck & build Stage 1 PWA (apps/web)
         run: npm run typecheck && npm run build
 
+      - name: Verify citation integrity & UI honesty contract
+        run: npm run verify:citations
+
       - name: Verify neutral editorial lexicon
         run: npm run lint:lexicon

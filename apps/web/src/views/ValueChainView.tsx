@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Bookmark, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, Check } from "lucide-react";
 import {
   VALUE_CHAIN_EDGE_META,
   type CrossSectorConnection,
@@ -33,8 +33,10 @@ function invertEdgeType(edgeType: ValueChainEdgeType): ValueChainEdgeType {
 }
 
 function shortThemeTitle(name: string): string {
-  const primary = name.split(/\s*[,&–—:]\s*/)[0]?.trim();
-  return primary && primary.length >= 6 ? primary : name;
+  const trimmed = name.trim();
+  if (trimmed.length <= 30) return trimmed;
+  const primary = trimmed.split(/\s*[–—:]\s*/)[0]?.trim();
+  return primary && primary.length >= 6 ? primary : trimmed;
 }
 
 export function ValueChainView({ themeId }: ValueChainViewProps) {
@@ -45,6 +47,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     getCompany,
     getQuote,
     getCompanyMemberships,
+    getJourneyForTheme,
     navigate,
     rewindTrailTo,
     saveCurrentTrail,
@@ -58,6 +61,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
   }, [themeId]);
 
   const centerTheme = getTheme(themeId) ?? atlas?.themes[0];
+  const journey = centerTheme ? getJourneyForTheme(centerTheme.themeId) : undefined;
 
   const displaySteps: readonly TrailStep[] = useMemo(() => {
     if (!centerTheme) return trail;
@@ -74,7 +78,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     ];
   }, [trail, centerTheme]);
 
-  // Resolve outgoing + incoming causal edges cleanly, prioritizing populated themes
+  // Resolve outgoing + related + incoming causal links cleanly
   const { upstreamEdges, substituteEdges, downstreamEdges, connectedThemeIds } = useMemo(() => {
     if (!atlas || !centerTheme) {
       return {
@@ -91,13 +95,16 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     for (const edge of centerTheme.valueChainEdges) {
       if (seenTargets.has(edge.targetThemeId)) continue;
       const targetTheme = getTheme(edge.targetThemeId);
-      if (!targetTheme) continue;
+      if (!targetTheme || targetTheme.status === "REJECTED" || targetTheme.status === "PENDING") {
+        continue;
+      }
       seenTargets.add(targetTheme.themeId);
       collected.push({ edge, targetTheme });
     }
 
     for (const other of atlas.themes) {
       if (seenTargets.has(other.themeId)) continue;
+      if (other.status === "REJECTED" || other.status === "PENDING") continue;
       const incoming = other.valueChainEdges.find((e) => e.targetThemeId === centerTheme.themeId);
       if (!incoming) continue;
       seenTargets.add(other.themeId);
@@ -109,6 +116,24 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
           relationshipVerb: incoming.relationshipVerb,
         },
         targetTheme: other,
+      });
+    }
+
+    // Backfill from relatedThemeIds if a newly added catalogue theme has no explicit edge rows yet
+    for (const relId of centerTheme.relatedThemeIds ?? []) {
+      if (seenTargets.has(relId)) continue;
+      const targetTheme = getTheme(relId);
+      if (!targetTheme || targetTheme.status === "REJECTED" || targetTheme.status === "PENDING") {
+        continue;
+      }
+      seenTargets.add(targetTheme.themeId);
+      collected.push({
+        edge: {
+          targetThemeId: targetTheme.themeId,
+          edgeType: "SHARED_CAPABILITY_BRIDGE",
+          relationshipVerb: targetTheme.shortThesis || targetTheme.oneLineThesis,
+        },
+        targetTheme,
       });
     }
 
@@ -175,8 +200,8 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
       const { active } = getCompanyMemberships(sym);
       if (!company || active.length < 2) continue;
 
-      const distinctArchetypes = new Set(active.map((a) => a.theme.archetypeId));
-      if (distinctArchetypes.size < 2) continue;
+      const distinctFamilies = new Set(active.map((a) => a.theme.familyId || a.theme.archetypeId));
+      if (distinctFamilies.size < 2) continue;
 
       const primaryEntry =
         active.find((a) => a.theme.themeId === centerTheme.themeId) ?? active[0];
@@ -301,7 +326,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
         />
       )}
 
-      {/* Scannable Causal Reading List */}
+      {/* Scannable Causal Reading List (+ Urbanisation Subthemes / Macro Shift Details) */}
       <CausalLadder
         centerTheme={centerTheme}
         upstreamEdges={upstreamEdges}
@@ -312,6 +337,94 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
           navigate({ view: "theme", themeId: centerTheme.themeId }, { recordTrail: false })
         }
       />
+
+      {/* Structured Money-Flow / Urbanisation Walkthrough Journey */}
+      {journey && journey.steps.length > 0 && (
+        <section
+          aria-labelledby="journey-heading"
+          style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}
+        >
+          <div>
+            <h2 id="journey-heading" className="eyebrow">
+              Step-by-step walkthrough · {journey.title}
+            </h2>
+            <p className="editorial-prose" style={{ marginTop: 4 }}>
+              {journey.summary}
+            </p>
+          </div>
+
+          <ol className="journey-steps">
+            {journey.steps.map((step) => {
+              const linked = step.linkedThemeId ? getTheme(step.linkedThemeId) : undefined;
+              return (
+                <li key={`${journey.journeyId}-${step.stepNumber}`} className="journey-step-card">
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "baseline",
+                      justifyContent: "space-between",
+                      gap: 10,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <h3 className="editorial-h3" style={{ fontWeight: 600 }}>
+                      {step.stepNumber}. {step.stage}
+                    </h3>
+                    {step.isOptionalOrParallel && (
+                      <span className="universe-pill" style={{ fontSize: "0.75rem" }}>
+                        Optional / parallel
+                      </span>
+                    )}
+                  </div>
+
+                  {step.description && (
+                    <p className="editorial-prose" style={{ fontSize: "0.9rem" }}>
+                      {step.description}
+                    </p>
+                  )}
+
+                  {(step.payer || step.recipient || step.feeUnit) && (
+                    <p className="editorial-meta">
+                      {step.payer && step.recipient ? `${step.payer} → ${step.recipient}` : ""}
+                      {step.feeUnit ? `${step.payer ? " · " : ""}Fee: ${step.feeUnit}` : ""}
+                      {step.timing ? ` · ${step.timing}` : ""}
+                    </p>
+                  )}
+
+                  {step.risk && (
+                    <p className="editorial-meta">
+                      <strong style={{ color: "var(--ink-secondary)" }}>Risk:</strong> {step.risk}
+                    </p>
+                  )}
+
+                  {linked && (
+                    <div>
+                      <button
+                        type="button"
+                        className="text-link-btn text-link-btn--compact"
+                        style={{ fontSize: "0.84rem" }}
+                        onClick={() =>
+                          navigate({ view: "theme", themeId: linked.themeId }, { recordTrail: true })
+                        }
+                      >
+                        <span>
+                          Open {linked.name}
+                          {linked.activeMembers.length > 0
+                            ? ` (${linked.activeMembers.length})`
+                            : ""}
+                        </span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+
+          {journey.caveat && <p className="editorial-meta">{journey.caveat}</p>}
+        </section>
+      )}
 
       {/* Across Industries Spotlight */}
       {activeSpotlight && (
@@ -336,7 +449,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
               <div
                 role="tablist"
                 aria-label="Companies bridging industries"
-                style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
+                className="filter-wrap-row"
               >
                 {matchingSpotlights.map((conn, idx) => {
                   const active = idx === safeIdx;
@@ -348,7 +461,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
                       aria-selected={active}
                       onClick={() => setSpotlightIndex(idx)}
                       style={{
-                        minHeight: 36,
+                        minHeight: 38,
                         padding: "4px 12px",
                         borderRadius: "var(--radius-pill)",
                         fontSize: "0.8125rem",

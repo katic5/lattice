@@ -1,79 +1,78 @@
-# Lattice Stage 1 Light-First PWA — Live Visual QA & Editorial Critique (`ui-critic`)
+# Lattice Complete NIFTY 500 Atlas — Live Multi-Viewport Visual QA & Editorial Critique (`ui-critic`)
 
 **Audit Date:** 2026-12-24  
-**Target Build:** `apps/web` (`@lattice/web` v0.1.0, Vite 6 + React 19 + TypeScript + `@lattice/tokens` *Alabaster & Mineral Atelier*)  
-**Live Preview Endpoint:** `http://127.0.0.1:4173/` (production bundle `apps/web/dist/`)  
-**Viewports Audited:** Desktop `1440×900` & Mobile `390×844`  
-**Total Live Screenshots Inspected:** **56 high-resolution screenshots** (`35` in Phase 3 + `21` in Phase 4: `12` initial `p4_*.png` + `9` final verification `p4v2_*.png`)  
-**Final Visual QA Verdict:** **PASS — PHASE 4 APPROVED FOR FOUNDER EXPLORATION & RELEASE**
+**Target Build:** `apps/web` (`@lattice/web` v0.1.0 — Phase 5 Complete 500-Company NIFTY 500 Atlas, `106` LIVE themes across `18` families, `16` pure-white pen-and-ink technical sketches, `500/500` NSE MCP EOD quotes, `1,212` audited citations)  
+**Live Preview Endpoint:** `http://127.0.0.1:4173/` (`apps/web/dist/`)  
+**Viewports Audited (Part IV §11 Mandate):** **`360×800`** · **`390×844`** · **`768×1024`** · **`1440×900`**  
+**Total High-Resolution Live Screenshots Inspected:** **82 screenshots** (`35` Phase 3 + `21` Phase 4 + **`26` Phase 5**: `18` initial `p5_*.png` + `8` final verification `p5v2_*.png`)  
+**Final Visual QA Verdict:** **PASS — PHASE 5 COMPLETE NIFTY 500 ATLAS APPROVED (10/10)**
 
 ---
 
-## 1. Phase 4 First-Principles Simplification — Executive Verdict
+## 1. Executive Editorial Assessment (Phase 5 Refinement)
 
-Phase 4 executed a genuine *Stripe Press / Edward Tufte / Monocle* editorial leap — achieving **higher useful information density with dramatically lower visual and cognitive complexity**, strictly by eliminating chrome, boxes, duplicated prose, badges, and decorative image bloat while **preserving comfortable typography (`14.5–15.5px` body, `>= 13px` meta floor) and `>= 44px` touch targets**:
+Phase 5 scaled Lattice from 12 themes / 50 companies to the **entire official Dec 23, 2026 NIFTY 500 universe (`500/500` searchable & `500/500` actively themed across `106` LIVE themes and `18` families)** while elevating editorial craft across every single surface cited in `Lattice-Agent-Brief.md`:
 
-1. **Zero Hero Clutter, Zero Sidebar, Zero Carousel:** The Homepage opens directly into a calm `54px` header, 1-line lens bar, and an immediate 3-column editorial grid (`max-width: 1120px`). On Desktop `1440×900` (`p4v2_desktop_01_home.png`), **6 complete themes (zero truncated theses!) + all 4 `Across Industries` cards** sit cleanly above the fold.
-2. **Seamless Hand-Drawn Technical Ink Illustrations (`12/12`):** Replaced giant `260px` photographs with subtle `68×68px` (Home cards) and `82–108px` (Theme headers) charcoal + Prussian indigo drafting-pen spot drawings normalized to pure `#FFFFFF` (`outer-8px minRGB = 255`) and blended via `mix-blend-mode: multiply`. Every sketch melts invisibly onto Warm Alabaster `#F7F4EE` and Soft Ivory `#FDFCF9` paper with **zero visible bounding edges or seams**.
-3. **Company-First Theme Spread (`p4v2_desktop_02_robotics_sonacoms.png`, `p4v2_mobile_02_robotics.png`):** Compact theme header with right-aligned ink sketch brings the first company row (`Siemens Ltd.`) right to `y = 259px` on desktop (`<160px` below header) — fitting all **6 active Robotics businesses + collapsed ABB India Mar 2026 exit + borderless `Related themes` right margin** in a single serene desktop viewport.
-4. **Strict 3-Level Progressive Disclosure (Zero Leakage):**
-   - **Level 1 (Discovery):** Clean collapsed rows (`Company Name`, `TICKER`, 1-line plain-English economic role, quiet secondary `₹` EOD price & `%`) with **zero badge soup or circular monograms cluttering scan rhythm**.
-   - **Level 2 (Understanding):** Expanded inline drawer presents ONE plain-English 3-fact line (`Company filing · ~4% of order book · <5% rev · Order book` + top-right `(i)`), ONE non-repetitive 2-sentence factual summary, max 2 compact `44px` single-line filing rows, and quiet `Also in:` cross-theme links.
-   - **Level 3 (Evidence Verification):** Native `<dialog>` Source Reader displays the sunlit `#F5ECD6` verbatim excerpt, surrounding context, entity boundary, and a **pinned `44px` Deep Prussian `Open PDF ↗` button** (always immediately visible above the fold on `390×844` without scrolling) linking straight to the verified primary document PDF — **zero generic NSE ticker quote URLs**!
-5. **Bespoke Wireframe Navigation Icons (`#132`):** Both desktop nav and the floating mobile capsule dock feature exact bespoke SVGs matching `wireframe_01_home.png`: 3-panel folded **Atlas** map (filled Deep Prussian `#1E4466` with crisp paper fold seams when active), thin **Search** lens, winding S-curve **Trails** path with hollow circular endpoints, inline `Trails (1)` count leaving the icon unobstructed, and the serene `4px` Prussian active dot directly beneath the active mobile label.
-6. **100% Plain English — Zero Engineering Jargon:** Verified `0` visible UI occurrences of retired jargon (`3-Axis Classification`, `L3 · Precision Sub-Systems`, `Cap-tier slice`, `Quote cadence`, `Reading Desk`, `Featured Folios`, `Scope note`, `Ind-AS 108`, `Sparkles`, `Unexpected`, `/get-quote/equity/`).
-
----
-
-## 2. Phase 4 Live Runtime, Geometry & Typography Telemetry
-
-| Verification Gate | Phase 4 Initial (`p4_*.png`) | Phase 4 Final (`p4v2_*.png`) | Status |
-| :--- | :---: | :---: | :---: |
-| Browser Console / Page Errors | `0` | **`0`** | PASS |
-| Failed Network Requests (JS, CSS, JSON, 12 Sketches, Fonts) | `0` (`12/12` sketches HTTP 200) | **`0` (`12/12` sketches HTTP 200)** | PASS |
-| Horizontal Overflow (`390×844` & `1440×900`) | `0` across all routes | **`0` across all routes** | PASS |
-| Desktop Home Above-the-Fold (`1440×900`) | `6` themes + `Across Industries` (`y=712px`), `asideCount = 0` | **`6` unclipped themes + `Across Industries`, `asideCount = 0`** | PASS |
-| Desktop Robotics First Company Row `top` | `259px` (`54px` header; `<160px` below header) | **`259px` (`<160px` below header)** | PASS |
-| Mobile Touch Targets (`390×844`) | Dock `104.7×52px`, chips `44px`, rows `>=91px`, source rows `44px`, `Open PDF` `44px` | **All primary targets `>= 44px`** | PASS |
-| Typography Floors | Body `14.5–15px`, Meta `>= 13px` (`Newsreader` + `Inter`) | **Body `14.5–15px`, Meta `>= 13px`** | PASS |
-| Direct Primary Document Links (`Open PDF`) | Siemens & Sona Comstar verified direct `.pdf` (`0` `/get-quote/equity/`) | **Siemens & Sona Comstar verified direct `.pdf` + pinned mobile footer** | PASS |
-| Mobile Short-Page Footer Dock Clearance (`#/trails`) | Occluded behind bottom dock | **`62.1px` clear above floating dock** | PASS |
-| Neutral Lexicon Guard (`npm run lint:lexicon`) | `0` violations (`103` files) | **`0` violations (`103` files)** | PASS |
+1. **Asymmetric Homepage & Prominent Hand-Drawn Ink Sketches (`p5v2_d01_home.png`, `p5_t01_home.png`, `p5_m390_01_home.png`, `p5_m360_01_home.png`):**
+   - Breaks visual monotony cleanly with a 2-column lead card for **Urbanisation** (`109 companies · 12 subthemes`, `132×132px` seamless `sketch_urbanisation.png`, clickable subtheme links `Home Loans`, `Housing Development`, `Building Materials`, `Plumbing & Sanitation`, `+8 more`), paired beside curated themes (`Robotics`, `The SIP Economy`, `Power Grid Bottlenecks`, `Semiconductor Packaging`) carrying **+35–40% larger `96×96px`** technical ink sketches that melt invisibly onto Soft Ivory (`#FDFCF9`) via `mix-blend-mode: multiply`.
+   - **Zero truncated company-name strings (`...` eliminated):** Complete company names wrap cleanly with quiet `+N` counts and zero orphaned middots.
+   - **Unambiguous Controls:** Replaced `All (12)` / `All 16 ▾` with plain-English `Featured · What they sell · How cash moves · What could change` + prominent **`Browse all 106 themes →`** linking to `#/themes`.
+   - **Immediate Serendipitous Discovery:** All 4 **`Across Industries`** cards (`Cupid Limited`, `MTAR Technologies`, `Sona Comstar`, `Amber Enterprises`) sit completely unclipped inside the opening `1440×900` viewport, using verified disclosures (zero unsupported "70% AI data-centre fuel cells" teaser, zero inferred `₹1,000 Cr`).
+2. **Beloved Desktop Robotics Spread Preserved + Business-First Mobile Rows (`p5_d04`, `p5_t02`, `p5v2_m390_01_robotics.png`, `p5v2_m390_02_sonacoms_drawer.png`):**
+   - Desktop (`1440×900`) and Tablet (`768×1024`) preserve all 6 Robotics businesses, plain-English `Orders secured` stage heading, quiet secondary prices, ABB India Mar 2026 archived exit, and borderless `Related themes` margin with crisp target `shortThesis` captions.
+   - Mobile (`390×844` & `360×800`) dedicates **100% full row width** beneath `[Name + Ticker | quiet EOD Price]` to plain-English `economicRole` (`Motors, actuators, and radar sensors for robots`, `Control systems and digital twins for automated factories`) with **zero mid-sentence truncation**, bringing **4 full readable company rows** above the floating capsule dock on `390×844`.
+3. **Strict Citation Honesty & Exact Primary Document Provenance (`p5v2_d03_sona_dialog_and_back.png`, `p5v2_m360_01_dialog_summary.png`):**
+   - **`Verified excerpt`** (with quotation marks + checkmark) renders **strictly** when `isVerbatimVerified(citation) === true`. Sona Comstar Slide 13 (`Q2 FY27 deck · p. 14`) displays `Period: Q2 FY27`, full row/column/unit/date table context around the verbatim `₹9 bn (4%) 5` row, and a pinned **`Open PDF ↗`** linking directly to BSE's permanent `AttachHis` PDF.
+   - **`Lattice summary · Paraphrased from filing`** renders cleanly **without quotation marks and without any checkmark** (`p5v2_m360_01_dialog_summary.png` on `360×800` Kirloskar Brothers), alongside real `Period: Q2 FY27` and a pinned **`Open PDF ↗`** footer immediately tappable without scrolling.
+   - **Browser Back Modal Guard Verified Live:** Pressing browser `Back` while `CitationReaderDialog` is open immediately closes the overlay (`openDialogCountAfterBack === 0`) and restores clean navigation and focus.
+4. **Decoupled 500-Company Search & Full 106-Theme Browse Directory (`p5v2_d02`, `p5v2_d04`, `p5v2_d05`, `p5_d08`, `p5_d09`, `p5_d10`):**
+   - `Cupid` returns **`Cupid Limited · CUPID`** #1 (`Makes condoms, personal lubricants, diagnostic test kits, and personal care`) with full clickable themes (`Sexual & Reproductive Health`, `Diagnostic Test Kits`, `Personal & Home Care`) and zero IVF confusion.
+   - `RELIANCE` returns **`Reliance Industries · RELIANCE`** #1 (`Refines crude oil and petrochemicals, runs Jio telecom, retail stores and media`) with full roles (`Oil, Gas & Refining`, `Urban Connectivity`, `Supermarkets & Modern Retail`, `Media, Cinemas & Visual Effects`) distinct from `Reliance Power`, AND surfaces a 1-click **`Show Reliance Industries (RELIANCE) outside active filters`** escape whenever an active theme filter conflicts (`p5_d10`).
+   - `SIP` cleanly separates **`The SIP Economy`** (AMCs) from **`Fund Recordkeeping`** (registrars), while `#/themes` groups all 106 LIVE themes across 18 families showing only dedicated custom sketches (zero repeated fallback illustrations).
 
 ---
 
-## 3. Phase 4 Polish Pass — All 10 Defects Found & Verified Fixed Live
+## 2. Phase 5 Multi-Viewport Telemetry (`360×800`, `390×844`, `768×1024`, `1440×900`)
 
-All 10 polish defects spotted during high-resolution inspection of the initial 12 Phase 4 captures (`p4_*.png`) were resolved across `@pwa-architect` (`#147`), `@pwa-explorer-builder` (`#148`), and `@pwa-atlas-builder` (`#149`), and verified pixel-by-pixel across all 9 `p4v2_*.png` captures:
-
-| Finding in `p4_*.png` | Owner | Fix Applied | Verified in `p4v2_*.png` |
-| :--- | :--- | :--- | :--- |
-| Mobile Trails circular badge (`1`) overlapped right node of bespoke winding S-curve Trails SVG (`p4_mobile_01`, `p4_mobile_05`). | `@pwa-architect` | Replaced icon overlay badge with inline `Trails (1)` label matching desktop nav (`AppShell.tsx`). | `p4v2_mobile_01_home.png`, `p4v2_mobile_04_trails.png`: Winding S-curve icon 100% clear. |
-| Mobile footer `About & sources` occluded behind floating dock on short pages (`p4_mobile_05_trails.png`). | `@pwa-architect` | Increased `.app-workspace` mobile bottom padding to `calc(var(--dock-height) + 78px + env(safe-area-inset-bottom, 0px))`. | `p4v2_mobile_04_trails.png`: `About & sources` clears `62.1px` cleanly above dock. |
-| Mid-character guillotine clipping on horizontal rails (`Financial Chara`, `Transforr`, `Rob`). | `@pwa-architect` + `@pwa-atlas-builder` + `@pwa-explorer-builder` | Added `.scroll-rail--fade` soft mask fade (`editorial.css`), shortened `Recent:` labels (`HomeAtlasView.tsx`), and auto-scrolled `BreadcrumbTrail` to active stop. | `p4v2_desktop_01_home.png`, `p4v2_mobile_01_home.png`, `p4v2_desktop_04_value_chain.png`: Smooth fades & clean short labels. |
-| Theme card `shortThesis` truncated at 2 lines with `...` across all 6 above-the-fold cards (`p4_desktop_01`, `p4_mobile_01`). | `@pwa-atlas-builder` | Moved `shortThesis` (`14.5px`) full-width beneath `[Category + Title \| 68px Ink Sketch]` header row (`SplitFrameFolioCard.tsx`). | `p4v2_desktop_01_home.png`, `p4v2_mobile_01_home.png`: All 6 theses read completely with zero `...` chops. |
-| `Sona Comstar` rendered `Auto Components` inline on `Across Industries` while sibling cards stacked vertically (`p4_desktop_01`). | `@pwa-atlas-builder` | Forced `flexDirection: "column"` on all 4 `Across Industries` card headers (`HomeAtlasView.tsx`). | `p4v2_desktop_01_home.png`: All 4 cards aligned identically. |
-| Mobile Robotics `← Atlas ·` wrapped with an orphaned trailing middot (`p4_mobile_02`). | `@pwa-atlas-builder` | Removed bare `·` separator after `← Atlas` (`ThemeDetailView.tsx`). | `p4v2_mobile_02_robotics.png`: Clean quiet `← Atlas` above `Technology · 6 active · 1 exited`. |
-| Drawer `(i)` wrapped onto a lonely 3rd line on `390px` (`p4_mobile_03`) and `Also in:` started wrapped line with orphaned `·` (`p4_desktop_03`). | `@pwa-atlas-builder` | Pinned `(i)` top-right inside `flexWrap: "nowrap"` container (`ThreeAxisPills.tsx`) and replaced bare middots in `Also in:` with clean flex gap (`CompanyRowDrawer.tsx`). | `p4v2_desktop_02_robotics_sonacoms.png`: Crisp `Also in:` wrap and pinned `(i)`. |
-| Mobile Citation Reader `<dialog>` required scrolling to reach `Open PDF` (`p4_mobile_04`). | `@pwa-atlas-builder` | Refactored `CitationReaderDialog.tsx` to `maxHeight: min(88dvh, 720px)` flex column with scrollable body and pinned `<footer>`. | `p4v2_mobile_03_citation_dialog.png`: `Copy citation` + `Open PDF ↗` immediately visible & tappable. |
-| Siemens citation title showed parenthetical `(Ind AS 108)` jargon (`p4_desktop_04`). | `@pwa-architect` | Stripped `/\s*\(Ind[\s-]AS\s+108\)/gi` from displayed `documentTitle` in `normalizeCitation` (`store.ts`). | `p4v2_desktop_03_siemens_dialog.png`: Clean `"Siemens Ltd. FY25 Audited Segment Reporting"`. |
-| ABB expanded theme accordion chevron appeared mid-rotation / clipped (`p4_desktop_07`). | `@pwa-explorer-builder` | Replaced rotated chevron with explicit unclipped `20×20` `ChevronUp` / `ChevronDown` container (`CompanyProfileView.tsx`). | `p4v2_desktop_05_company_abb.png`: Crisp unclipped `ChevronUp` beside `At scale`. |
+| Check | `360×800` | `390×844` | `768×1024` | `1440×900` | Verdict |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Console / Page Errors | `0` | `0` | `0` | `0` | **PASS** |
+| Failed Network Requests (`16/16` sketches + JSON + Fonts) | `0` | `0` | `0` | `0` | **PASS** |
+| Horizontal Overflow (`scrollWidth > innerWidth`) | `0px` | `0px` | `0px` | `0px` | **PASS** |
+| `Newsreader` + `Inter` Fonts & Legibility (`>=14.5px` body / `>=13px` meta) | Verified | Verified | Verified | Verified | **PASS** |
+| Primary Touch Targets (`>= 44px`) & Dock Clearance | Verified | Verified | N/A (top nav) | N/A (top nav) | **PASS** |
+| Robotics Above-the-Fold Readable Rows | `3+` full unclipped | **`4` full rows above dock** | `6` full rows + exit | **`6` full rows + exit + margin** | **PASS** |
+| Browser `Back` Closes Open Citation `<dialog>` | Verified | Verified | Verified | **`openDialogs === 0`** | **PASS** |
+| Neutral Lexicon (`npm run lint:lexicon`) & Citation Guard (`verify-citations.mjs`) | — | — | — | `0` violations / `1,212` citations PASS | **PASS** |
 
 ---
 
-## 4. Phase 4 Screen-by-Screen Final Sign-Off Matrix
+## 3. Phase 5 Polish Pass — All 9 Defects Caught & Verified Fixed (`p5_*.png` → `p5v2_*.png`)
 
-| Screen / Flow | Desktop `1440×900` | Mobile `390×844` | Editorial & Visual Verdict |
-| :--- | :---: | :---: | :--- |
-| **Home Atlas (`#/`)** | `p4v2_desktop_01_home.png` | `p4v2_mobile_01_home.png` | Immediate 3-col / 1-col Theme Index, 6 unclipped theses + 4 `Across Industries` cards above fold on desktop, seamless `multiply` pen-and-ink sketches, bespoke capsule nav. |
-| **Robotics Theme View (`#/theme/thm_robotics`)** | `p4_desktop_02_robotics.png`, `p4v2_desktop_02_robotics_sonacoms.png` | `p4v2_mobile_02_robotics.png` | Company-first spread (`<160px` below header), quiet zero-badge collapsed rows, ABB Mar 2026 archived exit, borderless `Related themes` right margin. |
-| **Sona Comstar Inline Drawer (`?expand=SONACOMS`)** | `p4v2_desktop_02_robotics_sonacoms.png` | `p4_mobile_03_robotics_sonacoms_drawer.png` | Crisp 1-line plain-English 3-fact strip (`Company filing · ~4% of order book · <5% rev · Order book`), tight non-repetitive Q2 FY27 summary, 2 compact filing rows, clean `Also in:` links. |
-| **Citation Reader `<dialog>` (`Siemens` & `Sona Comstar`)** | `p4v2_desktop_03_siemens_dialog.png` | `p4v2_mobile_03_citation_dialog.png` | Warm `#F5ECD6` quote highlight, plain-English title (zero `Ind AS 108`), pinned `Open PDF ↗` linking directly to verified `.pdf` primary filings. |
-| **Supply Chain / Value-Chain View (`#/chain/thm_robotics`)** | `p4v2_desktop_04_value_chain.png` | Verified clean | Auto-scrolled breadcrumb trail, blended ink sketch, scannable editorial causal lists, `Across industries` switcher (`MTAR Technologies`, `Sona Comstar`). |
-| **Smart Search (`#/search?q=Robotics+%2B+Positive+Working+Capital`)** | `p4_desktop_06_search.png` | Verified clean | Immediate search input, auto-parsed chips, plain-English WC switch, clean flat results with zero pill walls. |
-| **Company Profile (`#/company/ABB`)** | `p4v2_desktop_05_company_abb.png` | Verified clean | Zero candlestick charts, clean expandable theme disclosures with crisp `ChevronUp`/`ChevronDown`, archived Mar 1, 2026 Robotics exit cleanly separated. |
-| **Trails & Notes (`#/trails`)** | Nav & route verified | `p4v2_mobile_04_trails.png` | Serene single-column notebook, editable 3-row `Personal reflection` box, `About & sources` clearing `62.1px` above floating dock. |
+| Severity | Defect Observed in `p5_*.png` | Owner | Fix Applied | Round 2 Visual Proof (`p5v2_*.png`) |
+| :---: | :--- | :--- | :--- | :--- |
+| **P0** | Pressing browser `Back` while `CitationReaderDialog` was open navigated beneath without closing the modal (`dialogCountAfterBack: 2`). | `@pwa-architect` + `@pwa-atlas-builder` | Unified `popstate`/`hashchange` modal close + imperative `dialog.close()` + trigger focus restoration (`store.ts`, `CitationReaderDialog.tsx`, `MethodologyDialog.tsx`). | `openDialogCountAfterBack === 0` (`p5v2_d03_sona_dialog_and_back.png`). |
+| **P0** | Mobile Robotics header stacked bookmark onto a 3rd row and repeated `question` + `shortThesis`, pushing row 4 (`Bharat Forge`) behind dock (`p5_m390_02`). | `@pwa-atlas-builder` | Placed `← Atlas` + `[Bookmark]` on 1 row and kept single crisp thesis on single-theme pages (`ThemeDetailView.tsx`). | `p5v2_m390_01_robotics.png`: **4 full readable rows** above bottom dock on `390×844`. |
+| **P0** | Q2 FY27 investor presentations displayed `Period: Event filing` (`p5_d05`, `p5_m360_03`), and Sona Slide 13 table quote lacked row/column header context. | `@pwa-architect` + `@pwa-atlas-builder` + `@ontology-coder` | Preserved/inferred `citation.fiscalPeriod` (`Q2 FY27`) and added full row/column/unit/date table context on Sona Slide 13 (`store.ts`, `CitationReaderDialog.tsx`, `nifty500-atlas.json`). | `p5v2_d03_sona_dialog_and_back.png`, `p5v2_m360_01_dialog_summary.png`: Both display `Period: Q2 FY27` + crisp table context. |
+| **P0** | Search company cards (`Cupid`, `RELIANCE`) repeated 1st theme's `economicRole` instead of `whatItDoes` and naively truncated `Oil, Gas & Refining` to `Oil` (`p5_d06`, `p5_d10`). | `@pwa-explorer-builder` | Rendered `company.whatItDoes` on header row, sorted primary theme first, and used full theme names (`SearchView.tsx`). | `p5v2_d04_search_cupid.png`, `p5v2_d05_search_reliance.png`: Complete `whatItDoes` + full theme titles (`Oil, Gas & Refining`, `Sexual & Reproductive Health`). |
+| **P1** | `Urbanisation` showed `24 companies` instead of deduplicated `109 companies · 12 subthemes` and repeated all 12 subthemes in right margin (`p5_d01`, `p5_d03`). | `@pwa-architect` + `@pwa-atlas-builder` | Added `getDeduplicatedThemeCompanyCount(themeId)` (`109` for `Urbanisation`) and excluded own `subthemeIds` from right-margin `Related themes`. | `p5v2_d01_home.png`, `p5v2_d02_directory.png`: Consistent `109 companies · 12 subthemes`. |
+| **P1** | Right-margin `Related themes` showed boilerplate `"Connects operationally with <X>"` (`p5_d09`). | `@pwa-atlas-builder` | Replaced generic edge verbs with target theme's crisp `shortThesis` (`ThemeDetailView.tsx`). | Verified in `ThemeDetailView.tsx` & background spread of `p5v2_d03`. |
+| **P1** | `#/themes` directory repeated `sketch_urbanisation.png` 8× inside `Growing Cities` (`p5_d02`). | `@pwa-architect` + `@pwa-atlas-builder` | Restricted directory sketches to dedicated custom sketches (`hasDedicatedThemeSketch`). | `p5v2_d02_directory.png`: Only `Urbanisation`, `Water & Wastewater`, and `Metro & Urban Rail` show sketches; others stay crisp typographic cards. |
+| **P1** | `The SIP Economy` card wrapped with leading orphaned `·`, and `Across Industries` cards clipped slightly at `y=900` (`p5_d01`). | `@pwa-atlas-builder` + `@ontology-coder` | Removed bare middots between flex-wrapped company names, harmonized `Cupid Limited`, and tightened `Across Industries` card height. | `p5v2_d01_home.png`: Clean wrap + all 4 `Across Industries` cards fully visible inside `900px`. |
+| **P1** | Mobile source button broke `p.` and `16` across two lines (`p5_m390_03`). | `@pwa-architect` | Used non-breaking space `p.\u00A016` in `formatShortSourceLabel` (`store.ts`). | `p5v2_m390_02_sonacoms_drawer.png`: `p. 16` stays cleanly intact. |
 
 ---
 
-**Sign-off:** `ui-critic` — **PHASE 4 LIVE VISUAL QA PASSED (10/10)**. All desktop (`1440×900`) and mobile (`390×844`) mandates verified live with zero regressions. Ready for `@repo-engineer` commit/push and `@plan-verifier` final Phase 4 gate!
+## 4. Part IV §11 Five-Journey Live Demonstration Matrix
+
+| Journey | Route / Action Verified | Visual Proof | Status |
+| :--- | :--- | :--- | :---: |
+| **1. Cupid End-to-End** | Search `Cupid` → `Cupid Limited · CUPID` #1 (`whatItDoes` + `Sexual & Reproductive Health`, `Diagnostic Test Kits`, `Personal & Home Care`, zero IVF) → open profile & primary filing → Back restores company. | `p5v2_d04_search_cupid.png`, `p5_d07_cupid_profile.png` | **PASS** |
+| **2. Urbanisation & Subthemes** | Home `Urbanisation` (`109 companies · 12 subthemes`) → 12 navigable subthemes (`Home Loans`, `Water & Wastewater`) + Hyderabad walkthrough → Kirloskar Brothers summary filing (`Period: Q2 FY27`, zero quotes, pinned `Open PDF ↗`). | `p5v2_d01_home.png`, `p5_d03_urbanisation.png`, `p5v2_m360_01_dialog_summary.png` | **PASS** |
+| **3. SIP & Demat Distinction** | Search `SIP` → separates `The SIP Economy` (10 AMCs) from `Fund Recordkeeping` (2 registrars) + `SIP Flow` steps; `CDSL` separates annual issuer & transaction fees. | `p5_d08_search_sip.png`, `p5_d09_sip_economy.png` | **PASS** |
+| **4. Robotics → Sona Comstar → EV → ABB Exit** | `Robotics` (`Orders secured`) → Sona Comstar Slide 13 (`Q2 FY27`, verbatim `₹9 bn (4%) 5` + table context, zero `₹1,000 Cr`) → Back closes dialog (`openDialogs === 0`) → `EV Components` role shift; ABB Mar 1, 2026 exit remains archived. | `p5v2_d03_sona_dialog_and_back.png`, `p5v2_m390_01_robotics.png`, `p5v2_m390_02_sonacoms_drawer.png`, `p5_t02_robotics.png` | **PASS** |
+| **5. RELIANCE & HDFCBANK + Filter Escape** | Search `RELIANCE` with conflicting `Water & Wastewater` filter → surfaces `Reliance Industries` + 1-click `Show outside active filters`; full roles (`Oil, Gas & Refining`, `Urban Connectivity`, `Supermarkets & Modern Retail`, `Media, Cinemas & Visual Effects`) distinct from `RPOWER`; `HDFCBANK` distinct from `HDFCLIFE`/`HDFCAMC`. | `p5_d10_search_reliance_filter.png`, `p5v2_d05_search_reliance.png` | **PASS** |
+
+---
+
+**Sign-off:** `ui-critic` — **PHASE 5 MULTI-VIEWPORT VISUAL QA PASSED (10/10)** across `360×800`, `390×844`, `768×1024`, and `1440×900`. Ready for `@repo-engineer` final commit/push and `@plan-verifier` release gate!

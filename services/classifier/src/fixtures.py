@@ -144,7 +144,7 @@ def get_core_themes() -> Dict[str, ThemeDefinition]:
             theme_name="Working Capital Disciplined",
             archetype_id="ARCH_FINANCIAL_CHARACTERISTICS",
             polarity=ThemePolarity.FINANCIAL_CHARACTERISTIC,
-            description="Healthy liquidity and disciplined positive working capital verified via Payable-Normalized Core OCF.",
+            description="Healthy liquidity and disciplined working-capital management verified via Payable-Normalized Core OCF.",
             supplier_or_builder_only=False,
             financial_dna_tag="dna_disciplined_wc",
         ),
@@ -283,6 +283,14 @@ def get_core_companies() -> Dict[str, CompanyRecord]:
             company_name="Asian Paints",
             legal_name="Asian Paints Limited",
             nse_industry="Paints",
+            cap_tier="Large",
+        ),
+        "BOSCHLTD": CompanyRecord(
+            isin="INE323A01034",  # Post-Dec 2026 split+bonus ISIN (replaced INE323A01026)
+            nse_symbol="BOSCHLTD",
+            company_name="Bosch",
+            legal_name="Bosch Limited",
+            nse_industry="Auto Components & Equipments",
             cap_tier="Large",
         ),
         "ONGC": CompanyRecord(
@@ -791,8 +799,10 @@ def get_verified_robotics_universe_spans() -> Tuple[PrimaryEvidenceSpan, ...]:
             verified_in_source=True,
         ),
         # 6. SONACOMS — Upgraded from Pilot/MoU (Jun 2026) -> Scaling / Order Book (Q2 FY27 Oct 26, 2026!)
-        #    Q2 FY27 net order book Rs. 25,100 Cr; Robotics & Physical AI = ~4% (~Rs. 1,000 Cr; some analyst
-        #    summaries cite up to 5% / Rs. 1,300 Cr across 5 contracted programs); realized Q2 revenue <5%.
+        #    Reconciled across 3 distinct Q2 FY27 filings (#183):
+        #    - Slide 13 (p. 14): exact disclosed Rs. 9 billion (Rs. 900 Cr) across 5 programs (3.59%, rounded to 4% of Rs. 251 bn net order book)
+        #    - Slide 15 (p. 16): 1% of FY26 & H1 FY27 revenue (strictly distinct from 10-year order book)
+        #    - Transcript (p. 16): "4% of a 250 billion order book" + "62 crore of capex"
         PrimaryEvidenceSpan(
             span_id="sonacoms_neura_mou_reg30",
             doc_id="doc_sonacoms_reg30_oct2025",
@@ -810,12 +820,12 @@ def get_verified_robotics_universe_spans() -> Tuple[PrimaryEvidenceSpan, ...]:
             fact_event_key="sonacoms_neura_mou",
             maturity_signal=CommercialMaturity.PILOT_MOU_RD,
             dedicated_strategic_vertical=True,
-            role_scope_label="Cognitive/Humanoid Robotics Actuators, Frameless Motors & Perception Radar",
+            role_scope_label="Motors, actuators, and sensors for robots",
             page_number=1,
             source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/sonacoms-neura-mou-20251010.pdf#page=1",
             verbatim_quote=(
                 "Sona Comstar signed a strategic Memorandum of Understanding with NEURA Robotics GmbH "
-                "(Germany) on October 10, 2025 to co-develop cognitive and humanoid robotics sub-assemblies."
+                "(Germany) on October 10, 2025 to jointly develop robotics sub-assemblies."
             ),
             verified_in_source=True,
         ),
@@ -833,17 +843,17 @@ def get_verified_robotics_universe_spans() -> Tuple[PrimaryEvidenceSpan, ...]:
             ownership_pct=100.0,
             commercial_role=CommercialRole.SUPPLIER_BUILDER,
             claim_facet=ClaimFacet.CAPEX_RD_COMMITMENT,
-            fact_event_key="sonacoms_robotics_capex_62cr",
+            fact_event_key="sonacoms_robotics_capex_626mn",
             maturity_signal=CommercialMaturity.PILOT_MOU_RD,
             disclosed_order_or_capex_inr_cr=62.6,
             consolidated_revenue_inr_cr=4475.0,
             dedicated_strategic_vertical=True,
-            role_scope_label="Cognitive/Humanoid Robotics Actuators, Frameless Motors & Perception Radar",
+            role_scope_label="Motors, actuators, and sensors for robots",
             page_number=1,
-            source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/sonacoms-robotics-capex-20260616.pdf#page=1",
+            source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/590572e4-4d66-48cd-870d-c282af339425.pdf#page=1",
             verbatim_quote=(
-                "On June 16, 2026, the Board approved Rs. 62.6 crore dedicated capex "
-                "for advanced robotics components manufacturing."
+                "Board of Directors approved capital expenditure of INR 626 million (Rs. 62.6 crore) "
+                "for robotics components and systems manufacturing capacity."
             ),
             verified_in_source=True,
         ),
@@ -866,7 +876,7 @@ def get_verified_robotics_universe_spans() -> Tuple[PrimaryEvidenceSpan, ...]:
             disclosed_order_or_capex_inr_cr=800.0,
             consolidated_revenue_inr_cr=4475.0,
             dedicated_strategic_vertical=True,
-            role_scope_label="Robotics & Physical AI Actuators, Frameless Motors & AMR Radar (5 Contracted Programs)",
+            role_scope_label="Motors, actuators, and sensors for robots (5 contracted programs)",
             page_number=16,
             source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/sonacoms-q1fy27-ppt.pdf#page=16",
             verbatim_quote=(
@@ -889,22 +899,22 @@ def get_verified_robotics_universe_spans() -> Tuple[PrimaryEvidenceSpan, ...]:
             ownership_pct=100.0,
             commercial_role=CommercialRole.SUPPLIER_BUILDER,
             claim_facet=ClaimFacet.ORDER_BOOK_WIN,
-            fact_event_key="sonacoms_q2fy27_robotics_ob_1004cr",
+            fact_event_key="sonacoms_q2fy27_robotics_ob_900cr",
             maturity_signal=CommercialMaturity.SCALING_ORDER_BOOK,
-            disclosed_order_or_capex_inr_cr=1004.0,
+            disclosed_order_or_capex_inr_cr=900.0,  # Exact disclosed Rs. 9 billion (Slide 13, p. 14)
             consolidated_revenue_inr_cr=4475.0,
             dedicated_strategic_vertical=True,
-            role_scope_label="Robotics & Physical AI Actuators, Frameless Motors & AMR Radar (5 Contracted Programs)",
+            role_scope_label="Motors, actuators, and sensors for robots (5 contracted programs)",
             materiality_scope_note=(
-                "~4% (~Rs. 1,000 Cr; some analyst summaries cite up to 5% / Rs. 1,300 Cr across 5 contracted programs) "
-                "of Rs. 25,100 Cr Q2 FY27 net order book; current realized revenue remains <5% of Rs. 1,547 Cr Q2 revenue."
+                "Disclosed Rs. 9 billion (Rs. 900 Cr, 3.59% rounded to 4%) across 5 programs in "
+                "Rs. 251 billion (Rs. 25,100 Cr) 10-year Q2 FY27 net order book (Slide 13, p. 14); "
+                "current realized revenue is 1% in FY26 and H1 FY27 (Slide 15, p. 16)."
             ),
-            page_number=18,
-            source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/sonacoms-q2fy27-ppt.pdf#page=18",
+            page_number=14,
+            source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/3dce7b47-7fc3-40fe-91c3-1b5bd64a232b.pdf#page=14",
             verbatim_quote=(
-                "Q2 FY27 total net order book stood at Rs. 25,100 crore, of which Robotics and "
-                "Physical AI accounted for approximately 4% (Rs. 1,004 crore) across 5 contracted "
-                "programs as manufacturing under the Rs. 62.6 crore capex ramped."
+                "Our net order book1 stands at ₹251 billion (5.6x FY26 revenue) — "
+                "Robotics & Physical AI ₹9 bn (4%) across 5 programs."
             ),
             verified_in_source=True,
         ),

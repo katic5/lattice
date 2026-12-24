@@ -4,6 +4,7 @@ import {
   COMMERCIAL_MATURITY_META,
   EVIDENCE_CERTAINTY_META,
   FINANCIAL_MATERIALITY_META,
+  THEME_KIND_META,
 } from "../data/types";
 import { formatShortDate, useLattice } from "../data/store";
 
@@ -15,7 +16,7 @@ interface MethodologyDialogProps {
 export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const { quotes, atlas } = useLattice();
+  const { quotes, atlas, roster } = useLattice();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -51,14 +52,26 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
       }
     };
 
+    const handleHistoryDismiss = () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+
     dialog.addEventListener("click", handleBackdropClick);
+    window.addEventListener("popstate", handleHistoryDismiss);
+    window.addEventListener("hashchange", handleHistoryDismiss);
     return () => {
       dialog.removeEventListener("close", handleClose);
       dialog.removeEventListener("click", handleBackdropClick);
+      window.removeEventListener("popstate", handleHistoryDismiss);
+      window.removeEventListener("hashchange", handleHistoryDismiss);
     };
   }, [onClose]);
 
   const closedByProps = { closedby: "any" } as Record<string, string>;
+  const rosterDate = roster?.effectiveDate ?? atlas?.rosterMeta?.effectiveDate ?? "2026-12-23";
+  const rosterCount = roster?.issuers.length ?? atlas?.rosterMeta?.totalIssuers ?? 500;
 
   return (
     <dialog
@@ -72,7 +85,7 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
           <div>
             <p className="eyebrow eyebrow--accent">About Lattice</p>
             <h2 id={titleId} className="editorial-h2" style={{ marginTop: 4 }}>
-              How Companies Are Organised
+              How Companies &amp; Sources Are Organised
             </h2>
           </div>
           <button
@@ -92,7 +105,7 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
               Three Separate Facts — Never One Blended Score
             </h3>
             <p className="editorial-prose">
-              A single score hides the difference between an established business line and an early pilot. Every company inside a theme is described with three plain, independent facts:
+              A single score hides the difference between a mature operating business and an early pilot. Every company link separates three plain facts:
             </p>
 
             <div className="inset-well" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 14 }}>
@@ -111,7 +124,7 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
 
               <div>
                 <p className="editorial-meta" style={{ fontWeight: 600, color: "var(--ink-primary)", marginBottom: 6 }}>
-                  2. Share of business — How large the line is relative to the company
+                  2. Share of business — Size relative to the listed company
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {(["PRIMARY", "MEANINGFUL", "MINOR", "UNDISCLOSED_BELOW_THRESHOLD"] as const).map((key) => (
@@ -124,7 +137,7 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
 
               <div>
                 <p className="editorial-meta" style={{ fontWeight: 600, color: "var(--ink-primary)", marginBottom: 6 }}>
-                  3. Operating stage — Where the business sits commercially
+                  3. Operating stage — Commercial maturity today
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {(["AT_SCALE", "SCALING_ORDER_BOOK", "PILOT_MOU_RD", "DIVESTED_WINDING_DOWN"] as const).map((key) => (
@@ -137,17 +150,39 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
             </div>
           </section>
 
-          {/* 2. Variable Theme Lists & Exits */}
-          <section aria-labelledby="about-variable-heading" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <h3 id="about-variable-heading" className="editorial-h3">
-              Evidence-Driven Lists &amp; Corporate Exits
+          {/* 2. Three Distinct Theme Kinds */}
+          <section aria-labelledby="about-kinds-heading" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <h3 id="about-kinds-heading" className="editorial-h3">
+              Three Distinct Ways to Browse
+            </h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {(["BUSINESS_ACTIVITY", "FINANCIAL_CHARACTERISTIC", "MACRO_SCENARIO"] as const).map((k) => (
+                <div key={k} style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                  <div>
+                    <span className={THEME_KIND_META[k].badgeClass}>{THEME_KIND_META[k].label}</span>
+                  </div>
+                  <p className="editorial-meta" style={{ color: "var(--ink-secondary)" }}>
+                    {THEME_KIND_META[k].description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 3. Excerpt Honesty & Roster */}
+          <section aria-labelledby="about-honesty-heading" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <h3 id="about-honesty-heading" className="editorial-h3">
+              Verified Excerpts vs. Lattice Summaries
             </h3>
             <p className="editorial-prose">
-              Themes hold only the listed Indian businesses with verifiable public disclosures—ranging from four to a dozen or more companies—rather than padded fixed lists. When a company sells or demerges a division (such as ABB India&apos;s March 2026 Robotics sale or Siemens&apos; Energy demerger into ENRIN), it moves cleanly to <em>Recently exited</em> rather than remaining active. Ordering and related-theme links are continuously refined against filings (updated {formatShortDate(atlas?.asOfDate ?? "2026-12-24")}).
+              Quotation marks and the <strong>Verified excerpt</strong> label appear strictly when text has been matched verbatim to the linked filing and page. Synthesised descriptions are clearly marked <strong>Lattice summary</strong> without quotation marks.
+            </p>
+            <p className="editorial-prose">
+              Company search covers all <strong>{rosterCount}</strong> constituents of the official NIFTY 500 snapshot ({formatShortDate(rosterDate)}). Completed divestitures or demergers move cleanly to <em>Recently exited</em> so historical annual reports never overwrite a sale.
             </p>
           </section>
 
-          {/* 3. End-of-Day Prices & Educational Notice */}
+          {/* 4. Prices & Non-Advisory Notice */}
           <section aria-labelledby="about-prices-heading" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <h3 id="about-prices-heading" className="editorial-h3">
               Prices &amp; Non-Advisory Notice
@@ -166,7 +201,7 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
                 color: "var(--pastel-transition-ink)",
               }}
             >
-              Lattice is an independent educational research atlas for reading public BSE/NSE disclosures. Neither Lattice nor its author is SEBI-registered as an Investment Adviser or Research Analyst. Nothing here is investment advice; always verify original filings directly.
+              Lattice is an independent educational research atlas for reading public BSE/NSE disclosures. Neither Lattice nor its author is SEBI-registered as an Investment Adviser or Research Analyst. Nothing here is investment advice; always inspect the original filings directly.
             </p>
           </section>
 

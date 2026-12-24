@@ -1,10 +1,19 @@
 /**
- * Lattice Stage-1 PWA Core TypeScript Contracts (Phase 4 — Plain-English Editorial Edition)
+ * Lattice Stage-1 PWA Core TypeScript Contracts (Phase 5 — Complete NIFTY 500 Atlas)
  *
- * Strictly preserves three separate transparent facts per company-theme link
- * (Source Quality · Share of Business · Operating Stage) with zero blended scores
- * and warm, plain-English labels throughout the user interface.
+ * Supports:
+ * - Decoupled 500-company official NIFTY 500 roster + isomorphic production search engine
+ * - 3 visually distinct Theme Kinds ("What they sell" / "How cash moves" / "What could change")
+ * - Strict Citation Honesty ("Verified excerpt" vs "Lattice summary" — zero unverified quotes)
+ * - Urbanisation subthemes, Money-Flow journeys, and Full Theme Directory (#/themes)
  */
+
+import type {
+  LatticeSearchIndex,
+  Nifty500RosterSnapshot,
+  SearchOptions,
+  SearchResult,
+} from "./searchEngine";
 
 // ---------------------------------------------------------------------------
 // 1. Three Separate Plain-English Facts (Never Collapsed into One Score)
@@ -22,6 +31,7 @@ export type FinancialMateriality =
   | "MEANINGFUL"
   | "MINOR"
   | "UNDISCLOSED_BELOW_THRESHOLD"
+  | "DISCLOSED_NOT_QUANTIFIED"
   | "NONE_OR_EXITED";
 
 export type CommercialMaturity =
@@ -104,7 +114,15 @@ export const FINANCIAL_MATERIALITY_META: Readonly<Record<FinancialMateriality, A
   UNDISCLOSED_BELOW_THRESHOLD: {
     label: "Not broken out",
     shortLabel: "Not broken out",
-    description: "Confirmed line embedded inside a broader division without standalone revenue breakout.",
+    description: "Confirmed line inside a broader division without a separate revenue breakout.",
+    rank: 4,
+    pillClass: "axis-materiality-undisclosed",
+    dashed: true,
+  },
+  DISCLOSED_NOT_QUANTIFIED: {
+    label: "Not quantified",
+    shortLabel: "Not quantified",
+    description: "Confirmed in company disclosures without a standalone percentage or rupee figure.",
     rank: 4,
     pillClass: "axis-materiality-undisclosed",
     dashed: true,
@@ -128,10 +146,10 @@ export const COMMERCIAL_MATURITY_META: Readonly<Record<CommercialMaturity, AxisO
     pillClass: "axis-maturity-scale",
   },
   SCALING_ORDER_BOOK: {
-    label: "Order book",
-    shortLabel: "Order book",
-    groupHeading: "Building through order book",
-    description: "Contracted programs, growing order book, or new factory capacity ramping up.",
+    label: "Orders secured",
+    shortLabel: "Orders secured",
+    groupHeading: "Orders secured",
+    description: "Contracted programs, confirmed order book, or new plant capacity ramping up.",
     rank: 2,
     pillClass: "axis-maturity-scaling",
   },
@@ -160,8 +178,49 @@ export const ACTIVE_MATURITY_ORDER: readonly CommercialMaturity[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// 2. Archetypes, Mineral Pastel Families & Value-Chain Edges
+// 2. Three Visually Distinct Theme Kinds, Families, Archetypes & Edges
 // ---------------------------------------------------------------------------
+
+export type ThemeKind =
+  | "BUSINESS_ACTIVITY"
+  | "FINANCIAL_CHARACTERISTIC"
+  | "MACRO_SCENARIO";
+
+export interface ThemeKindMeta {
+  readonly id: ThemeKind;
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly description: string;
+  readonly cardClass: string;
+  readonly badgeClass: string;
+}
+
+export const THEME_KIND_META: Readonly<Record<ThemeKind, ThemeKindMeta>> = {
+  BUSINESS_ACTIVITY: {
+    id: "BUSINESS_ACTIVITY",
+    label: "What they sell",
+    shortLabel: "What they sell",
+    description: "Real-economy products, services, and supply chains explaining how each business earns money.",
+    cardClass: "theme-kind-business",
+    badgeClass: "kind-badge kind-badge--business",
+  },
+  FINANCIAL_CHARACTERISTIC: {
+    id: "FINANCIAL_CHARACTERISTIC",
+    label: "How cash moves",
+    shortLabel: "How cash moves",
+    description: "Optional cross-industry financial patterns measured from multi-year company accounts.",
+    cardClass: "theme-kind-financial",
+    badgeClass: "kind-badge kind-badge--financial",
+  },
+  MACRO_SCENARIO: {
+    id: "MACRO_SCENARIO",
+    label: "What could change",
+    shortLabel: "What could change",
+    description: "Conditional economic shifts showing transmission paths, offsets, and where the link breaks.",
+    cardClass: "theme-kind-macro",
+    badgeClass: "kind-badge kind-badge--macro",
+  },
+};
 
 export type PastelFamilyId =
   | "periwinkle"
@@ -253,6 +312,18 @@ export interface ArchetypeDefinition {
   readonly description: string;
 }
 
+export interface ThemeFamily {
+  readonly familyId: string;
+  readonly order: number;
+  readonly name: string;
+  readonly themeKind: ThemeKind;
+  readonly pastelFamilyId: PastelFamilyId;
+  readonly discoveryQuestion?: string | null;
+  readonly description?: string | null;
+  readonly liveThemeIds: readonly string[];
+  readonly pendingThemeIds?: readonly string[];
+}
+
 export interface ValueChainEdge {
   readonly targetThemeId: string;
   readonly edgeType: ValueChainEdgeType;
@@ -261,7 +332,7 @@ export interface ValueChainEdge {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Citations, Memberships, Theme Cards, Juxtapositions & Company Profiles
+// 3. Citations (Strict Honesty Contract), Memberships, Themes & Journeys
 // ---------------------------------------------------------------------------
 
 export interface HypothesisTag {
@@ -280,21 +351,33 @@ export type SourceLinkKind =
   | "DIRECT_FILING_PAGE"
   | "IR_DOCUMENTS_ARCHIVE";
 
+export type CitationMode = "VERIFIED_EXCERPT" | "LATTICE_SUMMARY";
+
 export interface Citation {
   readonly citationId: string;
   readonly sourceType: string;
   readonly documentTitle: string;
+  /** Compact plain-English source label for buttons (e.g. "Q2 FY27 earnings call · p. 16") */
+  readonly shortSourceLabel?: string | null;
   readonly filingDate: string;
+  readonly fiscalPeriod?: string | null;
   readonly fiscalPeriodEndDate?: string | null;
+  /** Exact verbatim excerpt (when verifiedVerbatim=true) OR Lattice plain-English summary */
   readonly verbatimQuote: string;
+  /** Strictly separates verbatim PDF matches from honest Lattice summaries */
+  readonly citationMode: CitationMode;
+  /** True ONLY when verbatimQuote is programmatically verified word-for-word against sourceUrl */
+  readonly verifiedVerbatim: boolean;
   readonly verifiedInSource: boolean;
   readonly pageRef?: string | null;
+  readonly pageNumber?: number | null;
   readonly claimFacet?: string | null;
   readonly sourceUrl?: string | null;
   readonly sourceLinkKind?: SourceLinkKind | null;
   readonly contextBefore?: string | null;
   readonly contextAfter?: string | null;
   readonly citationRole?: "LEGACY_EXPOSURE" | "ADAPTATION_PIVOT" | string | null;
+  readonly invalidationCondition?: string | null;
 }
 
 export interface ThreeAxisClassification {
@@ -316,15 +399,28 @@ export const CAP_TIER_LABELS: Readonly<Record<CapTier, string>> = {
 };
 
 export interface CompanyThemeMembership {
+  readonly companyId?: string;
   readonly isin: string;
   readonly nseSymbol: string;
   readonly companyName: string;
   readonly status: "ACTIVE" | "EXITED_DIVESTED";
+  readonly entityRole?:
+    | "PRODUCER"
+    | "SUPPLIER"
+    | "OPERATOR"
+    | "FINANCIER"
+    | "DISTRIBUTOR"
+    | "CUSTOMER"
+    | "SUBSTITUTE"
+    | string
+    | null;
+  readonly isPrimaryBusiness?: boolean;
   readonly roleSummary: string;
-  /** Concise <=70-char plain-English role for Level 1 collapsed roster rows */
+  /** Concise <=62-char plain-English role readable without truncation on 360px phones */
   readonly economicRole?: string | null;
-  /** Tight 4-8 word share note (e.g. "~4% of order book · <5% rev") for Level 2 single-line strip */
+  /** Tight 4-8 word share note (e.g. "₹900 Cr (~4%) of ₹25,100 Cr order book") */
   readonly plainShareSummary?: string | null;
+  readonly materialityBasis?: string | null;
   readonly contextThesis: string;
   /** Tight 2-sentence factual summary with zero scope-note duplication */
   readonly contextualThesis?: string | null;
@@ -333,22 +429,59 @@ export interface CompanyThemeMembership {
   readonly exitEffectiveDate?: string | null;
   readonly archiveBadge?: string | null;
   readonly retainedThemeIds?: readonly string[];
+  readonly invalidationCondition?: string | null;
+  readonly lastCheckedDate?: string | null;
   readonly valueChainLayer?: string | null;
   readonly financialCharacteristics?: readonly string[];
   readonly niftySubindex?: string;
   readonly capTier?: SpecificCapTier;
 }
 
+export interface FinancialRuleSpec {
+  readonly code?: string;
+  readonly formula: string;
+  readonly windowYears?: number | string;
+  readonly accountingBasis?: string;
+  readonly excludedSectors?: readonly string[];
+  readonly falsePositiveGuard?: string;
+  readonly antiDistressChecks?: readonly string[];
+}
+
+export interface MacroDetailsSpec {
+  readonly code?: string;
+  readonly shock: string;
+  readonly transmissionPath: string;
+  readonly timeHorizon?: string;
+  readonly counterforce: string;
+  readonly failureCondition: string;
+  readonly dualCitationRequired?: boolean;
+}
+
 export interface ThemeCard {
   readonly themeId: string;
   readonly slug: string;
   readonly name: string;
+  readonly shortName?: string | null;
+  readonly familyId?: string | null;
+  readonly themeKind: ThemeKind;
+  readonly status?: "LIVE" | "PENDING" | "REJECTED";
   readonly archetypeId: ThemeArchetypeId;
   readonly pastelFamilyId: PastelFamilyId;
   readonly polarity: ThemePolarity;
+  readonly question?: string | null;
   readonly oneLineThesis: string;
   /** Tight <=100-char editorial summary for Home cards and compact Theme header */
   readonly shortThesis?: string | null;
+  readonly inclusionRule?: string | null;
+  readonly exclusionRule?: string | null;
+  readonly evidenceRequired?: string | null;
+  readonly parentThemeId?: string | null;
+  readonly subthemeIds?: readonly string[];
+  readonly relatedThemeIds?: readonly string[];
+  readonly searchSynonyms?: readonly string[];
+  readonly workedNarrative?: string | null;
+  readonly financialRule?: FinancialRuleSpec | null;
+  readonly macroDetails?: MacroDetailsSpec | null;
   readonly membershipModel: "VARIABLE_EVIDENCE_DRIVEN";
   readonly heroImage?: string | null;
   readonly heroAlt?: string | null;
@@ -365,14 +498,23 @@ export interface ThemeCard {
 }
 
 export interface CompanyProfile {
+  readonly companyId?: string;
   readonly isin: string;
   readonly nseSymbol: string;
   readonly companyName: string;
   readonly legalName: string;
   readonly niftySubindex: string;
   readonly capTier: SpecificCapTier;
+  readonly series?: string;
   readonly legacyNseIndustry: string;
+  readonly coverageStatus?: "ACTIVE" | "PENDING_RESEARCH";
+  readonly membershipStatus?: "ACTIVE" | "FORMER" | string;
+  /** Concise <=85-char plain-English description of what the business sells */
+  readonly whatItDoes?: string | null;
+  readonly businessOverview?: string | null;
   readonly businessEssence?: string;
+  readonly aliases?: readonly string[];
+  readonly historicalNames?: readonly string[];
   readonly geographyCorridor?: string;
   readonly valueChainLayers?: readonly string[];
   readonly financialCharacteristics: readonly string[];
@@ -418,6 +560,38 @@ export interface HomeJuxtaposition {
   readonly secondaryThemeName?: string;
 }
 
+export interface MoneyFlowStep {
+  readonly stepNumber: number;
+  readonly stage: string;
+  readonly payer?: string;
+  readonly recipient?: string;
+  readonly feeUnit?: string;
+  readonly timing?: string;
+  readonly risk?: string;
+  readonly isOptionalOrParallel?: boolean;
+  readonly linkedThemeId?: string;
+  readonly exampleNifty500Symbols?: readonly string[];
+  readonly description?: string;
+}
+
+export interface MoneyFlowJourney {
+  readonly journeyId: string;
+  readonly title: string;
+  readonly question?: string;
+  readonly summary: string;
+  readonly caveat?: string;
+  readonly steps: readonly MoneyFlowStep[];
+}
+
+export interface DiscoveryPrompt {
+  readonly promptId: string;
+  readonly question: string;
+  readonly subtitle?: string;
+  readonly targetThemeIds?: readonly string[];
+  readonly journeyId?: string;
+  readonly searchQuery?: string;
+}
+
 export interface FinancialCharacteristicDef {
   readonly id: string;
   readonly label: string;
@@ -433,6 +607,27 @@ export interface CuratedInquiry {
   readonly themeId?: string;
   readonly searchQuery?: string;
   readonly lenses?: readonly string[];
+  readonly journeyId?: string;
+}
+
+export interface RosterMeta {
+  readonly indexName: string;
+  readonly effectiveDate: string;
+  readonly sourceUrl?: string;
+  readonly contentSha256?: string;
+  readonly freshnessStatus?: string;
+  readonly totalIssuers: number;
+  readonly bySeries?: Readonly<Record<string, number>>;
+}
+
+export interface KnownOutsideIssuer {
+  readonly nseSymbol: string;
+  readonly isin?: string;
+  readonly registeredName: string;
+  readonly displayName: string;
+  readonly aliases?: readonly string[];
+  readonly note?: string;
+  readonly checkedAgainstSnapshotDate?: string;
 }
 
 export interface AtlasSnapshot {
@@ -440,12 +635,19 @@ export interface AtlasSnapshot {
   readonly universe: string;
   readonly asOfDate: string;
   readonly generatedAtIso?: string;
+  readonly rosterMeta?: RosterMeta | null;
   readonly archetypes: readonly ArchetypeDefinition[];
+  readonly families: readonly ThemeFamily[];
   readonly themes: readonly ThemeCard[];
   readonly companies: readonly CompanyProfile[];
   readonly crossSectorConnections: readonly CrossSectorConnection[];
   readonly homeJuxtapositions: readonly HomeJuxtaposition[];
+  readonly moneyFlowJourneys: readonly MoneyFlowJourney[];
+  readonly curatedHomepageThemeIds: readonly string[];
+  readonly curatedDiscoveryPrompts: readonly DiscoveryPrompt[];
   readonly curatedInquiries: readonly CuratedInquiry[];
+  readonly deprecatedThemeRedirects: Readonly<Record<string, string>>;
+  readonly knownOutsideUniverse: readonly KnownOutsideIssuer[];
   readonly financialCharacteristicsCatalog: Readonly<Record<string, FinancialCharacteristicDef>>;
 }
 
@@ -487,13 +689,18 @@ export interface QuotesSnapshot {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Navigation, Personal Exploration Trail & Notebook State
+// 5. Navigation, Directory Route, Personal Trail & Notebook State
 // ---------------------------------------------------------------------------
 
 export type PrimaryTab = "atlas" | "search" | "trails";
 
 export type RouteState =
   | { readonly view: "home"; readonly archetypeFilter?: ThemeArchetypeId | "ALL" }
+  | {
+      readonly view: "directory";
+      readonly familyId?: string;
+      readonly kindFilter?: ThemeKind | "ALL";
+    }
   | {
       readonly view: "theme";
       readonly themeId: string;
@@ -504,6 +711,8 @@ export type RouteState =
   | { readonly view: "search"; readonly query?: string; readonly lenses?: readonly string[] }
   | { readonly view: "trails" }
   | { readonly view: "company"; readonly symbol: string; readonly fromThemeId?: string };
+
+export type LatticeRoute = RouteState;
 
 export interface TrailStep {
   readonly themeId: string;
@@ -546,6 +755,8 @@ export interface CitationModalPayload {
 
 export interface LatticeAppContextValue {
   readonly atlas: AtlasSnapshot | null;
+  readonly roster: Nifty500RosterSnapshot | null;
+  readonly searchIndex: LatticeSearchIndex | null;
   readonly quotes: QuotesSnapshot | null;
   readonly loading: boolean;
   readonly error: string | null;
@@ -566,11 +777,18 @@ export interface LatticeAppContextValue {
   setCapTier(tier: CapTier): void;
   toggleMonochromeQuotes(): void;
 
-  // Lookups & formatters
+  // Lookups, Directory & Production Search
+  resolveThemeId(themeIdOrSlug: string): string;
   getTheme(themeId: string): ThemeCard | undefined;
+  getFamily(familyId: string): ThemeFamily | undefined;
+  getThemesForFamily(familyId: string): readonly ThemeCard[];
+  getSubthemes(themeId: string): readonly ThemeCard[];
+  getDeduplicatedThemeCompanyCount(themeId: string): number;
+  getJourneyForTheme(themeId: string): MoneyFlowJourney | undefined;
   getArchetype(archetypeId: ThemeArchetypeId): ArchetypeDefinition | undefined;
-  getCompany(symbolOrIsin: string): CompanyProfile | undefined;
+  getCompany(symbolOrIsinOrId: string): CompanyProfile | undefined;
   getQuote(symbol: string, isin?: string | null): SecondaryEodQuote | null;
+  search(query: string, options?: SearchOptions): SearchResult;
   getCompanyMemberships(symbolOrIsin: string): {
     readonly active: readonly { readonly theme: ThemeCard; readonly member: CompanyThemeMembership }[];
     readonly exited: readonly { readonly theme: ThemeCard; readonly member: CompanyThemeMembership }[];
@@ -596,7 +814,7 @@ export interface LatticeAppContextValue {
   deleteNote(id: string): void;
   hasSavedNote(nseSymbol?: string, themeId?: string): boolean;
 
-  // Modals
+  // Modals (auto-closed on route change with focus restoration)
   openCitation(payload: CitationModalPayload): void;
   closeCitation(): void;
   openMethodology(): void;
@@ -609,6 +827,11 @@ export interface HomeAtlasViewProps {
   readonly onSelectArchetype: (archetypeId: ThemeArchetypeId | "ALL") => void;
 }
 
+export interface DirectoryViewProps {
+  readonly familyId?: string;
+  readonly kindFilter?: ThemeKind | "ALL";
+}
+
 export interface ThemeDetailViewProps {
   readonly themeId: string;
   readonly initialExpandedSymbol?: string;
@@ -618,7 +841,7 @@ export interface ThemeDetailViewProps {
 export interface SplitFrameFolioCardProps {
   readonly theme: ThemeCard;
   readonly archetype?: ArchetypeDefinition;
-  readonly variant?: "featured" | "full" | "compact";
+  readonly variant?: "lead" | "featured" | "full" | "compact";
   readonly activeCountOverride?: number;
   readonly onSelect: (themeId: string) => void;
 }

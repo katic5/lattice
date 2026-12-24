@@ -8,8 +8,8 @@ import {
 
 /**
  * Level 2 — Plain-English Three-Fact Summary Line.
- * Displays source quality, share of business, and operating stage on one calm,
- * scannable line — never collapsed into one opaque score and never boxed in chrome.
+ * Keeps source quality, share of business, and operating stage visibly distinct
+ * on 1–2 tidy lines with (i) pinned top-right (never wrapping onto an orphan line).
  */
 export function ThreeAxisPills({
   classification,
@@ -27,7 +27,7 @@ export function ThreeAxisPills({
     <div
       className="three-fact-line"
       style={{
-        fontSize: compact ? "0.8125rem" : "0.84rem",
+        fontSize: compact ? "0.8125rem" : "0.8125rem",
         display: "flex",
         flexWrap: "nowrap",
         alignItems: "flex-start",
@@ -42,7 +42,7 @@ export function ThreeAxisPills({
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
-          gap: "2px 7px",
+          gap: "2px 6px",
           minWidth: 0,
         }}
       >

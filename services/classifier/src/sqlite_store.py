@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS theme_memberships (
             'MEANINGFUL',
             'MINOR',
             'UNDISCLOSED_BELOW_THRESHOLD',
+            'DISCLOSED_NOT_QUANTIFIED',
             'NONE_OR_EXITED'
         )
     ),
@@ -106,6 +107,14 @@ CREATE TABLE IF NOT EXISTS membership_citations (
     source_url TEXT NOT NULL,
     verbatim_quote TEXT NOT NULL,
     verified_in_source INTEGER NOT NULL CHECK (verified_in_source = 1),
+    citation_mode TEXT NOT NULL DEFAULT 'VERIFIED_EXCERPT' CHECK (
+        citation_mode IN ('VERIFIED_EXCERPT', 'LATTICE_SUMMARY')
+    ),
+    verified_verbatim INTEGER NOT NULL DEFAULT 1 CHECK (
+        (citation_mode = 'VERIFIED_EXCERPT' AND verified_verbatim = 1)
+        OR (citation_mode = 'LATTICE_SUMMARY' AND verified_verbatim = 0)
+    ),
+    short_source_label TEXT,
     UNIQUE (theme_id, company_isin, citation_slot),
     FOREIGN KEY (theme_id, company_isin)
         REFERENCES theme_memberships(theme_id, company_isin)
@@ -379,8 +388,9 @@ class ClassifierSqliteStore:
                             span_id, doc_id, doc_type, section_type, claim_facet,
                             fiscal_period, fiscal_period_end_date, event_effective_date,
                             publish_date, page_number, source_url, verbatim_quote,
-                            verified_in_source
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            verified_in_source, citation_mode, verified_verbatim,
+                            short_source_label
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             f"{member.theme_id}:{member.company_isin}:{slot}",
@@ -404,6 +414,9 @@ class ClassifierSqliteStore:
                             citation.source_url,
                             citation.verbatim_quote,
                             1 if citation.verified_in_source else 0,
+                            citation.citation_mode,
+                            1 if citation.verified_verbatim else 0,
+                            citation.short_source_label,
                         ),
                     )
                     self.conn.execute(

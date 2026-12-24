@@ -52,6 +52,7 @@ export const FINANCIAL_MATERIALITY = Object.freeze({
   MEANINGFUL: "MEANINGFUL",
   MINOR: "MINOR",
   UNDISCLOSED_BELOW_THRESHOLD: "UNDISCLOSED_BELOW_THRESHOLD",
+  DISCLOSED_NOT_QUANTIFIED: "DISCLOSED_NOT_QUANTIFIED",
   NONE_OR_EXITED: "NONE_OR_EXITED",
 });
 
@@ -73,6 +74,11 @@ export const FINANCIAL_MATERIALITY_META = Object.freeze({
   }),
   UNDISCLOSED_BELOW_THRESHOLD: Object.freeze({
     label: "Undisclosed (<10% Ind-AS)",
+    paletteToken: "UNDISCLOSED",
+    rank: 4,
+  }),
+  DISCLOSED_NOT_QUANTIFIED: Object.freeze({
+    label: "Disclosed, Not Quantified",
     paletteToken: "UNDISCLOSED",
     rank: 4,
   }),
@@ -200,6 +206,17 @@ export const SOURCE_LINK_KINDS = Object.freeze([
   "DIRECT_FILING_PAGE",
   "IR_DOCUMENTS_ARCHIVE",
 ]);
+
+export const CITATION_MODES = Object.freeze({
+  VERIFIED_EXCERPT: "VERIFIED_EXCERPT",
+  LATTICE_SUMMARY: "LATTICE_SUMMARY",
+});
+
+export const THEME_KINDS = Object.freeze({
+  BUSINESS_ACTIVITY: "BUSINESS_ACTIVITY",
+  FINANCIAL_CHARACTERISTIC: "FINANCIAL_CHARACTERISTIC",
+  MACRO_SCENARIO: "MACRO_SCENARIO",
+});
 
 export const MAX_CITATIONS_PER_MEMBERSHIP = 2;
 
@@ -341,6 +358,42 @@ export function validateCitation(citation, fieldPath = "citation") {
     errors.push(
       `${fieldPath}.sourceLinkKind "${citation.sourceLinkKind}" must be one of ${SOURCE_LINK_KINDS.join(", ")}`
     );
+  }
+  if (citation.citationMode !== undefined && citation.citationMode !== null) {
+    if (!Object.values(CITATION_MODES).includes(citation.citationMode)) {
+      errors.push(
+        `${fieldPath}.citationMode "${citation.citationMode}" must be VERIFIED_EXCERPT or LATTICE_SUMMARY`
+      );
+    } else if (citation.citationMode === CITATION_MODES.VERIFIED_EXCERPT) {
+      if (citation.verifiedVerbatim !== true) {
+        errors.push(
+          `${fieldPath}.verifiedVerbatim must be strictly true when citationMode is VERIFIED_EXCERPT`
+        );
+      }
+      if (
+        citation.sourceLinkKind === "DIRECT_PDF" &&
+        typeof citation.sourceUrl === "string" &&
+        !/#page=\d+\b/i.test(citation.sourceUrl)
+      ) {
+        errors.push(
+          `${fieldPath}.sourceUrl must carry a #page=N anchor for DIRECT_PDF VERIFIED_EXCERPT citations`
+        );
+      }
+    } else if (citation.citationMode === CITATION_MODES.LATTICE_SUMMARY) {
+      if (citation.verifiedVerbatim !== false) {
+        errors.push(
+          `${fieldPath}.verifiedVerbatim must be strictly false when citationMode is LATTICE_SUMMARY`
+        );
+      }
+      if (
+        typeof citation.verbatimQuote === "string" &&
+        /^["“].*["”]$/.test(citation.verbatimQuote.trim())
+      ) {
+        errors.push(
+          `${fieldPath}.verbatimQuote must not wrap LATTICE_SUMMARY text in outer quotation marks`
+        );
+      }
+    }
   }
 
   const lint = lintObjectNeutrality(

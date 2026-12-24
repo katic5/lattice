@@ -18,7 +18,9 @@
     "noUncheckedSideEffectImports": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "@lattice/ontology/search": ["../../packages/ontology/src/search.d.ts"],
+      "@lattice/ontology/data/nifty500-roster.json": ["../../packages/ontology/data/nifty500-roster.json"]
     }
   },
   "include": ["src"]

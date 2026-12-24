@@ -7,6 +7,7 @@ import { CompanyProfileView } from "./views/CompanyProfileView";
 import { HomeAtlasView } from "./views/HomeAtlasView";
 import { SearchView } from "./views/SearchView";
 import { ThemeDetailView } from "./views/ThemeDetailView";
+import { ThemeDirectoryView } from "./views/ThemeDirectoryView";
 import { TrailsView } from "./views/TrailsView";
 import { ValueChainView } from "./views/ValueChainView";
 
@@ -27,9 +28,8 @@ function LatticeRouter() {
   if (loading) {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-busy="true">
-        <div className="skeleton-shimmer" style={{ height: 296, borderRadius: "var(--radius-lg)" }} />
-        <div className="skeleton-shimmer" style={{ height: 76, borderRadius: "var(--radius-md)" }} />
-        <div className="skeleton-shimmer" style={{ height: 240, borderRadius: "var(--radius-lg)" }} />
+        <div className="skeleton-shimmer" style={{ height: 220, borderRadius: "var(--radius-lg)" }} />
+        <div className="skeleton-shimmer" style={{ height: 180, borderRadius: "var(--radius-md)" }} />
       </div>
     );
   }
@@ -39,7 +39,7 @@ function LatticeRouter() {
       <>
         <section className="editorial-loading-card" aria-live="polite">
           <Compass size={28} strokeWidth={1.6} color="var(--accent-primary)" aria-hidden="true" />
-          <h1 className="editorial-h2">Preparing the NSE 500 Atlas</h1>
+          <h1 className="editorial-h2">Preparing the NIFTY 500 Atlas</h1>
           <p className="editorial-prose" style={{ maxWidth: "46ch" }}>
             {error ?? "Waiting for local snapshot /data/atlas-snapshot.json."}
           </p>
@@ -49,7 +49,7 @@ function LatticeRouter() {
               <span>Reload Snapshot</span>
             </button>
             <button type="button" className="btn-secondary" onClick={openMethodology}>
-              Methodology
+              About &amp; sources
             </button>
           </div>
         </section>
@@ -67,6 +67,13 @@ function LatticeRouter() {
             onSelectArchetype={(archetypeId) =>
               navigate({ view: "home", archetypeFilter: archetypeId }, { recordTrail: false })
             }
+          />
+        );
+      case "directory":
+        return (
+          <ThemeDirectoryView
+            familyId={route.familyId}
+            kindFilter={route.kindFilter ?? "ALL"}
           />
         );
       case "theme":

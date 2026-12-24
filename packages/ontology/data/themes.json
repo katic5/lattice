@@ -377,7 +377,7 @@
           "targetThemeId": "thm_precision_engineering",
           "edgeType": "SHARED_CAPABILITY_BRIDGE",
           "strengthTier": "STRONG_STRUCTURAL",
-          "relationshipVerb": "links precision manufacturing specialists supplying Bloom Energy SOFC fuel-cell assemblies"
+          "relationshipVerb": "links precision manufacturing specialists supplying Solid Oxide Fuel Cell (SOFC) assemblies"
         },
         {
           "targetThemeId": "thm_extreme_heat_cooling",
@@ -400,7 +400,7 @@
           "data centre building management system BMS",
           "precision cooling chiller"
         ],
-        "technicalSubterms": ["Bloom Energy ASP", "Infinitus DC distribution", "PDU", "colocation capacity"],
+        "technicalSubterms": ["SOFC hot box & ASP", "Infinitus DC distribution", "PDU", "colocation capacity"],
         "negativeDisambiguators": ["routine IT enterprise cloud tenant"],
         "roleAndEntityGate": "Supplies power generation, fuel cells, electrical distribution, thermal cooling, or BMS infrastructure to data centres."
       }
@@ -1663,7 +1663,7 @@
       ],
       "disambiguationLexicon": {
         "positiveAnchors": ["negative cash conversion cycle CCC <= 0", "payable-normalized core OCF/EBITDA", "5-year gross margin stability"],
-        "technicalSubterms": ["dna_negative_working_capital", "dna_disciplined_wc alias Positive Working Capital", "MCA Schedule III payables ageing check"],
+        "technicalSubterms": ["dna_negative_working_capital", "negative operating working capital", "MCA Schedule III payables ageing check"],
         "negativeDisambiguators": ["distressed payable stretching", "Schedule III >180d overdue payables", "CARO 2020 default flag"],
         "roleAndEntityGate": "Audited Ind-AS cash-conversion and margin discipline passing payable-normalized OCF and anti-distress vetoes."
       }

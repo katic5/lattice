@@ -1579,7 +1579,7 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_stock_flow_guard_never_divides_multiyear_order_book_or_capex_by_annual_revenue(self) -> None:
         """Multi-year capex (e.g. Kaynes Rs. 3,307 Cr OSAT vs Rs. 3,626 Cr annual rev)
-        or multi-year order book (Sona Comstar Rs. 1,004 Cr vs Rs. 4,475 Cr annual rev)
+        or multi-year order book (Sona Comstar Rs. 900 Cr / Rs. 9 bn vs Rs. 4,475 Cr annual rev)
         MUST NEVER be divided by 1-year revenue to falsely yield MEANINGFUL or PRIMARY!
         """
         osat_theme = self.themes["thm_semiconductor_packaging_esdm"]
@@ -1623,16 +1623,17 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
         self.assertIn("stock-vs-flow", (m_kay.materiality_scope_note or "").lower())
 
     # ------------------------------------------------------------------
-    # 13. End-to-End PWA Snapshot Compiler & Local SQLite 3.54 Pipeline
+    # 13. End-to-End 500-Company PWA Snapshot Compiler & SQLite 3.54 Pipeline
     # ------------------------------------------------------------------
     def test_pwa_snapshot_builder_end_to_end(self) -> None:
         import json as _json
         from scripts.build_pwa_snapshot import (
+            _validate_citation_honesty,
             _validate_primary_source_url,
             build_pwa_snapshot,
         )
 
-        # Hard zero-tolerance primary URL gate rejects generic ticker quote pages
+        # Hard zero-tolerance primary URL gate rejects generic ticker quote pages & ephemeral BSE AttachLive
         with self.assertRaises(ValueError):
             _validate_primary_source_url(
                 {
@@ -1641,11 +1642,37 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
                     "sourceLinkKind": "DIRECT_FILING_PAGE",
                 }
             )
+        with self.assertRaises(ValueError):
+            _validate_primary_source_url(
+                {
+                    "citationId": "bad_bse_attachlive",
+                    "sourceUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/example.pdf#page=1",
+                    "sourceLinkKind": "DIRECT_PDF",
+                }
+            )
+
+        # Hard citation honesty gate rejects VERIFIED_EXCERPT without verifiedVerbatim=True
+        with self.assertRaises(ValueError):
+            _validate_citation_honesty(
+                {
+                    "citationId": "fake_verified",
+                    "citationMode": "VERIFIED_EXCERPT",
+                    "verifiedVerbatim": False,
+                }
+            )
+        with self.assertRaises(ValueError):
+            _validate_citation_honesty(
+                {
+                    "citationId": "bad_summary_flag",
+                    "citationMode": "LATTICE_SUMMARY",
+                    "verifiedVerbatim": True,
+                }
+            )
 
         repo_root = Path(__file__).resolve().parents[3]
-        launch_json = repo_root / "packages" / "ontology" / "data" / "launch-dataset.json"
-        if not launch_json.exists():
-            self.skipTest("launch-dataset.json not present in workspace")
+        atlas_json = repo_root / "packages" / "ontology" / "data" / "nifty500-atlas.json"
+        if not atlas_json.exists():
+            self.skipTest("nifty500-atlas.json not present in workspace")
 
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
@@ -1656,22 +1683,33 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
                 sqlite_out=sqlite_out,
                 json_out=json_out,
             )
-            self.assertEqual(summary["theme_count"], 12)
-            self.assertGreaterEqual(summary["company_count"], 45)
-            self.assertGreaterEqual(summary["active_memberships"], 65)
-            self.assertGreaterEqual(summary["exited_memberships"], 2)
+            self.assertEqual(summary["company_count"], 500)
+            self.assertEqual(summary["active_business_covered"], 500)
+            self.assertEqual(summary["theme_count"], 106)
+            self.assertEqual(summary["family_count"], 18)
+            self.assertGreaterEqual(summary["active_memberships"], 1000)
+            self.assertEqual(summary["exited_memberships"], 2)
+            self.assertGreaterEqual(summary["verified_excerpt_citations"], 700)
+            self.assertGreaterEqual(summary["direct_pdf_citations"], 1000)
             self.assertGreaterEqual(summary["fts_sona_hits"], 1)
+            self.assertGreaterEqual(summary["fts_cupid_hits"], 1)
             self.assertGreaterEqual(summary["cte_robotics_hops"], 5)
-            self.assertGreaterEqual(summary["direct_pdf_citations"], 80)
+            self.assertGreaterEqual(summary["cte_urbanisation_hops"], 12)
             self.assertGreaterEqual(summary["home_juxtapositions"], 4)
+            self.assertEqual(summary["money_flow_journeys"], 4)
             self.assertTrue(sqlite_out.exists())
             self.assertTrue(json_out.exists())
 
             compiled = _json.loads(json_out.read_text(encoding="utf-8"))
-            self.assertEqual(compiled["compilerVerification"]["genericQuotePageCount"], 0)
-            for theme in compiled["themes"]:
-                self.assertTrue(str(theme.get("sketchImage") or "").startswith("/illustrations/sketch_"))
-                self.assertTrue(bool(theme.get("shortThesis")))
+            ver = compiled["compilerVerification"]
+            self.assertEqual(ver["genericQuotePageCount"], 0)
+            self.assertTrue(ver["bidirectionalReachabilityVerified"])
+            self.assertEqual(ver["activeBusinessCoveredCount"], 500)
+            self.assertEqual(len(compiled["companies"]), 500)
+            self.assertEqual(len(compiled["themes"]), 106)
+            self.assertIn("thm_urbanisation", compiled["curatedHomepageThemeIds"])
+            self.assertIn("thm_negative_wc_pricing_power", compiled["deprecatedThemeRedirects"])
+            self.assertGreaterEqual(len(compiled["knownOutsideUniverse"]), 20)
 
 
 if __name__ == "__main__":

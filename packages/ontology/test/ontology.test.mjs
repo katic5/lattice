@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import {
   COMMERCIAL_MATURITY,
@@ -10,8 +13,14 @@ import {
 import {
   ARCHETYPES_DATA,
   LAUNCH_DATASET,
+  NIFTY500_ATLAS,
+  NIFTY500_ROSTER,
   ROBOTICS_VERIFIED_SEED,
   THEMES_DATA,
+  THEME_CATALOGUE,
+  getAtlasCompanyBySymbol,
+  getAtlasThemeCardById,
+  getCompanyAtlasMemberships,
   getCompanyLaunchMemberships,
   getCompanySeedMemberships,
   getGroupedLaunchThemeRoster,
@@ -19,10 +28,15 @@ import {
   getLaunchThemeCardById,
   getSeedThemeCardById,
   getThemeById,
+  isCompanyActiveInAtlasTheme,
   isCompanyActiveInLaunchTheme,
   isCompanyActiveInSeedTheme,
+  validateAtlasIntegrity,
   validateOntologyIntegrity,
 } from "../src/index.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "../../..");
 
 describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Q2 FY27 Launch Dataset", () => {
   it("passes full referential integrity across all 16 archetypes, 30 themes, 12 launch cards, value-chain edges, and token parity", () => {
@@ -105,7 +119,7 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Q2 FY27 Lau
     assert.equal(canon.indAs105DiscontinuedOpsProfitInrCr, 1658.48);
   });
 
-  it("verifies variable-membership thm_robotics roster has 6 active NIFTY 500 companies with SONACOMS upgraded to SCALING_ORDER_BOOK (Q2 FY27 ~4% / ~Rs 1,000 Cr OB)", () => {
+  it("verifies variable-membership thm_robotics roster has 6 active NIFTY 500 companies with SONACOMS upgraded to SCALING_ORDER_BOOK (Q2 FY27 ₹9 bn / ₹900 Cr across 5 programs)", () => {
     const seedRoster = getGroupedSeedThemeRoster("thm_robotics");
     const launchRoster = getGroupedLaunchThemeRoster("thm_robotics");
     for (const roster of [seedRoster, launchRoster]) {
@@ -152,12 +166,12 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Q2 FY27 Lau
     assert.equal(robotics.classification.commercialMaturity, COMMERCIAL_MATURITY.SCALING_ORDER_BOOK);
 
     const ev = byTheme.get("thm_ev_components");
-    assert.equal(ev.classification.evidenceCertainty, EVIDENCE_CERTAINTY.AUDITED_STATUTORY);
+    assert.equal(ev.classification.evidenceCertainty, EVIDENCE_CERTAINTY.FILING_DISCLOSED);
     assert.equal(ev.classification.financialMateriality, FINANCIAL_MATERIALITY.PRIMARY);
     assert.equal(ev.classification.commercialMaturity, COMMERCIAL_MATURITY.AT_SCALE);
 
     const rail = byTheme.get("thm_railway_modernisation");
-    assert.equal(rail.classification.evidenceCertainty, EVIDENCE_CERTAINTY.AUDITED_STATUTORY);
+    assert.equal(rail.classification.evidenceCertainty, EVIDENCE_CERTAINTY.FILING_DISCLOSED);
     assert.equal(rail.classification.financialMateriality, FINANCIAL_MATERIALITY.MEANINGFUL);
     assert.equal(rail.classification.commercialMaturity, COMMERCIAL_MATURITY.AT_SCALE);
 
@@ -186,7 +200,7 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Q2 FY27 Lau
       assert.ok(c.activeMembers.length >= 4 && c.activeMembers.length <= 12);
     }
 
-    // MTARTECH: Primary At Scale in Data-Centre Power (~67-70% Bloom SOFC) & Meaningful in Precision Eng
+    // MTARTECH: Active in Precision Eng (Clean Energy fuel cells + nuclear/aerospace) and Data-Centre Power (early ₹45 Cr SLB orders)
     assert.equal(isCompanyActiveInLaunchTheme("MTARTECH", "thm_datacentre_cooling_power"), true);
     assert.equal(isCompanyActiveInLaunchTheme("MTARTECH", "thm_precision_engineering"), true);
 
@@ -342,5 +356,165 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Q2 FY27 Lau
     // Hard repo-level sweep inside launch-dataset.json & robotics-verified-seed.json: ZERO generic NSE quote URLs anywhere
     assert.equal(/\/get-quote\/equity\//i.test(JSON.stringify(LAUNCH_DATASET)), false);
     assert.equal(/\/get-quote\/equity\//i.test(JSON.stringify(ROBOTICS_VERIFIED_SEED)), false);
+  });
+});
+
+describe("@lattice/ontology — Phase 5 Complete 500-Company NIFTY 500 Atlas & Citation Honesty", () => {
+  it("passes full 500/500 coverage, 106 LIVE themes, 100% forward & reverse reachability, and zero industrial B-theme financial pollution", () => {
+    const report = validateAtlasIntegrity();
+    assert.equal(report.ok, true, `Atlas integrity failed:\n${report.errors.slice(0, 20).join("\n")}`);
+    assert.equal(report.stats.companiesCount, 500);
+    assert.equal(report.stats.liveThemesCount, 106);
+    assert.equal(report.stats.forwardReachableSymbolsCount, 500);
+    assert.ok(report.stats.totalActiveMemberships >= 1000);
+    assert.equal(report.stats.totalExitedMemberships, 2);
+    assert.ok(report.stats.verifiedExcerptCount >= 750);
+
+    // Non-EQ securities & post-split BOSCHLTD ISIN strictly aligned to official Dec 23, 2026 roster
+    assert.equal(getAtlasCompanyBySymbol("BOSCHLTD")?.isin, "INE323A01034");
+    assert.equal(LAUNCH_DATASET.companies.find((c) => c.nseSymbol === "BOSCHLTD")?.isin, "INE323A01034");
+    assert.equal(getAtlasCompanyBySymbol("STLTECH")?.series, "BE");
+    for (const reit of ["BAGMANE", "BIRET", "EMBASSY"]) {
+      const comp = getAtlasCompanyBySymbol(reit);
+      assert.equal(comp?.series, "RR");
+      assert.equal(isCompanyActiveInAtlasTheme(reit, "thm_rental_offices_retail_space"), true);
+    }
+
+    // CUPID active in Sexual & Reproductive Health + Diagnostic Test Kits, strictly NOT in diagnostic labs
+    assert.equal(isCompanyActiveInAtlasTheme("CUPID", "thm_sexual_reproductive_health"), true);
+    assert.equal(isCompanyActiveInAtlasTheme("CUPID", "thm_diagnostic_test_kits"), true);
+    assert.equal(isCompanyActiveInAtlasTheme("CUPID", "thm_diagnostic_labs"), false);
+
+    // Forensic invariants in unified atlas: ABB exited Robotics, SIEMENS exited HV Grid, ONGC excluded from Crude Falls, SWANCORP excluded from Gas
+    assert.equal(isCompanyActiveInAtlasTheme("ABB", "thm_robotics"), false);
+    assert.ok(
+      getAtlasThemeCardById("thm_robotics").exitedOrDivested.some(
+        (m) => m.nseSymbol === "ABB" && m.exitEffectiveDate === "2026-03-01"
+      )
+    );
+    assert.equal(isCompanyActiveInAtlasTheme("SIEMENS", "thm_transformer_grid_bottlenecks"), false);
+    assert.ok(
+      getAtlasThemeCardById("thm_transformer_grid_bottlenecks").exitedOrDivested.some(
+        (m) => m.nseSymbol === "SIEMENS" && m.exitEffectiveDate === "2025-03-25"
+      )
+    );
+    assert.equal(isCompanyActiveInAtlasTheme("ONGC", "thm_falling_crude_oil"), false);
+    assert.equal(isCompanyActiveInAtlasTheme("ONGC", "thm_oil_gas_exploration_refining"), true);
+    assert.equal(isCompanyActiveInAtlasTheme("SWANCORP", "thm_gas_pipelines_city_gas"), false);
+    assert.equal(isCompanyActiveInAtlasTheme("SWANCORP", "thm_defence_aerospace_shipbuilding"), true);
+
+    // Second-Review (#192/#193/#194) regression locks:
+    // 1. Zero forbidden "Positive Working Capital" / "WC Disciplined" / dna_disciplined_wc alias in catalog, companies, or queries
+    assert.equal("dna_disciplined_wc" in NIFTY500_ATLAS.financialCharacteristicsCatalog, false);
+    assert.equal("dna_disciplined_wc" in LAUNCH_DATASET.financialCharacteristicsCatalog, false);
+    assert.equal(/dna_disciplined_wc|WC Disciplined|Positive Working Capital/i.test(JSON.stringify(LAUNCH_DATASET)), false);
+
+    // 2. Synced acrossIndustries (MTARTECH originates from thm_precision_engineering, not thm_robotics!)
+    const mtarBridge = NIFTY500_ATLAS.acrossIndustries.find((x) => x.nseSymbol === "MTARTECH");
+    assert.equal(mtarBridge?.originThemeId, "thm_precision_engineering");
+    assert.equal(
+      mtarBridge?.axisSummary.find((a) => a.themeId === "thm_datacentre_cooling_power")?.classification.financialMateriality,
+      FINANCIAL_MATERIALITY.DISCLOSED_NOT_QUANTIFIED
+    );
+    assert.equal(
+      NIFTY500_ATLAS.homeJuxtapositions.find((x) => x.nseSymbol === "CUPID")?.conventionalLabel,
+      "Fast Moving Consumer Goods"
+    );
+
+    // 3. Zero AttachLive/ URLs, zero truncated plainShareSummary strings, zero unverified PIDILITIND VAM, ABB DC p.4 mentions data centers
+    const pidCrude = getAtlasThemeCardById("thm_falling_crude_oil").activeMembers.find((m) => m.nseSymbol === "PIDILITIND");
+    assert.equal(/\bVAM\b|vinyl acetate monomer/i.test(`${pidCrude.economicRole} ${pidCrude.contextThesis}`), false);
+    const abbDc = getAtlasThemeCardById("thm_datacentre_cooling_power").activeMembers.find((m) => m.nseSymbol === "ABB");
+    assert.match(abbDc.citations[0].verbatimQuote, /data centers/i);
+    for (const card of NIFTY500_ATLAS.themeCards) {
+      for (const m of [...card.activeMembers, ...(card.exitedOrDivested ?? [])]) {
+        assert.equal(/…$|\.\.\.$/.test(m.plainShareSummary ?? ""), false, `Truncated plainShareSummary on ${card.themeId}:${m.nseSymbol}`);
+        for (const cit of m.citations) {
+          assert.equal(/AttachLive\//i.test(cit.sourceUrl ?? ""), false, `AttachLive URL on ${cit.citationId}`);
+        }
+      }
+    }
+
+    // Sona Comstar Slide 13 ₹9 bn / ₹900 Cr across 5 programs reconciled cleanly with table context
+    const sonaRob = getAtlasThemeCardById("thm_robotics").activeMembers.find(
+      (m) => m.nseSymbol === "SONACOMS"
+    );
+    assert.ok(sonaRob);
+    assert.equal(sonaRob.citations.length, 2);
+    assert.ok(sonaRob.citations.every((c) => c.citationMode === "VERIFIED_EXCERPT" && c.verifiedVerbatim === true));
+    assert.match(sonaRob.citations[0].contextBefore ?? "", /Net Order Book by Segment/i);
+    assert.equal(sonaRob.citations[0].fiscalPeriodEndDate, "2026-09-30");
+    assert.equal(getCompanyAtlasMemberships("SONACOMS").active.length >= 4, true);
+  });
+
+  it("enforces zero generic quote URLs, zero unverified quotes, zero lexicon violations, and zero forensic misstatements across ALL ontology datasets", () => {
+    const datasets = [
+      ["archetypes.json", ARCHETYPES_DATA],
+      ["themes.json", THEMES_DATA],
+      ["robotics-verified-seed.json", ROBOTICS_VERIFIED_SEED],
+      ["launch-dataset.json", LAUNCH_DATASET],
+      ["theme-catalogue.json", THEME_CATALOGUE],
+      ["nifty500-atlas.json", NIFTY500_ATLAS],
+    ];
+
+    const forbiddenPatterns = [
+      /\/get-quote\/equity/i,
+      /stock-share-price/i,
+      /vertexaisearch\.cloud\.google\.com/i,
+      /1df3bfe9-a8fe-4abb-9630-9792d252dc0c\.pdf/i,
+      /~?\s*(?:Rs\.?|₹)\s*1,000\s*(?:Cr|crore)[^"\n]*robotics|robotics[^"\n]*~?\s*(?:Rs\.?|₹)\s*1,000\s*(?:Cr|crore)/i,
+      /"roboticsPhysicalAiOrderBookApproxInrCr"\s*:\s*1004/,
+      /(?:~?67[\s–-]70%|~?70%)[^"\n]*(?:Bloom Energy|fuel[\s-]cells?)[^"\n]*(?:AI\s+data[\s-]cent)/i,
+    ];
+
+    for (const [name, payload] of datasets) {
+      const lint = lintObjectNeutrality(payload, name);
+      assert.equal(lint.ok, true, `${name} lexicon failure: ${JSON.stringify(lint.violations.slice(0, 5))}`);
+      const raw = JSON.stringify(payload, null, 2);
+      for (const pat of forbiddenPatterns) {
+        assert.equal(pat.test(raw), false, `${name} matched forbidden regression pattern ${pat}`);
+      }
+    }
+
+    // Every VERIFIED_EXCERPT in NIFTY500_ATLAS has verifiedVerbatim=true + #page=N; every LATTICE_SUMMARY has verifiedVerbatim=false & zero outer quotes
+    for (const card of NIFTY500_ATLAS.themeCards) {
+      for (const m of [...card.activeMembers, ...(card.exitedOrDivested ?? [])]) {
+        for (const cit of m.citations) {
+          if (cit.citationMode === "VERIFIED_EXCERPT") {
+            assert.equal(cit.verifiedVerbatim, true, `${cit.citationId} must have verifiedVerbatim=true`);
+            if (cit.sourceLinkKind === "DIRECT_PDF") {
+              assert.match(cit.sourceUrl, /#page=\d+\b/i, `${cit.citationId} missing #page=N anchor`);
+            }
+          } else {
+            assert.equal(cit.citationMode, "LATTICE_SUMMARY");
+            assert.equal(cit.verifiedVerbatim, false, `${cit.citationId} summary must have verifiedVerbatim=false`);
+            assert.equal(/^["“].*["”]$/.test(cit.verbatimQuote.trim()), false, `${cit.citationId} summary must not use quote marks`);
+          }
+        }
+      }
+    }
+  });
+
+  it("verifies Part IV §12 machine-readable audit manifests (500/500 company coverage + 129-entry theme catalogue)", () => {
+    const companyAudit = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "docs/audits/company-coverage-audit.json"), "utf8")
+    );
+    const themeAudit = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "docs/audits/theme-catalogue-audit.json"), "utf8")
+    );
+
+    assert.equal(companyAudit.companies.length, 500);
+    assert.equal(companyAudit.summary.activeCoverageCount, 500);
+    assert.equal(companyAudit.summary.coveragePct, 100);
+    assert.equal(companyAudit.companies.every((c) => c.searchable === true && c.coverageStatus === "ACTIVE"), true);
+    assert.equal(companyAudit.companies.find((c) => c.nseSymbol === "BOSCHLTD")?.isin, "INE323A01034");
+
+    assert.equal(themeAudit.themes.length, 129);
+    assert.equal(themeAudit.summary.liveCount, 106);
+    assert.equal(themeAudit.summary.pendingCount, 15);
+    assert.equal(themeAudit.summary.rejectedCount, 8);
+    assert.equal(themeAudit.summary.emptyLiveThemesCount, 0);
+    assert.equal(themeAudit.summary.forwardReachableLiveCount, 106);
+    assert.equal(themeAudit.summary.reverseReachableLiveCount, 106);
   });
 });

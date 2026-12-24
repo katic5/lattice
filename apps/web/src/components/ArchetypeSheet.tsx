@@ -1,11 +1,12 @@
 import { useEffect, useId, useMemo, useRef } from "react";
-import { Check, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import {
   type ArchetypeDefinition,
   type ArchetypeSheetProps,
   type PastelFamilyId,
   type ThemeArchetypeId,
 } from "../data/types";
+import { useLattice } from "../data/store";
 
 const FAMILY_ORDER: readonly {
   readonly familyId: PastelFamilyId;
@@ -56,6 +57,7 @@ export function ArchetypeSheet({
   onSelect,
   onClose,
 }: ArchetypeSheetProps) {
+  const { navigate } = useLattice();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -137,7 +139,7 @@ export function ArchetypeSheet({
         <header className="editorial-dialog__header">
           <div>
             <h2 id={titleId} className="editorial-h2">
-              All 16 Economic Lenses
+              Browse by Economic Force
             </h2>
             <p className="editorial-meta" style={{ marginTop: 4 }}>
               Filter themes by the underlying force shaping the business.
@@ -147,13 +149,40 @@ export function ArchetypeSheet({
             type="button"
             className="editorial-dialog__close"
             onClick={() => dialogRef.current?.close()}
-            aria-label="Close economic lenses"
+            aria-label="Close economic forces"
           >
             <X size={18} strokeWidth={1.8} aria-hidden="true" />
           </button>
         </header>
 
         <div className="editorial-dialog__body">
+          {/* Open Full Theme Family Directory (#/themes) */}
+          <button
+            type="button"
+            onClick={() => {
+              dialogRef.current?.close();
+              navigate({ view: "directory" }, { recordTrail: false });
+            }}
+            style={{
+              width: "100%",
+              textAlign: "left",
+              padding: "12px 14px",
+              minHeight: 48,
+              borderRadius: "var(--radius-sm)",
+              backgroundColor: "var(--surface-inset)",
+              border: "1px solid var(--border-subtle)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              fontSize: "0.9rem",
+              fontWeight: 600,
+              color: "var(--accent-primary)",
+            }}
+          >
+            <span>Open full theme directory ({totalThemes} themes)</span>
+            <ArrowRight size={16} strokeWidth={1.9} aria-hidden="true" />
+          </button>
           {/* Show All Themes */}
           <button
             type="button"

@@ -11,30 +11,44 @@ import {
 } from "lucide-react";
 import {
   COMMERCIAL_MATURITY_META,
+  THEME_KIND_META,
   type CompanyProfile,
   type CompanyProfileViewProps,
+  type CompanyThemeMembership,
+  type ThemeCard,
+  type ThemeKind,
 } from "../data/types";
 import {
   formatDayDelta,
   formatInrPrice,
-  formatMonthYear,
   formatPlainCompanyFacts,
   formatShortDate,
+  formatShortSourceLabel,
   formatSubindexLabel,
   getCompanyMonogram,
+  isVerbatimVerified,
   useLattice,
 } from "../data/store";
 
 type NeighborTab = "upstream" | "peers" | "downstream";
 
 function shortThemeTitle(name: string): string {
-  const first = name.split(/\s*[,&–—:]\s*/)[0]?.trim() || name;
-  return first.length <= 28 ? first : `${first.slice(0, 26).trimEnd()}…`;
+  const trimmed = name.trim();
+  if (trimmed.length <= 32) return trimmed;
+  const first = trimmed.split(/\s*[–—:]\s*/)[0]?.trim() || trimmed;
+  return first.length <= 32 ? first : `${first.slice(0, 30).trimEnd()}…`;
+}
+
+function isFinancialInstitutionIndustry(industry: string): boolean {
+  return /\b(financial\s+services|bank|insurance|nbfc|broking|capital\s+markets)\b/i.test(
+    industry
+  );
 }
 
 export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewProps) {
   const {
     atlas,
+    roster,
     getCompany,
     getTheme,
     getQuote,
@@ -55,16 +69,44 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
   const [selectedTraitId, setSelectedTraitId] = useState<string | null>(null);
   const [neighborTab, setNeighborTab] = useState<NeighborTab>("peers");
 
+  // Group active memberships cleanly by Theme Kind ("What they sell" vs "How cash moves" vs "What could change")
+  const groupedActive = useMemo(() => {
+    const business: { readonly theme: ThemeCard; readonly member: CompanyThemeMembership }[] = [];
+    const financial: { readonly theme: ThemeCard; readonly member: CompanyThemeMembership }[] = [];
+    const macro: { readonly theme: ThemeCard; readonly member: CompanyThemeMembership }[] = [];
+
+    for (const item of active) {
+      if (item.theme.themeKind === "FINANCIAL_CHARACTERISTIC") {
+        financial.push(item);
+      } else if (item.theme.themeKind === "MACRO_SCENARIO") {
+        macro.push(item);
+      } else {
+        business.push(item);
+      }
+    }
+
+    // Put primary business theme first inside What it sells
+    business.sort((a, b) => {
+      const aPrim = a.member.isPrimaryBusiness ? 0 : 1;
+      const bPrim = b.member.isPrimaryBusiness ? 0 : 1;
+      return aPrim - bPrim;
+    });
+
+    return { business, financial, macro };
+  }, [active]);
+
   useEffect(() => {
     if (fromThemeId && active.some((a) => a.theme.themeId === fromThemeId)) {
       setExpandedThemeId(fromThemeId);
+    } else if (groupedActive.business.length > 0) {
+      setExpandedThemeId(groupedActive.business[0].theme.themeId);
     } else if (active.length > 0) {
       setExpandedThemeId(active[0].theme.themeId);
     } else {
       setExpandedThemeId(null);
     }
     setSelectedTraitId(null);
-  }, [symbol, fromThemeId, active]);
+  }, [symbol, fromThemeId, active, groupedActive.business]);
 
   const neighbors = useMemo(() => {
     const empty: Record<NeighborTab, CompanyProfile[]> = {
@@ -86,7 +128,7 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
 
     if (peers.length === 0) {
       const seen = new Set<string>([company.nseSymbol]);
-      for (const { theme } of active) {
+      for (const { theme } of groupedActive.business) {
         for (const m of theme.activeMembers) {
           if (seen.has(m.nseSymbol)) continue;
           const profile = getCompany(m.nseSymbol);
@@ -104,7 +146,7 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
       const upSeen = new Set<string>([company.nseSymbol, ...upstream.map((c) => c.nseSymbol)]);
       const downSeen = new Set<string>([company.nseSymbol, ...downstream.map((c) => c.nseSymbol)]);
 
-      for (const { theme } of active) {
+      for (const { theme } of groupedActive.business) {
         for (const edge of theme.valueChainEdges) {
           const target = getTheme(edge.targetThemeId);
           if (!target) continue;
@@ -132,7 +174,7 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
     }
 
     return { upstream, peers, downstream };
-  }, [active, atlas, company, getCompany, getTheme]);
+  }, [atlas, company, getCompany, getTheme, groupedActive.business]);
 
   useEffect(() => {
     if (neighbors[neighborTab].length > 0) return;
@@ -146,6 +188,9 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
       <div className="reading-column">
         <section className="editorial-loading-card">
           <h1 className="editorial-h2">Company not found ({symbol})</h1>
+          <p className="editorial-prose" style={{ maxWidth: "44ch" }}>
+            This ticker is not in the current NIFTY 500 snapshot.
+          </p>
           <button type="button" className="btn-primary" onClick={goBack}>
             Back to Atlas
           </button>
@@ -155,6 +200,11 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
   }
 
   const isSavedCompany = hasSavedNote(company.nseSymbol, undefined);
+  const isPendingResearch =
+    company.coverageStatus === "PENDING_RESEARCH" && active.length === 0;
+  const rosterDate = formatShortDate(
+    roster?.effectiveDate ?? atlas.rosterMeta?.effectiveDate ?? atlas.asOfDate
+  );
 
   const deltaClass =
     quote?.dayChangePct == null
@@ -165,18 +215,32 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
           ? "quote-delta--negative"
           : "quote-delta--flat";
 
-  const essenceText =
+  const headlineSummary =
+    company.whatItDoes ||
+    company.businessOverview ||
     company.businessEssence ||
-    (active.length > 0
-      ? `Active across ${active
+    (groupedActive.business.length > 0
+      ? `Active in ${groupedActive.business
           .slice(0, 3)
           .map((a) => shortThemeTitle(a.theme.name))
           .join(", ")}.`
-      : `Listed under ${company.legacyNseIndustry}.`);
+      : `Listed NIFTY 500 issuer under ${company.legacyNseIndustry}.`);
 
-  const traitItems = company.financialCharacteristics
-    .map((id) => atlas.financialCharacteristicsCatalog[id])
-    .filter((d): d is NonNullable<typeof d> => Boolean(d));
+  const secondaryOverview =
+    company.whatItDoes &&
+    (company.businessOverview || company.businessEssence) &&
+    (company.businessOverview || company.businessEssence) !== company.whatItDoes
+      ? company.businessOverview || company.businessEssence
+      : null;
+
+  // Never show industrial working-capital traits on banks/insurers/NBFCs/brokers
+  const isBankOrFin = isFinancialInstitutionIndustry(company.legacyNseIndustry);
+  const traitItems = isBankOrFin
+    ? []
+    : company.financialCharacteristics
+        .filter((id) => id !== "dna_disciplined_wc")
+        .map((id) => atlas.financialCharacteristicsCatalog[id])
+        .filter((d): d is NonNullable<typeof d> => Boolean(d));
 
   const selectedTrait = selectedTraitId
     ? atlas.financialCharacteristicsCatalog[selectedTraitId] ?? null
@@ -190,122 +254,33 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
     ] as const
   ).filter((tab) => neighbors[tab.id].length > 0);
 
-  return (
-    <div className="reading-column" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      {/* Quiet Top Bar */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-        }}
-      >
-        <button
-          type="button"
-          className="btn-ghost"
-          onClick={goBack}
-          style={{ paddingInline: "2px 10px" }}
-        >
-          <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
-          <span>{fromTheme ? shortThemeTitle(fromTheme.name) : "Back"}</span>
-        </button>
+  const renderThemeGroup = (
+    kind: ThemeKind,
+    heading: string,
+    items: readonly { readonly theme: ThemeCard; readonly member: CompanyThemeMembership }[]
+  ) => {
+    if (items.length === 0) return null;
+    const kindMeta = THEME_KIND_META[kind];
 
-        <button
-          type="button"
-          className="btn-ghost"
-          onClick={() =>
-            saveNote({
-              kind: "company",
-              nseSymbol: company.nseSymbol,
-              companyName: company.companyName,
-              noteText: "",
-            })
-          }
-          aria-pressed={isSavedCompany}
-          style={{
-            color: isSavedCompany ? "var(--accent-primary)" : "var(--ink-secondary)",
-          }}
-        >
-          {isSavedCompany ? (
-            <BookmarkCheck size={16} strokeWidth={2} aria-hidden="true" />
-          ) : (
-            <Bookmark size={16} strokeWidth={1.8} aria-hidden="true" />
-          )}
-          <span>{isSavedCompany ? "Saved" : "Save note"}</span>
-        </button>
-      </div>
-
-      {/* Clean Company Header (Zero Charts, Zero Boxed Jargon Grids) */}
-      <header
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 12,
-          paddingBottom: 18,
-          borderBottom: "1px solid var(--border-subtle)",
-        }}
+    return (
+      <section
+        key={kind}
+        aria-labelledby={`company-group-${kind}`}
+        style={{ display: "flex", flexDirection: "column", gap: 10 }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
-            gap: 14,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
-            <span
-              className="monogram-badge monogram-badge--lg"
-              style={{
-                backgroundColor: "var(--accent-wash)",
-                borderColor: "var(--accent-border)",
-                color: "var(--accent-primary)",
-              }}
-            >
-              {getCompanyMonogram(company.companyName, company.nseSymbol)}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <h2 id={`company-group-${kind}`} className="eyebrow">
+            {heading} ({items.length})
+          </h2>
+          {kind !== "BUSINESS_ACTIVITY" && (
+            <span className={kindMeta.badgeClass} style={{ fontSize: "0.75rem", padding: "1px 8px" }}>
+              {kindMeta.label}
             </span>
-            <div style={{ minWidth: 0 }}>
-              <h1 className="editorial-h1">{company.companyName}</h1>
-              <p className="editorial-meta" style={{ marginTop: 3 }}>
-                {company.nseSymbol} · {formatSubindexLabel(company.niftySubindex)}
-              </p>
-            </div>
-          </div>
-
-          {quote && (
-            <div className="quote-meta" aria-label="Secondary end-of-day price">
-              <span className="quote-price" style={{ fontSize: "0.95rem" }}>
-                {formatInrPrice(quote.closeInr)}
-              </span>
-              <span className={`quote-delta ${deltaClass}`}>
-                {formatDayDelta(quote.dayChangePct)}
-              </span>
-              {quote.tradeDate && (
-                <span className="editorial-meta" style={{ fontSize: "0.8125rem", marginTop: 1 }}>
-                  {formatShortDate(quote.tradeDate)}
-                </span>
-              )}
-            </div>
           )}
         </div>
 
-        <p className="editorial-prose">{essenceText}</p>
-
-        <p className="editorial-meta">
-          Listed sector: {company.legacyNseIndustry}
-          {company.geographyCorridor ? ` · ${company.geographyCorridor}` : ""}
-        </p>
-      </header>
-
-      {/* Active Themes — Strict 3-Level Progressive Disclosure */}
-      <section aria-labelledby="company-themes-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <h2 id="company-themes-heading" className="eyebrow">
-          Themes ({active.length})
-        </h2>
-
-        <div className="roster-sheet">
-          {active.map(({ theme, member }, idx) => {
+        <div className={`roster-sheet ${kindMeta.cardClass}`}>
+          {items.map(({ theme, member }, idx) => {
             const isOpen = expandedThemeId === theme.themeId;
             const stageLabel =
               COMMERCIAL_MATURITY_META[member.classification.commercialMaturity].label;
@@ -321,84 +296,54 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                   borderTop: idx > 0 ? "1px solid var(--border-subtle)" : undefined,
                 }}
               >
-                {/* Level 1: Quiet Collapsed Row (Zero Pill Soup!) */}
+                {/* Level 1: Business-First Responsive Row (100% Width Role on Mobile) */}
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  className="company-row-layout"
                   onClick={() =>
                     setExpandedThemeId((prev) =>
                       prev === theme.themeId ? null : theme.themeId
                     )
                   }
                   style={{
-                    width: "100%",
                     textAlign: "left",
                     padding: "14px 16px",
                     minHeight: 62,
-                    display: "flex",
-                    alignItems: "flex-start",
-                    justifyContent: "space-between",
-                    gap: 12,
                     backgroundColor: isOpen ? "var(--surface-modal)" : "transparent",
                     transition: "background-color 140ms ease",
                   }}
                 >
-                  <div style={{ minWidth: 0, flex: 1 }}>
+                  <div className="company-row-layout__identity">
                     <h3 className="editorial-h3" style={{ fontWeight: 600 }}>
                       {theme.name}
                     </h3>
-                    <p
-                      style={{
-                        margin: "3px 0 0",
-                        fontSize: "0.906rem",
-                        lineHeight: 1.48,
-                        color: "var(--ink-secondary)",
-                      }}
-                    >
-                      {roleText}
-                    </p>
                   </div>
 
-                  <div
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 8,
-                      flexShrink: 0,
-                      paddingTop: 3,
-                    }}
-                  >
+                  <div className="company-row-layout__role">{roleText}</div>
+
+                  <div className="company-row-layout__price">
                     <span className="editorial-meta" style={{ whiteSpace: "nowrap" }}>
                       {stageLabel}
                     </span>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: 20,
-                        height: 20,
-                        flexShrink: 0,
-                      }}
-                      aria-hidden="true"
-                    >
-                      {isOpen ? (
-                        <ChevronUp size={17} strokeWidth={1.85} color="var(--ink-muted)" />
-                      ) : (
-                        <ChevronDown size={17} strokeWidth={1.85} color="var(--ink-muted)" />
-                      )}
-                    </span>
                   </div>
+
+                  <span className="company-row-layout__chevron" aria-hidden="true">
+                    {isOpen ? (
+                      <ChevronUp size={17} strokeWidth={1.85} color="var(--ink-muted)" />
+                    ) : (
+                      <ChevronDown size={17} strokeWidth={1.85} color="var(--ink-muted)" />
+                    )}
+                  </span>
                 </button>
 
-                {/* Level 2: Plain-English 3-Fact Line + 2-Sentence Summary + Max-2 Single-Line Sources */}
+                {/* Level 2: Plain-English 3-Fact Line + 2-Sentence Summary + Honest Sources */}
                 <div className="drawer-collapse" data-open={isOpen ? "true" : "false"}>
                   <div className="drawer-collapse__inner">
                     <div
                       className="inline-drawer-surface"
                       style={{ display: "flex", flexDirection: "column", gap: 12 }}
                     >
-                      {/* One Compact Plain-English 3-Fact Line */}
                       <div className="three-fact-line">
                         <span>{facts.source}</span>
                         <span className="three-fact-line__sep" aria-hidden="true">·</span>
@@ -407,10 +352,8 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                         <span>{facts.stage}</span>
                       </div>
 
-                      {/* Crisp 2-Sentence Factual Summary */}
                       <p className="editorial-prose">{summaryText}</p>
 
-                      {/* Strictly Max 2 Compact Single-Line Primary Sources (Opens Level 3 Dialog) */}
                       {member.citations.length > 0 && (
                         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                           {member.citations.slice(0, 2).map((cit) => (
@@ -447,21 +390,21 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                                     whiteSpace: "nowrap",
                                   }}
                                 >
-                                  {cit.documentTitle}
+                                  {formatShortSourceLabel(cit)}
                                 </span>
                               </span>
                               <span
                                 style={{
                                   display: "inline-flex",
                                   alignItems: "center",
-                                  gap: 4,
+                                  gap: 5,
                                   fontSize: "0.8125rem",
                                   color: "var(--accent-primary)",
                                   whiteSpace: "nowrap",
                                   flexShrink: 0,
                                 }}
                               >
-                                <span>{formatMonthYear(cit.filingDate)}</span>
+                                <span>{isVerbatimVerified(cit) ? "Excerpt" : "Summary"}</span>
                                 <ArrowUpRight size={14} aria-hidden="true" />
                               </span>
                             </button>
@@ -469,7 +412,6 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                         </div>
                       )}
 
-                      {/* Quiet Drawer Actions */}
                       <div
                         style={{
                           display: "flex",
@@ -534,6 +476,154 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
           })}
         </div>
       </section>
+    );
+  };
+
+  return (
+    <div className="reading-column" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+      {/* Quiet Top Bar */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+        }}
+      >
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={goBack}
+          style={{ paddingInline: "2px 10px" }}
+        >
+          <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
+          <span>{fromTheme ? shortThemeTitle(fromTheme.name) : "Back"}</span>
+        </button>
+
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() =>
+            saveNote({
+              kind: "company",
+              nseSymbol: company.nseSymbol,
+              companyName: company.companyName,
+              noteText: "",
+            })
+          }
+          aria-pressed={isSavedCompany}
+          style={{
+            color: isSavedCompany ? "var(--accent-primary)" : "var(--ink-secondary)",
+          }}
+        >
+          {isSavedCompany ? (
+            <BookmarkCheck size={16} strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <Bookmark size={16} strokeWidth={1.8} aria-hidden="true" />
+          )}
+          <span>{isSavedCompany ? "Saved" : "Save note"}</span>
+        </button>
+      </div>
+
+      {/* Clean Company Header (Zero Candlestick Charts!) */}
+      <header
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+          paddingBottom: 18,
+          borderBottom: "1px solid var(--border-subtle)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            gap: 14,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
+            <span
+              className="monogram-badge monogram-badge--lg"
+              style={{
+                backgroundColor: "var(--accent-wash)",
+                borderColor: "var(--accent-border)",
+                color: "var(--accent-primary)",
+              }}
+            >
+              {getCompanyMonogram(company.companyName, company.nseSymbol)}
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <h1 className="editorial-h1">{company.companyName}</h1>
+              <p className="editorial-meta" style={{ marginTop: 3 }}>
+                {company.nseSymbol}
+                {company.series && company.series !== "EQ"
+                  ? ` · ${company.series === "RR" ? "Office REIT" : company.series}`
+                  : ""}
+                {" · "}
+                {formatSubindexLabel(company.niftySubindex)}
+              </p>
+            </div>
+          </div>
+
+          {quote && (
+            <div className="quote-meta" aria-label="Secondary end-of-day price">
+              <span className="quote-price" style={{ fontSize: "0.95rem" }}>
+                {formatInrPrice(quote.closeInr)}
+              </span>
+              <span className={`quote-delta ${deltaClass}`}>
+                {formatDayDelta(quote.dayChangePct)}
+              </span>
+              {quote.tradeDate && (
+                <span className="editorial-meta" style={{ fontSize: "0.8125rem", marginTop: 1 }}>
+                  {formatShortDate(quote.tradeDate)}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <p
+          style={{
+            margin: 0,
+            fontSize: "0.97rem",
+            lineHeight: 1.52,
+            color: "var(--ink-primary)",
+          }}
+        >
+          {headlineSummary}
+        </p>
+
+        {secondaryOverview && <p className="editorial-prose">{secondaryOverview}</p>}
+
+        <p className="editorial-meta">
+          Listed sector: {company.legacyNseIndustry}
+          {company.geographyCorridor ? ` · ${company.geographyCorridor}` : ""}
+        </p>
+      </header>
+
+      {/* Honest Pending-Research State (Decoupled from Search!) */}
+      {isPendingResearch && (
+        <section
+          className="inset-well"
+          style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 6 }}
+        >
+          <p style={{ margin: 0, fontSize: "0.9375rem", fontWeight: 600, color: "var(--ink-primary)" }}>
+            Research in progress
+          </p>
+          <p className="editorial-prose">
+            {company.legalName || company.companyName} ({company.nseSymbol}) is an active NIFTY 500
+            constituent as of {rosterDate}. Primary-source business themes and verified filings are
+            being compiled.
+          </p>
+        </section>
+      )}
+
+      {/* Active Themes Separated Cleanly by Theme Kind */}
+      {renderThemeGroup("BUSINESS_ACTIVITY", "What it sells", groupedActive.business)}
+      {renderThemeGroup("FINANCIAL_CHARACTERISTIC", "How cash moves", groupedActive.financial)}
+      {renderThemeGroup("MACRO_SCENARIO", "What could change", groupedActive.macro)}
 
       {/* Recently Exited Business Lines */}
       {exited.length > 0 && (
@@ -614,21 +704,21 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                               whiteSpace: "nowrap",
                             }}
                           >
-                            {cit.documentTitle}
+                            {formatShortSourceLabel(cit)}
                           </span>
                         </span>
                         <span
                           style={{
                             display: "inline-flex",
                             alignItems: "center",
-                            gap: 4,
+                            gap: 5,
                             fontSize: "0.8125rem",
                             color: "var(--accent-primary)",
                             whiteSpace: "nowrap",
                             flexShrink: 0,
                           }}
                         >
-                          <span>{formatMonthYear(cit.filingDate)}</span>
+                          <span>{isVerbatimVerified(cit) ? "Excerpt" : "Summary"}</span>
                           <ArrowUpRight size={14} aria-hidden="true" />
                         </span>
                       </button>
@@ -680,21 +770,21 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
         </section>
       )}
 
-      {/* Financial & Operating Traits */}
+      {/* Operating Traits (Industrial / Non-Financial Issuers Only) */}
       {traitItems.length > 0 && (
         <section aria-labelledby="traits-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <h2 id="traits-heading" className="eyebrow">
             Operating traits
           </h2>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <div className="filter-wrap-row">
             {traitItems.map((trait) => {
               const isSelected = selectedTraitId === trait.id;
               return (
                 <button
                   key={trait.id}
                   type="button"
-                  className="pastel-pill pastel-lavender"
+                  className="kind-badge kind-badge--financial"
                   aria-pressed={isSelected}
                   onClick={() => setSelectedTraitId((prev) => (prev === trait.id ? null : trait.id))}
                   style={{
@@ -715,17 +805,6 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                 <strong style={{ color: "var(--ink-primary)" }}>{selectedTrait.label}:</strong>{" "}
                 {selectedTrait.description}
               </p>
-              <button
-                type="button"
-                className="text-link-btn text-link-btn--compact"
-                style={{ fontSize: "0.84rem", alignSelf: "flex-start" }}
-                onClick={() =>
-                  navigate({ view: "search", lenses: [selectedTrait.id] }, { recordTrail: false })
-                }
-              >
-                <span>See other companies with this trait</span>
-                <ArrowRight size={13} aria-hidden="true" />
-              </button>
             </div>
           )}
         </section>
@@ -782,6 +861,7 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                 <button
                   key={neighbor.nseSymbol}
                   type="button"
+                  className="company-row-layout"
                   onClick={() =>
                     navigate(
                       { view: "company", symbol: neighbor.nseSymbol, fromThemeId },
@@ -789,27 +869,26 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                     )
                   }
                   style={{
-                    width: "100%",
                     textAlign: "left",
                     padding: "13px 16px",
-                    minHeight: 56,
+                    minHeight: 58,
                     borderTop: idx > 0 ? "1px solid var(--border-subtle)" : undefined,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 12,
                   }}
                 >
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--ink-primary)" }}>
-                      {neighbor.companyName}
-                    </div>
-                    <div className="editorial-meta" style={{ marginTop: 2 }}>
-                      {neighbor.nseSymbol} · {neighbor.legacyNseIndustry}
+                  <div className="company-row-layout__identity">
+                    <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+                      <span style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--ink-primary)" }}>
+                        {neighbor.companyName}
+                      </span>
+                      <span className="editorial-meta">{neighbor.nseSymbol}</span>
                     </div>
                   </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+                  <div className="company-row-layout__role">
+                    {neighbor.whatItDoes || neighbor.legacyNseIndustry}
+                  </div>
+
+                  <div className="company-row-layout__price">
                     {nQuote && (
                       <div className="quote-meta">
                         <span className="quote-price">{formatInrPrice(nQuote.closeInr)}</span>
@@ -818,8 +897,11 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                         </span>
                       </div>
                     )}
-                    <ArrowRight size={15} color="var(--ink-tertiary)" aria-hidden="true" />
                   </div>
+
+                  <span className="company-row-layout__chevron" aria-hidden="true">
+                    <ArrowRight size={15} />
+                  </span>
                 </button>
               );
             })}

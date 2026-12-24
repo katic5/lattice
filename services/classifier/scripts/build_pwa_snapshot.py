@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Lattice Local-First PWA Snapshot Compiler & SQLite 3.54 Builder.
+"""Lattice Local-First 500-Company PWA Snapshot Compiler & SQLite 3.54 Builder.
 
-Ingests verified NSE 500 ontology data (`packages/ontology/data/{archetypes,themes,launch-dataset}.json`),
-validates EVERY theme, company, 3-axis classification, citation, canonical forensic
-invariant, and editorial string through Lattice's Python 3.9+ stdlib classifier
-and neutrality guard, compiles a local SQLite 3.54 database with FTS5 + Recursive
-CTE traversal (`services/classifier/data/lattice.sqlite`), and writes the static
-PWA bundle (`apps/web/public/data/atlas-snapshot.json`).
+Ingests the unified official NIFTY 500 atlas (`packages/ontology/data/nifty500-atlas.json`),
+enforces EVERY 3-axis classification invariant, citation honesty contract
+(`VERIFIED_EXCERPT` vs `LATTICE_SUMMARY`), zero generic quote URLs, 100%
+500-company active coverage and forward/reverse reachability, canonical
+ABB/Sona/Cupid/Siemens/Bosch forensic invariants, zero opaque scores, and
+neutral editorial lexicon compliance.
 
-Zero paid APIs. Zero Docker. Hard legal air-gap from NSE MCP EOD price data.
+Compiles BOTH:
+1. Local SQLite 3.54 snapshot (`services/classifier/data/lattice.sqlite`) with
+   FTS5 full-text search, cycle-safe Recursive CTE value-chain traversal, DDL
+   citation-honesty constraints, and a strict zero-price-table NSE MCP air-gap.
+2. Static Stage-1 PWA bundle (`apps/web/public/data/atlas-snapshot.json`)
+   matching `apps/web/src/data/types.ts` (Phase 5 schemaVersion 4.0.0).
+
+Zero paid APIs. Zero Docker. Pure Python 3.9+ stdlib.
 """
 
 from __future__ import annotations
@@ -107,12 +114,18 @@ DEFAULT_THEME_SKETCH_MAP: Dict[str, str] = {
     "thm_falling_crude_oil": "/illustrations/sketch_falling_crude.png",
     "thm_disruption_ai_ev_digital": "/illustrations/sketch_transition_watch.png",
     "thm_negative_wc_pricing_power": "/illustrations/sketch_negative_wc.png",
+    "thm_negative_operating_wc": "/illustrations/sketch_negative_wc.png",
+    "thm_customers_pay_first": "/illustrations/sketch_negative_wc.png",
+    "thm_pricing_power": "/illustrations/sketch_negative_wc.png",
     "thm_railway_modernisation": "/illustrations/sketch_railway_modernisation.png",
+    "thm_metro_urban_rail": "/illustrations/sketch_railway_modernisation.png",
 }
 
 ALLOWED_SOURCE_LINK_KINDS = frozenset(
     {"DIRECT_PDF", "DIRECT_FILING_PAGE", "IR_DOCUMENTS_ARCHIVE"}
 )
+
+ALLOWED_CITATION_MODES = frozenset({"VERIFIED_EXCERPT", "LATTICE_SUMMARY"})
 
 FORBIDDEN_GENERIC_URL_SUBSTRINGS = (
     "/get-quote/equity",
@@ -121,7 +134,39 @@ FORBIDDEN_GENERIC_URL_SUBSTRINGS = (
     "vertexaisearch",
     "nseindia.in/get-quote",
     "nseindia.com/get-quote",
+    "/attachlive/",
 )
+
+INDUSTRIAL_ONLY_FINANCIAL_THEMES = frozenset(
+    {
+        "thm_customers_pay_first",
+        "thm_negative_operating_wc",
+        "thm_net_cash_businesses",
+    }
+)
+
+
+def _parse_iso_date(value: Optional[str], fallback: date) -> date:
+    if not value:
+        return fallback
+    raw = str(value).strip()[:10]
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        return fallback
+
+
+def _assert_no_opaque_scores(payload: Any, path: str = "$") -> None:
+    if isinstance(payload, dict):
+        for k, v in payload.items():
+            if k in FORBIDDEN_OPAQUE_SCORE_KEYS:
+                raise ValueError(
+                    f"Forbidden collapsed opaque score field '{k}' found at {path}.{k}"
+                )
+            _assert_no_opaque_scores(v, f"{path}.{k}")
+    elif isinstance(payload, list):
+        for idx, item in enumerate(payload):
+            _assert_no_opaque_scores(item, f"{path}[{idx}]")
 
 
 def _validate_primary_source_url(
@@ -164,27 +209,24 @@ def _validate_primary_source_url(
     return (source_url, link_kind)
 
 
-def _parse_iso_date(value: Optional[str], fallback: date) -> date:
-    if not value:
-        return fallback
-    raw = str(value).strip()[:10]
-    try:
-        return date.fromisoformat(raw)
-    except ValueError:
-        return fallback
-
-
-def _assert_no_opaque_scores(payload: Any, path: str = "$") -> None:
-    if isinstance(payload, dict):
-        for k, v in payload.items():
-            if k in FORBIDDEN_OPAQUE_SCORE_KEYS:
-                raise ValueError(
-                    f"Forbidden collapsed opaque score field '{k}' found at {path}.{k}"
-                )
-            _assert_no_opaque_scores(v, f"{path}.{k}")
-    elif isinstance(payload, list):
-        for idx, item in enumerate(payload):
-            _assert_no_opaque_scores(item, f"{path}[{idx}]")
+def _validate_citation_honesty(raw_cit: Dict[str, Any]) -> Tuple[str, bool]:
+    """Enforce strict separation between VERIFIED_EXCERPT and LATTICE_SUMMARY."""
+    cit_id = str(raw_cit.get("citationId") or "<unknown>")
+    mode = str(raw_cit.get("citationMode") or "").strip()
+    if mode not in ALLOWED_CITATION_MODES:
+        raise ValueError(
+            f"Citation '{cit_id}' must declare citationMode in {sorted(ALLOWED_CITATION_MODES)}, got {mode!r}"
+        )
+    verified_verbatim = raw_cit.get("verifiedVerbatim")
+    if mode == "VERIFIED_EXCERPT" and verified_verbatim is not True:
+        raise ValueError(
+            f"Citation '{cit_id}' declares VERIFIED_EXCERPT without verifiedVerbatim=True"
+        )
+    if mode == "LATTICE_SUMMARY" and verified_verbatim is not False:
+        raise ValueError(
+            f"Citation '{cit_id}' declares LATTICE_SUMMARY but verifiedVerbatim={verified_verbatim!r} (must be False)"
+        )
+    return (mode, bool(verified_verbatim))
 
 
 def _validate_and_convert_citation(
@@ -192,7 +234,7 @@ def _validate_and_convert_citation(
     default_date: date,
     *,
     require_direct_source_urls: bool = True,
-) -> Tuple[SelectedCitation, Optional[str]]:
+) -> Tuple[SelectedCitation, Optional[str], str]:
     verified = bool(raw_cit.get("verifiedInSource", False))
     if not verified:
         raise ValueError(
@@ -207,6 +249,7 @@ def _validate_and_convert_citation(
     source_url, link_kind = _validate_primary_source_url(
         raw_cit, require_direct_source_urls=require_direct_source_urls
     )
+    citation_mode, verified_verbatim = _validate_citation_honesty(raw_cit)
 
     source_type_raw = str(raw_cit.get("sourceType") or "MDA")
     try:
@@ -222,6 +265,14 @@ def _validate_and_convert_citation(
     period_end_raw = raw_cit.get("fiscalPeriodEndDate")
     period_end_dt = _parse_iso_date(period_end_raw, filing_dt) if period_end_raw else None
 
+    page_num_raw = raw_cit.get("pageNumber")
+    try:
+        page_num = int(page_num_raw) if page_num_raw is not None else 1
+    except (TypeError, ValueError):
+        page_num = 1
+    if page_num < 1:
+        page_num = 1
+
     return (
         SelectedCitation(
             span_id=str(raw_cit.get("citationId") or "cit_unknown"),
@@ -229,16 +280,24 @@ def _validate_and_convert_citation(
             doc_type=source_type_raw,
             section_type=section_type,
             claim_facet=claim_facet,
-            fiscal_period=str(raw_cit.get("documentTitle") or "Primary Filing"),
+            fiscal_period=str(
+                raw_cit.get("fiscalPeriod")
+                or raw_cit.get("documentTitle")
+                or "Primary Filing"
+            ),
             fiscal_period_end_date=period_end_dt,
             event_effective_date=filing_dt if section_type == SectionType.REG30_MATERIAL_EVENT else None,
             publish_date=filing_dt,
-            page_number=1,
+            page_number=page_num,
             source_url=source_url,
             verbatim_quote=quote,
             verified_in_source=True,
+            citation_mode=citation_mode,
+            verified_verbatim=verified_verbatim,
+            short_source_label=raw_cit.get("shortSourceLabel"),
         ),
         link_kind,
+        citation_mode,
     )
 
 
@@ -266,8 +325,10 @@ def _validate_member(
     as_of: date,
     expected_status: str,
     *,
+    dual_citation_required: bool = False,
     require_direct_source_urls: bool = True,
     link_kind_counts: Optional[Dict[str, int]] = None,
+    citation_mode_counts: Optional[Dict[str, int]] = None,
 ) -> ThemeMembership:
     symbol = str(raw_member["nseSymbol"]).upper()
     isin = str(raw_member["isin"])
@@ -286,11 +347,14 @@ def _validate_member(
         )
         for c in raw_citations
     ]
-    citations = tuple(pair[0] for pair in converted)
+    citations = tuple(triple[0] for triple in converted)
     if link_kind_counts is not None:
-        for _, kind in converted:
+        for _, kind, _ in converted:
             if kind:
                 link_kind_counts[kind] = link_kind_counts.get(kind, 0) + 1
+    if citation_mode_counts is not None:
+        for _, _, mode in converted:
+            citation_mode_counts[mode] = citation_mode_counts.get(mode, 0) + 1
     _check_citation_non_duplication(citations, label)
 
     if expected_status == "ACTIVE":
@@ -310,7 +374,7 @@ def _validate_member(
                     f"{label}: AUDITED_STATUTORY requires at least 1 audited/statutory filing citation "
                     f"(found {[c.section_type.value for c in citations]})"
                 )
-        if theme_polarity_raw == "DISRUPTION_HEADWIND":
+        if dual_citation_required:
             roles = {str(c.get("citationRole") or "") for c in raw_citations}
             if not ({"LEGACY_EXPOSURE", "ADAPTATION_PIVOT"} <= roles):
                 raise ValueError(
@@ -370,7 +434,6 @@ def _sort_active_members_raw(members: Sequence[Dict[str, Any]]) -> List[Dict[str
         cert = EvidenceCertainty(cls["evidenceCertainty"]).sort_rank
         dates = [str(c.get("filingDate") or "") for c in (m.get("citations") or [])]
         latest = max(dates) if dates else ""
-        # Invert ISO date string lex order by negating ordinal for descending recency
         try:
             recency_key = f"{9999999 - date.fromisoformat(latest[:10]).toordinal():07d}"
         except ValueError:
@@ -380,13 +443,19 @@ def _sort_active_members_raw(members: Sequence[Dict[str, Any]]) -> List[Dict[str
     return sorted(members, key=_key)
 
 
-def _assert_canonical_forensic_invariants(theme_cards: Sequence[Dict[str, Any]]) -> None:
+def _assert_canonical_and_coverage_invariants(
+    raw_companies: Sequence[Dict[str, Any]],
+    theme_cards: Sequence[Dict[str, Any]],
+    *,
+    expect_full_nifty500: bool = True,
+) -> Dict[str, Any]:
     by_id = {t["themeId"]: t for t in theme_cards}
+    company_by_symbol = {str(c["nseSymbol"]).upper(): c for c in raw_companies}
 
     # 1. Canonical ABB India March 1, 2026 Robotics exit
     rob = by_id.get("thm_robotics")
     if rob is None:
-        raise ValueError("Missing required launch theme: thm_robotics")
+        raise ValueError("Missing required theme: thm_robotics")
     rob_active = {m["nseSymbol"]: m for m in rob["activeMembers"]}
     rob_exited = {m["nseSymbol"]: m for m in rob["exitedOrDivested"]}
     if "ABB" in rob_active:
@@ -394,23 +463,28 @@ def _assert_canonical_forensic_invariants(theme_cards: Sequence[Dict[str, Any]])
     if "ABB" not in rob_exited or rob_exited["ABB"].get("exitEffectiveDate") != "2026-03-01":
         raise ValueError("CRITICAL: ABB India must be archived in thm_robotics with exitEffectiveDate 2026-03-01!")
 
-    # 2. Canonical Sona Comstar Q2 FY27 Robotics & Physical AI order-book upgrade
+    # 2. Canonical Sona Comstar Q2 FY27 Robotics & Physical AI order-book upgrade (Rs 900 Cr / 5 programs; ZERO inferred 1,000 Cr)
     sona = rob_active.get("SONACOMS")
     if sona is None:
         raise ValueError("CRITICAL: SONACOMS must be an active member of thm_robotics!")
     if sona["classification"]["commercialMaturity"] != "SCALING_ORDER_BOOK":
         raise ValueError(
-            "CRITICAL: SONACOMS in thm_robotics must be upgraded to SCALING_ORDER_BOOK (Q2 FY27 ~4% order book)!"
+            "CRITICAL: SONACOMS in thm_robotics must be SCALING_ORDER_BOOK (Q2 FY27 Rs 900 Cr / 5 programs)!"
         )
     if sona["classification"]["financialMateriality"] != "MINOR":
         raise ValueError(
             "CRITICAL: SONACOMS in thm_robotics must keep MINOR (<5%) materiality on current realized revenue!"
         )
+    sona_blob = json.dumps(sona)
+    if "1,000 Cr" in sona_blob or "1,004" in sona_blob:
+        raise ValueError(
+            "CRITICAL: SONACOMS must cite exact disclosed Rs 9 billion / Rs 900 Cr, never inferred Rs 1,000/1,004 Cr!"
+        )
 
     # 3. Siemens -> ENRIN HV Grid Demerger invariant
     grid = by_id.get("thm_transformer_grid_bottlenecks")
     if grid is None:
-        raise ValueError("Missing required launch theme: thm_transformer_grid_bottlenecks")
+        raise ValueError("Missing required theme: thm_transformer_grid_bottlenecks")
     grid_active = {m["nseSymbol"] for m in grid["activeMembers"]}
     grid_exited = {m["nseSymbol"] for m in grid["exitedOrDivested"]}
     if "SIEMENS" in grid_active or "SIEMENS" not in grid_exited or "ENRIN" not in grid_active:
@@ -418,25 +492,108 @@ def _assert_canonical_forensic_invariants(theme_cards: Sequence[Dict[str, Any]])
             "CRITICAL: thm_transformer_grid_bottlenecks must list ENRIN active and SIEMENS archived exited!"
         )
 
-    # 4. Negative WC & Falling Crude forensic exclusions
-    wc = by_id.get("thm_negative_wc_pricing_power")
-    if wc and any(m["nseSymbol"] == "TRENT" for m in wc["activeMembers"]):
-        raise ValueError("CRITICAL: TRENT (+33d FY26 CCC) must NOT appear in thm_negative_wc_pricing_power!")
+    # 4. Falling Crude, Gas & Negative WC forensic exclusions
     crude = by_id.get("thm_falling_crude_oil")
     if crude and any(m["nseSymbol"] == "ONGC" for m in crude["activeMembers"]):
         raise ValueError("CRITICAL: Upstream ONGC must NOT appear in thm_falling_crude_oil!")
+    gas = by_id.get("thm_gas_pipelines_city_gas")
+    if gas and any(m["nseSymbol"] == "SWANCORP" for m in gas["activeMembers"]):
+        raise ValueError("CRITICAL: SWANCORP (₹0 Energy segment revenue) must NOT appear in thm_gas_pipelines_city_gas!")
+    for wc_id in ("thm_negative_operating_wc", "thm_customers_pay_first", "thm_negative_wc_pricing_power"):
+        wc = by_id.get(wc_id)
+        if wc and any(m["nseSymbol"] == "TRENT" for m in wc["activeMembers"]):
+            raise ValueError(f"CRITICAL: TRENT (+33d FY26 CCC) must NOT appear in {wc_id}!")
+
+    # 5. BOSCHLTD post-split ISIN check
+    bosch = company_by_symbol.get("BOSCHLTD")
+    if bosch and bosch.get("isin") != "INE323A01034":
+        raise ValueError(f"CRITICAL: BOSCHLTD ISIN must be post-split INE323A01034, got {bosch.get('isin')}")
+
+    # 6. Full 500-company NIFTY 500 coverage, Cupid verification, industrial B-theme guard & bidirectional reachability
+    forward_themes_by_sym: Dict[str, Set[str]] = {sym: set() for sym in company_by_symbol}
+    business_themes_by_sym: Dict[str, Set[str]] = {sym: set() for sym in company_by_symbol}
+    empty_live_themes: List[str] = []
+
+    for theme in theme_cards:
+        tid = str(theme["themeId"])
+        kind = str(theme.get("themeKind") or "BUSINESS_ACTIVITY")
+        active = theme.get("activeMembers") or []
+        if not active:
+            empty_live_themes.append(tid)
+        for member in active:
+            sym = str(member["nseSymbol"]).upper()
+            if sym not in company_by_symbol:
+                raise ValueError(f"Theme {tid} references unknown company symbol '{sym}'")
+            forward_themes_by_sym[sym].add(tid)
+            if kind == "BUSINESS_ACTIVITY":
+                business_themes_by_sym[sym].add(tid)
+            # Zero financial institutions in industrial cash-cycle/debt B-themes
+            if tid in INDUSTRIAL_ONLY_FINANCIAL_THEMES:
+                ind = str(company_by_symbol[sym].get("legacyNseIndustry") or "").lower()
+                if "financial" in ind or "bank" in ind or "insurance" in ind:
+                    raise ValueError(
+                        f"CRITICAL: Financial institution {sym} ({ind}) disallowed in industrial B-theme {tid}"
+                    )
+
+    if empty_live_themes:
+        raise ValueError(f"CRITICAL: Empty LIVE themes detected: {empty_live_themes}")
+
+    # Verify bidirectional forward <-> reverse reachability
+    reachability_mismatches: List[str] = []
+    missing_business_theme: List[str] = []
+    for sym, comp in company_by_symbol.items():
+        declared_active = set(comp.get("activeThemeIds") or [])
+        actual_active = forward_themes_by_sym[sym]
+        if declared_active != actual_active:
+            reachability_mismatches.append(
+                f"{sym}: company.activeThemeIds={sorted(declared_active)} != actual={sorted(actual_active)}"
+            )
+        if not business_themes_by_sym[sym]:
+            missing_business_theme.append(sym)
+
+    if reachability_mismatches:
+        raise ValueError(
+            f"Forward/reverse reachability mismatch ({len(reachability_mismatches)}): "
+            f"{reachability_mismatches[:5]}"
+        )
+
+    if expect_full_nifty500:
+        if len(company_by_symbol) != 500:
+            raise ValueError(
+                f"Expected full 500 official NIFTY 500 companies, found {len(company_by_symbol)}"
+            )
+        if missing_business_theme:
+            raise ValueError(
+                f"Expected 100% active BUSINESS_ACTIVITY coverage; missing: {missing_business_theme[:10]}"
+            )
+        # Verify Cupid exact placement (sexual & reproductive health + diagnostic test kits, NOT diagnostic labs!)
+        if "CUPID" not in company_by_symbol:
+            raise ValueError("CRITICAL: CUPID missing from 500-company atlas!")
+        cupid_themes = business_themes_by_sym["CUPID"]
+        if "thm_sexual_reproductive_health" not in cupid_themes:
+            raise ValueError("CRITICAL: CUPID must be active in thm_sexual_reproductive_health!")
+        if "thm_diagnostic_labs" in cupid_themes:
+            raise ValueError("CRITICAL: CUPID makes diagnostic test kits, NOT diagnostic labs!")
+
+    return {
+        "total_companies": len(company_by_symbol),
+        "active_business_covered": sum(1 for v in business_themes_by_sym.values() if v),
+        "live_themes_populated": len(theme_cards) - len(empty_live_themes),
+        "bidirectional_reachability_verified": True,
+    }
 
 
 def build_pwa_snapshot(
     repo_root: Path = _DEFAULT_REPO_ROOT,
     sqlite_out: Optional[Path] = None,
     json_out: Optional[Path] = None,
+    atlas_source: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Validate launch ontology, build local SQLite 3.54 DB, and emit PWA snapshot JSON."""
+    """Validate 500-company atlas, build local SQLite 3.54 DB, and emit PWA snapshot JSON."""
     ontology_dir = repo_root / "packages" / "ontology" / "data"
     archetypes_path = ontology_dir / "archetypes.json"
-    themes_path = ontology_dir / "themes.json"
-    launch_path = ontology_dir / "launch-dataset.json"
+    atlas_path = atlas_source or (ontology_dir / "nifty500-atlas.json")
+    expect_full_500 = atlas_path.name == "nifty500-atlas.json"
 
     sqlite_path = sqlite_out or (
         repo_root / "services" / "classifier" / "data" / "lattice.sqlite"
@@ -445,18 +602,20 @@ def build_pwa_snapshot(
         repo_root / "apps" / "web" / "public" / "data" / "atlas-snapshot.json"
     )
 
-    archetypes_doc = json.loads(archetypes_path.read_text(encoding="utf-8"))
-    themes_doc = json.loads(themes_path.read_text(encoding="utf-8"))
-    launch_doc = json.loads(launch_path.read_text(encoding="utf-8"))
+    atlas_doc = json.loads(atlas_path.read_text(encoding="utf-8"))
+    if "archetypes" in atlas_doc and atlas_doc["archetypes"]:
+        archetypes_list = atlas_doc["archetypes"]
+    else:
+        archetypes_doc = json.loads(archetypes_path.read_text(encoding="utf-8"))
+        archetypes_list = archetypes_doc.get("archetypes", archetypes_doc)
 
     # 1. Hard check: ZERO collapsed opaque score fields anywhere in source data
-    _assert_no_opaque_scores(launch_doc, "launch_dataset")
+    _assert_no_opaque_scores(atlas_doc, "nifty500_atlas")
 
     # 2. Hard check: Neutrality lexicon across EVERY Lattice-authored string
-    #    (skipping exact primary-filing verbatim quotes so source quotes stay literal)
     assert_neutral_copy(
-        launch_doc,
-        "launch_dataset",
+        atlas_doc,
+        "nifty500_atlas",
         skip_keys=(
             "verbatimQuote",
             "contextBefore",
@@ -467,29 +626,31 @@ def build_pwa_snapshot(
         ),
     )
 
-    as_of = _parse_iso_date(launch_doc.get("asOfDate"), date(2026, 12, 24))
+    as_of = _parse_iso_date(atlas_doc.get("asOfDate"), date(2026, 12, 24))
     engine = ClassificationEngine()
-    archetypes_list = archetypes_doc.get("archetypes", archetypes_doc)
-    raw_companies = launch_doc["companies"]
-    raw_theme_cards = launch_doc["themeCards"]
+    raw_companies = atlas_doc["companies"]
+    raw_theme_cards = atlas_doc["themeCards"]
 
-    # 3. Validate canonical forensic invariants (ABB exit, SONACOMS Q2 FY27, ENRIN, TRENT, ONGC)
-    _assert_canonical_forensic_invariants(raw_theme_cards)
+    # 3. Validate canonical forensic invariants, 100% 500-company coverage & bidirectional reachability
+    coverage_stats = _assert_canonical_and_coverage_invariants(
+        raw_companies, raw_theme_cards, expect_full_nifty500=expect_full_500
+    )
 
-    # 4. Build typed CompanyRecords & validate all 12 themes + memberships + citations
+    # 4. Build typed CompanyRecords & validate all themes + memberships + citations
     company_records: List[CompanyRecord] = []
-    company_by_symbol: Dict[str, CompanyRecord] = {}
     for rc in raw_companies:
-        rec = CompanyRecord(
-            isin=str(rc["isin"]),
-            nse_symbol=str(rc["nseSymbol"]).upper(),
-            company_name=str(rc["companyName"]),
-            legal_name=str(rc.get("legalName") or rc["companyName"]),
-            nse_industry=str(rc.get("legacyNseIndustry") or "NSE 500"),
-            cap_tier=str(rc.get("capTier") or "LARGE"),
+        ind = str(rc.get("legacyNseIndustry") or "NIFTY 500")
+        company_records.append(
+            CompanyRecord(
+                isin=str(rc["isin"]),
+                nse_symbol=str(rc["nseSymbol"]).upper(),
+                company_name=str(rc["companyName"]),
+                legal_name=str(rc.get("legalName") or rc["companyName"]),
+                nse_industry=ind,
+                cap_tier=str(rc.get("capTier") or "LARGE"),
+                is_bfsi=("financial" in ind.lower() or "bank" in ind.lower()),
+            )
         )
-        company_records.append(rec)
-        company_by_symbol[rec.nse_symbol] = rec
 
     compiled_themes_json: List[Dict[str, Any]] = []
     rosters: List[VariableThemeRoster] = []
@@ -502,6 +663,10 @@ def build_pwa_snapshot(
         "DIRECT_FILING_PAGE": 0,
         "IR_DOCUMENTS_ARCHIVE": 0,
     }
+    citation_mode_counts: Dict[str, int] = {
+        "VERIFIED_EXCERPT": 0,
+        "LATTICE_SUMMARY": 0,
+    }
 
     for raw_theme in raw_theme_cards:
         theme_id = str(raw_theme["themeId"])
@@ -511,6 +676,11 @@ def build_pwa_snapshot(
             )
         polarity_raw = str(raw_theme.get("polarity") or "BENEFICIARY_TAILWIND")
         polarity_enum = _POLARITY_MAP.get(polarity_raw, ThemePolarity.BENEFICIARY_TAILWIND)
+        macro_details = raw_theme.get("macroDetails") or {}
+        dual_cit_req = bool(
+            macro_details.get("dualCitationRequired")
+            or raw_theme.get("archetypeId") == "ARCH_ECONOMIC_DISRUPTION"
+        )
 
         sorted_active_raw = _sort_active_members_raw(raw_theme.get("activeMembers") or [])
         exited_raw = list(raw_theme.get("exitedOrDivested") or [])
@@ -522,8 +692,10 @@ def build_pwa_snapshot(
                 polarity_raw,
                 as_of,
                 "ACTIVE",
+                dual_citation_required=dual_cit_req,
                 require_direct_source_urls=True,
                 link_kind_counts=link_kind_counts,
+                citation_mode_counts=citation_mode_counts,
             )
             for m in sorted_active_raw
         )
@@ -536,6 +708,7 @@ def build_pwa_snapshot(
                 "EXITED_DIVESTED",
                 require_direct_source_urls=True,
                 link_kind_counts=link_kind_counts,
+                citation_mode_counts=citation_mode_counts,
             )
             for m in exited_raw
         )
@@ -558,6 +731,7 @@ def build_pwa_snapshot(
             FinancialMateriality.PRIMARY,
             FinancialMateriality.MEANINGFUL,
             FinancialMateriality.UNDISCLOSED_BELOW_THRESHOLD,
+            FinancialMateriality.DISCLOSED_NOT_QUANTIFIED,
             FinancialMateriality.MINOR,
         ):
             bucket = tuple(m for m in active_members if m.financial_materiality == fin_level)
@@ -599,43 +773,91 @@ def build_pwa_snapshot(
                         rule_id="H-VC-01",
                         parameter_name="value_chain_edge",
                         assumed_value=str(edge.get("strengthTier") or "PRIMARY_LINK"),
-                        rationale="Value-chain relationship verified from curated disclosures; broad NSE 500 generalization remains an open hypothesis.",
+                        rationale="Value-chain relationship curated from disclosures; quantitative strength remains an open hypothesis.",
                     ),
                 )
             )
+
+        # Also index explicit parent -> subtheme hierarchy edges into SQLite Recursive CTE graph
+        for sidx, sub_id in enumerate(raw_theme.get("subthemeIds") or []):
+            edge_key = (theme_id, str(sub_id), "DOWNSTREAM_BUYS")
+            if edge_key not in seen_edges:
+                seen_edges.add(edge_key)
+                vc_links.append(
+                    ValueChainLink(
+                        edge_id=f"vc_sub_{theme_id}_{sub_id}_{sidx}",
+                        source_theme_id=theme_id,
+                        target_theme_id=str(sub_id),
+                        edge_type=ValueChainEdgeType.DOWNSTREAM_BUYS,
+                        economic_verb="includes city-building subtheme",
+                    )
+                )
 
         compiled_theme = dict(raw_theme)
         compiled_theme["activeMembers"] = sorted_active_raw
         compiled_theme["exitedOrDivested"] = exited_raw
         if not compiled_theme.get("sketchImage") and theme_id in DEFAULT_THEME_SKETCH_MAP:
             compiled_theme["sketchImage"] = DEFAULT_THEME_SKETCH_MAP[theme_id]
-        if "excludedCandidatesAudit" in raw_theme:
-            compiled_theme["excludedCandidatesAudit"] = list(
-                raw_theme.get("excludedCandidatesAudit") or []
-            )
         compiled_themes_json.append(compiled_theme)
 
-    # Also add full 30-theme ontology value-chain edges into SQLite for rich multi-hop CTEs
-    for full_theme in themes_doc.get("themes", []):
-        src_id = str(full_theme["themeId"])
-        for idx, edge in enumerate(full_theme.get("valueChainEdges") or []):
-            tgt_id = str(edge["targetThemeId"])
-            edge_type_raw = str(edge.get("edgeType") or "SHARED_CAPABILITY_BRIDGE")
-            edge_key = (src_id, tgt_id, edge_type_raw)
-            if edge_key in seen_edges:
-                continue
-            seen_edges.add(edge_key)
-            vc_links.append(
-                ValueChainLink(
-                    edge_id=f"vc_ont_{src_id}_{tgt_id}_{idx}",
-                    source_theme_id=src_id,
-                    target_theme_id=tgt_id,
-                    edge_type=_EDGE_TYPE_MAP.get(
-                        edge_type_raw, ValueChainEdgeType.SHARED_CAPABILITY_BRIDGE
-                    ),
-                    economic_verb=str(edge.get("relationshipVerb") or "connects to"),
+    # Validate cross-sector / across-industries connection integrity, URLs & citation honesty
+    raw_cross_sector = atlas_doc.get("crossSectorConnections") or []
+    raw_across = atlas_doc.get("acrossIndustries") or raw_cross_sector
+    active_syms_by_theme: Dict[str, Set[str]] = {
+        str(t["themeId"]): {str(m["nseSymbol"]).upper() for m in (t.get("activeMembers") or [])}
+        for t in compiled_themes_json
+    }
+    seen_conn_cit_ids: Set[str] = set()
+    for conn in list(raw_cross_sector) + list(raw_across):
+        conn_id = str(conn.get("connectionId") or conn.get("id") or "<unknown>")
+        conn_sym = str(conn.get("nseSymbol") or "").upper()
+        origin_tid = str(conn.get("originThemeId") or "")
+        target_tids = [str(tid) for tid in (conn.get("targetThemeIds") or [])]
+        if origin_tid:
+            if origin_tid not in active_syms_by_theme:
+                raise ValueError(f"Cross-sector card '{conn_id}' references unknown originThemeId '{origin_tid}'")
+            if conn_sym and conn_sym not in active_syms_by_theme[origin_tid]:
+                raise ValueError(
+                    f"Cross-sector card '{conn_id}': {conn_sym} is not an active member of originThemeId '{origin_tid}'"
                 )
+            if target_tids and not any(tid != origin_tid for tid in target_tids):
+                raise ValueError(
+                    f"Cross-sector card '{conn_id}': targetThemeIds {target_tids} must include at least one theme distinct from originThemeId '{origin_tid}'"
+                )
+        for tid in target_tids:
+            if tid not in active_syms_by_theme:
+                raise ValueError(f"Cross-sector card '{conn_id}' references unknown targetThemeId '{tid}'")
+            if conn_sym and conn_sym not in active_syms_by_theme[tid]:
+                raise ValueError(
+                    f"Cross-sector card '{conn_id}': {conn_sym} is not an active member of targetThemeId '{tid}'"
+                )
+        conn_cit = conn.get("citation")
+        if isinstance(conn_cit, dict):
+            cid = str(conn_cit.get("citationId") or id(conn_cit))
+            if cid in seen_conn_cit_ids:
+                continue
+            seen_conn_cit_ids.add(cid)
+            _, conn_kind = _validate_primary_source_url(
+                conn_cit, require_direct_source_urls=True
             )
+            conn_mode, _ = _validate_citation_honesty(conn_cit)
+            if conn_kind:
+                link_kind_counts[conn_kind] = link_kind_counts.get(conn_kind, 0) + 1
+            citation_mode_counts[conn_mode] = citation_mode_counts.get(conn_mode, 0) + 1
+
+    # Guard against forbidden "Positive Working Capital" alias/query regressions (Part III §6)
+    wc_check_sections = {
+        "financialCharacteristicsCatalog": atlas_doc.get("financialCharacteristicsCatalog") or {},
+        "curatedDiscoveryPrompts": atlas_doc.get("curatedDiscoveryPrompts") or [],
+        "curatedInquiries": atlas_doc.get("curatedInquiries") or [],
+        "homeJuxtapositions": atlas_doc.get("homeJuxtapositions") or [],
+        "acrossIndustries": raw_across,
+        "crossSectorConnections": raw_cross_sector,
+    }
+    if "positive working capital" in json.dumps(wc_check_sections).lower():
+        raise ValueError(
+            "CRITICAL: Forbidden 'Positive Working Capital' alias/query detected in compiled atlas!"
+        )
 
     # 5. Build Local SQLite 3.54 Snapshot (FTS5 + Recursive CTE + Hard NSE MCP Air-Gap)
     sqlite_path.parent.mkdir(parents=True, exist_ok=True)
@@ -675,13 +897,27 @@ def build_pwa_snapshot(
         ):
             raise RuntimeError("SQLite FTS5 smoke check failed: ABB archived exit not indexed!")
 
-        cte_trail = store.traverse_value_chain("thm_robotics", max_hops=3)
-        if len(cte_trail) < 5:
+        fts_cupid: List[Dict[str, Any]] = []
+        if expect_full_500:
+            fts_cupid = store.search_fts("Cupid", active_only=True)
+            if not any(r["nse_symbol"] == "CUPID" for r in fts_cupid):
+                raise RuntimeError("SQLite FTS5 smoke check failed: CUPID not indexed!")
+
+        cte_robotics = store.traverse_value_chain("thm_robotics", max_hops=3)
+        if len(cte_robotics) < 5:
             raise RuntimeError(
-                f"SQLite Recursive CTE smoke check failed: expected multi-hop trails from thm_robotics, got {len(cte_trail)}"
+                f"SQLite Recursive CTE smoke check failed: expected multi-hop trails from thm_robotics, got {len(cte_robotics)}"
             )
 
-        # Checkpoint & compact WAL into a single self-contained .sqlite snapshot (no stray -wal/-shm files)
+        cte_urbanisation: List[Dict[str, Any]] = []
+        if expect_full_500:
+            cte_urbanisation = store.traverse_value_chain("thm_urbanisation", max_hops=2)
+            if len(cte_urbanisation) < 12:
+                raise RuntimeError(
+                    f"SQLite Recursive CTE smoke check failed: expected >=12 subtheme/related hops from thm_urbanisation, got {len(cte_urbanisation)}"
+                )
+
+        # Checkpoint & compact WAL into a single self-contained .sqlite snapshot
         store.conn.commit()
         store.conn.isolation_level = None
         store.conn.execute("PRAGMA wal_checkpoint(TRUNCATE);").fetchall()
@@ -689,41 +925,35 @@ def build_pwa_snapshot(
         if mode and str(mode[0]).lower() != "delete":
             raise RuntimeError(f"Expected DELETE journal mode for static snapshot, got {mode[0]}")
 
-    # Connection is closed in DELETE journal mode; remove any lingering empty macOS WAL/SHM sidecars
     for sidecar in (Path(f"{sqlite_path}-wal"), Path(f"{sqlite_path}-shm")):
         if sidecar.exists():
             sidecar.unlink()
 
-    # Validate cross-sector connection citations for primary-document URL compliance too
-    raw_cross_sector = launch_doc.get("crossSectorConnections") or []
-    for conn in raw_cross_sector:
-        conn_cit = conn.get("citation")
-        if isinstance(conn_cit, dict):
-            _, conn_kind = _validate_primary_source_url(
-                conn_cit, require_direct_source_urls=True
-            )
-            if conn_kind:
-                link_kind_counts[conn_kind] = link_kind_counts.get(conn_kind, 0) + 1
-
-    # 6. Export Clean Static PWA Snapshot (`apps/web/public/data/atlas-snapshot.json`)
+    # 6. Export Complete Static Phase-5 PWA Snapshot (`apps/web/public/data/atlas-snapshot.json`)
     generated_at_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     atlas_snapshot: Dict[str, Any] = {
-        "schemaVersion": str(launch_doc.get("schemaVersion") or "3.1.0"),
-        "universe": str(launch_doc.get("universe") or "NIFTY_500_INDIA"),
+        "schemaVersion": str(atlas_doc.get("schemaVersion") or "4.0.0"),
+        "universe": str(atlas_doc.get("universe") or "NIFTY_500_INDIA"),
         "asOfDate": as_of.isoformat(),
         "generatedAtIso": generated_at_iso,
-        "auditSource": str(launch_doc.get("auditSource") or ""),
+        "auditSource": str(atlas_doc.get("auditSource") or ""),
+        "rosterMeta": atlas_doc.get("rosterMeta"),
         "compilerVerification": {
             "engine": "services/classifier (Python 3.9+ stdlib + SQLite 3.54)",
             "themeCount": len(compiled_themes_json),
+            "familyCount": len(atlas_doc.get("families") or []),
             "companyCount": len(raw_companies),
+            "activeBusinessCoveredCount": coverage_stats["active_business_covered"],
             "activeMembershipCount": total_active_memberships,
             "exitedMembershipCount": total_exited_memberships,
             "valueChainEdgeCount": len(vc_links),
+            "verifiedExcerptCount": citation_mode_counts["VERIFIED_EXCERPT"],
+            "latticeSummaryCount": citation_mode_counts["LATTICE_SUMMARY"],
             "directPdfCitationCount": link_kind_counts["DIRECT_PDF"],
             "directFilingPageCitationCount": link_kind_counts["DIRECT_FILING_PAGE"],
             "irArchiveCitationCount": link_kind_counts["IR_DOCUMENTS_ARCHIVE"],
             "genericQuotePageCount": 0,
+            "bidirectionalReachabilityVerified": coverage_stats["bidirectional_reachability_verified"],
             "opaqueScoreCheck": "PASSED_ZERO_OPAQUE_SCORES",
             "lexiconGuard": "PASSED_ZERO_VIOLATIONS",
             "nseMcpAirGap": "ENFORCED_ZERO_PRICE_TABLES",
@@ -731,12 +961,21 @@ def build_pwa_snapshot(
             "sqliteRecursiveCteVerified": True,
         },
         "archetypes": archetypes_list,
+        "families": atlas_doc.get("families") or [],
         "themes": compiled_themes_json,
         "companies": raw_companies,
+        "moneyFlowJourneys": atlas_doc.get("moneyFlowJourneys") or [],
+        "curatedHomepageThemeIds": atlas_doc.get("curatedHomepageThemeIds") or [],
+        "curatedDiscoveryPrompts": atlas_doc.get("curatedDiscoveryPrompts") or [],
+        "curatedInquiries": atlas_doc.get("curatedInquiries") or [],
+        "homeJuxtapositions": atlas_doc.get("homeJuxtapositions") or [],
+        "acrossIndustries": raw_across,
         "crossSectorConnections": raw_cross_sector,
-        "homeJuxtapositions": launch_doc.get("homeJuxtapositions") or [],
-        "curatedInquiries": launch_doc.get("curatedInquiries") or [],
-        "financialCharacteristicsCatalog": launch_doc.get("financialCharacteristicsCatalog") or {},
+        "deprecatedThemeRedirects": atlas_doc.get("deprecatedThemeRedirects") or {},
+        "knownOutsideUniverse": atlas_doc.get("knownOutsideUniverse") or [],
+        "financialCharacteristicsCatalog": atlas_doc.get("financialCharacteristicsCatalog") or {},
+        "pendingThemes": atlas_doc.get("pendingThemes") or [],
+        "rejectedThemes": atlas_doc.get("rejectedThemes") or [],
     }
 
     _assert_no_opaque_scores(atlas_snapshot, "atlas_snapshot")
@@ -763,28 +1002,41 @@ def build_pwa_snapshot(
         "sqlite_path": str(sqlite_path),
         "snapshot_path": str(snapshot_path),
         "theme_count": len(compiled_themes_json),
+        "family_count": len(atlas_snapshot["families"]),
         "company_count": len(raw_companies),
+        "active_business_covered": coverage_stats["active_business_covered"],
         "active_memberships": total_active_memberships,
         "exited_memberships": total_exited_memberships,
         "value_chain_edges": len(vc_links),
-        "fts_sona_hits": len(fts_sona),
-        "cte_robotics_hops": len(cte_trail),
+        "verified_excerpt_citations": citation_mode_counts["VERIFIED_EXCERPT"],
+        "lattice_summary_citations": citation_mode_counts["LATTICE_SUMMARY"],
         "direct_pdf_citations": link_kind_counts["DIRECT_PDF"],
         "direct_filing_page_citations": link_kind_counts["DIRECT_FILING_PAGE"],
         "ir_archive_citations": link_kind_counts["IR_DOCUMENTS_ARCHIVE"],
         "home_juxtapositions": len(atlas_snapshot["homeJuxtapositions"]),
+        "money_flow_journeys": len(atlas_snapshot["moneyFlowJourneys"]),
+        "fts_sona_hits": len(fts_sona),
+        "fts_cupid_hits": len(fts_cupid),
+        "cte_robotics_hops": len(cte_robotics),
+        "cte_urbanisation_hops": len(cte_urbanisation),
     }
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Compile verified Lattice SQLite 3.54 DB and Stage-1 PWA atlas-snapshot.json"
+        description="Compile verified 500-company Lattice SQLite 3.54 DB and Stage-1 PWA atlas-snapshot.json"
     )
     parser.add_argument(
         "--repo-root",
         type=Path,
         default=_DEFAULT_REPO_ROOT,
         help="Path to the Lattice monorepo root.",
+    )
+    parser.add_argument(
+        "--source",
+        type=Path,
+        default=None,
+        help="Optional override input atlas JSON (default: packages/ontology/data/nifty500-atlas.json).",
     )
     parser.add_argument(
         "--sqlite-out",
@@ -803,6 +1055,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         repo_root=args.repo_root,
         sqlite_out=args.sqlite_out,
         json_out=args.json_out,
+        atlas_source=args.source,
     )
     print(json.dumps(summary, indent=2))
     return 0

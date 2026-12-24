@@ -485,8 +485,9 @@ class TestAbbMarch2026Divestiture(unittest.TestCase):
         self.assertEqual(pre_q2.financial_materiality, FinancialMateriality.MINOR)
         self.assertEqual(pre_q2.commercial_maturity, CommercialMaturity.PILOT_MOU_RD)
 
-        # Post-Q2 FY27 (2026-12-24): ~4% (~Rs. 1,000 Cr) of Rs. 25,100 Cr net order book
-        # across 5 contracted programs -> SCALING_ORDER_BOOK (still MINOR <5% — never stock/flow inflated!)
+        # Post-Q2 FY27 (2026-12-24): exact disclosed Rs. 9 billion (Rs. 900 Cr, 3.59% rounded to 4%)
+        # across 5 contracted programs of Rs. 251 bn (Rs. 25,100 Cr) 10-year net order book (Slide 13, p. 14)
+        # -> SCALING_ORDER_BOOK while staying MINOR (<5%; 1% of FY26 & H1 FY27 revenue — zero stock/flow inflation!)
         post_q2, audit_post = self.engine.classify_company_theme(
             company=sona,
             theme=self.robotics_theme,
@@ -500,7 +501,9 @@ class TestAbbMarch2026Divestiture(unittest.TestCase):
         self.assertEqual(post_q2.financial_materiality, FinancialMateriality.MINOR)
         self.assertEqual(post_q2.commercial_maturity, CommercialMaturity.SCALING_ORDER_BOOK)
         self.assertIn("25,100", post_q2.materiality_scope_note or "")
-        self.assertIn("1,000", post_q2.materiality_scope_note or "")
+        self.assertIn("900", post_q2.materiality_scope_note or "")
+        self.assertNotIn("1,000", post_q2.materiality_scope_note or "")
+        self.assertNotIn("1,004", post_q2.materiality_scope_note or "")
         self.assertEqual(len(post_q2.citations), 2)
         self.assertIn("sonacoms_q2_fy27_order_book", [c.span_id for c in post_q2.citations])
 

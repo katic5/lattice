@@ -7,6 +7,12 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@lattice/ontology/search": fileURLToPath(
+        new URL("../../packages/ontology/src/search.mjs", import.meta.url)
+      ),
+      "@lattice/ontology/data/nifty500-roster.json": fileURLToPath(
+        new URL("../../packages/ontology/data/nifty500-roster.json", import.meta.url)
+      ),
     },
   },
   server: {

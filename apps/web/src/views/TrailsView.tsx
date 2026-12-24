@@ -10,8 +10,10 @@ import {
 import { BreadcrumbTrail } from "../components/BreadcrumbTrail";
 
 function shortThemeTitle(name: string): string {
-  const first = name.split(/\s*[,&–—:]\s*/)[0]?.trim() || name;
-  return first.length <= 26 ? first : `${first.slice(0, 24).trimEnd()}…`;
+  const trimmed = name.trim();
+  if (trimmed.length <= 30) return trimmed;
+  const first = trimmed.split(/\s*[–—:]\s*/)[0]?.trim() || trimmed;
+  return first.length <= 30 ? first : `${first.slice(0, 28).trimEnd()}…`;
 }
 
 export function TrailsView(_props: TrailsViewProps) {
@@ -48,6 +50,7 @@ export function TrailsView(_props: TrailsViewProps) {
     bookmarkedThemes.length === 0;
 
   const firstLaunchThemeId =
+    atlas?.themes.find((t) => t.themeId === "thm_urbanisation")?.themeId ??
     atlas?.themes.find((t) => t.themeId === "thm_robotics")?.themeId ??
     atlas?.themes[0]?.themeId ??
     "thm_robotics";
@@ -85,15 +88,13 @@ export function TrailsView(_props: TrailsViewProps) {
             </p>
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <div className="filter-wrap-row">
             <button
               type="button"
               className="btn-primary"
-              onClick={() =>
-                navigate({ view: "home", archetypeFilter: "ALL" }, { recordTrail: false })
-              }
+              onClick={() => navigate({ view: "directory" }, { recordTrail: false })}
             >
-              <span>Browse themes</span>
+              <span>Browse all themes</span>
               <ArrowRight size={15} aria-hidden="true" />
             </button>
             <button
@@ -103,13 +104,13 @@ export function TrailsView(_props: TrailsViewProps) {
                 navigate({ view: "value-chain", themeId: firstLaunchThemeId }, { recordTrail: true })
               }
             >
-              <span>Trace Robotics value chain</span>
+              <span>Start a value-chain trail</span>
             </button>
           </div>
         </section>
       ) : (
         <>
-          {/* 1. Active Session Trail (Single Flat Section — Zero Nested Boxes) */}
+          {/* 1. Active Session Trail (Unclipped Wrapping Pills) */}
           {trail.length > 0 && (
             <section
               aria-labelledby="current-trail-heading"
@@ -248,7 +249,6 @@ export function TrailsView(_props: TrailsViewProps) {
                         gap: 12,
                       }}
                     >
-                      {/* Top Header: Title + Discovery Context + Quiet Price + Top-Right Delete */}
                       <div
                         style={{
                           display: "flex",
@@ -281,14 +281,13 @@ export function TrailsView(_props: TrailsViewProps) {
                             className="icon-action-btn"
                             onClick={() => deleteNote(note.id)}
                             aria-label={`Delete note for ${note.companyName || note.themeName}`}
-                            style={{ minWidth: 40, minHeight: 40, padding: 0 }}
+                            style={{ minWidth: 44, minHeight: 44, padding: 0 }}
                           >
                             <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
                           </button>
                         </div>
                       </div>
 
-                      {/* Generous 3-Row Reflection Textarea */}
                       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <label htmlFor={`note-text-${note.id}`} className="editorial-meta">
                           Personal reflection
@@ -307,14 +306,13 @@ export function TrailsView(_props: TrailsViewProps) {
                             borderRadius: "var(--radius-sm)",
                             border: "1px solid var(--border-subtle)",
                             backgroundColor: "var(--surface-inset)",
-                            fontSize: "0.906rem",
+                            fontSize: "0.90625rem",
                             lineHeight: 1.5,
                             color: "var(--ink-primary)",
                           }}
                         />
                       </div>
 
-                      {/* Clean Single-Row Footer Links */}
                       <div
                         style={{
                           display: "flex",
@@ -429,7 +427,7 @@ export function TrailsView(_props: TrailsViewProps) {
                           className="icon-action-btn"
                           onClick={() => deleteSavedTrail(item.id)}
                           aria-label={`Delete saved trail ${item.title}`}
-                          style={{ minWidth: 40, minHeight: 40, padding: 0 }}
+                          style={{ minWidth: 44, minHeight: 44, padding: 0 }}
                         >
                           <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
                         </button>
@@ -524,7 +522,7 @@ export function TrailsView(_props: TrailsViewProps) {
                       className="icon-action-btn"
                       onClick={() => toggleBookmarkTheme(theme.themeId)}
                       aria-label={`Remove ${theme.name} bookmark`}
-                      style={{ minWidth: 40, minHeight: 40, padding: 0 }}
+                      style={{ minWidth: 44, minHeight: 44, padding: 0 }}
                     >
                       <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
                     </button>

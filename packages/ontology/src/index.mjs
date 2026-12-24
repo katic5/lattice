@@ -26,6 +26,43 @@ import {
   THEME_ARCHETYPE_IDS,
   getArchetypePastel,
 } from "../../tokens/src/tokens.mjs";
+import {
+  ACTIVITY_ROUTING_RULES,
+  CONCEPT_DISAMBIGUATION_RULES,
+  DISJOINT_CONCEPT_PAIRS,
+  MATCH_TIER,
+  SEARCH_STATUS,
+  applyRosterChangeEvent,
+  compactKey,
+  createSearchIndex,
+  damerauLevenshtein,
+  evaluateStaleFilingAgainstSale,
+  normalizeEntityName,
+  normalizeSearchText,
+  normalizeSymbolToken,
+  searchLattice,
+  stripCorporateSuffixes,
+  stripExchangePrefix,
+} from "./search.mjs";
+
+export {
+  ACTIVITY_ROUTING_RULES,
+  CONCEPT_DISAMBIGUATION_RULES,
+  DISJOINT_CONCEPT_PAIRS,
+  MATCH_TIER,
+  SEARCH_STATUS,
+  applyRosterChangeEvent,
+  compactKey,
+  createSearchIndex,
+  damerauLevenshtein,
+  evaluateStaleFilingAgainstSale,
+  normalizeEntityName,
+  normalizeSearchText,
+  normalizeSymbolToken,
+  searchLattice,
+  stripCorporateSuffixes,
+  stripExchangePrefix,
+};
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, "../data");
@@ -49,6 +86,9 @@ export const ARCHETYPES_DATA = loadJson("archetypes.json");
 export const THEMES_DATA = loadJson("themes.json");
 export const ROBOTICS_VERIFIED_SEED = loadJson("robotics-verified-seed.json");
 export const LAUNCH_DATASET = loadJson("launch-dataset.json");
+export const NIFTY500_ROSTER = loadJson("nifty500-roster.json");
+export const THEME_CATALOGUE = loadJson("theme-catalogue.json");
+export const NIFTY500_ATLAS = loadJson("nifty500-atlas.json");
 
 const archetypeMap = new Map(ARCHETYPES_DATA.archetypes.map((a) => [a.archetypeId, a]));
 const themeMap = new Map(THEMES_DATA.themes.map((t) => [t.themeId, t]));
@@ -56,6 +96,11 @@ const seedThemeCardMap = new Map(ROBOTICS_VERIFIED_SEED.themeCards.map((c) => [c
 const seedCompanyMap = new Map(ROBOTICS_VERIFIED_SEED.companies.map((c) => [c.nseSymbol, c]));
 const launchThemeCardMap = new Map(LAUNCH_DATASET.themeCards.map((c) => [c.themeId, c]));
 const launchCompanyMap = new Map(LAUNCH_DATASET.companies.map((c) => [c.nseSymbol, c]));
+const atlasThemeCardMap = new Map(NIFTY500_ATLAS.themeCards.map((c) => [c.themeId, c]));
+const atlasCompanyMap = new Map(NIFTY500_ATLAS.companies.map((c) => [c.nseSymbol, c]));
+const rosterByIdMap = new Map(NIFTY500_ROSTER.issuers.map((i) => [i.companyId, i]));
+const rosterBySymbolMap = new Map(NIFTY500_ROSTER.issuers.map((i) => [i.nseSymbol, i]));
+const rosterByIsinMap = new Map(NIFTY500_ROSTER.issuers.map((i) => [i.isin, i]));
 
 export function loadOntology() {
   return {
@@ -63,6 +108,81 @@ export function loadOntology() {
     themes: THEMES_DATA.themes,
     seed: ROBOTICS_VERIFIED_SEED,
     launchDataset: LAUNCH_DATASET,
+    nifty500Roster: NIFTY500_ROSTER,
+    themeCatalogue: THEME_CATALOGUE,
+    nifty500Atlas: NIFTY500_ATLAS,
+  };
+}
+
+export function getRosterIssuerById(companyId) {
+  return rosterByIdMap.get(String(companyId)) ?? null;
+}
+
+export function getRosterIssuerBySymbol(nseSymbol) {
+  return rosterBySymbolMap.get(String(nseSymbol).trim().toUpperCase()) ?? null;
+}
+
+export function getRosterIssuerByIsin(isin) {
+  return rosterByIsinMap.get(String(isin).trim().toUpperCase()) ?? null;
+}
+
+export function createDefaultSearchIndex(overrides = {}) {
+  return createSearchIndex({
+    roster: overrides.roster ?? NIFTY500_ROSTER,
+    themes: overrides.themes ?? NIFTY500_ATLAS.themeCards,
+    companies: overrides.companies ?? NIFTY500_ATLAS.companies,
+    financialCharacteristicsCatalog:
+      overrides.financialCharacteristicsCatalog ?? NIFTY500_ATLAS.financialCharacteristicsCatalog,
+    outsideUniverse: overrides.outsideUniverse ?? NIFTY500_ATLAS.knownOutsideUniverse,
+  });
+}
+
+export function getAtlasThemeCardById(themeId) {
+  return atlasThemeCardMap.get(themeId) ?? null;
+}
+
+export function getAtlasCompanyBySymbol(nseSymbol) {
+  return atlasCompanyMap.get(String(nseSymbol).toUpperCase()) ?? null;
+}
+
+export function getCompanyAtlasMemberships(nseSymbol) {
+  const sym = String(nseSymbol).toUpperCase();
+  const active = [];
+  const exited = [];
+
+  for (const card of NIFTY500_ATLAS.themeCards) {
+    for (const member of card.activeMembers) {
+      if (member.nseSymbol === sym) {
+        active.push({ themeId: card.themeId, themeName: card.name, member });
+      }
+    }
+    for (const member of card.exitedOrDivested ?? []) {
+      if (member.nseSymbol === sym) {
+        exited.push({ themeId: card.themeId, themeName: card.name, member });
+      }
+    }
+  }
+
+  return { active, exited };
+}
+
+export function isCompanyActiveInAtlasTheme(nseSymbol, themeId) {
+  const card = getAtlasThemeCardById(themeId);
+  if (!card) return false;
+  const sym = String(nseSymbol).toUpperCase();
+  return card.activeMembers.some((m) => m.nseSymbol === sym);
+}
+
+export function getGroupedAtlasThemeRoster(themeId) {
+  const card = getAtlasThemeCardById(themeId);
+  if (!card) return null;
+  return {
+    themeId: card.themeId,
+    name: card.name,
+    activeCount: card.activeMembers.length,
+    exitedCount: (card.exitedOrDivested ?? []).length,
+    groups: groupActiveMembersByMaturity(card.activeMembers),
+    exitedOrDivested: card.exitedOrDivested ?? [],
   };
 }
 
@@ -466,6 +586,136 @@ export function validateOntologyIntegrity() {
       roboticsActiveCount: roboticsLaunchCard?.activeMembers?.length ?? 0,
       roboticsExitedCount: roboticsLaunchCard?.exitedOrDivested?.length ?? 0,
       tokensPaletteVersion: LATTICE_TOKENS.meta.version,
+    },
+  };
+}
+
+/**
+ * Validate the Phase 5 complete 500-company NIFTY 500 Atlas (`nifty500-atlas.json`):
+ * - 100% (500/500) exact ISIN/symbol/series parity with nifty500-roster.json
+ * - 100% (106/106) non-empty LIVE theme cards passing @lattice/contracts validateThemeCard
+ * - 100% forward & reverse reachability across all 500 companies and 106 LIVE themes
+ * - Strict citation honesty (VERIFIED_EXCERPT vs LATTICE_SUMMARY, zero generic quote URLs)
+ * - Zero financial institutions in industrial B-themes (B01, B03, B09)
+ * - Zero lexicon violations across the entire atlas
+ */
+export function validateAtlasIntegrity() {
+  const errors = [];
+  const industrialBThemes = new Set([
+    "thm_customers_pay_first",
+    "thm_negative_operating_wc",
+    "thm_net_cash_businesses",
+  ]);
+
+  if (NIFTY500_ATLAS.companies.length !== NIFTY500_ROSTER.issuers.length) {
+    errors.push(
+      `Expected ${NIFTY500_ROSTER.issuers.length} atlas companies, found ${NIFTY500_ATLAS.companies.length}`
+    );
+  }
+
+  for (const issuer of NIFTY500_ROSTER.issuers) {
+    const comp = atlasCompanyMap.get(issuer.nseSymbol);
+    if (!comp) {
+      errors.push(`Missing official NIFTY 500 issuer in atlas: ${issuer.nseSymbol}`);
+      continue;
+    }
+    if (comp.isin !== issuer.isin) {
+      errors.push(
+        `ISIN mismatch for ${issuer.nseSymbol}: atlas="${comp.isin}" vs roster="${issuer.isin}"`
+      );
+    }
+    if (comp.series !== issuer.series) {
+      errors.push(
+        `Series mismatch for ${issuer.nseSymbol}: atlas="${comp.series}" vs roster="${issuer.series}"`
+      );
+    }
+    const activeBusiness = (comp.activeThemeIds ?? []).filter(
+      (tid) => atlasThemeCardMap.get(tid)?.themeKind === "BUSINESS_ACTIVITY"
+    );
+    if (activeBusiness.length === 0) {
+      errors.push(`Company ${issuer.nseSymbol} has zero active LIVE BUSINESS_ACTIVITY themes`);
+    }
+  }
+
+  let totalActiveMemberships = 0;
+  let totalExitedMemberships = 0;
+  let verifiedExcerptCount = 0;
+  let latticeSummaryCount = 0;
+  const forwardReachableSymbols = new Set();
+
+  for (const card of NIFTY500_ATLAS.themeCards) {
+    const res = validateThemeCard(card, `atlas.themeCards[${card.themeId}]`);
+    errors.push(...res.errors);
+    if (card.activeMembers.length === 0) {
+      errors.push(`LIVE theme "${card.themeId}" has 0 active members`);
+    }
+    totalActiveMemberships += card.activeMembers.length;
+    totalExitedMemberships += (card.exitedOrDivested ?? []).length;
+
+    for (const m of card.activeMembers) {
+      forwardReachableSymbols.add(m.nseSymbol);
+      const comp = atlasCompanyMap.get(m.nseSymbol);
+      if (!comp || !comp.activeThemeIds.includes(card.themeId)) {
+        errors.push(
+          `Reverse reachability failure: ${m.nseSymbol} active in ${card.themeId} but missing from company.activeThemeIds`
+        );
+      }
+      if (industrialBThemes.has(card.themeId) && comp?.legacyNseIndustry === "Financial Services") {
+        errors.push(
+          `Financial institution ${m.nseSymbol} must NOT appear in industrial B-theme ${card.themeId}`
+        );
+      }
+      for (const cit of m.citations) {
+        if (cit.citationMode === "VERIFIED_EXCERPT") verifiedExcerptCount += 1;
+        else if (cit.citationMode === "LATTICE_SUMMARY") latticeSummaryCount += 1;
+        else errors.push(`Citation ${cit.citationId} missing valid citationMode`);
+      }
+    }
+    for (const m of card.exitedOrDivested ?? []) {
+      for (const cit of m.citations) {
+        if (cit.citationMode === "VERIFIED_EXCERPT") verifiedExcerptCount += 1;
+        else if (cit.citationMode === "LATTICE_SUMMARY") latticeSummaryCount += 1;
+      }
+    }
+  }
+
+  if (forwardReachableSymbols.size !== NIFTY500_ROSTER.issuers.length) {
+    errors.push(
+      `Forward reachability incomplete: ${forwardReachableSymbols.size} / ${NIFTY500_ROSTER.issuers.length}`
+    );
+  }
+
+  // Transition Watch dual-citation check
+  const tw = atlasThemeCardMap.get("thm_disruption_ai_ev_digital");
+  if (!tw) {
+    errors.push("Missing Transition Watch (thm_disruption_ai_ev_digital) in atlas");
+  } else {
+    for (const m of tw.activeMembers) {
+      const roles = new Set(m.citations.map((c) => c.citationRole));
+      if (!roles.has("LEGACY_EXPOSURE") || !roles.has("ADAPTATION_PIVOT")) {
+        errors.push(`Atlas Transition Watch member ${m.nseSymbol} missing paired LEGACY_EXPOSURE/ADAPTATION_PIVOT`);
+      }
+    }
+  }
+
+  const lint = lintObjectNeutrality(NIFTY500_ATLAS, "nifty500-atlas.json");
+  if (!lint.ok) {
+    for (const v of lint.violations) {
+      errors.push(`ATLAS LEXICON VIOLATION ${v.fieldPath}: matched "${v.matched}" [${v.ruleId}]`);
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    stats: {
+      companiesCount: NIFTY500_ATLAS.companies.length,
+      liveThemesCount: NIFTY500_ATLAS.themeCards.length,
+      totalActiveMemberships,
+      totalExitedMemberships,
+      verifiedExcerptCount,
+      latticeSummaryCount,
+      forwardReachableSymbolsCount: forwardReachableSymbols.size,
     },
   };
 }

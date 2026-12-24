@@ -12,6 +12,7 @@ export type FinancialMateriality =
   | "MEANINGFUL"
   | "MINOR"
   | "UNDISCLOSED_BELOW_THRESHOLD"
+  | "DISCLOSED_NOT_QUANTIFIED"
   | "NONE_OR_EXITED";
 
 export type CommercialMaturity =
@@ -72,15 +73,26 @@ export type SourceLinkKind =
   | "DIRECT_FILING_PAGE"
   | "IR_DOCUMENTS_ARCHIVE";
 
+export type CitationMode = "VERIFIED_EXCERPT" | "LATTICE_SUMMARY";
+
+export type ThemeKind =
+  | "BUSINESS_ACTIVITY"
+  | "FINANCIAL_CHARACTERISTIC"
+  | "MACRO_SCENARIO";
+
 export interface Citation {
   readonly citationId: string;
   readonly sourceType: CanonicalSectionType;
   readonly documentTitle: string;
+  readonly shortSourceLabel?: string;
   readonly filingDate: string;
   readonly fiscalPeriodEndDate: string | null;
   readonly verbatimQuote: string;
+  readonly citationMode?: CitationMode;
+  readonly verifiedVerbatim?: boolean;
   readonly verifiedInSource: true;
   readonly pageRef?: string;
+  readonly pageNumber?: number | null;
   readonly claimFacet?: string;
   readonly sourceUrl?: string;
   readonly sourceLinkKind?: SourceLinkKind;
@@ -233,6 +245,8 @@ export declare const CANONICAL_SECTION_TYPES: readonly CanonicalSectionType[];
 export declare const AUDITED_STATUTORY_SECTION_TYPES: readonly CanonicalSectionType[];
 export declare const EXCLUSION_REASON_CODES: readonly string[];
 export declare const SOURCE_LINK_KINDS: readonly SourceLinkKind[];
+export declare const CITATION_MODES: Readonly<Record<CitationMode, CitationMode>>;
+export declare const THEME_KINDS: Readonly<Record<ThemeKind, ThemeKind>>;
 export declare const MAX_CITATIONS_PER_MEMBERSHIP: 2;
 export declare const FORBIDDEN_COLLAPSED_SCORE_KEYS: readonly string[];
 

@@ -7,19 +7,60 @@
     "eventId": "sonacoms_q2_fy27_order_book_upgrade",
     "isin": "INE073K01018",
     "nseSymbol": "SONACOMS",
-    "legalName": "Sona BLW Precision Forgings Limited",
     "themeId": "thm_robotics",
     "fiscalPeriod": "Q2 FY27",
     "fiscalPeriodEndDate": "2026-09-30",
     "filingDate": "2026-10-26",
     "totalNetOrderBookInrCr": 25100,
-    "roboticsPhysicalAiOrderBookPct": 4,
-    "roboticsPhysicalAiOrderBookApproxInrCr": 1004,
+    "totalNetOrderBookInrBn": 251,
+    "orderBookHorizonYears": 10,
+    "roboticsPhysicalAiOrderBookDisclosedInrBn": 9,
+    "roboticsPhysicalAiOrderBookDisclosedInrCr": 900,
+    "roboticsPhysicalAiOrderBookDisclosedPctRounded": 4,
+    "roboticsPhysicalAiOrderBookExactPctUnrounded": 3.59,
+    "roboticsPhysicalAiCurrentRevenueSharePctH1Fy27": 1,
+    "roboticsPhysicalAiCurrentRevenueSharePctFy26": 1,
+    "combinedEvAndRoboticsOrderBookPct": 65,
+    "bevShareOfAutomotiveProductRevenuePctQ2Fy27": 51,
+    "bevShareOfAutomotiveProductRevenuePctH1Fy27": 48,
     "contractedProgramsCount": 5,
+    "roboticsBoardCapexApprovedInrMn": 626,
+    "roboticsBoardCapexApprovedDate": "2026-06-16",
     "priorCommercialMaturity": "PILOT_MOU_RD",
     "upgradedCommercialMaturity": "SCALING_ORDER_BOOK",
     "financialMateriality": "MINOR",
-    "materialityRationale": "Robotics & Physical AI accounts for ~4% (~Rs 1,000 Cr; some analyst summaries cite up to 5% / Rs 1,300 Cr across 5 contracted programs) of Q2 FY27 net order book (Rs 25,100 Cr), while current realized quarterly revenue remains below 5% of Rs 1,547 Cr Q2 revenue."
+    "removedInferredFields": [
+      "roboticsPhysicalAiOrderBookApproxInrCr"
+    ],
+    "reconciledPrimaryFilings": [
+      {
+        "role": "Combined 65% EV + Robotics & Physical AI order book & 51% BEV automotive share",
+        "url": "https://nsearchives.nseindia.com/corporate/SONACOMS_26102026172559_Press_release.pdf#page=2",
+        "page": 2
+      },
+      {
+        "role": "Separate 4% Robotics & Physical AI order book & 62 crore capex Q&A",
+        "url": "https://nsearchives.nseindia.com/corporate/SONACOMS_31102026183421_Intimation.pdf#page=16",
+        "page": 16
+      },
+      {
+        "role": "Exact ₹9 billion (₹900 crore, 4%) across 5 programs in ₹251 billion 10-year order book",
+        "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/3dce7b47-7fc3-40fe-91c3-1b5bd64a232b.pdf#page=14",
+        "page": 14
+      },
+      {
+        "role": "Current Revenue Mix showing Robotics & Physical AI at 1% (FY26 & H1 FY27)",
+        "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/3dce7b47-7fc3-40fe-91c3-1b5bd64a232b.pdf#page=16",
+        "page": 16
+      },
+      {
+        "role": "Board approval of INR 626 million (₹62.6 Cr) robotics capex",
+        "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/590572e4-4d66-48cd-870d-c282af339425.pdf#page=1",
+        "page": 1
+      }
+    ],
+    "legalName": "Sona BLW Precision Forgings Limited",
+    "materialityRationale": "Robotics & Physical AI accounts for ₹9 billion (₹900 crore, ~4% rounded across 5 programs) of the ₹251 billion (₹25,100 crore) 10-year Q2 FY27 net order book (Investor Presentation Slide 13 p. 14; Transcript p. 16), while current realized revenue is 1% of FY26 and H1 FY27 revenue (Slide 15 p. 16)."
   },
   "abbMarch2026CanonicalEvent": {
     "eventId": "abb_march_2026_divestiture",
@@ -44,7 +85,10 @@
       "thm_datacentre_cooling_power",
       "thm_transformer_grid_bottlenecks",
       "thm_railway_modernisation"
-    ]
+    ],
+    "q3Cy26Reg33Note3Url": "https://nsearchives.nseindia.com/corporate/ABB_13112026174803_Reg33QuartelryResultsQ32026signed.pdf#page=9",
+    "q3Cy26Reg33Note4Url": "https://nsearchives.nseindia.com/corporate/ABB_13112026174803_Reg33QuartelryResultsQ32026signed.pdf#page=9",
+    "processAutomationRenamedToAutomationEffective": "2026-01-01"
   },
   "companies": [
     {
@@ -55,7 +99,6 @@
       "niftySubindex": "NIFTY_NEXT_50",
       "legacyNseIndustry": "Heavy Electrical Equipment",
       "financialCharacteristics": [
-        "dna_disciplined_wc",
         "dna_net_cash_fortress",
         "dna_high_roce"
       ],
@@ -77,7 +120,6 @@
       "niftySubindex": "NIFTY_NEXT_50",
       "legacyNseIndustry": "Heavy Electrical Equipment",
       "financialCharacteristics": [
-        "dna_disciplined_wc",
         "dna_net_cash_fortress"
       ],
       "activeThemeIds": [
@@ -162,7 +204,6 @@
       "niftySubindex": "NIFTY_MIDCAP_150",
       "legacyNseIndustry": "Computers - Software & Consulting",
       "financialCharacteristics": [
-        "dna_disciplined_wc",
         "dna_net_cash_fortress",
         "dna_high_roce"
       ],
@@ -180,7 +221,6 @@
       "legacyNseIndustry": "Auto Components & Equipments",
       "financialCharacteristics": [
         "dna_pricing_power",
-        "dna_disciplined_wc",
         "dna_rd_led_moat",
         "dna_net_cash_fortress",
         "dna_export_champion"
@@ -287,8 +327,7 @@
       "niftySubindex": "NIFTY_MIDCAP_150",
       "legacyNseIndustry": "Industrial Products",
       "financialCharacteristics": [
-        "dna_net_cash_fortress",
-        "dna_disciplined_wc"
+        "dna_net_cash_fortress"
       ],
       "activeThemeIds": [
         "thm_private_manufacturing_capex",
@@ -530,40 +569,70 @@
           "nseSymbol": "SONACOMS",
           "companyName": "Sona Comstar",
           "status": "ACTIVE",
-          "roleSummary": "Contracted robotics & physical AI actuators, frameless motors, drivetrains, and NOVELIC AMR radar (~4% of Q2 FY27 order book)",
-          "contextThesis": "Q2 FY27 disclosures (Oct 26, 2026) show Robotics and Physical AI at ~4% (~Rs 1,000 crore; some summaries cite up to 5% / Rs 1,300 crore across 5 programs) of its Rs 25,100 crore net order book, upgrading maturity to Scaling / Order Book while current realized revenue stays <5%.",
+          "roleSummary": "Actuators, frameless motors & radar for robotics and Physical AI",
+          "contextThesis": "Q2 FY27 Investor Presentation (Slide 13) discloses ₹9 billion (₹900 crore, ~4% rounded) across 5 Robotics & Physical AI programs in its ₹251 billion 10-year net order book, while Slide 15 shows 1% of H1 FY27 revenue. Board approved ₹626 million (₹62.6 Cr) robotics capex on June 16, 2026.",
           "classification": {
             "evidenceCertainty": "FILING_DISCLOSED",
             "financialMateriality": "MINOR",
             "commercialMaturity": "SCALING_ORDER_BOOK",
-            "materialityScopeNote": "~4% (~Rs 1,000 crore; some analyst summaries cite up to 5% / Rs 1,300 crore across 5 programs) of Rs 25,100 crore Q2 FY27 net order book; current realized quarterly revenue remains <5% of Rs 1,547 crore Q2 revenue."
+            "materialityScopeNote": "Disclosed ₹9 billion (₹900 crore, ~4% rounded; 3.59% unrounded) across 5 awarded programs in ₹251 billion 10-year net order book (Q2 FY27 Deck p. 14 & Transcript p. 16); current Robotics & Physical AI revenue share is 1% in FY26 and H1 FY27 (Deck p. 16)."
           },
           "citations": [
             {
-              "citationId": "cit_sonacoms_q2_fy27_ob",
-              "sourceType": "INVESTOR_PPT_SLIDE",
-              "documentTitle": "Sona Comstar Q2 FY27 Earnings Presentation & Concall (Period Ended Sep 30, 2026)",
-              "filingDate": "2026-10-26",
-              "fiscalPeriodEndDate": "2026-09-30",
-              "verbatimQuote": "Total net order book reached Rs 25,100 crore in Q2 FY27, of which Robotics and Physical AI accounted for ~4% (~Rs 1,000 crore) across 5 contracted programs as component production began ramping.",
+              "citationId": "cit_ro_sonacoms_q2fy27",
+              "citationMode": "VERIFIED_EXCERPT",
+              "verifiedVerbatim": true,
               "verifiedInSource": true,
-              "pageRef": "Order Book Slide",
-              "claimFacet": "ORDER_BOOK_WIN",
-              "sourceUrl": "https://nsearchives.nseindia.com/corporate/SONACOMS_26102026172559_Press_release.pdf",
-              "sourceLinkKind": "DIRECT_PDF"
+              "verbatimQuote": "I think we have the capabilities, we have orders, it's still small, 4% of a 250 billion order book is I would say small compared to our size, it will grow.",
+              "shortSourceLabel": "Q2 FY27 earnings call · p. 16",
+              "pageNumber": 16,
+              "pageRef": "PDF p. 16 (p. 15 of 19)",
+              "sourceUrl": "https://nsearchives.nseindia.com/corporate/SONACOMS_31102026183421_Intimation.pdf#page=16",
+              "sourceLinkKind": "DIRECT_PDF",
+              "documentTitle": "Sona Comstar Q2 FY27 Earnings Call Transcript (Filed Oct 31, 2026)",
+              "sourceType": "CONCALL_QA",
+              "filingDate": "2026-10-31",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "contextBefore": "MD & Group CEO Vivek Vikram Singh answering analyst Pramod Kumar on robotics and Physical AI order book and R&D.",
+              "contextAfter": "In the same response (p. 16), management added: \"the capex as you know we had declared last quarter I think that 62 crore of capex is for this area.\" Separately, Q2 FY27 Investor Presentation Slide 13 (p. 14) discloses the exact Robotics & Physical AI order book as ₹9 billion (₹900 crore, 4% rounded of ₹251 billion 10-year net order book) across 5 programs, and Slide 15 (p. 16) shows Robotics & Physical AI at 1% of H1 FY27 revenue.",
+              "invalidationCondition": "Cancellation of the 5 awarded Robotics & Physical AI programs or exit from robotics components.",
+              "verbatimVerification": {
+                "method": "PDFKIT_NORMALIZED_SUBSTRING_V1",
+                "pageNumber": 16,
+                "normalizedSha256": "c58c48b5087b9303aee931a65402a9686435f90d37f75d5e5b3d07a155c87a27",
+                "sourceUrlSha256": "0bd1e5b9cba5e10ee5b63a3f0a13be83e87411641c0f97e82f39c5cb113c42f1",
+                "sourceDocSha256": "538fd52e76ccc15c31604c877441618554d970883af8c21f7ab680159991914a",
+                "verifiedAt": "2026-12-24"
+              },
+              "claimFacet": "ORDER_BOOK_WIN"
             },
             {
-              "citationId": "cit_sonacoms_neura_capex",
+              "citationId": "cit_ro_sonacoms_capex",
+              "citationMode": "VERIFIED_EXCERPT",
+              "verifiedVerbatim": true,
+              "verifiedInSource": true,
+              "verbatimQuote": "The Board of Directors, based on the recommendation of the Capex Committee, considered and approved capital expenditure (Capex) of INR 626 million (Indian Rupees Six Hundred Twenty-Six Million) towards manufacturing of components and systems for robotics industry including advanced robotics.",
+              "shortSourceLabel": "Jun 2026 Reg 30 · p. 1",
+              "pageNumber": 1,
+              "pageRef": "Outcome of Board Meeting (PDF p. 1)",
+              "sourceUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/590572e4-4d66-48cd-870d-c282af339425.pdf#page=1",
+              "sourceLinkKind": "DIRECT_PDF",
+              "documentTitle": "Sona Comstar Reg 30 Filing — INR 626 Million Robotics Capex Approval",
               "sourceType": "REG30_MATERIAL_EVENT",
-              "documentTitle": "Sona Comstar BSE/NSE Reg 30 — NEURA Robotics MoU & Rs 62.6 Cr Capex",
               "filingDate": "2026-06-16",
               "fiscalPeriodEndDate": null,
-              "verbatimQuote": "Following the October 10, 2025 strategic MoU with NEURA Robotics GmbH, the Board approved Rs 62.6 crore capital expenditure for advanced robotics actuators, frameless motors, and sub-assemblies.",
-              "verifiedInSource": true,
-              "pageRef": "p. 1",
-              "claimFacet": "CAPEX_RD_COMMITMENT",
-              "sourceUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/590572e4-4d66-48cd-870d-c282af339425.pdf",
-              "sourceLinkKind": "DIRECT_PDF"
+              "contextBefore": "Board meeting outcome filed with BSE and NSE on June 16, 2026 under Regulation 30 (Approval of Capex for new line of Business).",
+              "contextAfter": "Annexure-A (p. 3) lists expected benefits as access to new end markets beyond automotive, broadening product portfolio, and long-term growth opportunities.",
+              "invalidationCondition": "Cancellation or shelving of the approved INR 626 million robotics capital expenditure.",
+              "verbatimVerification": {
+                "method": "PDFKIT_NORMALIZED_SUBSTRING_V1",
+                "pageNumber": 1,
+                "normalizedSha256": "67a479564ea1f33c6fafaf130b21babdcfa635783cb1802f9859c6f4d7901d23",
+                "sourceUrlSha256": "ffd006b0dc942bd88e4e756dd8d09022547f209c7e237ec3a0b88e8f10df386d",
+                "sourceDocSha256": "78a878472871069fd4b2d8a212dbaaeec2e3fdf6ed873963f2f48b4a490be98b",
+                "verifiedAt": "2026-12-24"
+              },
+              "claimFacet": "CAPEX_RD_COMMITMENT"
             }
           ]
         }
@@ -582,40 +651,70 @@
             "thm_transformer_grid_bottlenecks",
             "thm_railway_modernisation"
           ],
-          "roleSummary": "Former industrial robotics division — transferred completely out of listed ABB India on March 1, 2026",
-          "contextThesis": "Completed slump sale of its Robotics division (previously Rs 444.42 crore / 3.6% of CY24 revenue) effective March 1, 2026 for Rs 1,568.20 crore and booked Rs 1,658.48 crore Ind AS 105 Discontinued Operations profit; B&R India is an unlisted fellow subsidiary.",
+          "roleSummary": "Former industrial robotics division — divested March 1, 2026",
+          "contextThesis": "Transferred its entire Robotics business via a ₹1,568.20 Cr slump sale effective March 1, 2026, recording ₹1,658.48 Cr profit under Ind AS 105 Discontinued Operations (Q3 CY26 Reg 33 Note 3). Continuing operations comprise Electrification, Motion, and Automation (erstwhile Process Automation renamed Jan 1, 2026 — distinct from Robotics).",
           "classification": {
             "evidenceCertainty": "EXITED_DIVESTED",
             "financialMateriality": "NONE_OR_EXITED",
             "commercialMaturity": "DIVESTED_WINDING_DOWN",
-            "materialityScopeNote": "CY25 Annual Report dispatched April 9, 2026 (fiscal_period_end_date 2025-12-31) is superseded by the March 1, 2026 exit effective date."
+            "materialityScopeNote": "ABB India's CY25 Annual Report dispatched April 9, 2026 covers pre-exit periods only."
           },
           "citations": [
             {
-              "citationId": "cit_abb_bta_2026_03_01",
-              "sourceType": "REG30_MATERIAL_EVENT",
-              "documentTitle": "ABB India Reg 30 Filing — Robotics BTA Completion (Effective Mar 1, 2026)",
-              "filingDate": "2026-03-01",
-              "fiscalPeriodEndDate": null,
-              "verbatimQuote": "Executed the Business Transfer Agreement effective March 1, 2026 transferring the Robotics business via slump sale for Rs 1,568.20 crore and transferring 100% of INRBT to ABB Robotics Schweiz AG.",
+              "citationId": "cit_ro_abb_bta",
+              "citationMode": "VERIFIED_EXCERPT",
+              "verifiedVerbatim": true,
               "verifiedInSource": true,
-              "pageRef": "p. 1",
-              "claimFacet": "CORPORATE_ACTION_EXIT",
-              "sourceUrl": "https://nsearchives.nseindia.com/corporate/ABB_31072026171634_Reg33QuartelryResultsQ22026.pdf",
-              "sourceLinkKind": "DIRECT_PDF"
+              "verbatimQuote": "Pursuant to the aforesaid approvals the Company executed the business transfer arrangement on March 1, 2026, with ABB Robotics India and sold the Robotics business for the said consideration.",
+              "shortSourceLabel": "Q3 CY26 Reg 33 · Note 3 (p. 9)",
+              "pageNumber": 9,
+              "pageRef": "Note 3 (PDF p. 9)",
+              "sourceUrl": "https://nsearchives.nseindia.com/corporate/ABB_13112026174803_Reg33QuartelryResultsQ32026signed.pdf#page=9",
+              "sourceLinkKind": "DIRECT_PDF",
+              "documentTitle": "ABB India Q3 CY2026 Reg 33 Results — Note 3 Robotics Slump Sale",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "filingDate": "2026-11-13",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "contextBefore": "Note 3 (p. 9): Board approved on Jan 26, 2026 (shareholders approved Feb 27, 2026) the sale of shareholding in ABB Robotics India Pvt Ltd to ABB Robotics Schweiz AG for ₹100,000 and subsequent slump sale of the Robotics business to ABB Robotics India for ₹1,568.20 crores.",
+              "contextAfter": "Note 3 records profit on sale of ₹1,658.48 Crores under Discontinued Operations (Ind AS 105); Note 4 (p. 9) confirms that erstwhile Process Automation was renamed Automation effective January 1, 2026 (strictly distinct from sold Robotics).",
+              "invalidationCondition": "Only reversed if listed ABB India Limited re-acquires a commercial robotics business via a post-March 2026 Reg 30 filing.",
+              "verbatimVerification": {
+                "method": "PDFKIT_NORMALIZED_SUBSTRING_V1",
+                "pageNumber": 9,
+                "normalizedSha256": "35317d7fcb53459f9f68664121218cb204130e4bd9185daba1a90b21ca2e9b9e",
+                "sourceUrlSha256": "9b22e3fea883b8cfa30c1ee85fd9a45ae9b5f1b4256b8a865648399656f579ac",
+                "sourceDocSha256": "8683ac1e63154fe394f3ac2ab59c8715720a50a3be5a0cec348c1e7e9e27401e",
+                "verifiedAt": "2026-12-24"
+              },
+              "claimFacet": "CORPORATE_ACTION_EXIT"
             },
             {
-              "citationId": "cit_abb_q1_cy26_indas105",
-              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
-              "documentTitle": "ABB India Q1 CY2026 Financial Results — Ind AS 105 Discontinued Operations",
-              "filingDate": "2026-05-08",
-              "fiscalPeriodEndDate": "2026-03-31",
-              "verbatimQuote": "Recognised profit of Rs 1,658.48 crore on transfer of the Robotics division under Discontinued Operations (Ind AS 105); continuing operations comprise Electrification, Motion, and Process Automation.",
+              "citationId": "cit_ro_abb_indas105",
+              "citationMode": "VERIFIED_EXCERPT",
+              "verifiedVerbatim": true,
               "verifiedInSource": true,
-              "pageRef": "Note 4",
-              "claimFacet": "CORPORATE_ACTION_EXIT",
-              "sourceUrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_156345_08052026180714_iXBRL_WEB.html",
-              "sourceLinkKind": "DIRECT_FILING_PAGE"
+              "verbatimQuote": "Effective January 01, 2026, Erstwhile Process Automation segment has been renamed as Automation.",
+              "shortSourceLabel": "Q3 CY26 Reg 33 · Note 4 (p. 9)",
+              "pageNumber": 9,
+              "pageRef": "Notes 3 & 4 (PDF p. 9)",
+              "sourceUrl": "https://nsearchives.nseindia.com/corporate/ABB_13112026174803_Reg33QuartelryResultsQ32026signed.pdf#page=9",
+              "sourceLinkKind": "DIRECT_PDF",
+              "documentTitle": "ABB India Q3 CY2026 Reg 33 Results — Discontinued Operations & Segment Rename",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "filingDate": "2026-11-13",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "contextBefore": "Note 3 (p. 9) discloses ₹1,658.48 Crores profit on sale of the Robotics business under Ind AS 105 Discontinued Operations, with Robotics revenue/expenses through Feb 28, 2026 excluded from continuing operations.",
+              "contextAfter": "Continuing 9M CY26 segment revenues (p. 4) comprise Electrification (₹5,295.62 Cr), Motion (₹3,764.93 Cr), and renamed Automation (₹1,529.71 Cr — erstwhile Process Automation, distinct from divested Robotics).",
+              "invalidationCondition": "Re-entry of listed ABB India Limited into industrial robotics manufacturing.",
+              "verbatimVerification": {
+                "method": "PDFKIT_NORMALIZED_SUBSTRING_V1",
+                "pageNumber": 9,
+                "normalizedSha256": "41b67c51eb15be69a0c57150959bf3913d89cd9de4eda8fe7c2645774b5fe254",
+                "sourceUrlSha256": "9b22e3fea883b8cfa30c1ee85fd9a45ae9b5f1b4256b8a865648399656f579ac",
+                "sourceDocSha256": "8683ac1e63154fe394f3ac2ab59c8715720a50a3be5a0cec348c1e7e9e27401e",
+                "verifiedAt": "2026-12-24"
+              },
+              "claimFacet": "CORPORATE_ACTION_EXIT"
             }
           ]
         }
@@ -639,7 +738,7 @@
         {
           "nseSymbol": "MTARTECH",
           "reasonCode": "CUSTOMER_USER_ONLY",
-          "note": "FY26 revenue is ~70% Bloom Energy SOFC fuel cells and ~15-17% ball/roller screws qualified for Space, Defence, and Nuclear rather than commercial robotics; exposed via SHARED_CAPABILITY_BRIDGE."
+          "note": "H1 FY27 revenue is 72% Clean Energy (fuel cells, hydro & wind) and precision assemblies for Space, Defence, and Nuclear rather than commercial robotics; exposed via SHARED_CAPABILITY_BRIDGE."
         },
         {
           "nseSymbol": "TMPV",
@@ -723,27 +822,41 @@
           "nseSymbol": "MTARTECH",
           "companyName": "MTAR Technologies",
           "status": "ACTIVE",
-          "roleSummary": "Sole Indian import-substitute manufacturer of ball screws and planetary roller screws",
-          "contextThesis": "Produces import-substitute ball screws, planetary roller screws (replacing Rollvis Sweden), valves, and electromechanical actuators for Space, Defence, Nuclear, and Aerospace (~15-17% of FY26 revenue).",
+          "roleSummary": "Sole Indian maker of import-substitute ball & planetary roller screws",
+          "contextThesis": "Precision manufacturer of mission-critical assemblies across civil nuclear reactors, fuel cells, aerospace propulsion, and industrial ball/roller screws. Q2 FY27 revenue jumped 200% YoY to ₹406.8 Cr.",
           "classification": {
-            "evidenceCertainty": "AUDITED_STATUTORY",
+            "evidenceCertainty": "FILING_DISCLOSED",
             "financialMateriality": "MEANINGFUL",
-            "commercialMaturity": "AT_SCALE",
-            "materialityScopeNote": "Products and precision aerospace/nuclear/defence machining account for ~Rs 130-147.5 crore (~15-17%) of Rs 876.2 crore FY26 revenue; remaining ~70% is Bloom Energy SOFC fuel cells."
+            "commercialMaturity": "AT_SCALE"
           },
           "citations": [
             {
-              "citationId": "cit_mtartech_fy26_products",
-              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
-              "documentTitle": "MTAR Technologies FY26 Annual Results & Revenue Disaggregation",
-              "filingDate": "2026-05-20",
-              "fiscalPeriodEndDate": "2026-03-31",
-              "verbatimQuote": "Operational revenue increased 29.6% YoY to Rs 876.2 crore with Products and precision aerospace/defence machining supplying import-substitute roller screws and actuators.",
+              "citationId": "cit_pe_mtartech_q2fy27",
+              "citationMode": "VERIFIED_EXCERPT",
+              "verifiedVerbatim": true,
               "verifiedInSource": true,
-              "pageRef": "Revenue Breakdown",
-              "claimFacet": "QUANT_REVENUE_SEGMENT",
-              "sourceUrl": "https://nsearchives.nseindia.com/annual_reports/AR_31614_MTARTECH_2025_2026_A_11852571_05092026204125.pdf",
-              "sourceLinkKind": "DIRECT_PDF"
+              "verbatimQuote": "Revenue from Operations stood at Rs. 406.8 Cr. in Q2 FY 27 as against Rs. 135.6 Cr. in Q2 FY 26, 200.0% increase YoY",
+              "shortSourceLabel": "Q2 FY27 press release · p. 2",
+              "pageNumber": 2,
+              "pageRef": "Q2 FY27 Highlights (PDF p. 2)",
+              "sourceUrl": "https://mtar.in/wp-content/uploads/2026/10/Press-Release-Q2-FY-27.pdf#page=2",
+              "sourceLinkKind": "DIRECT_PDF",
+              "documentTitle": "MTAR Technologies Q2 FY27 Investor Press Release (Oct 29, 2026)",
+              "sourceType": "MDA",
+              "filingDate": "2026-10-30",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "contextBefore": "MTAR manufactures mission-critical precision engineered systems catering to Clean Energy – Civil Nuclear Power, Fuel Cells, Hydro Power & Others, Aerospace and Defence (p. 2).",
+              "contextAfter": "EBITDA grew 483.3% YoY to ₹99.2 Cr and PAT reached ₹59.8 Cr in Q2 FY27 (p. 2); Products & Others (ball screws, roller screws, box-build assemblies) contributed 16% of H1 FY27 revenue in the Q2 FY27 presentation.",
+              "invalidationCondition": "Exit from precision-engineered nuclear, aerospace, or clean-energy manufacturing.",
+              "verbatimVerification": {
+                "method": "PDFKIT_NORMALIZED_SUBSTRING_V1",
+                "pageNumber": 2,
+                "normalizedSha256": "430e4da58194d5ee6f990130a248662a10c4866fad1329773caaf38e71dbee3c",
+                "sourceUrlSha256": "ee728a14ec8726bf9f1f5bc2e184b23efcf7a4b3778d262a0f3d22728c575963",
+                "sourceDocSha256": "133aa1c1131b68047f68d01dffbd0ccb8a5ee4dc753b679f8d00d41d2171aa8c",
+                "verifiedAt": "2026-12-24"
+              },
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
             }
           ]
         }
@@ -1033,26 +1146,42 @@
           "nseSymbol": "MTARTECH",
           "companyName": "MTAR Technologies",
           "status": "ACTIVE",
-          "roleSummary": "Bloom Energy SOFC fuel-cell hot boxes and assemblies powering AI data centres",
-          "contextThesis": "Roughly 70% (~Rs 615+ crore of Rs 876.2 crore FY26 revenue) comes from manufacturing Bloom Energy Solid Oxide Fuel Cell assemblies deployed for distributed AI data-centre power.",
+          "roleSummary": "Fuel-cell precision assemblies & early SLB data-centre hardware",
+          "contextThesis": "Clean Energy (fuel cells, hydro & wind) was 72% of H1 FY27 revenue (₹554.7 Cr) with management citing data-centre power demand as one tailwind, though fuel-cell end-use share is undisclosed. Direct data-centre hardware began with ₹45 Cr in first-article SLB orders.",
           "classification": {
-            "evidenceCertainty": "AUDITED_STATUTORY",
-            "financialMateriality": "PRIMARY",
-            "commercialMaturity": "AT_SCALE"
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "UNDISCLOSED_BELOW_THRESHOLD",
+            "commercialMaturity": "SCALING_ORDER_BOOK",
+            "materialityScopeNote": "Direct data-centre hardware is ₹45 Cr in first-article SLB orders (<5% of revenue) at a newly leased facility; Clean Energy (Fuel Cells, Hydel & Others) is 72% of H1 FY27 revenue (₹554.7 Cr) but data-centre end-use share of fuel-cell sales is NOT disclosed."
           },
           "citations": [
             {
-              "citationId": "cit_mtartech_fy26_sofc",
-              "sourceType": "AUDITED_SEGMENT_NOTE",
-              "documentTitle": "MTAR Technologies FY26 Annual Results — Clean Energy Fuel Cells",
-              "filingDate": "2026-05-20",
-              "fiscalPeriodEndDate": "2026-03-31",
-              "verbatimQuote": "Clean Energy SOFC fuel-cell hot-box and ASP assemblies accounted for approximately 70% (~Rs 615+ crore) of FY26 revenue of Rs 876.2 crore.",
+              "citationId": "cit_dc_mtartech_q2fy27",
+              "citationMode": "VERIFIED_EXCERPT",
+              "verifiedVerbatim": true,
               "verifiedInSource": true,
-              "pageRef": "Segment Analysis",
-              "claimFacet": "QUANT_REVENUE_SEGMENT",
-              "sourceUrl": "https://nsearchives.nseindia.com/annual_reports/AR_31614_MTARTECH_2025_2026_A_11852571_05092026204125.pdf",
-              "sourceLinkKind": "DIRECT_PDF"
+              "verbatimQuote": "The company has received Rs. 45 Cr of first article orders from SLB to supply sheet metal components and assemblies for data centre infrastructure solutions. Currently, first article execution is under progress.",
+              "shortSourceLabel": "Q2 FY27 deck · slide 9",
+              "pageNumber": 9,
+              "pageRef": "Slide 9 Clean Energy (PDF p. 9)",
+              "sourceUrl": "https://nsearchives.nseindia.com/corporate/MTARTECH_30102026003044_MTAR_Presentation_Q2FY27_Final.pdf#page=9",
+              "sourceLinkKind": "DIRECT_PDF",
+              "documentTitle": "MTAR Technologies Q2 FY27 Investor Presentation — Clean Energy & Data Centre Orders",
+              "sourceType": "INVESTOR_PPT_SLIDE",
+              "filingDate": "2026-10-30",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "contextBefore": "Slide 9 also reports ₹554.7 Cr H1 FY27 revenue (72% share; FY26 ₹615.4 Cr / 70%) and ₹4,075.5 Cr closing order book in Clean Energy (Fuel Cells, Hydel & Others), citing rising power demand, energy transition, and the expanding data centre ecosystem as structural tailwinds — without quantifying the data-centre end-use share of fuel-cell sales.",
+              "contextAfter": "Slide 24 confirms MTAR leased a dedicated facility for Data Centre Infrastructure Solutions with first-article orders executing over the next 6 months.",
+              "invalidationCondition": "Cancellation of SLB data-centre infrastructure orders or loss of Solid Oxide Fuel Cell customer programs.",
+              "verbatimVerification": {
+                "method": "PDFKIT_NORMALIZED_SUBSTRING_V1",
+                "pageNumber": 9,
+                "normalizedSha256": "5ecd442aef2b49a33f17dc8f95f5605188088a76f90c8d4b9cda49e9e49bb8fb",
+                "sourceUrlSha256": "f7b5b28af7b698c6d8b77de81d51df70d9d2adf6d0e624382f6129bdb8ba76b5",
+                "sourceDocSha256": "d1319ba86f39ddbb7cfb203fdd28d9183c58c42eb5ab45624ee2997c8cbbd73e",
+                "verifiedAt": "2026-12-24"
+              },
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
             }
           ]
         },

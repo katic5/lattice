@@ -57,6 +57,7 @@ class FinancialMateriality(str, Enum):
     MEANINGFUL = "MEANINGFUL"
     MINOR = "MINOR"
     UNDISCLOSED_BELOW_THRESHOLD = "UNDISCLOSED_BELOW_THRESHOLD"
+    DISCLOSED_NOT_QUANTIFIED = "DISCLOSED_NOT_QUANTIFIED"
     NONE_OR_EXITED = "NONE_OR_EXITED"
 
     @property
@@ -76,6 +77,7 @@ _FINANCIAL_MATERIALITY_META = {
     FinancialMateriality.PRIMARY: ("Primary (>25%)", "CORE", 1),
     FinancialMateriality.MEANINGFUL: ("Meaningful (5-25%)", "MEANINGFUL", 2),
     FinancialMateriality.UNDISCLOSED_BELOW_THRESHOLD: ("Undisclosed (<10% Ind-AS)", "UNDISCLOSED", 3),
+    FinancialMateriality.DISCLOSED_NOT_QUANTIFIED: ("Not quantified", "UNDISCLOSED", 3),
     FinancialMateriality.MINOR: ("Minor (<5%)", "SECONDARY", 4),
     FinancialMateriality.NONE_OR_EXITED: ("None / Exited", "DIVESTED_EXITED", 99),
 }
@@ -453,6 +455,9 @@ class SelectedCitation:
     source_url: str
     verbatim_quote: str
     verified_in_source: bool
+    citation_mode: str = "VERIFIED_EXCERPT"
+    verified_verbatim: bool = True
+    short_source_label: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -477,6 +482,9 @@ class SelectedCitation:
             "source_url": self.source_url,
             "verbatim_quote": self.verbatim_quote,
             "verified_in_source": self.verified_in_source,
+            "citation_mode": self.citation_mode,
+            "verified_verbatim": self.verified_verbatim,
+            "short_source_label": self.short_source_label,
         }
 
 

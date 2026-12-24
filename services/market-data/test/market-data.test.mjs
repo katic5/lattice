@@ -26,7 +26,9 @@ import {
 } from "../src/index.mjs";
 import {
   DEFAULT_LAUNCH_DATASET_PATH,
+  DEFAULT_NIFTY500_ROSTER_PATH,
   extractLaunchInstruments,
+  extractRosterInstruments,
   syncLaunchEodQuotes,
 } from "../scripts/sync-eod.mjs";
 
@@ -1194,6 +1196,49 @@ describe("6. Launch Dataset Sync Script (sync-eod.mjs)", () => {
       assert.equal(coldFallback.usedFallback, true);
       assert.equal(coldFallback.payload.providerId, "fixture");
       assert.equal(coldFallback.syncedCount, 2);
+
+      // Verify official 500-company nifty500-roster.json parses cleanly & handles non-EQ series gracefully
+      if (fs.existsSync(DEFAULT_NIFTY500_ROSTER_PATH)) {
+        const realRoster = JSON.parse(fs.readFileSync(DEFAULT_NIFTY500_ROSTER_PATH, "utf8"));
+        const rosterInstruments = extractRosterInstruments(realRoster);
+        assert.equal(rosterInstruments.length, 500, "Expected all 500 NIFTY 500 roster instruments");
+        const rrInstruments = rosterInstruments.filter((i) => i.series === "RR");
+        const beInstruments = rosterInstruments.filter((i) => i.series === "BE");
+        assert.equal(rrInstruments.length, 3);
+        assert.equal(beInstruments.length, 1);
+      }
+
+      // Verify missing non-EQ/REIT/BE quotes degrade gracefully without failing sync
+      const mixedRosterPath = path.join(tmpDir, "mixed-roster.json");
+      fs.writeFileSync(
+        mixedRosterPath,
+        JSON.stringify({
+          effectiveDate: "2026-12-23",
+          contentSha256: "test-hash",
+          issuers: [
+            { isin: "INE117A01022", nseSymbol: "ABB", series: "EQ", displayName: "ABB India" },
+            { isin: "INE041025011", nseSymbol: "EMBASSY", series: "RR", displayName: "Embassy Office Parks REIT" },
+            { isin: "INE089C01029", nseSymbol: "STLTECH", series: "BE", displayName: "Sterlite Technologies" },
+          ],
+        }),
+        "utf8"
+      );
+      const mixedOutputPath = path.join(tmpDir, "mixed-quotes.json");
+      const mixedSummary = await syncLaunchEodQuotes({
+        datasetPath: mixedRosterPath,
+        sqlitePath: path.join(tmpDir, "mixed.sqlite"),
+        outputPath: mixedOutputPath,
+        deploymentMode: "personal",
+        providerId: "nse-mcp",
+        fetchImpl,
+        requestDelayMs: 0,
+      });
+      assert.equal(mixedSummary.instrumentsCount, 3);
+      assert.equal(mixedSummary.syncedCount, 1);
+      assert.deepEqual(mixedSummary.missingSymbols.sort(), ["EMBASSY", "STLTECH"]);
+      assert.ok(mixedSummary.missingDetails.some((d) => d.symbol === "EMBASSY" && d.series === "RR"));
+      assert.ok(mixedSummary.missingDetails.some((d) => d.symbol === "STLTECH" && d.series === "BE"));
+      assert.ok(mixedSummary.warnings.some((w) => w.includes("Non-EQ securities")));
 
       // Verify launch-dataset.json in repo parses cleanly if present
       if (fs.existsSync(DEFAULT_LAUNCH_DATASET_PATH)) {

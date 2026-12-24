@@ -1,10 +1,11 @@
 /* ==========================================================================
-   Lattice Editorial Design System — Phase 4 Simplified Light-First PWA
+   Lattice Editorial Design System — Phase 5 Complete NIFTY 500 Atlas
    Built on @lattice/tokens ("Alabaster & Mineral Atelier") + Modern Baseline CSS
-   - High useful density + low visual complexity (never shrinking type or targets)
-   - Body legibility: 14.5px–15.5px · Metadata floor: 13px · Tap targets >= 44px
-   - Hand-drawn technical ink sketches blended seamlessly via mix-blend-mode: multiply
-   - Desktop: Full-width 1120px canvas (3-col Home grid; 720px + 240px borderless Theme spread)
+   - Viewports: 360×800 · 390×844 · 768×1024 · 1440×900
+   - Body legibility: 14.5–15.5px · Metadata floor: 13px · Tap targets >= 44px
+   - Larger pen-and-ink technical sketches (+35–40%) blended via multiply
+   - Asymmetric editorial homepage + mobile full-width business descriptions
+   - Clear visual distinction: What they sell · How cash moves · What could change
    ========================================================================== */
 
 @import "@lattice/tokens/colors.css";
@@ -30,9 +31,15 @@
   --space-10: 40px;
 
   --header-height: 54px;
-  --dock-height: 58px;
+  --dock-height: 62px;
   --canvas-max-width: 1120px;
   --reading-max-width: 760px;
+
+  /* Distinct quiet Theme-Kind mineral accents */
+  --kind-financial-ink: #1D4B4D;
+  --kind-financial-bg: #EAF3F2;
+  --kind-financial-border: #BDD7D5;
+  --kind-financial-accent: #2A6264;
 
   /* Whisper paper elevation */
   --shadow-card-hover: 0 2px 6px rgba(28, 31, 36, 0.04), 0 12px 26px -18px rgba(28, 31, 36, 0.12);
@@ -241,7 +248,7 @@ a:hover {
 .app-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 44px;
   padding: 0 2px;
   border-radius: var(--radius-xs);
@@ -251,13 +258,13 @@ a:hover {
   font-family: var(--font-editorial-display);
   font-optical-sizing: auto;
   font-weight: 600;
-  font-size: 1.38rem;
+  font-size: 1.32rem;
   letter-spacing: -0.025em;
-  color: #151515;
+  color: var(--ink-primary);
   line-height: 1;
 }
 
-/* Quiet Editorial Text Nav (Desktop >= 720px; zero heavy capsule chrome) */
+/* Quiet Editorial Text Nav (Desktop/Tablet >= 720px) */
 .desktop-nav {
   display: none;
   align-items: center;
@@ -323,13 +330,13 @@ a:hover {
   color: var(--ink-primary);
 }
 
-/* Main Full-Width Editorial Stage (Zero Permanent Sidebar) */
+/* Main Full-Width Editorial Stage — generous mobile clearance above floating dock */
 .app-workspace {
   flex: 1 1 auto;
   width: 100%;
   max-width: var(--canvas-max-width);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-4) calc(var(--dock-height) + 78px + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-4) var(--space-4) calc(var(--dock-height) + 86px + env(safe-area-inset-bottom, 0px));
 }
 
 .app-main {
@@ -362,27 +369,42 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   3. Page Layout Grids (Desktop-Native 3-Col Home · Company-First Theme Spread)
+   3. Editorial Page Layouts (Asymmetric Home · Directory · Theme Spread)
    -------------------------------------------------------------------------- */
 
-/* Homepage 3-Col Editorial Theme Index (Desktop 3-col · Tablet 2-col · Mobile 1-col) */
+/* Homepage Asymmetric Curated Editorial Grid (360 / 390 / 768 / 1440) */
+.home-editorial-grid,
 .home-theme-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
+.home-lead-card {
+  grid-column: span 1;
+}
+
 @media (min-width: 640px) {
+  .home-editorial-grid,
   .home-theme-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
+
+  .home-lead-card {
+    grid-column: span 2;
+  }
 }
 
 @media (min-width: 1024px) {
+  .home-editorial-grid,
   .home-theme-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
+  }
+
+  .home-lead-card {
+    grid-column: span 2;
   }
 }
 
@@ -407,7 +429,28 @@ a:hover {
   }
 }
 
-/* Theme Page Company-First Spread: ~720px Roster + Quiet Borderless 240px Related Margin */
+/* Full Theme Directory Family Grid (#/themes) */
+.directory-family-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 680px) {
+  .directory-family-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (min-width: 1040px) {
+  .directory-family-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Theme Page Company-First Spread: ~720px Roster + Quiet Borderless 248px Related Margin */
 .theme-spread {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -451,6 +494,70 @@ a:hover {
   margin: 0 auto;
 }
 
+/* Mobile Business-First Company Row Layout (< 640px gives economicRole 100% width!) */
+.company-row-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "identity price chevron"
+    "role role role";
+  column-gap: 12px;
+  row-gap: 5px;
+  align-items: center;
+  width: 100%;
+}
+
+.company-row-layout__identity {
+  grid-area: identity;
+  min-width: 0;
+}
+
+.company-row-layout__role {
+  grid-area: role;
+  min-width: 0;
+  font-size: 0.90625rem; /* 14.5px crisp business description */
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.company-row-layout__price {
+  grid-area: price;
+  align-self: start;
+}
+
+.company-row-layout__chevron {
+  grid-area: chevron;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--ink-tertiary);
+}
+
+@media (min-width: 640px) {
+  .company-row-layout {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "identity price chevron"
+      "role price chevron";
+    column-gap: 16px;
+    row-gap: 3px;
+  }
+
+  .company-row-layout__price {
+    align-self: center;
+  }
+}
+
+/* Clean Mobile Controls — Wrapping Filter Chips (zero awkward mid-word fade clip!) */
+.filter-wrap-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Mobile Frosted Warm-Paper Bottom Capsule Dock (< 720px) */
 .mobile-dock-wrap {
   position: fixed;
@@ -476,10 +583,10 @@ a:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
   width: min(336px, 100%);
-  height: 62px;
+  height: var(--dock-height);
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background-color: rgba(250, 248, 243, 0.93);
+  background-color: rgba(250, 248, 243, 0.94);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border: 1px solid var(--border-subtle);
@@ -561,7 +668,7 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   4. Hand-Drawn Technical Ink Illustrations (Seamless Paper Blend)
+   4. Hand-Drawn Technical Ink Illustrations (+35-40% Presence · Seamless Blend)
    -------------------------------------------------------------------------- */
 
 .ink-sketch {
@@ -575,26 +682,103 @@ a:hover {
 }
 
 .ink-sketch--card {
-  width: 76px;
-  height: 76px;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.ink-sketch--lead {
+  width: 118px;
+  height: 118px;
   flex-shrink: 0;
 }
 
 .ink-sketch--header {
-  width: 82px;
-  height: 82px;
+  width: 92px;
+  height: 92px;
   flex-shrink: 0;
 }
 
 @media (min-width: 640px) {
+  .ink-sketch--lead {
+    width: 132px;
+    height: 132px;
+  }
+
   .ink-sketch--header {
-    width: 108px;
-    height: 108px;
+    width: 120px;
+    height: 120px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   5. Shared Editorial Surface Primitives & Micro-Interactions
+   5. Visually Distinct Theme Kinds (What They Sell / How Cash Moves / What Could Change)
+   -------------------------------------------------------------------------- */
+
+.theme-kind-business {
+  border-left: 3px solid var(--border-strong);
+}
+
+.theme-kind-financial {
+  border-left: 3px solid var(--kind-financial-accent);
+}
+
+.theme-kind-macro {
+  border-left: 3px solid var(--pastel-transition-accent);
+}
+
+.kind-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.kind-badge--business {
+  background-color: var(--accent-wash);
+  border-color: var(--accent-border);
+  color: var(--accent-primary);
+}
+
+.kind-badge--financial {
+  background-color: var(--kind-financial-bg);
+  border-color: var(--kind-financial-border);
+  color: var(--kind-financial-ink);
+}
+
+.kind-badge--macro {
+  background-color: var(--pastel-transition-bg);
+  border-color: var(--pastel-transition-border);
+  color: var(--pastel-transition-ink);
+}
+
+/* Structured Money-Flow / Urbanisation Stepper */
+.journey-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journey-step-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Shared Editorial Surface Primitives & Micro-Interactions
    -------------------------------------------------------------------------- */
 
 .folio-card {
@@ -650,7 +834,6 @@ a:hover {
   border-radius: var(--radius-md);
 }
 
-/* Subtle Category / Universe Metadata Tag (13px floor) */
 .universe-pill {
   display: inline-flex;
   align-items: center;
@@ -664,7 +847,7 @@ a:hover {
   white-space: nowrap;
 }
 
-/* Buttons (>= 44px touch targets for primary/secondary actions) */
+/* Buttons (>= 44px touch targets) */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -725,7 +908,6 @@ a:hover {
   color: var(--ink-primary);
 }
 
-/* Segmented Control (retained for any view-level tabs) */
 .segmented-control {
   display: inline-flex;
   align-items: center;
@@ -736,9 +918,9 @@ a:hover {
 }
 
 .segmented-control__btn {
-  min-height: 36px;
-  min-width: 38px;
-  padding: 0 11px;
+  min-height: 38px;
+  min-width: 40px;
+  padding: 0 12px;
   border-radius: var(--radius-pill);
   font-size: 0.8125rem;
   font-weight: 500;
@@ -758,7 +940,7 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   6. Mineral & Botanical Pastel Accents (Used with Restraint)
+   7. Mineral & Botanical Pastel Accents (Used with Restraint)
    -------------------------------------------------------------------------- */
 
 .pastel-pill {
@@ -768,7 +950,7 @@ a:hover {
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
-  font-size: 0.8125rem; /* 13px floor */
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
@@ -835,7 +1017,7 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   7. Level-2 Plain-English Three-Fact Line & Axis Tones
+   8. Level-2 Plain-English Three-Fact Line & Axis Tones
    -------------------------------------------------------------------------- */
 
 .three-fact-line {
@@ -843,7 +1025,7 @@ a:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 0.84rem; /* 13.5px legible metadata */
+  font-size: 0.84rem;
   line-height: 1.45;
   color: var(--ink-secondary);
 }
@@ -871,7 +1053,6 @@ a:hover {
   font-size: 0.8125rem;
 }
 
-/* Source Quality */
 .axis-certainty-direct {
   background-color: var(--axis-certainty-direct-bg);
   color: var(--axis-certainty-direct-ink);
@@ -899,7 +1080,6 @@ a:hover {
   border-color: var(--axis-maturity-divested-border);
 }
 
-/* Share of Business */
 .axis-materiality-core {
   background-color: var(--axis-materiality-core-bg);
   color: var(--axis-materiality-core-ink);
@@ -927,7 +1107,6 @@ a:hover {
   border-color: var(--axis-maturity-divested-border);
 }
 
-/* Operating Stage */
 .axis-maturity-scale {
   background-color: var(--axis-maturity-scale-bg);
   color: var(--axis-maturity-scale-ink);
@@ -955,7 +1134,7 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   8. Monograms & Quiet Secondary End-of-Day Prices
+   9. Monograms & Quiet Secondary End-of-Day Prices
    -------------------------------------------------------------------------- */
 
 .monogram-badge {
@@ -980,7 +1159,6 @@ a:hover {
   font-size: 0.9rem;
 }
 
-/* Secondary EOD Prices — Quiet Stone Ink, NEVER Bold or Loud */
 .quote-meta {
   display: flex;
   flex-direction: column;
@@ -992,13 +1170,13 @@ a:hover {
 }
 
 .quote-price {
-  font-size: 0.875rem; /* 14px legible, muted */
+  font-size: 0.875rem;
   font-weight: 400;
   color: var(--ink-muted);
 }
 
 .quote-delta {
-  font-size: 0.8125rem; /* 13px floor */
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--ink-muted);
 }
@@ -1016,7 +1194,7 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   9. Smooth Inline Drawer, Single-Line Source Links & Native <details>
+   10. Smooth Inline Drawer, Honest Citation Boxes & Native <details>
    -------------------------------------------------------------------------- */
 
 .drawer-collapse {
@@ -1048,7 +1226,6 @@ a:hover {
   padding: 16px 18px;
 }
 
-/* Level 2 Compact Single-Line Primary Source Link */
 .source-link-row {
   width: 100%;
   min-height: 44px;
@@ -1073,7 +1250,6 @@ a:hover {
   flex-shrink: 0;
 }
 
-/* Native <details> smooth intrinsic animation */
 .editorial-details {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
@@ -1119,7 +1295,6 @@ a:hover {
   }
 }
 
-/* Primary-Source Citation Card & Verbatim Excerpt Well */
 .citation-card {
   width: 100%;
   text-align: left;
@@ -1143,6 +1318,7 @@ a:hover {
   flex-shrink: 0;
 }
 
+/* Strictly reserved for programmatically verified verbatim PDF excerpts */
 .verbatim-quote-box {
   margin: 0;
   padding: 14px 16px;
@@ -1154,7 +1330,19 @@ a:hover {
   color: var(--ink-primary);
 }
 
-/* Horizontal Quiet Scroll Rail (for compact filter bar) */
+/* Visually distinct box for honest Lattice summaries (zero quotation marks) */
+.lattice-summary-box {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-strong);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
 .scroll-rail {
   display: flex;
   align-items: center;
@@ -1169,7 +1357,6 @@ a:hover {
   display: none;
 }
 
-/* Soft right-edge fade eliminating mid-character clipping on horizontal scroll strips */
 .scroll-rail--fade {
   padding-right: 28px;
   padding-block: 3px;
@@ -1177,7 +1364,6 @@ a:hover {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
 }
 
-/* Legacy plate container preserved gracefully */
 .editorial-plate-frame {
   position: relative;
   width: 100%;
@@ -1193,12 +1379,12 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   10. Native <dialog> Level-3 Source Reader & About Sheet (Light-Dismiss)
+   11. Native <dialog> Level-3 Source Reader & About Sheet (Light-Dismiss)
    -------------------------------------------------------------------------- */
 
 dialog.editorial-dialog {
-  width: min(540px, calc(100vw - 24px));
-  max-height: min(86dvh, 760px);
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(88dvh, 760px);
   margin: auto;
   padding: 0;
   border: 1px solid var(--border-strong);
@@ -1257,7 +1443,7 @@ dialog.editorial-dialog::backdrop {
 .editorial-dialog__inner {
   display: flex;
   flex-direction: column;
-  max-height: min(86dvh, 760px);
+  max-height: min(88dvh, 760px);
 }
 
 .editorial-dialog__header {
@@ -1297,7 +1483,6 @@ dialog.editorial-dialog::backdrop {
   color: var(--ink-primary);
 }
 
-/* Loading & Empty States */
 .editorial-loading-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
@@ -1337,7 +1522,7 @@ dialog.editorial-dialog::backdrop {
 }
 
 /* --------------------------------------------------------------------------
-   11. Forced Colors Mode (Windows High Contrast Accessibility)
+   12. Forced Colors Mode (Windows High Contrast Accessibility)
    -------------------------------------------------------------------------- */
 
 @media (forced-colors: active) {
@@ -1346,6 +1531,7 @@ dialog.editorial-dialog::backdrop {
   .inset-well,
   .pastel-pill,
   .axis-pill,
+  .kind-badge,
   .citation-card,
   .source-link-row,
   .mobile-dock,

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  CITATION_MODES,
   COMMERCIAL_MATURITY,
   EVIDENCE_CERTAINTY,
   FINANCIAL_MATERIALITY,
@@ -221,11 +222,51 @@ describe("@lattice/contracts — 3-Axis Schema, Variable Membership & Neutrality
     // Direct verified PDF URL accepted
     const directPdfUrl = validateCitation(
       makeCitation("cit_good_pdf", {
-        sourceUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/sample.pdf",
+        sourceUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/sample.pdf#page=14",
         sourceLinkKind: "DIRECT_PDF",
+        citationMode: CITATION_MODES.VERIFIED_EXCERPT,
+        verifiedVerbatim: true,
       })
     );
     assert.equal(directPdfUrl.ok, true, directPdfUrl.errors.join("; "));
+
+    // Citation Honesty Contract: VERIFIED_EXCERPT requires verifiedVerbatim=true + #page=N on DIRECT_PDF
+    const unanchoredVerbatim = validateCitation(
+      makeCitation("cit_unanchored", {
+        sourceUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/sample.pdf",
+        sourceLinkKind: "DIRECT_PDF",
+        citationMode: CITATION_MODES.VERIFIED_EXCERPT,
+        verifiedVerbatim: true,
+      })
+    );
+    assert.equal(unanchoredVerbatim.ok, false);
+
+    // Citation Honesty Contract: LATTICE_SUMMARY requires verifiedVerbatim=false & forbids outer quotes
+    const quotedSummary = validateCitation(
+      makeCitation("cit_quoted_summary", {
+        citationMode: CITATION_MODES.LATTICE_SUMMARY,
+        verifiedVerbatim: false,
+        verbatimQuote: '"Fake quote marks around a Lattice summary."',
+      })
+    );
+    assert.equal(quotedSummary.ok, false);
+
+    const validSummary = validateCitation(
+      makeCitation("cit_clean_summary", {
+        citationMode: CITATION_MODES.LATTICE_SUMMARY,
+        verifiedVerbatim: false,
+        verbatimQuote: "Plain-English summary anchored directly to the FY26 segment table.",
+      })
+    );
+    assert.equal(validSummary.ok, true, validSummary.errors.join("; "));
+
+    // DISCLOSED_NOT_QUANTIFIED materiality value accepted cleanly
+    const dnqCls = validateThreeAxisClassification({
+      evidenceCertainty: EVIDENCE_CERTAINTY.FILING_DISCLOSED,
+      financialMateriality: FINANCIAL_MATERIALITY.DISCLOSED_NOT_QUANTIFIED,
+      commercialMaturity: COMMERCIAL_MATURITY.AT_SCALE,
+    });
+    assert.equal(dnqCls.ok, true, dnqCls.errors.join("; "));
 
     // LCE v3.1 invariant: AUDITED_STATUTORY cannot rely solely on REG30_MATERIAL_EVENT
     const reg30OnlyAudited = validateCompanyThemeMembership(

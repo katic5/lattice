@@ -6,12 +6,49 @@ import {
   formatShortDate,
   formatSourceLinkLabel,
   formatSourceTypeLabel,
+  isVerbatimVerified,
 } from "../data/store";
+
+function resolveDisplayPeriod(citation: CitationModalPayload["citation"]): string {
+  const explicit = (citation as { fiscalPeriod?: string | null }).fiscalPeriod?.trim();
+  if (explicit) return explicit;
+  if (citation.fiscalPeriodEndDate) {
+    return `Ended ${formatMonthYear(citation.fiscalPeriodEndDate)}`;
+  }
+  const match = citation.documentTitle.match(
+    /\b(Q[1-4]\s*(?:FY|CY)\d{2,4}|H[12]\s*(?:FY|CY)\d{2,4}|(?:FY|CY)\d{2,4})\b/i
+  );
+  if (match) {
+    return match[1].replace(/\s+/g, " ").toUpperCase();
+  }
+  return "Company filing";
+}
+
+function formatContextBefore(raw: string): string {
+  const cleaned = raw.trim().replace(/^[.…]+/, "");
+  if (/^(Table|Note|Slide|Section|Context):/i.test(cleaned)) {
+    return cleaned;
+  }
+  return `…${cleaned}`;
+}
+
+function formatContextAfter(raw: string): string {
+  const cleaned = raw.trim().replace(/[.…]+$/, "");
+  if (/^(Table|Note|Slide|Section|Context):/i.test(cleaned)) {
+    return raw.trim();
+  }
+  return `${cleaned}…`;
+}
 
 /**
  * Level 3 — Primary-Source Verification Reader (<dialog>).
- * Shows the full verbatim highlighted passage, surrounding context, filing
- * provenance, and exact verified document URL (never a generic ticker quote page).
+ * Enforces strict citation honesty:
+ * - Only programmatically verified word-for-word matches render quotation marks
+ *   and a "Verified excerpt" badge (.verbatim-quote-box).
+ * - All other filing-backed syntheses render without quotation marks and are
+ *   clearly labelled "Lattice summary" (.lattice-summary-box).
+ * - Always links to the exact primary document URL (never a generic quote page),
+ *   with a pinned bottom action bar immediately tappable on 360px/390px phones.
  */
 export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -61,24 +98,40 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
     };
 
     dialog.addEventListener("click", handleBackdropClick);
+
+    const handleRouteClose = () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+    window.addEventListener("hashchange", handleRouteClose);
+    window.addEventListener("popstate", handleRouteClose);
+
     return () => {
       dialog.removeEventListener("close", handleClose);
       dialog.removeEventListener("click", handleBackdropClick);
+      window.removeEventListener("hashchange", handleRouteClose);
+      window.removeEventListener("popstate", handleRouteClose);
     };
   }, [onClose]);
 
   const closedByProps = { closedby: "any" } as Record<string, string>;
   const active = payload ?? renderedPayload;
+  const verbatimVerified = isVerbatimVerified(active?.citation);
 
   const handleCopyReference = async () => {
     if (!active) return;
     const { citation, companyName, nseSymbol } = active;
+    const locationStr = citation.pageNumber
+      ? `Page ${citation.pageNumber}${citation.pageRef ? ` (${citation.pageRef})` : ""}`
+      : citation.pageRef || "";
+
     const refText = [
       `${companyName} (${nseSymbol}) — ${citation.documentTitle}`,
       citation.filingDate ? `Date: ${citation.filingDate}` : "",
-      citation.pageRef ? `Section: ${citation.pageRef}` : "",
+      locationStr ? `Location: ${locationStr}` : "",
       citation.sourceUrl ? `Source: ${citation.sourceUrl}` : "",
-      `“${citation.verbatimQuote}”`,
+      verbatimVerified ? `“${citation.verbatimQuote}”` : `Lattice summary: ${citation.verbatimQuote}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -115,6 +168,11 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
   const linkInfo = active
     ? formatSourceLinkLabel(active.citation.sourceLinkKind, active.citation.sourceUrl)
     : null;
+
+  const locationDisplay = active
+    ? active.citation.pageRef ||
+      (active.citation.pageNumber ? `Page ${active.citation.pageNumber}` : "Main filing")
+    : "Main filing";
 
   return (
     <dialog
@@ -225,25 +283,23 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                   className="tabular-nums"
                   style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--ink-primary)" }}
                 >
-                  {active.citation.fiscalPeriodEndDate
-                    ? `Ended ${formatMonthYear(active.citation.fiscalPeriodEndDate)}`
-                    : "Event filing"}
+                  {resolveDisplayPeriod(active.citation)}
                 </div>
               </div>
 
               <div>
                 <div className="editorial-meta" style={{ marginBottom: 2 }}>
-                  Section
+                  Location
                 </div>
                 <div style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--ink-primary)" }}>
-                  {active.citation.pageRef || "Main filing"}
+                  {locationDisplay}
                 </div>
               </div>
             </div>
 
-            {/* Highlighted Verbatim Passage */}
+            {/* Strictly Distinguished Verbatim Excerpt vs Honest Lattice Summary */}
             <section
-              aria-label="Filing excerpt"
+              aria-label={verbatimVerified ? "Verified excerpt from filing" : "Lattice summary"}
               style={{ display: "flex", flexDirection: "column", gap: 10 }}
             >
               <div
@@ -256,9 +312,10 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                 }}
               >
                 <span className="editorial-meta" style={{ fontWeight: 500, color: "var(--ink-secondary)" }}>
-                  Excerpt from filing
+                  {verbatimVerified ? "Exact wording from filing" : "Lattice summary"}
                 </span>
-                {active.citation.verifiedInSource && (
+
+                {verbatimVerified ? (
                   <span
                     style={{
                       display: "inline-flex",
@@ -270,12 +327,16 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                     }}
                   >
                     <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
-                    <span>Verified</span>
+                    <span>Verified excerpt</span>
+                  </span>
+                ) : (
+                  <span className="editorial-meta" style={{ fontWeight: 500 }}>
+                    Paraphrased from filing
                   </span>
                 )}
               </div>
 
-              {active.citation.contextBefore && (
+              {verbatimVerified && active.citation.contextBefore && (
                 <p
                   style={{
                     margin: 0,
@@ -286,15 +347,21 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                     borderLeft: "2px solid var(--border-subtle)",
                   }}
                 >
-                  …{active.citation.contextBefore.trim().replace(/^[.…]+/, "")}
+                  {formatContextBefore(active.citation.contextBefore)}
                 </p>
               )}
 
-              <blockquote className="verbatim-quote-box">
-                “{active.citation.verbatimQuote}”
-              </blockquote>
+              {verbatimVerified ? (
+                <blockquote className="verbatim-quote-box">
+                  “{active.citation.verbatimQuote}”
+                </blockquote>
+              ) : (
+                <div className="lattice-summary-box">
+                  {active.citation.verbatimQuote}
+                </div>
+              )}
 
-              {active.citation.contextAfter && (
+              {verbatimVerified && active.citation.contextAfter && (
                 <p
                   style={{
                     margin: 0,
@@ -305,10 +372,27 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                     borderLeft: "2px solid var(--border-subtle)",
                   }}
                 >
-                  {active.citation.contextAfter.trim().replace(/[.…]+$/, "")}…
+                  {formatContextAfter(active.citation.contextAfter)}
+                </p>
+              )}
+
+              {!verbatimVerified && (
+                <p className="editorial-meta" style={{ lineHeight: 1.48 }}>
+                  This is a plain-English Lattice summary rather than a verbatim quotation. Open the
+                  linked source document to inspect the original tables and wording.
                 </p>
               )}
             </section>
+
+            {/* Optional Invalidation Condition */}
+            {active.citation.invalidationCondition && (
+              <p className="editorial-meta" style={{ lineHeight: 1.5 }}>
+                <strong style={{ color: "var(--ink-secondary)", fontWeight: 500 }}>
+                  What could change this:
+                </strong>{" "}
+                {active.citation.invalidationCondition}
+              </p>
+            )}
 
             {/* Entity Boundary Note */}
             <p className="editorial-meta" style={{ lineHeight: 1.5 }}>
@@ -336,7 +420,7 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
             )}
           </div>
 
-          {/* Pinned Footer Actions — Always Visible & Tappable on 390x844 Mobile */}
+          {/* Pinned Footer Actions — Always Visible & Tappable on 360px/390px Mobile */}
           <footer
             style={{
               flexShrink: 0,

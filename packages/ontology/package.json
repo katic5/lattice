@@ -11,10 +11,16 @@
       "types": "./src/index.d.ts",
       "import": "./src/index.mjs"
     },
+    "./search": {
+      "types": "./src/search.d.ts",
+      "import": "./src/search.mjs"
+    },
     "./data/archetypes.json": "./data/archetypes.json",
     "./data/themes.json": "./data/themes.json",
     "./data/robotics-verified-seed.json": "./data/robotics-verified-seed.json",
-    "./data/launch-dataset.json": "./data/launch-dataset.json"
+    "./data/launch-dataset.json": "./data/launch-dataset.json",
+    "./data/nifty500-roster.json": "./data/nifty500-roster.json",
+    "./data/nifty500-2026-12-23.csv": "./data/nifty500-2026-12-23.csv"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs"

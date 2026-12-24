@@ -13,17 +13,21 @@ import {
   formatInrPrice,
   formatMonthYear,
   formatShortDate,
+  formatShortSourceLabel,
+  isVerbatimVerified,
   useLattice,
 } from "../data/store";
 import { ThreeAxisPills } from "./ThreeAxisPills";
 
 /**
- * Strict 3-Level Progressive Disclosure Company Row:
- * - Level 1 (Collapsed): Company Name + 1-line plain-English economic role + quiet
- *   secondary INR EOD close & %. Zero pills or badges cluttering collapsed rows.
- * - Level 2 (Expanded Inline): (a) One plain-English 3-fact line, (b) concise 2-sentence
- *   factual summary, (c) max 2 single-line primary source links opening Level 3 reader,
- *   (d) quiet "Also in:" cross-theme links + Full profile + Bookmark icon.
+ * Phase 5 — Strict 3-Level Progressive Disclosure Company Row:
+ * - Level 1 (Collapsed): Uses .company-row-layout so on 360px/390px mobile,
+ *   [Company Name + Ticker | compact quiet EOD price] sit on row 1 while the
+ *   plain-English economicRole gets 100% full row width underneath (zero mid-sentence
+ *   truncation!). Preserves the crisp desktop Robotics layout on >=640px.
+ * - Level 2 (Expanded): Compact plain-English 3-fact line, crisp 2-sentence summary,
+ *   max 2 short-labelled source rows ("Q2 FY27 earnings call · p. 16") honestly
+ *   indicating Summary vs Excerpt, and quiet "Also in:" links + Full profile + Bookmark.
  */
 export function CompanyRowDrawer({
   theme,
@@ -47,7 +51,7 @@ export function CompanyRowDrawer({
   const roleLine = member.economicRole?.trim() || member.roleSummary;
   const summaryText = member.contextualThesis?.trim() || member.contextThesis;
 
-  // Strictly cap primary sources at 2 verifiable filings (never padded)
+  // Strictly cap first-view primary sources at 2 filings (never padded)
   const visibleCitations = member.citations.slice(0, 2);
 
   // Cross-theme links for this business
@@ -97,7 +101,7 @@ export function CompanyRowDrawer({
         transition: "background-color 160ms ease",
       }}
     >
-      {/* Level 1 — Clean Collapsed Row (Zero Pills / Zero Badge Clutter) */}
+      {/* Level 1 — Mobile Business-First Row (100% Width Role on <640px, Zero Truncation) */}
       <button
         type="button"
         onClick={onToggle}
@@ -108,80 +112,54 @@ export function CompanyRowDrawer({
           textAlign: "left",
           padding: "13px 16px",
           minHeight: 68,
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          gap: 14,
           backgroundColor: "transparent",
         }}
       >
-        <div style={{ flex: "1 1 auto", minWidth: 0 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              flexWrap: "wrap",
-              gap: "2px 8px",
-            }}
-          >
-            <span
+        <div className="company-row-layout">
+          <div className="company-row-layout__identity">
+            <div
               style={{
-                fontSize: "0.97rem",
-                fontWeight: 600,
-                color: isExited ? "var(--ink-secondary)" : "var(--ink-primary)",
-                lineHeight: 1.32,
+                display: "flex",
+                alignItems: "baseline",
+                flexWrap: "wrap",
+                gap: "2px 8px",
               }}
             >
-              {member.companyName}
-            </span>
-            <span
-              className="tabular-nums"
-              style={{
-                fontSize: "0.8125rem",
-                fontWeight: 400,
-                color: "var(--ink-muted)",
-              }}
-            >
-              {member.nseSymbol}
-            </span>
-            {isExited && member.exitEffectiveDate && (
+              <span
+                style={{
+                  fontSize: "0.97rem",
+                  fontWeight: 600,
+                  color: isExited ? "var(--ink-secondary)" : "var(--ink-primary)",
+                  lineHeight: 1.32,
+                }}
+              >
+                {member.companyName}
+              </span>
               <span
                 className="tabular-nums"
-                style={{ fontSize: "0.8125rem", color: "var(--ink-muted)" }}
+                style={{
+                  fontSize: "0.8125rem",
+                  fontWeight: 400,
+                  color: "var(--ink-muted)",
+                }}
               >
-                · Exited {formatMonthYear(member.exitEffectiveDate)}
+                {member.nseSymbol}
               </span>
-            )}
+              {isExited && member.exitEffectiveDate && (
+                <span
+                  className="tabular-nums"
+                  style={{ fontSize: "0.8125rem", color: "var(--ink-muted)" }}
+                >
+                  · Exited {formatMonthYear(member.exitEffectiveDate)}
+                </span>
+              )}
+            </div>
           </div>
 
-          <p
-            style={{
-              margin: "3px 0 0",
-              fontSize: "0.906rem",
-              lineHeight: 1.44,
-              color: "var(--ink-secondary)",
-              display: isExpanded ? "block" : "-webkit-box",
-              WebkitLineClamp: isExpanded ? undefined : 2,
-              WebkitBoxOrient: "vertical",
-              overflow: isExpanded ? "visible" : "hidden",
-            }}
-          >
-            {roleLine}
-          </p>
-        </div>
+          <div className="company-row-layout__role">{roleLine}</div>
 
-        {/* Quiet Visually Secondary End-of-Day Price & Chevron */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            flexShrink: 0,
-            marginTop: 2,
-          }}
-        >
           <div
-            className="quote-meta"
+            className="company-row-layout__price quote-meta"
             title={
               quote
                 ? `End-of-day close ${formatShortDate(quote.tradeDate)}${
@@ -200,17 +178,16 @@ export function CompanyRowDrawer({
             </span>
           </div>
 
-          <ChevronDown
-            size={16}
-            strokeWidth={1.8}
-            color="var(--ink-tertiary)"
-            aria-hidden="true"
-            style={{
-              flexShrink: 0,
-              transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
-            }}
-          />
+          <span className="company-row-layout__chevron" aria-hidden="true">
+            <ChevronDown
+              size={16}
+              strokeWidth={1.8}
+              style={{
+                transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+            />
+          </span>
         </div>
       </button>
 
@@ -268,7 +245,7 @@ export function CompanyRowDrawer({
               {summaryText}
             </p>
 
-            {/* (c) Max 2 Compact Single-Line Primary Source Links → Level 3 Reader */}
+            {/* (c) Max 2 Short-Labelled Primary Source Links → Level 3 Reader */}
             {visibleCitations.length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {visibleCitations.map((citation) => {
@@ -280,12 +257,16 @@ export function CompanyRowDrawer({
                         ? "Disclosed pivot · "
                         : "";
 
+                  const shortLabel = formatShortSourceLabel(citation);
+                  const verbatim = isVerbatimVerified(citation);
+
                   return (
                     <button
                       key={citation.citationId}
                       type="button"
                       className="source-link-row"
                       tabIndex={isExpanded ? 0 : -1}
+                      title={citation.documentTitle}
                       onClick={() =>
                         openCitation({
                           citation,
@@ -313,12 +294,10 @@ export function CompanyRowDrawer({
                         />
                         <span
                           style={{
-                            fontSize: "0.84rem",
+                            fontSize: "0.875rem",
                             fontWeight: 500,
                             color: "var(--ink-primary)",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
+                            lineHeight: 1.35,
                           }}
                         >
                           {rolePrefix && (
@@ -326,12 +305,11 @@ export function CompanyRowDrawer({
                               {rolePrefix}
                             </span>
                           )}
-                          {citation.documentTitle}
+                          {shortLabel}
                         </span>
                       </span>
 
                       <span
-                        className="tabular-nums"
                         style={{
                           display: "inline-flex",
                           alignItems: "center",
@@ -341,9 +319,7 @@ export function CompanyRowDrawer({
                           color: "var(--ink-muted)",
                         }}
                       >
-                        {citation.filingDate && (
-                          <span>{formatMonthYear(citation.filingDate)}</span>
-                        )}
+                        <span>{verbatim ? "Verbatim" : "Summary"}</span>
                         <ArrowUpRight
                           size={15}
                           strokeWidth={1.9}
@@ -385,7 +361,7 @@ export function CompanyRowDrawer({
                       {isExited ? "Continuing in:" : "Also in:"}
                     </span>
 
-                    {bridgeThemes.map(({ theme: otherTheme }) => (
+                    {bridgeThemes.slice(0, 4).map(({ theme: otherTheme }) => (
                       <button
                         key={otherTheme.themeId}
                         type="button"
@@ -404,11 +380,12 @@ export function CompanyRowDrawer({
                           )
                         }
                       >
-                        {otherTheme.name.split(",")[0].split("&")[0].trim()}
+                        {otherTheme.shortName?.trim() ||
+                          otherTheme.name.split(",")[0].split("&")[0].trim()}
                       </button>
                     ))}
 
-                    {fallbackRetainedThemes.map((retainedTheme) => (
+                    {fallbackRetainedThemes.slice(0, 4).map((retainedTheme) => (
                       <button
                         key={retainedTheme.themeId}
                         type="button"
@@ -427,7 +404,8 @@ export function CompanyRowDrawer({
                           )
                         }
                       >
-                        {retainedTheme.name.split(",")[0].split("&")[0].trim()}
+                        {retainedTheme.shortName?.trim() ||
+                          retainedTheme.name.split(",")[0].split("&")[0].trim()}
                       </button>
                     ))}
                   </>

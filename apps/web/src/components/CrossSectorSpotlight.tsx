@@ -8,14 +8,17 @@ import {
 import {
   formatDayDelta,
   formatInrPrice,
-  formatMonthYear,
   formatPlainCompanyFacts,
+  formatShortSourceLabel,
+  isVerbatimVerified,
   useLattice,
 } from "../data/store";
 
 function shortThemeName(name: string): string {
-  const first = name.split(/\s*[,&–—:]\s*/)[0]?.trim() || name;
-  return first.length <= 28 ? first : `${first.slice(0, 26).trimEnd()}…`;
+  const trimmed = name.trim();
+  if (trimmed.length <= 34) return trimmed;
+  const first = trimmed.split(/\s*[–—:]\s*/)[0]?.trim() || trimmed;
+  return first.length <= 34 ? first : `${first.slice(0, 32).trimEnd()}…`;
 }
 
 export function CrossSectorSpotlight({
@@ -47,7 +50,7 @@ export function CrossSectorSpotlight({
               };
           return {
             themeId: item.themeId,
-            themeName: item.themeName,
+            themeName: match?.theme.name ?? item.themeName,
             facts,
           };
         })
@@ -91,7 +94,7 @@ export function CrossSectorSpotlight({
   return (
     <article
       className="folio-card"
-      aria-label={`Cross-sector note: ${connection.companyName}`}
+      aria-label={`Cross-industry note: ${connection.companyName}`}
       style={{
         borderLeft: "3px solid var(--accent-primary)",
         padding: "16px 18px",
@@ -170,7 +173,7 @@ export function CrossSectorSpotlight({
               <div style={{ minWidth: 0 }}>
                 <span
                   style={{
-                    fontSize: "0.875rem",
+                    fontSize: "0.9rem",
                     fontWeight: 600,
                     color: "var(--ink-primary)",
                   }}
@@ -193,7 +196,7 @@ export function CrossSectorSpotlight({
         </div>
       )}
 
-      {/* Level-2 Compact Single-Line Primary Source Link */}
+      {/* Level-2 Compact Meaningful Primary Source Link */}
       {spotlightCitation && (
         <button
           type="button"
@@ -227,21 +230,21 @@ export function CrossSectorSpotlight({
                 whiteSpace: "nowrap",
               }}
             >
-              {spotlightCitation.documentTitle}
+              {formatShortSourceLabel(spotlightCitation)}
             </span>
           </span>
           <span
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 4,
+              gap: 5,
               fontSize: "0.8125rem",
               color: "var(--accent-primary)",
               whiteSpace: "nowrap",
               flexShrink: 0,
             }}
           >
-            <span>{formatMonthYear(spotlightCitation.filingDate)}</span>
+            <span>{isVerbatimVerified(spotlightCitation) ? "Excerpt" : "Summary"}</span>
             <ArrowUpRight size={14} strokeWidth={1.9} aria-hidden="true" />
           </span>
         </button>
