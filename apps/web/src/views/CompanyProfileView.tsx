@@ -5,19 +5,12 @@ import {
   ArrowUpRight,
   Bookmark,
   BookmarkCheck,
-  Building2,
   ChevronDown,
+  ChevronUp,
   FileText,
-  GitBranch,
-  Globe2,
-  History,
-  Info,
-  Layers,
 } from "lucide-react";
 import {
   COMMERCIAL_MATURITY_META,
-  EVIDENCE_CERTAINTY_META,
-  FINANCIAL_MATERIALITY_META,
   type CompanyProfile,
   type CompanyProfileViewProps,
 } from "../data/types";
@@ -25,8 +18,8 @@ import {
   formatDayDelta,
   formatInrPrice,
   formatMonthYear,
+  formatPlainCompanyFacts,
   formatShortDate,
-  formatSourceTypeLabel,
   formatSubindexLabel,
   getCompanyMonogram,
   useLattice,
@@ -34,18 +27,21 @@ import {
 
 type NeighborTab = "upstream" | "peers" | "downstream";
 
+function shortThemeTitle(name: string): string {
+  const first = name.split(/\s*[,&–—:]\s*/)[0]?.trim() || name;
+  return first.length <= 28 ? first : `${first.slice(0, 26).trimEnd()}…`;
+}
+
 export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewProps) {
   const {
     atlas,
     getCompany,
     getTheme,
-    getArchetype,
     getQuote,
     getCompanyMemberships,
     navigate,
     goBack,
     openCitation,
-    openMethodology,
     saveNote,
     hasSavedNote,
   } = useLattice();
@@ -56,10 +52,9 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
   const quote = company ? getQuote(company.nseSymbol, company.isin) : getQuote(symbol);
 
   const [expandedThemeId, setExpandedThemeId] = useState<string | null>(null);
-  const [selectedDnaId, setSelectedDnaId] = useState<string | null>(null);
+  const [selectedTraitId, setSelectedTraitId] = useState<string | null>(null);
   const [neighborTab, setNeighborTab] = useState<NeighborTab>("peers");
 
-  // Auto-expand the originating theme (or highest-maturity active theme) on mount/symbol change
   useEffect(() => {
     if (fromThemeId && active.some((a) => a.theme.themeId === fromThemeId)) {
       setExpandedThemeId(fromThemeId);
@@ -68,10 +63,9 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
     } else {
       setExpandedThemeId(null);
     }
-    setSelectedDnaId(null);
+    setSelectedTraitId(null);
   }, [symbol, fromThemeId, active]);
 
-  // Build supply-chain neighbors from explicit profile links OR real co-members across themes
   const neighbors = useMemo(() => {
     const empty: Record<NeighborTab, CompanyProfile[]> = {
       upstream: [],
@@ -90,7 +84,6 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
     const peers = resolveList(company.supplyChainNeighbors?.peers);
     const downstream = resolveList(company.supplyChainNeighbors?.downstream);
 
-    // Gracefully backfill Peers from co-members of the company's active themes
     if (peers.length === 0) {
       const seen = new Set<string>([company.nseSymbol]);
       for (const { theme } of active) {
@@ -107,7 +100,6 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
       }
     }
 
-    // Backfill Upstream / Downstream from connected value-chain themes when not explicitly enumerated
     if (upstream.length === 0 || downstream.length === 0) {
       const upSeen = new Set<string>([company.nseSymbol, ...upstream.map((c) => c.nseSymbol)]);
       const downSeen = new Set<string>([company.nseSymbol, ...downstream.map((c) => c.nseSymbol)]);
@@ -142,7 +134,6 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
     return { upstream, peers, downstream };
   }, [active, atlas, company, getCompany, getTheme]);
 
-  // Ensure active neighbor tab always has content if one bucket is populated
   useEffect(() => {
     if (neighbors[neighborTab].length > 0) return;
     if (neighbors.peers.length > 0) setNeighborTab("peers");
@@ -152,23 +143,18 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
 
   if (!atlas || !company) {
     return (
-      <section className="editorial-loading-card">
-        <Building2 size={24} color="var(--accent-primary)" aria-hidden="true" />
-        <h1 className="editorial-h2">Business profile not found ({symbol})</h1>
-        <p className="editorial-prose" style={{ maxWidth: "42ch" }}>
-          This NSE symbol is not yet indexed in the Stage-1 verified snapshot.
-        </p>
-        <button type="button" className="btn-primary" onClick={goBack}>
-          Return to Atlas
-        </button>
-      </section>
+      <div className="reading-column">
+        <section className="editorial-loading-card">
+          <h1 className="editorial-h2">Company not found ({symbol})</h1>
+          <button type="button" className="btn-primary" onClick={goBack}>
+            Back to Atlas
+          </button>
+        </section>
+      </div>
     );
   }
 
   const isSavedCompany = hasSavedNote(company.nseSymbol, undefined);
-  const distinctArchetypes = Array.from(
-    new Set(active.map((item) => getArchetype(item.theme.archetypeId)?.name).filter(Boolean))
-  );
 
   const deltaClass =
     quote?.dayChangePct == null
@@ -182,84 +168,83 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
   const essenceText =
     company.businessEssence ||
     (active.length > 0
-      ? `Active across ${active.length} real-economy ${active.length === 1 ? "theme" : "themes"} in Lattice, spanning ${active
+      ? `Active across ${active
           .slice(0, 3)
-          .map((a) => a.theme.name)
+          .map((a) => shortThemeTitle(a.theme.name))
           .join(", ")}.`
-      : `Listed NSE 500 business classified under ${company.legacyNseIndustry}.`);
+      : `Listed under ${company.legacyNseIndustry}.`);
 
-  const dnaItems = company.financialCharacteristics
+  const traitItems = company.financialCharacteristics
     .map((id) => atlas.financialCharacteristicsCatalog[id])
     .filter((d): d is NonNullable<typeof d> => Boolean(d));
 
-  const selectedDnaDef = selectedDnaId
-    ? atlas.financialCharacteristicsCatalog[selectedDnaId] ?? null
+  const selectedTrait = selectedTraitId
+    ? atlas.financialCharacteristicsCatalog[selectedTraitId] ?? null
     : null;
 
-  const totalNeighbors =
-    neighbors.upstream.length + neighbors.peers.length + neighbors.downstream.length;
+  const availableNeighborTabs = (
+    [
+      { id: "upstream" as const, label: `Upstream (${neighbors.upstream.length})` },
+      { id: "peers" as const, label: `Peers (${neighbors.peers.length})` },
+      { id: "downstream" as const, label: `Downstream (${neighbors.downstream.length})` },
+    ] as const
+  ).filter((tab) => neighbors[tab.id].length > 0);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* Clean Top Navigation Bar */}
+    <div className="reading-column" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+      {/* Quiet Top Bar */}
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           gap: 10,
-          flexWrap: "wrap",
         }}
       >
         <button
           type="button"
           className="btn-ghost"
           onClick={goBack}
-          style={{ paddingInline: "4px 10px", minHeight: 40 }}
+          style={{ paddingInline: "2px 10px" }}
         >
           <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
-          <span>
-            {fromTheme ? `Back to ${fromTheme.name.split("&")[0].trim()}` : "Back"}
-          </span>
+          <span>{fromTheme ? shortThemeTitle(fromTheme.name) : "Back"}</span>
         </button>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() =>
-              saveNote({
-                kind: "company",
-                nseSymbol: company.nseSymbol,
-                companyName: company.companyName,
-                noteText: "",
-              })
-            }
-            aria-pressed={isSavedCompany}
-            style={{
-              minHeight: 38,
-              padding: "0 13px",
-              fontSize: "0.81rem",
-              borderColor: isSavedCompany ? "var(--accent-border)" : "var(--border-strong)",
-              backgroundColor: isSavedCompany ? "var(--accent-wash)" : "var(--surface-card)",
-              color: isSavedCompany ? "var(--accent-primary)" : "var(--ink-primary)",
-            }}
-          >
-            {isSavedCompany ? (
-              <BookmarkCheck size={14} strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <Bookmark size={14} strokeWidth={1.9} aria-hidden="true" />
-            )}
-            <span>{isSavedCompany ? "Saved in Trails" : "Save Note"}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() =>
+            saveNote({
+              kind: "company",
+              nseSymbol: company.nseSymbol,
+              companyName: company.companyName,
+              noteText: "",
+            })
+          }
+          aria-pressed={isSavedCompany}
+          style={{
+            color: isSavedCompany ? "var(--accent-primary)" : "var(--ink-secondary)",
+          }}
+        >
+          {isSavedCompany ? (
+            <BookmarkCheck size={16} strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <Bookmark size={16} strokeWidth={1.8} aria-hidden="true" />
+          )}
+          <span>{isSavedCompany ? "Saved" : "Save note"}</span>
+        </button>
       </div>
 
-      {/* Editorial Monograph Business Header (ZERO Candlestick Charts!) */}
-      <section
-        className="folio-card"
-        aria-label={`Business overview for ${company.companyName}`}
-        style={{ padding: "20px 18px 18px", display: "flex", flexDirection: "column", gap: 15 }}
+      {/* Clean Company Header (Zero Charts, Zero Boxed Jargon Grids) */}
+      <header
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
+          paddingBottom: 18,
+          borderBottom: "1px solid var(--border-subtle)",
+        }}
       >
         <div
           style={{
@@ -269,7 +254,7 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
             gap: 14,
           }}
         >
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 13, minWidth: 0, flex: 1 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
             <span
               className="monogram-badge monogram-badge--lg"
               style={{
@@ -280,169 +265,53 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
             >
               {getCompanyMonogram(company.companyName, company.nseSymbol)}
             </span>
-
             <div style={{ minWidth: 0 }}>
-              <p className="eyebrow eyebrow--accent">Full Business Map</p>
-              <h1 className="editorial-h1" style={{ marginTop: 2 }}>
-                {company.companyName}
-              </h1>
-              <p
-                style={{
-                  margin: "4px 0 0",
-                  fontSize: "0.82rem",
-                  color: "var(--ink-secondary)",
-                  lineHeight: 1.4,
-                }}
-              >
-                {company.legalName}
+              <h1 className="editorial-h1">{company.companyName}</h1>
+              <p className="editorial-meta" style={{ marginTop: 3 }}>
+                {company.nseSymbol} · {formatSubindexLabel(company.niftySubindex)}
               </p>
             </div>
           </div>
 
           {quote && (
             <div className="quote-meta" aria-label="Secondary end-of-day price">
-              <span className="quote-price" style={{ fontSize: "0.92rem" }}>
+              <span className="quote-price" style={{ fontSize: "0.95rem" }}>
                 {formatInrPrice(quote.closeInr)}
               </span>
               <span className={`quote-delta ${deltaClass}`}>
                 {formatDayDelta(quote.dayChangePct)}
               </span>
               {quote.tradeDate && (
-                <span
-                  style={{
-                    fontSize: "0.68rem",
-                    color: "var(--ink-tertiary)",
-                    marginTop: 2,
-                  }}
-                >
-                  EOD {formatShortDate(quote.tradeDate)}
+                <span className="editorial-meta" style={{ fontSize: "0.8125rem", marginTop: 1 }}>
+                  {formatShortDate(quote.tradeDate)}
                 </span>
               )}
             </div>
           )}
         </div>
 
-        {/* Full-Width Horizontal Metadata Strip (Clean Side-by-Side on 390px) */}
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-          <span className="universe-pill">NSE: {company.nseSymbol}</span>
-          <span className="universe-pill">{formatSubindexLabel(company.niftySubindex)}</span>
-          {company.isin && <span className="universe-pill">{company.isin}</span>}
-        </div>
+        <p className="editorial-prose">{essenceText}</p>
 
-        {/* Legacy NSE Industry vs Real-World Lattice Map Contrast */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-            gap: 10,
-            padding: "12px 14px",
-            borderRadius: "var(--radius-sm)",
-            backgroundColor: "var(--surface-inset)",
-            border: "1px solid var(--border-subtle)",
-          }}
-        >
-          <div>
-            <p className="eyebrow" style={{ fontSize: "0.67rem", marginBottom: 3 }}>
-              Legacy NSE Basic Industry
-            </p>
-            <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "var(--ink-primary)" }}>
-              {company.legacyNseIndustry}
-            </div>
-          </div>
-          <div>
-            <p className="eyebrow eyebrow--accent" style={{ fontSize: "0.67rem", marginBottom: 3 }}>
-              What It Actually Powers in Lattice
-            </p>
-            <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "var(--ink-primary)" }}>
-              {active.length} active {active.length === 1 ? "theme" : "themes"}
-              {exited.length > 0 ? ` · ${exited.length} archived exit` : ""}
-            </div>
-            {distinctArchetypes.length > 0 && (
-              <div style={{ fontSize: "0.75rem", color: "var(--ink-muted)", marginTop: 2 }}>
-                {distinctArchetypes.join(" · ")}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Business Essence */}
-        <p className="editorial-prose" style={{ fontSize: "0.89rem", lineHeight: 1.62 }}>
-          {essenceText}
+        <p className="editorial-meta">
+          Listed sector: {company.legacyNseIndustry}
+          {company.geographyCorridor ? ` · ${company.geographyCorridor}` : ""}
         </p>
+      </header>
 
-        {/* Value-Chain Position & Geography Corridor Metadata */}
-        {((company.valueChainLayers && company.valueChainLayers.length > 0) ||
-          company.geographyCorridor) && (
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 12,
-              paddingTop: 10,
-              borderTop: "1px solid var(--border-subtle)",
-              fontSize: "0.79rem",
-              color: "var(--ink-secondary)",
-            }}
-          >
-            {company.valueChainLayers && company.valueChainLayers.length > 0 && (
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                <Layers size={14} strokeWidth={1.8} color="var(--accent-primary)" aria-hidden="true" />
-                <span style={{ color: "var(--ink-muted)" }}>Value-chain layer:</span>
-                <span style={{ fontWeight: 500 }}>{company.valueChainLayers.join(" · ")}</span>
-              </div>
-            )}
-            {company.geographyCorridor && (
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <Globe2 size={14} strokeWidth={1.8} color="var(--accent-primary)" aria-hidden="true" />
-                <span style={{ color: "var(--ink-muted)" }}>Corridor:</span>
-                <span style={{ fontWeight: 500 }}>{company.geographyCorridor}</span>
-              </div>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* SECTION 1: Every Active Theme Card This Business Participates In */}
-      <section
-        aria-labelledby="active-themes-heading"
-        style={{ display: "flex", flexDirection: "column", gap: 10 }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-            flexWrap: "wrap",
-          }}
-        >
-          <div>
-            <h2 id="active-themes-heading" className="eyebrow eyebrow--accent">
-              Active Theme Participation ({active.length})
-            </h2>
-            <p style={{ margin: "3px 0 0", fontSize: "0.8rem", color: "var(--ink-muted)" }}>
-              Notice how the 3-axis classification and citations shift with each economic lens.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="text-link-btn"
-            style={{ fontSize: "0.78rem", minHeight: 28 }}
-            onClick={openMethodology}
-          >
-            <Info size={13} aria-hidden="true" />
-            <span>3-Axis Guide</span>
-          </button>
-        </div>
+      {/* Active Themes — Strict 3-Level Progressive Disclosure */}
+      <section aria-labelledby="company-themes-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <h2 id="company-themes-heading" className="eyebrow">
+          Themes ({active.length})
+        </h2>
 
         <div className="roster-sheet">
           {active.map(({ theme, member }, idx) => {
             const isOpen = expandedThemeId === theme.themeId;
-            const arch = getArchetype(theme.archetypeId);
-            const certainty = EVIDENCE_CERTAINTY_META[member.classification.evidenceCertainty];
-            const materiality =
-              FINANCIAL_MATERIALITY_META[member.classification.financialMateriality];
-            const maturity = COMMERCIAL_MATURITY_META[member.classification.commercialMaturity];
+            const stageLabel =
+              COMMERCIAL_MATURITY_META[member.classification.commercialMaturity].label;
+            const facts = formatPlainCompanyFacts(member);
+            const summaryText = member.contextualThesis || member.contextThesis;
+            const roleText = member.economicRole || member.roleSummary;
             const isSavedInTheme = hasSavedNote(company.nseSymbol, theme.themeId);
 
             return (
@@ -452,6 +321,7 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                   borderTop: idx > 0 ? "1px solid var(--border-subtle)" : undefined,
                 }}
               >
+                {/* Level 1: Quiet Collapsed Row (Zero Pill Soup!) */}
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -464,6 +334,7 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                     width: "100%",
                     textAlign: "left",
                     padding: "14px 16px",
+                    minHeight: 62,
                     display: "flex",
                     alignItems: "flex-start",
                     justifyContent: "space-between",
@@ -472,106 +343,81 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                     transition: "background-color 140ms ease",
                   }}
                 >
-                  <div style={{ minWidth: 0, flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
-                      <span
-                        className={`pastel-pill pastel-${theme.pastelFamilyId}`}
-                        style={{ fontSize: "0.7rem", padding: "2px 8px" }}
-                      >
-                        {arch?.name ?? "Theme"}
-                      </span>
-                      <span
-                        className={`axis-pill axis-pill--compact ${maturity.pillClass}`}
-                      >
-                        {maturity.shortLabel}
-                      </span>
-                      <span
-                        className={`axis-pill axis-pill--compact ${materiality.pillClass}`}
-                      >
-                        {materiality.shortLabel}
-                      </span>
-                    </div>
-
-                    <h3 className="editorial-h3" style={{ fontSize: "1.08rem", fontWeight: 600 }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <h3 className="editorial-h3" style={{ fontWeight: 600 }}>
                       {theme.name}
                     </h3>
-
                     <p
                       style={{
-                        margin: 0,
-                        fontSize: "0.82rem",
-                        lineHeight: 1.45,
+                        margin: "3px 0 0",
+                        fontSize: "0.906rem",
+                        lineHeight: 1.48,
                         color: "var(--ink-secondary)",
                       }}
                     >
-                      {member.roleSummary}
+                      {roleText}
                     </p>
                   </div>
 
-                  <ChevronDown
-                    size={18}
-                    strokeWidth={1.9}
-                    color="var(--ink-muted)"
-                    aria-hidden="true"
+                  <div
                     style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 8,
                       flexShrink: 0,
-                      marginTop: 4,
-                      transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-                      transition: "transform 200ms ease",
+                      paddingTop: 3,
                     }}
-                  />
+                  >
+                    <span className="editorial-meta" style={{ whiteSpace: "nowrap" }}>
+                      {stageLabel}
+                    </span>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: 20,
+                        height: 20,
+                        flexShrink: 0,
+                      }}
+                      aria-hidden="true"
+                    >
+                      {isOpen ? (
+                        <ChevronUp size={17} strokeWidth={1.85} color="var(--ink-muted)" />
+                      ) : (
+                        <ChevronDown size={17} strokeWidth={1.85} color="var(--ink-muted)" />
+                      )}
+                    </span>
+                  </div>
                 </button>
 
-                {/* Smooth Inline Contextual Filing Drawer */}
+                {/* Level 2: Plain-English 3-Fact Line + 2-Sentence Summary + Max-2 Single-Line Sources */}
                 <div className="drawer-collapse" data-open={isOpen ? "true" : "false"}>
                   <div className="drawer-collapse__inner">
                     <div
                       className="inline-drawer-surface"
                       style={{ display: "flex", flexDirection: "column", gap: 12 }}
                     >
-                      {/* Full 3 Separate Classification Pills */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                          <span className={`axis-pill axis-pill--compact ${certainty.pillClass}`}>
-                            {certainty.label}
-                          </span>
-                          <span className={`axis-pill axis-pill--compact ${materiality.pillClass}`}>
-                            {materiality.label}
-                          </span>
-                          <span className={`axis-pill axis-pill--compact ${maturity.pillClass}`}>
-                            {maturity.label}
-                          </span>
-                        </div>
-                        {member.classification.materialityScopeNote && (
-                          <p
-                            style={{
-                              margin: 0,
-                              fontSize: "0.76rem",
-                              lineHeight: 1.45,
-                              color: "var(--ink-muted)",
-                            }}
-                          >
-                            {member.classification.materialityScopeNote}
-                          </p>
-                        )}
+                      {/* One Compact Plain-English 3-Fact Line */}
+                      <div className="three-fact-line">
+                        <span>{facts.source}</span>
+                        <span className="three-fact-line__sep" aria-hidden="true">·</span>
+                        <span>{facts.share}</span>
+                        <span className="three-fact-line__sep" aria-hidden="true">·</span>
+                        <span>{facts.stage}</span>
                       </div>
 
-                      {/* Contextual Thesis */}
-                      <p className="editorial-prose" style={{ fontSize: "0.86rem" }}>
-                        {member.contextThesis}
-                      </p>
+                      {/* Crisp 2-Sentence Factual Summary */}
+                      <p className="editorial-prose">{summaryText}</p>
 
-                      {/* Strictly Max 2 Primary Citations */}
+                      {/* Strictly Max 2 Compact Single-Line Primary Sources (Opens Level 3 Dialog) */}
                       {member.citations.length > 0 && (
-                        <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                          <p className="eyebrow" style={{ fontSize: "0.67rem" }}>
-                            Primary Sources ({Math.min(member.citations.length, 2)})
-                          </p>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                           {member.citations.slice(0, 2).map((cit) => (
                             <button
                               key={cit.citationId}
                               type="button"
-                              className="citation-card"
+                              className="source-link-row"
                               onClick={() =>
                                 openCitation({
                                   citation: cit,
@@ -582,129 +428,84 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                                 })
                               }
                             >
-                              <div
+                              <span
                                 style={{
-                                  display: "flex",
+                                  display: "inline-flex",
                                   alignItems: "center",
-                                  justifyContent: "space-between",
                                   gap: 8,
-                                  width: "100%",
+                                  minWidth: 0,
+                                  fontSize: "0.84rem",
+                                  fontWeight: 500,
+                                  color: "var(--ink-primary)",
                                 }}
                               >
+                                <FileText size={15} color="var(--accent-primary)" aria-hidden="true" />
                                 <span
                                   style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: 6,
-                                    fontSize: "0.79rem",
-                                    fontWeight: 600,
-                                    color: "var(--ink-primary)",
-                                    minWidth: 0,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
                                   }}
                                 >
-                                  <FileText
-                                    size={13}
-                                    color="var(--accent-primary)"
-                                    style={{ flexShrink: 0 }}
-                                    aria-hidden="true"
-                                  />
-                                  <span
-                                    style={{
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
-                                      whiteSpace: "nowrap",
-                                    }}
-                                  >
-                                    {formatSourceTypeLabel(cit.sourceType)} · {cit.documentTitle}
-                                  </span>
+                                  {cit.documentTitle}
                                 </span>
-                                <span
-                                  style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: 4,
-                                    fontSize: "0.72rem",
-                                    color: "var(--accent-primary)",
-                                    flexShrink: 0,
-                                  }}
-                                >
-                                  <span>{formatMonthYear(cit.filingDate)}</span>
-                                  <ArrowUpRight size={13} aria-hidden="true" />
-                                </span>
-                              </div>
-                              <p
+                              </span>
+                              <span
                                 style={{
-                                  margin: 0,
-                                  fontSize: "0.78rem",
-                                  color: "var(--ink-secondary)",
-                                  lineHeight: 1.45,
-                                  display: "-webkit-box",
-                                  WebkitLineClamp: 2,
-                                  WebkitBoxOrient: "vertical",
-                                  overflow: "hidden",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                  fontSize: "0.8125rem",
+                                  color: "var(--accent-primary)",
+                                  whiteSpace: "nowrap",
+                                  flexShrink: 0,
                                 }}
                               >
-                                &ldquo;{cit.verbatimQuote}&rdquo;
-                              </p>
+                                <span>{formatMonthYear(cit.filingDate)}</span>
+                                <ArrowUpRight size={14} aria-hidden="true" />
+                              </span>
                             </button>
                           ))}
                         </div>
                       )}
 
-                      {/* Drawer Footer Actions */}
+                      {/* Quiet Drawer Actions */}
                       <div
                         style={{
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
-                          gap: 10,
+                          gap: 12,
                           flexWrap: "wrap",
-                          paddingTop: 6,
+                          paddingTop: 4,
                           borderTop: "1px solid var(--border-subtle)",
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                          <button
-                            type="button"
-                            className="text-link-btn"
-                            style={{ fontSize: "0.8rem" }}
-                            onClick={() =>
-                              navigate(
-                                {
-                                  view: "theme",
-                                  themeId: theme.themeId,
-                                  expandSymbol: company.nseSymbol,
-                                },
-                                { recordTrail: true, viaSymbol: company.nseSymbol }
-                              )
-                            }
-                          >
-                            <span>Explore in {theme.name.split("&")[0].trim()}</span>
-                            <ArrowRight size={13} aria-hidden="true" />
-                          </button>
-
-                          <button
-                            type="button"
-                            className="text-link-btn"
-                            style={{ fontSize: "0.79rem", color: "var(--ink-secondary)" }}
-                            onClick={() =>
-                              navigate(
-                                { view: "value-chain", themeId: theme.themeId },
-                                { recordTrail: true }
-                              )
-                            }
-                          >
-                            <GitBranch size={13} aria-hidden="true" />
-                            <span>Value Chain</span>
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          className="text-link-btn text-link-btn--compact"
+                          style={{ fontSize: "0.875rem" }}
+                          onClick={() =>
+                            navigate(
+                              {
+                                view: "theme",
+                                themeId: theme.themeId,
+                                expandSymbol: company.nseSymbol,
+                              },
+                              { recordTrail: true, viaSymbol: company.nseSymbol }
+                            )
+                          }
+                        >
+                          <span>Open in {shortThemeTitle(theme.name)}</span>
+                          <ArrowRight size={14} aria-hidden="true" />
+                        </button>
 
                         <button
                           type="button"
                           className="btn-ghost"
                           style={{
-                            fontSize: "0.78rem",
-                            color: isSavedInTheme ? "var(--accent-primary)" : "var(--ink-secondary)",
+                            fontSize: "0.84rem",
+                            color: isSavedInTheme ? "var(--accent-primary)" : "var(--ink-muted)",
                           }}
                           onClick={() =>
                             saveNote({
@@ -718,11 +519,11 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                           }
                         >
                           {isSavedInTheme ? (
-                            <BookmarkCheck size={14} aria-hidden="true" />
+                            <BookmarkCheck size={15} aria-hidden="true" />
                           ) : (
-                            <Bookmark size={14} aria-hidden="true" />
+                            <Bookmark size={15} aria-hidden="true" />
                           )}
-                          <span>{isSavedInTheme ? "Saved Note" : "Save Note"}</span>
+                          <span>{isSavedInTheme ? "Saved" : "Save note"}</span>
                         </button>
                       </div>
                     </div>
@@ -734,29 +535,21 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
         </div>
       </section>
 
-      {/* SECTION 2: Archived Corporate Changes / Divestitures / Demergers */}
+      {/* Recently Exited Business Lines */}
       {exited.length > 0 && (
-        <section
-          aria-labelledby="archived-exits-heading"
-          style={{ display: "flex", flexDirection: "column", gap: 10 }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <History size={14} strokeWidth={1.9} color="var(--axis-maturity-divested-ink)" aria-hidden="true" />
-            <h2 id="archived-exits-heading" className="eyebrow">
-              Archived Corporate Changes &amp; Exits ({exited.length})
-            </h2>
-          </div>
+        <section aria-labelledby="exited-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <h2 id="exited-heading" className="eyebrow">
+            Recently exited ({exited.length})
+          </h2>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {exited.map(({ theme, member }) => (
               <article
                 key={`exit-${theme.themeId}`}
+                className="folio-card"
                 style={{
-                  backgroundColor: "var(--surface-card)",
-                  border: "1px solid var(--axis-maturity-divested-border)",
                   borderLeft: "3px solid var(--axis-maturity-divested-ink)",
-                  borderRadius: "var(--radius-md)",
-                  padding: "14px 16px",
+                  padding: "16px 18px",
                   display: "flex",
                   flexDirection: "column",
                   gap: 10,
@@ -765,125 +558,96 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                 <div
                   style={{
                     display: "flex",
-                    flexDirection: "column",
-                    gap: 6,
+                    alignItems: "baseline",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    flexWrap: "wrap",
                   }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 8,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <h3 className="editorial-h3" style={{ fontWeight: 600 }}>
-                      {theme.name}
-                    </h3>
-                    <span
-                      className="axis-pill axis-pill--compact axis-maturity-divested"
-                      style={{ whiteSpace: "nowrap", flexShrink: 0 }}
-                    >
-                      {member.exitEffectiveDate
-                        ? `Exited · ${formatShortDate(member.exitEffectiveDate)}`
-                        : "Exited / Divested"}
-                    </span>
-                  </div>
-
-                  {member.archiveBadge && (
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: "0.78rem",
-                        lineHeight: 1.45,
-                        color: "var(--axis-maturity-divested-ink)",
-                        backgroundColor: "var(--axis-maturity-divested-bg)",
-                        border: "1px solid var(--axis-maturity-divested-border)",
-                        borderRadius: "var(--radius-sm)",
-                        padding: "6px 10px",
-                      }}
-                    >
-                      {member.archiveBadge}
-                    </p>
-                  )}
+                  <h3 className="editorial-h3" style={{ fontWeight: 600 }}>
+                    {theme.name}
+                  </h3>
+                  <span className="editorial-meta">
+                    {member.exitEffectiveDate
+                      ? `Exited ${formatShortDate(member.exitEffectiveDate)}`
+                      : "Divested"}
+                  </span>
                 </div>
 
-                <p className="editorial-prose" style={{ fontSize: "0.84rem" }}>
-                  {member.contextThesis}
+                <p className="editorial-prose">
+                  {member.contextualThesis || member.contextThesis}
                 </p>
 
                 {member.citations.length > 0 && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {member.citations.slice(0, 2).map((cit) => (
                       <button
                         key={cit.citationId}
                         type="button"
-                        className="citation-card"
+                        className="source-link-row"
                         onClick={() =>
                           openCitation({
                             citation: cit,
                             companyName: company.companyName,
                             nseSymbol: company.nseSymbol,
-                            themeName: `${theme.name} (Archived Exit)`,
+                            themeName: `${theme.name} (Recently exited)`,
                             isin: company.isin,
                           })
                         }
                       >
-                        <div
+                        <span
                           style={{
-                            display: "flex",
+                            display: "inline-flex",
                             alignItems: "center",
-                            justifyContent: "space-between",
                             gap: 8,
-                            width: "100%",
+                            minWidth: 0,
+                            fontSize: "0.84rem",
+                            fontWeight: 500,
+                            color: "var(--ink-primary)",
                           }}
                         >
+                          <FileText size={15} color="var(--accent-primary)" aria-hidden="true" />
                           <span
                             style={{
-                              display: "inline-flex",
-                              alignItems: "flex-start",
-                              gap: 7,
-                              fontSize: "0.78rem",
-                              fontWeight: 600,
-                              color: "var(--ink-primary)",
-                              minWidth: 0,
-                              flex: 1,
-                              lineHeight: 1.4,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
                             }}
                           >
-                            <FileText
-                              size={14}
-                              color="var(--accent-primary)"
-                              style={{ flexShrink: 0, marginTop: 2 }}
-                              aria-hidden="true"
-                            />
-                            <span style={{ minWidth: 0 }}>{cit.documentTitle}</span>
+                            {cit.documentTitle}
                           </span>
-                          <span
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 4,
-                              fontSize: "0.72rem",
-                              color: "var(--accent-primary)",
-                              flexShrink: 0,
-                            }}
-                          >
-                            <span>{formatMonthYear(cit.filingDate)}</span>
-                            <ArrowUpRight size={13} aria-hidden="true" />
-                          </span>
-                        </div>
+                        </span>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 4,
+                            fontSize: "0.8125rem",
+                            color: "var(--accent-primary)",
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                          }}
+                        >
+                          <span>{formatMonthYear(cit.filingDate)}</span>
+                          <ArrowUpRight size={14} aria-hidden="true" />
+                        </span>
                       </button>
                     ))}
                   </div>
                 )}
 
                 {member.retainedThemeIds && member.retainedThemeIds.length > 0 && (
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-                    <span style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>
-                      Continuing operations:
-                    </span>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: "4px 12px",
+                      paddingTop: 4,
+                      borderTop: "1px solid var(--border-subtle)",
+                    }}
+                  >
+                    <span className="editorial-meta">Continuing in:</span>
                     {member.retainedThemeIds.map((tid) => {
                       const retained = getTheme(tid);
                       if (!retained) return null;
@@ -891,7 +655,8 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                         <button
                           key={tid}
                           type="button"
-                          className={`pastel-pill pastel-${retained.pastelFamilyId}`}
+                          className="text-link-btn text-link-btn--compact"
+                          style={{ fontSize: "0.84rem" }}
                           onClick={() =>
                             navigate(
                               {
@@ -902,10 +667,8 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                               { recordTrail: true, viaSymbol: company.nseSymbol }
                             )
                           }
-                          style={{ minHeight: 28, fontSize: "0.74rem" }}
                         >
-                          <span>{retained.name.split(/\s*[,&–—:]\s*/)[0].trim()}</span>
-                          <ArrowRight size={11} aria-hidden="true" />
+                          <span>{shortThemeTitle(retained.name)}</span>
                         </button>
                       );
                     })}
@@ -917,105 +680,60 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
         </section>
       )}
 
-      {/* SECTION 3: Financial Characteristics & Macro Sensitivities */}
-      {(dnaItems.length > 0 ||
-        (company.macroSensitivities && company.macroSensitivities.length > 0)) && (
-        <section
-          aria-labelledby="financial-dna-heading"
-          className="folio-card"
-          style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}
-        >
-          <div>
-            <h2 id="financial-dna-heading" className="eyebrow">
-              Financial Characteristics &amp; Operating Traits
-            </h2>
-            <p style={{ margin: "3px 0 0", fontSize: "0.78rem", color: "var(--ink-muted)" }}>
-              Tap any badge for its filing-grounded definition (audited historical traits, never advisory ratings).
-            </p>
+      {/* Financial & Operating Traits */}
+      {traitItems.length > 0 && (
+        <section aria-labelledby="traits-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <h2 id="traits-heading" className="eyebrow">
+            Operating traits
+          </h2>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {traitItems.map((trait) => {
+              const isSelected = selectedTraitId === trait.id;
+              return (
+                <button
+                  key={trait.id}
+                  type="button"
+                  className="pastel-pill pastel-lavender"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedTraitId((prev) => (prev === trait.id ? null : trait.id))}
+                  style={{
+                    minHeight: 38,
+                    padding: "5px 13px",
+                    outline: isSelected ? "1.5px solid var(--accent-primary)" : undefined,
+                  }}
+                >
+                  {trait.shortLabel}
+                </button>
+              );
+            })}
           </div>
 
-          {dnaItems.length > 0 && (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
-              {dnaItems.map((dna) => {
-                const isSelected = selectedDnaId === dna.id;
-                return (
-                  <button
-                    key={dna.id}
-                    type="button"
-                    className="pastel-pill pastel-lavender"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedDnaId((prev) => (prev === dna.id ? null : dna.id))}
-                    style={{
-                      minHeight: 32,
-                      padding: "4px 11px",
-                      fontSize: "0.78rem",
-                      outline: isSelected ? "1.5px solid var(--accent-primary)" : undefined,
-                      fontWeight: isSelected ? 600 : 500,
-                    }}
-                  >
-                    {dna.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {selectedDnaDef && (
-            <div
-              className="inset-well"
-              style={{ padding: "11px 13px", display: "flex", flexDirection: "column", gap: 4 }}
-            >
-              <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--ink-primary)" }}>
-                {selectedDnaDef.label}
-              </div>
-              <p className="editorial-prose" style={{ fontSize: "0.8rem" }}>
-                {selectedDnaDef.description}
+          {selectedTrait && (
+            <div className="inset-well" style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4 }}>
+              <p className="editorial-prose" style={{ fontSize: "0.875rem" }}>
+                <strong style={{ color: "var(--ink-primary)" }}>{selectedTrait.label}:</strong>{" "}
+                {selectedTrait.description}
               </p>
               <button
                 type="button"
-                className="text-link-btn"
-                style={{ fontSize: "0.77rem", alignSelf: "flex-start", minHeight: 26 }}
+                className="text-link-btn text-link-btn--compact"
+                style={{ fontSize: "0.84rem", alignSelf: "flex-start" }}
                 onClick={() =>
-                  navigate({ view: "search", lenses: [selectedDnaDef.id] }, { recordTrail: false })
+                  navigate({ view: "search", lenses: [selectedTrait.id] }, { recordTrail: false })
                 }
               >
-                <span>Explore other NSE 500 businesses with {selectedDnaDef.shortLabel}</span>
-                <ArrowRight size={12} aria-hidden="true" />
+                <span>See other companies with this trait</span>
+                <ArrowRight size={13} aria-hidden="true" />
               </button>
-            </div>
-          )}
-
-          {company.macroSensitivities && company.macroSensitivities.length > 0 && (
-            <div
-              style={{
-                paddingTop: 10,
-                borderTop: "1px solid var(--border-subtle)",
-                display: "flex",
-                flexDirection: "column",
-                gap: 6,
-              }}
-            >
-              <span className="eyebrow" style={{ fontSize: "0.68rem" }}>
-                Disclosed Macro &amp; Cycle Sensitivities
-              </span>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {company.macroSensitivities.map((item) => (
-                  <span key={item} className="universe-pill" style={{ padding: "3px 10px" }}>
-                    {item}
-                  </span>
-                ))}
-              </div>
             </div>
           )}
         </section>
       )}
 
-      {/* SECTION 4: Value-Chain Neighbors */}
-      {totalNeighbors > 0 && (
-        <section
-          aria-labelledby="neighbors-heading"
-          style={{ display: "flex", flexDirection: "column", gap: 10 }}
-        >
+      {/* Related Companies Across the Supply Chain */}
+      {availableNeighborTabs.length > 0 && (
+        <section aria-labelledby="related-companies-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div
             style={{
               display: "flex",
@@ -1025,33 +743,27 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
               flexWrap: "wrap",
             }}
           >
-            <h2 id="neighbors-heading" className="eyebrow">
-              Value-Chain Neighbors
+            <h2 id="related-companies-heading" className="eyebrow">
+              Related companies
             </h2>
 
-            <div className="segmented-control" role="tablist" aria-label="Value-chain neighbor groups">
-              {(
-                [
-                  { id: "upstream", label: `Upstream (${neighbors.upstream.length})` },
-                  { id: "peers", label: `Peers (${neighbors.peers.length})` },
-                  { id: "downstream", label: `Downstream (${neighbors.downstream.length})` },
-                ] as const
-              )
-                .filter((tab) => neighbors[tab.id].length > 0)
-                .map((tab) => (
+            {availableNeighborTabs.length > 1 && (
+              <div className="segmented-control" role="tablist" aria-label="Related company groups">
+                {availableNeighborTabs.map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
                     role="tab"
                     aria-selected={neighborTab === tab.id}
-                    className="segmented-control__btn"
                     aria-pressed={neighborTab === tab.id}
+                    className="segmented-control__btn"
                     onClick={() => setNeighborTab(tab.id)}
                   >
                     {tab.label}
                   </button>
                 ))}
-            </div>
+              </div>
+            )}
           </div>
 
           <div className="roster-sheet">
@@ -1079,41 +791,21 @@ export function CompanyProfileView({ symbol, fromThemeId }: CompanyProfileViewPr
                   style={{
                     width: "100%",
                     textAlign: "left",
-                    padding: "12px 15px",
+                    padding: "13px 16px",
+                    minHeight: 56,
                     borderTop: idx > 0 ? "1px solid var(--border-subtle)" : undefined,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: 12,
-                    minHeight: 58,
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
-                    <span className="monogram-badge">
-                      {getCompanyMonogram(neighbor.companyName, neighbor.nseSymbol)}
-                    </span>
-                    <div style={{ minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontSize: "0.92rem",
-                          fontWeight: 600,
-                          color: "var(--ink-primary)",
-                        }}
-                      >
-                        {neighbor.companyName}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: "0.75rem",
-                          color: "var(--ink-muted)",
-                          marginTop: 2,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {neighbor.nseSymbol} · {neighbor.legacyNseIndustry}
-                      </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--ink-primary)" }}>
+                      {neighbor.companyName}
+                    </div>
+                    <div className="editorial-meta" style={{ marginTop: 2 }}>
+                      {neighbor.nseSymbol} · {neighbor.legacyNseIndustry}
                     </div>
                   </div>
 

@@ -1,12 +1,17 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, CheckCircle2, Copy, ExternalLink, FileText, X } from "lucide-react";
 import { type CitationModalPayload, type CitationReaderDialogProps } from "../data/types";
-import { formatMonthYear, formatShortDate, formatSourceTypeLabel } from "../data/store";
+import {
+  formatMonthYear,
+  formatShortDate,
+  formatSourceLinkLabel,
+  formatSourceTypeLabel,
+} from "../data/store";
 
 /**
- * Primary-Source Citation Verification Reader (<dialog>).
- * Presents verbatim primary-filing passages on warm Reader Paper with sunlit
- * parchment highlighting, surrounding context, entity-scope provenance, and source link.
+ * Level 3 — Primary-Source Verification Reader (<dialog>).
+ * Shows the full verbatim highlighted passage, surrounding context, filing
+ * provenance, and exact verified document URL (never a generic ticker quote page).
  */
 export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -70,8 +75,9 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
     const { citation, companyName, nseSymbol } = active;
     const refText = [
       `${companyName} (${nseSymbol}) — ${citation.documentTitle}`,
-      citation.filingDate ? `Filing date: ${citation.filingDate}` : "",
-      citation.pageRef ? `Reference: ${citation.pageRef}` : "",
+      citation.filingDate ? `Date: ${citation.filingDate}` : "",
+      citation.pageRef ? `Section: ${citation.pageRef}` : "",
+      citation.sourceUrl ? `Source: ${citation.sourceUrl}` : "",
       `“${citation.verbatimQuote}”`,
     ]
       .filter(Boolean)
@@ -82,25 +88,33 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard API unavailable in restricted contexts
+      // Clipboard unavailable in restricted contexts
     }
   };
 
-  const renderRoleBadge = (role?: string | null) => {
+  const renderRoleTag = (role?: string | null) => {
     if (!role) return null;
     const norm = role.toUpperCase();
     if (norm === "LEGACY_EXPOSURE") {
-      return <span className="pastel-pill pastel-transition">Legacy Exposure</span>;
+      return (
+        <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--pastel-transition-ink)" }}>
+          · Legacy exposure
+        </span>
+      );
     }
     if (norm === "ADAPTATION_PIVOT") {
-      return <span className="pastel-pill pastel-sage">Disclosed Pivot</span>;
+      return (
+        <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--pastel-sage-ink)" }}>
+          · Disclosed pivot
+        </span>
+      );
     }
     return null;
   };
 
-  const fallbackNseUrl = active
-    ? `https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(active.nseSymbol)}`
-    : "#";
+  const linkInfo = active
+    ? formatSourceLinkLabel(active.citation.sourceLinkKind, active.citation.sourceUrl)
+    : null;
 
   return (
     <dialog
@@ -110,28 +124,26 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
       {...closedByProps}
     >
       {active && (
-        <div className="editorial-dialog__inner">
-          <header className="editorial-dialog__header">
+        <div
+          className="editorial-dialog__inner"
+          style={{
+            maxHeight: "min(88dvh, 720px)",
+            overflow: "hidden",
+          }}
+        >
+          <header className="editorial-dialog__header" style={{ flexShrink: 0 }}>
             <div style={{ minWidth: 0 }}>
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  gap: 8,
-                }}
-              >
-                <p className="eyebrow eyebrow--accent">Primary Source Verification</p>
-                {renderRoleBadge(active.citation.citationRole)}
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+                <span className="eyebrow eyebrow--accent">Primary source</span>
+                {renderRoleTag(active.citation.citationRole)}
               </div>
-              <h2 id={titleId} className="editorial-h2" style={{ marginTop: 6 }}>
+              <h2 id={titleId} className="editorial-h2" style={{ marginTop: 4 }}>
                 {active.citation.documentTitle}
               </h2>
               <p
+                className="editorial-meta"
                 style={{
-                  margin: "5px 0 0",
-                  fontSize: "0.82rem",
-                  color: "var(--ink-muted)",
+                  marginTop: 5,
                   display: "flex",
                   flexWrap: "wrap",
                   alignItems: "center",
@@ -141,7 +153,7 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                 <span style={{ fontWeight: 600, color: "var(--ink-secondary)" }}>
                   {active.companyName}
                 </span>
-                <span className="tabular-nums">{active.nseSymbol} · NSE</span>
+                <span className="tabular-nums">{active.nseSymbol}</span>
                 {active.themeName && (
                   <>
                     <span aria-hidden="true">·</span>
@@ -160,24 +172,27 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
             </button>
           </header>
 
-          <div className="editorial-dialog__body">
-            {/* Provenance Metadata Grid */}
+          <div
+            className="editorial-dialog__body"
+            style={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}
+          >
+            {/* Filing Provenance Summary */}
             <div
               className="inset-well"
               style={{
                 padding: "12px 14px",
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(118px, 1fr))",
                 gap: "10px 14px",
               }}
             >
               <div>
-                <div className="eyebrow" style={{ marginBottom: 3 }}>
-                  Document Type
+                <div className="editorial-meta" style={{ marginBottom: 2 }}>
+                  Document
                 </div>
                 <div
                   style={{
-                    fontSize: "0.82rem",
+                    fontSize: "0.875rem",
                     fontWeight: 500,
                     color: "var(--ink-primary)",
                     display: "inline-flex",
@@ -185,50 +200,50 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                     gap: 5,
                   }}
                 >
-                  <FileText size={13} strokeWidth={1.8} color="var(--accent-primary)" aria-hidden="true" />
+                  <FileText size={14} strokeWidth={1.8} color="var(--accent-primary)" aria-hidden="true" />
                   <span>{formatSourceTypeLabel(active.citation.sourceType)}</span>
                 </div>
               </div>
 
               <div>
-                <div className="eyebrow" style={{ marginBottom: 3 }}>
-                  Filing Date
+                <div className="editorial-meta" style={{ marginBottom: 2 }}>
+                  Filed
                 </div>
                 <div
                   className="tabular-nums"
-                  style={{ fontSize: "0.82rem", fontWeight: 500, color: "var(--ink-primary)" }}
+                  style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--ink-primary)" }}
                 >
-                  {formatShortDate(active.citation.filingDate) || "Primary Filing"}
+                  {formatShortDate(active.citation.filingDate) || "Company filing"}
                 </div>
               </div>
 
               <div>
-                <div className="eyebrow" style={{ marginBottom: 3 }}>
-                  Fiscal Period
+                <div className="editorial-meta" style={{ marginBottom: 2 }}>
+                  Period
                 </div>
                 <div
                   className="tabular-nums"
-                  style={{ fontSize: "0.82rem", fontWeight: 500, color: "var(--ink-primary)" }}
+                  style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--ink-primary)" }}
                 >
                   {active.citation.fiscalPeriodEndDate
                     ? `Ended ${formatMonthYear(active.citation.fiscalPeriodEndDate)}`
-                    : "Event Disclosure"}
+                    : "Event filing"}
                 </div>
               </div>
 
               <div>
-                <div className="eyebrow" style={{ marginBottom: 3 }}>
-                  Section / Page
+                <div className="editorial-meta" style={{ marginBottom: 2 }}>
+                  Section
                 </div>
-                <div style={{ fontSize: "0.82rem", fontWeight: 500, color: "var(--ink-primary)" }}>
-                  {active.citation.pageRef || "Primary Filing"}
+                <div style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--ink-primary)" }}>
+                  {active.citation.pageRef || "Main filing"}
                 </div>
               </div>
             </div>
 
-            {/* Verification & Verbatim Archival Excerpt */}
+            {/* Highlighted Verbatim Passage */}
             <section
-              aria-label="Verified filing excerpt"
+              aria-label="Filing excerpt"
               style={{ display: "flex", flexDirection: "column", gap: 10 }}
             >
               <div
@@ -240,11 +255,22 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                   gap: 8,
                 }}
               >
-                <span className="eyebrow">Verbatim Disclosure Excerpt</span>
+                <span className="editorial-meta" style={{ fontWeight: 500, color: "var(--ink-secondary)" }}>
+                  Excerpt from filing
+                </span>
                 {active.citation.verifiedInSource && (
-                  <span className="axis-pill axis-pill--compact axis-maturity-scale">
-                    <CheckCircle2 size={12} strokeWidth={2} aria-hidden="true" />
-                    <span>Verified in primary source</span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      fontSize: "0.8125rem",
+                      fontWeight: 500,
+                      color: "var(--axis-maturity-scale-ink)",
+                    }}
+                  >
+                    <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
+                    <span>Verified</span>
                   </span>
                 )}
               </div>
@@ -253,8 +279,8 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                 <p
                   style={{
                     margin: 0,
-                    fontSize: "0.82rem",
-                    lineHeight: 1.58,
+                    fontSize: "0.875rem",
+                    lineHeight: 1.56,
                     color: "var(--ink-muted)",
                     paddingLeft: 12,
                     borderLeft: "2px solid var(--border-subtle)",
@@ -272,8 +298,8 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                 <p
                   style={{
                     margin: 0,
-                    fontSize: "0.82rem",
-                    lineHeight: 1.58,
+                    fontSize: "0.875rem",
+                    lineHeight: 1.56,
                     color: "var(--ink-muted)",
                     paddingLeft: 12,
                     borderLeft: "2px solid var(--border-subtle)",
@@ -284,86 +310,86 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
               )}
             </section>
 
-            {/* Entity Ownership Scope Assurance */}
-            <div
-              style={{
-                padding: "11px 13px",
-                borderRadius: "var(--radius-sm)",
-                backgroundColor: "var(--surface-card)",
-                border: "1px solid var(--border-subtle)",
-                fontSize: "0.78rem",
-                lineHeight: 1.52,
-                color: "var(--ink-muted)",
-              }}
-            >
-              <strong style={{ color: "var(--ink-secondary)", fontWeight: 600 }}>
-                Entity boundary:
-              </strong>{" "}
-              Indexed strictly to listed NSE entity{" "}
-              <span className="tabular-nums" style={{ fontWeight: 500, color: "var(--ink-secondary)" }}>
+            {/* Entity Boundary Note */}
+            <p className="editorial-meta" style={{ lineHeight: 1.5 }}>
+              Scoped strictly to listed {active.companyName} (
+              <span className="tabular-nums">
                 {active.nseSymbol}
-                {active.isin ? ` (${active.isin})` : ""}
-              </span>{" "}
-              and its consolidated subsidiaries. Foreign parent orders and unlisted fellow
-              subsidiaries are excluded from active membership.
-            </div>
+                {active.isin ? ` · ${active.isin}` : ""}
+              </span>
+              ) and its consolidated subsidiaries. Foreign parent orders and unlisted sister
+              companies are excluded.
+            </p>
 
-            {/* Footer Actions */}
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 10,
-                paddingTop: 4,
-              }}
-            >
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={handleCopyReference}
-                style={{ fontSize: "0.8rem" }}
+            {linkInfo?.archiveNote && active.citation.sourceUrl && (
+              <p
+                className="editorial-meta"
+                style={{
+                  padding: "9px 12px",
+                  borderRadius: "var(--radius-sm)",
+                  backgroundColor: "var(--surface-card)",
+                  border: "1px solid var(--border-subtle)",
+                }}
               >
-                {copied ? (
-                  <>
-                    <Check size={14} strokeWidth={2} color="var(--delta-positive)" aria-hidden="true" />
-                    <span>Reference copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={14} strokeWidth={1.8} aria-hidden="true" />
-                    <span>Copy citation</span>
-                  </>
-                )}
-              </button>
+                {linkInfo.archiveNote}
+              </p>
+            )}
+          </div>
 
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          {/* Pinned Footer Actions — Always Visible & Tappable on 390x844 Mobile */}
+          <footer
+            style={{
+              flexShrink: 0,
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              padding: "12px 20px 16px",
+              borderTop: "1px solid var(--border-subtle)",
+              backgroundColor: "var(--surface-modal)",
+            }}
+          >
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={handleCopyReference}
+            >
+              {copied ? (
+                <>
+                  <Check size={15} strokeWidth={2} color="var(--delta-positive)" aria-hidden="true" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={15} strokeWidth={1.8} aria-hidden="true" />
+                  <span>Copy citation</span>
+                </>
+              )}
+            </button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              {active.citation.sourceUrl && linkInfo ? (
                 <a
-                  href={active.citation.sourceUrl || fallbackNseUrl}
+                  href={active.citation.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={active.citation.sourceUrl ? "btn-primary" : "btn-secondary"}
-                  style={{ minHeight: 40, fontSize: "0.82rem" }}
+                  className="btn-primary"
                 >
-                  <span>
-                    {active.citation.sourceUrl ? "Open Original Filing" : "Inspect NSE Filings"}
-                  </span>
-                  <ExternalLink size={14} strokeWidth={1.9} aria-hidden="true" />
+                  <span>{linkInfo.ctaLabel}</span>
+                  <ExternalLink size={15} strokeWidth={1.9} aria-hidden="true" />
                 </a>
-                {!active.citation.sourceUrl && (
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    style={{ minHeight: 40, fontSize: "0.82rem" }}
-                    onClick={() => dialogRef.current?.close()}
-                  >
-                    Done
-                  </button>
-                )}
-              </div>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => dialogRef.current?.close()}
+                >
+                  Done
+                </button>
+              )}
             </div>
-          </div>
+          </footer>
         </div>
       )}
     </dialog>

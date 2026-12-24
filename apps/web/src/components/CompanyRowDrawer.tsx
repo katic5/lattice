@@ -7,29 +7,23 @@ import {
   ChevronDown,
   FileText,
 } from "lucide-react";
-import {
-  COMMERCIAL_MATURITY_META,
-  FINANCIAL_MATERIALITY_META,
-  type CompanyRowDrawerProps,
-} from "../data/types";
+import { type CompanyRowDrawerProps } from "../data/types";
 import {
   formatDayDelta,
   formatInrPrice,
   formatMonthYear,
   formatShortDate,
-  formatSourceTypeLabel,
-  getCompanyMonogram,
   useLattice,
 } from "../data/store";
 import { ThreeAxisPills } from "./ThreeAxisPills";
 
 /**
- * Interactive Company Row + Full-Inner-Width Inline Context Drawer.
- * - Collapsed: Tactile mineral monogram, Company Name (Sumi Ink), 1-line economic role
- *   in THIS theme, selective materiality cue, and visually secondary quiet INR EOD quote.
- * - Expanded: Smooth CSS grid-row height reveal in Soft Linen (#F0EBE1) with 2px Prussian
- *   Indigo left accent rail, 3 separate classification axes, 2-sentence thesis, strictly
- *   max-2 verifiable primary sources, and dynamic cross-theme bridge pills.
+ * Strict 3-Level Progressive Disclosure Company Row:
+ * - Level 1 (Collapsed): Company Name + 1-line plain-English economic role + quiet
+ *   secondary INR EOD close & %. Zero pills or badges cluttering collapsed rows.
+ * - Level 2 (Expanded Inline): (a) One plain-English 3-fact line, (b) concise 2-sentence
+ *   factual summary, (c) max 2 single-line primary source links opening Level 3 reader,
+ *   (d) quiet "Also in:" cross-theme links + Full profile + Bookmark icon.
  */
 export function CompanyRowDrawer({
   theme,
@@ -50,24 +44,18 @@ export function CompanyRowDrawer({
   } = useLattice();
 
   const isExited = member.status === "EXITED_DIVESTED";
-  const monogram = getCompanyMonogram(member.companyName, member.nseSymbol);
-  const materialityMeta = FINANCIAL_MATERIALITY_META[member.classification.financialMateriality];
-
-  const showCollapsedMaterialityChip =
-    !isExited &&
-    (member.classification.financialMateriality === "PRIMARY" ||
-      member.classification.financialMateriality === "MINOR");
+  const roleLine = member.economicRole?.trim() || member.roleSummary;
+  const summaryText = member.contextualThesis?.trim() || member.contextThesis;
 
   // Strictly cap primary sources at 2 verifiable filings (never padded)
   const visibleCitations = member.citations.slice(0, 2);
 
-  // Cross-theme bridge links for this business
+  // Cross-theme links for this business
   const memberships = getCompanyMemberships(member.nseSymbol);
   const bridgeThemes = memberships.active.filter(
     ({ theme: otherTheme }) => otherTheme.themeId !== theme.themeId
   );
 
-  // Fallback retained theme lookup for archived exits if not yet cross-indexed in active memberships
   const fallbackRetainedThemes =
     isExited && bridgeThemes.length === 0 && member.retainedThemeIds?.length
       ? member.retainedThemeIds
@@ -97,7 +85,7 @@ export function CompanyRowDrawer({
       companyName: member.companyName,
       themeId: theme.themeId,
       themeName: theme.name,
-      noteText: member.roleSummary,
+      noteText: roleLine,
     });
   };
 
@@ -109,7 +97,7 @@ export function CompanyRowDrawer({
         transition: "background-color 160ms ease",
       }}
     >
-      {/* Collapsed / Trigger Row */}
+      {/* Level 1 — Clean Collapsed Row (Zero Pills / Zero Badge Clutter) */}
       <button
         type="button"
         onClick={onToggle}
@@ -118,38 +106,15 @@ export function CompanyRowDrawer({
         style={{
           width: "100%",
           textAlign: "left",
-          padding: "14px 16px",
-          minHeight: 72,
+          padding: "13px 16px",
+          minHeight: 68,
           display: "flex",
           alignItems: "flex-start",
-          gap: 12,
+          justifyContent: "space-between",
+          gap: 14,
           backgroundColor: "transparent",
         }}
       >
-        {/* Left: Tactile 36x36 Mineral-Tinted Circular Monogram */}
-        <span
-          aria-hidden="true"
-          className="monogram-badge"
-          style={{
-            width: 36,
-            height: 36,
-            fontSize: "0.75rem",
-            marginTop: 2,
-            backgroundColor: isExited
-              ? "var(--axis-maturity-divested-bg)"
-              : `var(--pastel-${theme.pastelFamilyId}-bg)`,
-            borderColor: isExited
-              ? "var(--axis-maturity-divested-border)"
-              : `var(--pastel-${theme.pastelFamilyId}-border)`,
-            color: isExited
-              ? "var(--axis-maturity-divested-ink)"
-              : `var(--pastel-${theme.pastelFamilyId}-ink)`,
-          }}
-        >
-          {monogram}
-        </span>
-
-        {/* Center: Primary Visual Focus — Company Name & Plain-English Economic Role */}
         <div style={{ flex: "1 1 auto", minWidth: 0 }}>
           <div
             style={{
@@ -161,10 +126,10 @@ export function CompanyRowDrawer({
           >
             <span
               style={{
-                fontSize: "0.96rem",
+                fontSize: "0.97rem",
                 fontWeight: 600,
                 color: isExited ? "var(--ink-secondary)" : "var(--ink-primary)",
-                lineHeight: 1.3,
+                lineHeight: 1.32,
               }}
             >
               {member.companyName}
@@ -172,20 +137,27 @@ export function CompanyRowDrawer({
             <span
               className="tabular-nums"
               style={{
-                fontSize: "0.73rem",
-                fontWeight: 500,
-                letterSpacing: "0.02em",
+                fontSize: "0.8125rem",
+                fontWeight: 400,
                 color: "var(--ink-muted)",
               }}
             >
               {member.nseSymbol}
             </span>
+            {isExited && member.exitEffectiveDate && (
+              <span
+                className="tabular-nums"
+                style={{ fontSize: "0.8125rem", color: "var(--ink-muted)" }}
+              >
+                · Exited {formatMonthYear(member.exitEffectiveDate)}
+              </span>
+            )}
           </div>
 
           <p
             style={{
               margin: "3px 0 0",
-              fontSize: "0.82rem",
+              fontSize: "0.906rem",
               lineHeight: 1.44,
               color: "var(--ink-secondary)",
               display: isExpanded ? "block" : "-webkit-box",
@@ -194,32 +166,16 @@ export function CompanyRowDrawer({
               overflow: isExpanded ? "visible" : "hidden",
             }}
           >
-            {member.roleSummary}
+            {roleLine}
           </p>
-
-          {(showCollapsedMaterialityChip || isExited) && (
-            <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {isExited ? (
-                <span className="axis-pill axis-pill--compact axis-maturity-divested">
-                  {member.exitEffectiveDate
-                    ? `Exited ${formatShortDate(member.exitEffectiveDate)}`
-                    : "Divested / Exited"}
-                </span>
-              ) : (
-                <span className={`axis-pill axis-pill--compact ${materialityMeta.pillClass}`}>
-                  {materialityMeta.shortLabel}
-                </span>
-              )}
-            </div>
-          )}
         </div>
 
-        {/* Right: Quiet Visually Secondary EOD Close & Restrained Delta + Chevron */}
+        {/* Quiet Visually Secondary End-of-Day Price & Chevron */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 8,
+            gap: 10,
             flexShrink: 0,
             marginTop: 2,
           }}
@@ -228,19 +184,19 @@ export function CompanyRowDrawer({
             className="quote-meta"
             title={
               quote
-                ? `EOD close ${formatShortDate(quote.tradeDate)} (${quote.sourceName})${
+                ? `End-of-day close ${formatShortDate(quote.tradeDate)}${
                     quote.corporateActionNotice
-                      ? ` · Corporate action: ${quote.corporateActionNotice.actionType}`
+                      ? ` · Adjusted for ${quote.corporateActionNotice.actionType}`
                       : ""
                   }`
-                : "Secondary EOD quote unavailable"
+                : "End-of-day price unavailable"
             }
           >
             <span className="quote-price">
               {quote ? formatInrPrice(quote.closeInr) : "—"}
             </span>
             <span className={`quote-delta ${deltaClass}`}>
-              {quote ? formatDayDelta(quote.dayChangePct) : "EOD"}
+              {quote ? formatDayDelta(quote.dayChangePct) : "—"}
             </span>
           </div>
 
@@ -258,7 +214,7 @@ export function CompanyRowDrawer({
         </div>
       </button>
 
-      {/* Smooth Expanded Inline Drawer (CSS Grid-Row Height Transition) */}
+      {/* Level 2 — Focused Inline Context Drawer */}
       <div
         id={panelId}
         className="drawer-collapse"
@@ -275,260 +231,167 @@ export function CompanyRowDrawer({
                 : "var(--accent-primary)",
               display: "flex",
               flexDirection: "column",
-              gap: 16,
+              gap: 13,
             }}
           >
-            {/* Block 1: Context Eyebrow & Transparent 3-Axis Classification */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-              <div
+            {/* (a) One Compact Plain-English 3-Fact Line */}
+            <ThreeAxisPills
+              classification={member.classification}
+              plainShareSummary={member.plainShareSummary}
+              onInfoClick={openMethodology}
+            />
+
+            {isExited && member.archiveBadge && (
+              <p
                 style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "6px 10px",
+                  margin: 0,
+                  fontSize: "0.84rem",
+                  fontWeight: 500,
+                  color: "var(--axis-maturity-divested-ink)",
+                  lineHeight: 1.45,
                 }}
               >
-                <span
-                  className={isExited ? "eyebrow" : "eyebrow eyebrow--accent"}
-                >
-                  {isExited ? "Archived Corporate Exit" : `In ${theme.name}`}
-                </span>
-                {member.valueChainLayer && (
-                  <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      padding: "2px 8px",
-                      borderRadius: "var(--radius-pill)",
-                      backgroundColor: "var(--surface-pill-neutral)",
-                      border: "1px solid var(--border-subtle)",
-                      fontSize: "0.72rem",
-                      fontWeight: 500,
-                      color: "var(--ink-muted)",
-                      lineHeight: 1.3,
-                    }}
-                  >
-                    {member.valueChainLayer}
-                  </span>
-                )}
-              </div>
+                {member.archiveBadge}
+              </p>
+            )}
 
-              {isExited && member.archiveBadge && (
-                <div
-                  style={{
-                    padding: "9px 12px",
-                    borderRadius: "var(--radius-sm)",
-                    backgroundColor: "var(--axis-maturity-divested-bg)",
-                    border: "1px solid var(--axis-maturity-divested-border)",
-                    fontSize: "0.8rem",
-                    fontWeight: 500,
-                    color: "var(--axis-maturity-divested-ink)",
-                    lineHeight: 1.45,
-                  }}
-                >
-                  {member.archiveBadge}
-                </div>
-              )}
-
-              <ThreeAxisPills
-                classification={member.classification}
-                onInfoClick={openMethodology}
-              />
-            </div>
-
-            {/* Block 2: Contextual 2-Sentence Factual Explanation */}
+            {/* (b) Crisp 2-Sentence Factual Summary */}
             <p
               style={{
                 margin: 0,
-                fontSize: "0.875rem",
-                lineHeight: 1.6,
+                fontSize: "0.9375rem",
+                lineHeight: 1.58,
                 color: "var(--ink-primary)",
                 textWrap: "pretty",
               }}
             >
-              {member.contextThesis}
+              {summaryText}
             </p>
 
-            {/* Block 3: Primary Sources (Strictly Max 2 Verifiable Filings) */}
+            {/* (c) Max 2 Compact Single-Line Primary Source Links → Level 3 Reader */}
             {visibleCitations.length > 0 && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 8,
-                  }}
-                >
-                  <span className="eyebrow">
-                    Primary Sources ({visibleCitations.length})
-                  </span>
-                  <span style={{ fontSize: "0.73rem", color: "var(--ink-muted)" }}>
-                    Tap to read verified excerpt
-                  </span>
-                </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                {visibleCitations.map((citation) => {
+                  const roleNorm = citation.citationRole?.toUpperCase();
+                  const rolePrefix =
+                    roleNorm === "LEGACY_EXPOSURE"
+                      ? "Legacy exposure · "
+                      : roleNorm === "ADAPTATION_PIVOT"
+                        ? "Disclosed pivot · "
+                        : "";
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {visibleCitations.map((citation) => {
-                    const roleNorm = citation.citationRole?.toUpperCase();
-                    return (
-                      <button
-                        key={citation.citationId}
-                        type="button"
-                        className="citation-card"
-                        tabIndex={isExpanded ? 0 : -1}
-                        onClick={() =>
-                          openCitation({
-                            citation,
-                            companyName: member.companyName,
-                            nseSymbol: member.nseSymbol,
-                            themeName: theme.name,
-                            isin: member.isin,
-                          })
-                        }
+                  return (
+                    <button
+                      key={citation.citationId}
+                      type="button"
+                      className="source-link-row"
+                      tabIndex={isExpanded ? 0 : -1}
+                      onClick={() =>
+                        openCitation({
+                          citation,
+                          companyName: member.companyName,
+                          nseSymbol: member.nseSymbol,
+                          themeName: theme.name,
+                          isin: member.isin,
+                        })
+                      }
+                    >
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 8,
+                          minWidth: 0,
+                          flex: "1 1 auto",
+                        }}
                       >
-                        <div
+                        <FileText
+                          size={15}
+                          strokeWidth={1.8}
+                          color="var(--accent-primary)"
+                          aria-hidden="true"
+                        />
+                        <span
                           style={{
-                            width: "100%",
-                            display: "flex",
-                            alignItems: "flex-start",
-                            justifyContent: "space-between",
-                            gap: 10,
-                          }}
-                        >
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "flex-start",
-                              gap: 7,
-                              minWidth: 0,
-                            }}
-                          >
-                            <FileText
-                              size={14}
-                              strokeWidth={1.85}
-                              color="var(--accent-primary)"
-                              aria-hidden="true"
-                              style={{ flexShrink: 0, marginTop: 2 }}
-                            />
-                            <div style={{ minWidth: 0 }}>
-                              <div
-                                style={{
-                                  fontSize: "0.82rem",
-                                  fontWeight: 600,
-                                  color: "var(--ink-primary)",
-                                  lineHeight: 1.35,
-                                }}
-                              >
-                                {citation.documentTitle}
-                              </div>
-                              <div
-                                className="tabular-nums"
-                                style={{
-                                  marginTop: 2,
-                                  fontSize: "0.73rem",
-                                  color: "var(--ink-muted)",
-                                  display: "flex",
-                                  flexWrap: "wrap",
-                                  alignItems: "center",
-                                  gap: "4px 6px",
-                                }}
-                              >
-                                <span>{formatSourceTypeLabel(citation.sourceType)}</span>
-                                {citation.filingDate && (
-                                  <>
-                                    <span aria-hidden="true">·</span>
-                                    <span>{formatMonthYear(citation.filingDate)}</span>
-                                  </>
-                                )}
-                                {citation.pageRef && (
-                                  <>
-                                    <span aria-hidden="true">·</span>
-                                    <span>{citation.pageRef}</span>
-                                  </>
-                                )}
-                                {roleNorm === "LEGACY_EXPOSURE" && (
-                                  <span
-                                    className="pastel-pill pastel-transition"
-                                    style={{ padding: "1px 7px", fontSize: "0.7rem" }}
-                                  >
-                                    Legacy Exposure
-                                  </span>
-                                )}
-                                {roleNorm === "ADAPTATION_PIVOT" && (
-                                  <span
-                                    className="pastel-pill pastel-sage"
-                                    style={{ padding: "1px 7px", fontSize: "0.7rem" }}
-                                  >
-                                    Disclosed Pivot
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          <ArrowUpRight
-                            size={15}
-                            strokeWidth={1.9}
-                            color="var(--accent-primary)"
-                            aria-hidden="true"
-                            style={{ flexShrink: 0, marginTop: 1 }}
-                          />
-                        </div>
-
-                        <p
-                          style={{
-                            margin: "2px 0 0 21px",
-                            fontSize: "0.8rem",
-                            lineHeight: 1.48,
-                            color: "var(--ink-secondary)",
-                            display: "-webkit-box",
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: "vertical",
+                            fontSize: "0.84rem",
+                            fontWeight: 500,
+                            color: "var(--ink-primary)",
                             overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
                           }}
                         >
-                          “{citation.verbatimQuote}”
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
+                          {rolePrefix && (
+                            <span style={{ color: "var(--ink-muted)", fontWeight: 500 }}>
+                              {rolePrefix}
+                            </span>
+                          )}
+                          {citation.documentTitle}
+                        </span>
+                      </span>
+
+                      <span
+                        className="tabular-nums"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          flexShrink: 0,
+                          fontSize: "0.8125rem",
+                          color: "var(--ink-muted)",
+                        }}
+                      >
+                        {citation.filingDate && (
+                          <span>{formatMonthYear(citation.filingDate)}</span>
+                        )}
+                        <ArrowUpRight
+                          size={15}
+                          strokeWidth={1.9}
+                          color="var(--accent-primary)"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             )}
 
-            {/* Block 4: Cross-Theme Bridge Pills (Context-Shift Jumps!) */}
-            {(bridgeThemes.length > 0 || fallbackRetainedThemes.length > 0) && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <span className="eyebrow">
-                  {isExited
-                    ? `Retained continuing themes for ${member.companyName}`
-                    : "Also connects to"}
-                </span>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
-                  {bridgeThemes.map(({ theme: otherTheme, member: otherMember }) => {
-                    const matShort =
-                      COMMERCIAL_MATURITY_META[otherMember.classification.commercialMaturity]
-                        .shortLabel;
-                    const compactThemeName = otherTheme.name.split(",")[0].trim();
-                    return (
+            {/* (d) Quiet Footer: Also in + Full profile + Bookmark */}
+            <div
+              style={{
+                paddingTop: 8,
+                borderTop: "1px solid var(--border-subtle)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "4px 12px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "2px 14px",
+                  minWidth: 0,
+                  fontSize: "0.84rem",
+                }}
+              >
+                {(bridgeThemes.length > 0 || fallbackRetainedThemes.length > 0) && (
+                  <>
+                    <span style={{ color: "var(--ink-muted)" }}>
+                      {isExited ? "Continuing in:" : "Also in:"}
+                    </span>
+
+                    {bridgeThemes.map(({ theme: otherTheme }) => (
                       <button
                         key={otherTheme.themeId}
                         type="button"
                         tabIndex={isExpanded ? 0 : -1}
-                        className={`pastel-pill pastel-${otherTheme.pastelFamilyId}`}
-                        style={{
-                          minHeight: 34,
-                          padding: "5px 11px",
-                          fontSize: "0.77rem",
-                          whiteSpace: "normal",
-                          textAlign: "left",
-                          maxWidth: "100%",
-                          lineHeight: 1.32,
-                          transition: "filter 140ms ease, transform 140ms ease",
-                        }}
-                        title={`Jump to ${otherTheme.name} with ${member.companyName} expanded in that context`}
+                        className="text-link-btn"
+                        style={{ fontSize: "0.84rem", minHeight: 44 }}
                         onClick={() =>
                           navigate(
                             {
@@ -541,103 +404,80 @@ export function CompanyRowDrawer({
                           )
                         }
                       >
-                        <span>{compactThemeName}</span>
-                        <span style={{ opacity: 0.72 }}>· {matShort}</span>
-                        <ArrowRight size={12} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0 }} />
+                        {otherTheme.name.split(",")[0].split("&")[0].trim()}
                       </button>
-                    );
-                  })}
+                    ))}
 
-                  {fallbackRetainedThemes.map((retainedTheme) => (
-                    <button
-                      key={retainedTheme.themeId}
-                      type="button"
-                      tabIndex={isExpanded ? 0 : -1}
-                      className={`pastel-pill pastel-${retainedTheme.pastelFamilyId}`}
-                      style={{
-                        minHeight: 34,
-                        padding: "5px 11px",
-                        fontSize: "0.77rem",
-                        whiteSpace: "normal",
-                        textAlign: "left",
-                        maxWidth: "100%",
-                      }}
-                      onClick={() =>
-                        navigate(
-                          {
-                            view: "theme",
-                            themeId: retainedTheme.themeId,
-                            expandSymbol: member.nseSymbol,
-                            fromThemeId: theme.themeId,
-                          },
-                          { viaSymbol: member.nseSymbol }
-                        )
-                      }
-                    >
-                      <span>{retainedTheme.name.split(",")[0].trim()}</span>
-                      <ArrowRight size={12} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0 }} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Block 5: Quiet Action Footer */}
-            <div
-              style={{
-                paddingTop: 12,
-                borderTop: "1px solid var(--border-subtle)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-                gap: 8,
-              }}
-            >
-              <button
-                type="button"
-                tabIndex={isExpanded ? 0 : -1}
-                className="btn-ghost"
-                onClick={handleSaveOrOpenTrails}
-                style={{
-                  padding: "0 10px",
-                  minHeight: 38,
-                  color: noteSaved ? "var(--accent-primary)" : "var(--ink-secondary)",
-                  backgroundColor: noteSaved ? "var(--accent-wash)" : "transparent",
-                }}
-              >
-                {noteSaved ? (
-                  <>
-                    <BookmarkCheck size={15} strokeWidth={1.9} aria-hidden="true" />
-                    <span>Saved in Trails</span>
-                  </>
-                ) : (
-                  <>
-                    <Bookmark size={15} strokeWidth={1.8} aria-hidden="true" />
-                    <span>Save Note</span>
+                    {fallbackRetainedThemes.map((retainedTheme) => (
+                      <button
+                        key={retainedTheme.themeId}
+                        type="button"
+                        tabIndex={isExpanded ? 0 : -1}
+                        className="text-link-btn"
+                        style={{ fontSize: "0.84rem", minHeight: 44 }}
+                        onClick={() =>
+                          navigate(
+                            {
+                              view: "theme",
+                              themeId: retainedTheme.themeId,
+                              expandSymbol: member.nseSymbol,
+                              fromThemeId: theme.themeId,
+                            },
+                            { viaSymbol: member.nseSymbol }
+                          )
+                        }
+                      >
+                        {retainedTheme.name.split(",")[0].split("&")[0].trim()}
+                      </button>
+                    ))}
                   </>
                 )}
-              </button>
+              </div>
 
-              <button
-                type="button"
-                tabIndex={isExpanded ? 0 : -1}
-                className="text-link-btn"
-                style={{ fontSize: "0.83rem", minHeight: 38 }}
-                onClick={() =>
-                  navigate(
-                    {
-                      view: "company",
-                      symbol: member.nseSymbol,
-                      fromThemeId: theme.themeId,
-                    },
-                    { recordTrail: false }
-                  )
-                }
-              >
-                <span>Full Business Map</span>
-                <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
-              </button>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+                <button
+                  type="button"
+                  tabIndex={isExpanded ? 0 : -1}
+                  className="text-link-btn"
+                  style={{ fontSize: "0.84rem", minHeight: 44, padding: "0 4px" }}
+                  onClick={() =>
+                    navigate(
+                      {
+                        view: "company",
+                        symbol: member.nseSymbol,
+                        fromThemeId: theme.themeId,
+                      },
+                      { recordTrail: false }
+                    )
+                  }
+                >
+                  <span>Full profile</span>
+                  <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  tabIndex={isExpanded ? 0 : -1}
+                  onClick={handleSaveOrOpenTrails}
+                  aria-label={noteSaved ? "View saved note in Trails" : `Save ${member.companyName} note to Trails`}
+                  title={noteSaved ? "Saved in Trails" : "Save note to Trails"}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minWidth: 44,
+                    minHeight: 44,
+                    borderRadius: "50%",
+                    color: noteSaved ? "var(--accent-primary)" : "var(--ink-muted)",
+                  }}
+                >
+                  {noteSaved ? (
+                    <BookmarkCheck size={17} strokeWidth={1.9} aria-hidden="true" />
+                  ) : (
+                    <Bookmark size={17} strokeWidth={1.8} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>

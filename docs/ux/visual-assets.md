@@ -348,3 +348,31 @@ Viewed together across Lattice's Warm Alabaster (`#F7F4EE`) Stage 1 PWA Home Atl
 - [x] **Stage 1 PWA & `$0/mo` Personal Local Pipeline (`#55`, `#57`):** Native local `sharp` build -> static AVIF/WebP (`<60 KB` hypothesis target) + 28B ThumbHash in `apps/web/public/themes/`; zero paid cloud CDNs or Expo/Stage 2 commitments.
 - [x] **Neutral Lexicon & Variable Membership Verified:** Zero violations against `/Users/katic/Documents/Projects/Lattice/scripts/check-lexicon.mjs`, zero forced arbitrary stock caps, explicit empirical threshold calibration notes.
 - [x] **All 12 Light-First Concept PNGs Ready for `@repo-engineer`:** Verified at `1152×864` (4:3) under `/Users/katic/.gemini/antigravity/brain/471af1d5-cdf1-441b-bffd-42dc5c0b5709/assets/` ready to copy into `assets/themes/` and `apps/web/public/themes/`.
+
+---
+
+## 9. Phase 4 Evolution — Hand-Drawn Technical Pen-and-Ink Spot Illustrations (`mix-blend-mode: multiply`)
+
+Following the founder's Phase 4 first-principles UI simplification (`#128`), decorative full-bleed theme photos (`260px` height) were retired from active card headers in favor of **12 compact, cohesive hand-drawn technical pen-and-ink spot illustrations** (`76×76px` on Home cards, `82–108px` on compact company-first Theme headers).
+
+### 9.1 Technical Specification for Invisible Paper Integration
+- **Ink Palette:** Crisp architectural drafting pen charcoal (`#1C1F24`) with restrained secondary accents in Deep Prussian indigo (`#1E4466`) and parallel hatching — zero watercolor/gray background washes, zero bounding boxes, zero text/numerals.
+- **Pure `#FFFFFF` Normalization & Optical Scaling Pipeline:** Every `1024×1024` generated master underwent deterministic white-point normalization (`[0..244] → [0..255]`), tight ink bounding-box centering with an `8%` pure-white margin, crisp Lanczos resampling to **`512×512`** (`>4.7×` Retina oversampling for `108px` headers), and outer-border clamp guaranteeing **`min(R,G,B) = 255`** on all outer pixels so CSS `mix-blend-mode: multiply` melts each drawing seamlessly into Warm Alabaster (`#F7F4EE`) and Soft Ivory (`#FDFCF9`) with zero rectangular edge box.
+- **Staged Byte-Identical Locations:** `/Users/katic/Documents/Projects/Lattice/assets/illustrations/sketch_*.png` and `/Users/katic/Documents/Projects/Lattice/apps/web/public/illustrations/sketch_*.png` (12/12 matched verbatim to `DEFAULT_THEME_SKETCH_MAP` in `apps/web/src/data/store.ts`; total 12-file payload `~1.58 MB` vs `~7.9 MB` unoptimized).
+
+### 9.2 High-Resolution Visual & Border-Whiteness Audit (12 / 12 Approved)
+
+| # | Staged Filename (`public/illustrations/`) | Mapped `theme_id` | Final Size (`512×512`) | Outer-8px Min RGB | Visual Inspection Verdict (Zero Text / Zero Seam) |
+| :-: | :--- | :--- | :---: | :---: | :--- |
+| 1 | `sketch_robotics.png` | `thm_robotics` | `106.6 KB` | `255` | **PASS:** Isometric robotic actuator arm & wrist gripper w/ Prussian indigo rotary bands. |
+| 2 | `sketch_precision_engineering.png` | `thm_precision_engineering` | `122.1 KB` | `255` | **PASS:** Meshing spiral bevel & helical gears w/ indigo pitch circles + unmarked caliper. |
+| 3 | `sketch_ev_components.png` | `thm_ev_components` | `187.3 KB` | `255` | **PASS:** EV traction motor stator w/ indigo hairpin coils + differential gear assembly. |
+| 4 | `sketch_semiconductor_osat.png` | `thm_semiconductor_packaging_esdm` | `136.9 KB` | `255` | **PASS:** Open-cavity OSAT silicon package w/ radiating wire-bond leads & indigo die. |
+| 5 | `sketch_grid_transformers.png` | `thm_transformer_grid_bottlenecks` | `160.8 KB` | `255` | **PASS:** Ribbed Prussian-indigo ceramic HV transformer bushings beside steel lattice tower. |
+| 6 | `sketch_datacentre_power.png` | `thm_datacentre_cooling_power` | `149.0 KB` | `255` | **PASS:** Modular switchgear cabinets linked by curved indigo liquid-cooling manifolds. |
+| 7 | `sketch_rare_earth_motors.png` | `thm_rare_earth_critical_derisking` | `121.6 KB` | `255` | **PASS:** `FeSynRM` rotor lamination disc with crescent air-barrier slots & indigo flux arcs. |
+| 8 | `sketch_china_plus_one.png` | `thm_china_plus_one` | `78.5 KB` | `255` | **PASS:** Sawtooth-roof manufacturing hall paired beside port gantry crane & container. |
+| 9 | `sketch_falling_crude.png` | `thm_falling_crude_oil` | `200.9 KB` | `255` | **PASS:** Aircraft turbofan nacelle (indigo fan blades) beside twin refinery towers. |
+| 10 | `sketch_transition_watch.png` | `thm_disruption_ai_ev_digital` | `135.3 KB` | `255` | **PASS:** Mechanical spur gear intersecting translucent Prussian-indigo optical plane (0 warning arrows). |
+| 11 | `sketch_negative_wc.png` | `thm_negative_wc_pricing_power` | `95.1 KB` | `255` | **PASS:** Bauhaus precision balance scale in calm equilibrium w/ indigo beam & weights. |
+| 12 | `sketch_railway_modernisation.png` | `thm_railway_modernisation` | `85.7 KB` | `255` | **PASS:** Aerodynamic intercity trainset gliding cleanly along curved elevated viaduct rails. |

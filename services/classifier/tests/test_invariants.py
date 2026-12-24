@@ -1626,7 +1626,21 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
     # 13. End-to-End PWA Snapshot Compiler & Local SQLite 3.54 Pipeline
     # ------------------------------------------------------------------
     def test_pwa_snapshot_builder_end_to_end(self) -> None:
-        from scripts.build_pwa_snapshot import build_pwa_snapshot
+        import json as _json
+        from scripts.build_pwa_snapshot import (
+            _validate_primary_source_url,
+            build_pwa_snapshot,
+        )
+
+        # Hard zero-tolerance primary URL gate rejects generic ticker quote pages
+        with self.assertRaises(ValueError):
+            _validate_primary_source_url(
+                {
+                    "citationId": "bad_nse_quote",
+                    "sourceUrl": "https://www.nseindia.in/get-quote/equity/SIEMENS/Siemens-Limited",
+                    "sourceLinkKind": "DIRECT_FILING_PAGE",
+                }
+            )
 
         repo_root = Path(__file__).resolve().parents[3]
         launch_json = repo_root / "packages" / "ontology" / "data" / "launch-dataset.json"
@@ -1648,8 +1662,16 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
             self.assertGreaterEqual(summary["exited_memberships"], 2)
             self.assertGreaterEqual(summary["fts_sona_hits"], 1)
             self.assertGreaterEqual(summary["cte_robotics_hops"], 5)
+            self.assertGreaterEqual(summary["direct_pdf_citations"], 80)
+            self.assertGreaterEqual(summary["home_juxtapositions"], 4)
             self.assertTrue(sqlite_out.exists())
             self.assertTrue(json_out.exists())
+
+            compiled = _json.loads(json_out.read_text(encoding="utf-8"))
+            self.assertEqual(compiled["compilerVerification"]["genericQuotePageCount"], 0)
+            for theme in compiled["themes"]:
+                self.assertTrue(str(theme.get("sketchImage") or "").startswith("/illustrations/sketch_"))
+                self.assertTrue(bool(theme.get("shortThesis")))
 
 
 if __name__ == "__main__":

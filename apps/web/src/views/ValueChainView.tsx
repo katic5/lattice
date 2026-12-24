@@ -1,12 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bookmark,
-  Check,
-  GitBranch,
-  Info,
-} from "lucide-react";
+import { ArrowLeft, Bookmark, Check } from "lucide-react";
 import {
   VALUE_CHAIN_EDGE_META,
   type CrossSectorConnection,
@@ -16,12 +9,7 @@ import {
   type ValueChainEdgeType,
   type ValueChainViewProps,
 } from "../data/types";
-import {
-  formatDayDelta,
-  formatInrPrice,
-  getCompanyMonogram,
-  useLattice,
-} from "../data/store";
+import { useLattice } from "../data/store";
 import { BreadcrumbTrail } from "../components/BreadcrumbTrail";
 import { CausalLadder } from "../components/CausalLadder";
 import { CrossSectorSpotlight } from "../components/CrossSectorSpotlight";
@@ -44,6 +32,11 @@ function invertEdgeType(edgeType: ValueChainEdgeType): ValueChainEdgeType {
   }
 }
 
+function shortThemeTitle(name: string): string {
+  const primary = name.split(/\s*[,&–—:]\s*/)[0]?.trim();
+  return primary && primary.length >= 6 ? primary : name;
+}
+
 export function ValueChainView({ themeId }: ValueChainViewProps) {
   const {
     atlas,
@@ -55,7 +48,6 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     navigate,
     rewindTrailTo,
     saveCurrentTrail,
-    openMethodology,
   } = useLattice();
 
   const [savedFeedback, setSavedFeedback] = useState(false);
@@ -67,7 +59,6 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
 
   const centerTheme = getTheme(themeId) ?? atlas?.themes[0];
 
-  // Ensure the breadcrumb trail always shows the current theme cleanly
   const displaySteps: readonly TrailStep[] = useMemo(() => {
     if (!centerTheme) return trail;
     if (trail.some((s) => s.themeId === centerTheme.themeId)) {
@@ -83,7 +74,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     ];
   }, [trail, centerTheme]);
 
-  // Partition outgoing + reverse incoming edges into Upstream, Substitutes, and Downstream
+  // Resolve outgoing + incoming causal edges cleanly, prioritizing populated themes
   const { upstreamEdges, substituteEdges, downstreamEdges, connectedThemeIds } = useMemo(() => {
     if (!atlas || !centerTheme) {
       return {
@@ -97,7 +88,6 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     const seenTargets = new Set<string>([centerTheme.themeId]);
     const collected: ResolvedEdge[] = [];
 
-    // 1. Direct outgoing edges from the center theme
     for (const edge of centerTheme.valueChainEdges) {
       if (seenTargets.has(edge.targetThemeId)) continue;
       const targetTheme = getTheme(edge.targetThemeId);
@@ -106,17 +96,15 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
       collected.push({ edge, targetTheme });
     }
 
-    // 2. Incoming edges from other themes pointing to centerTheme (fills out sparse nodes)
     for (const other of atlas.themes) {
       if (seenTargets.has(other.themeId)) continue;
       const incoming = other.valueChainEdges.find((e) => e.targetThemeId === centerTheme.themeId);
       if (!incoming) continue;
       seenTargets.add(other.themeId);
-      const effectiveEdgeType = invertEdgeType(incoming.edgeType);
       collected.push({
         edge: {
           targetThemeId: other.themeId,
-          edgeType: effectiveEdgeType,
+          edgeType: invertEdgeType(incoming.edgeType),
           strengthTier: incoming.strengthTier,
           relationshipVerb: incoming.relationshipVerb,
         },
@@ -124,11 +112,10 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
       });
     }
 
-    // Prioritize richly verified launch themes (activeMembers > 0) over ontology-only stubs
     collected.sort((a, b) => {
-      const aHas = a.targetTheme.activeMembers.length > 0 ? 1 : 0;
-      const bHas = b.targetTheme.activeMembers.length > 0 ? 1 : 0;
-      if (aHas !== bHas) return bHas - aHas;
+      const aPop = a.targetTheme.activeMembers.length > 0 ? 1 : 0;
+      const bPop = b.targetTheme.activeMembers.length > 0 ? 1 : 0;
+      if (aPop !== bPop) return bPop - aPop;
       return b.targetTheme.activeMembers.length - a.targetTheme.activeMembers.length;
     });
 
@@ -156,11 +143,10 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     };
   }, [atlas, centerTheme, getTheme]);
 
-  // Resolve curated Cross-Sector Spotlights (or synthesize filing-backed cross-archetype bridges)
+  // Resolve curated Across-Industries connections (or synthesize from multi-theme companies)
   const matchingSpotlights: readonly CrossSectorConnection[] = useMemo(() => {
     if (!atlas || !centerTheme) return [];
 
-    // 1. Explicit curated connections where current theme is origin or target
     const explicit = atlas.crossSectorConnections.filter(
       (c) =>
         c.originThemeId === centerTheme.themeId ||
@@ -168,7 +154,6 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     );
 
     if (explicit.length > 0) {
-      // Order direct origin matches first
       return [...explicit].sort((a, b) => {
         const aOrigin = a.originThemeId === centerTheme.themeId ? 0 : 1;
         const bOrigin = b.originThemeId === centerTheme.themeId ? 0 : 1;
@@ -176,17 +161,12 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
       });
     }
 
-    // 2. Synthesize an authentic cross-sector connection from multi-theme NSE 500 companies
     const candidateSymbols = new Set<string>();
-    for (const member of centerTheme.activeMembers) {
-      candidateSymbols.add(member.nseSymbol);
-    }
+    for (const m of centerTheme.activeMembers) candidateSymbols.add(m.nseSymbol);
     for (const tid of connectedThemeIds) {
       const adj = getTheme(tid);
       if (!adj) continue;
-      for (const m of adj.activeMembers.slice(0, 4)) {
-        candidateSymbols.add(m.nseSymbol);
-      }
+      for (const m of adj.activeMembers.slice(0, 4)) candidateSymbols.add(m.nseSymbol);
     }
 
     const synthesized: CrossSectorConnection[] = [];
@@ -200,15 +180,8 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
 
       const primaryEntry =
         active.find((a) => a.theme.themeId === centerTheme.themeId) ?? active[0];
-      const bridgeEntries = active.filter(
-        (a) => a.theme.themeId !== primaryEntry.theme.themeId
-      );
-      if (bridgeEntries.length === 0) continue;
-
-      const otherNames = bridgeEntries
-        .slice(0, 2)
-        .map((e) => e.theme.name.split("&")[0].trim())
-        .join(" & ");
+      const others = active.filter((a) => a.theme.themeId !== primaryEntry.theme.themeId);
+      if (others.length === 0) continue;
 
       synthesized.push({
         id: `synth_${centerTheme.themeId}_${sym}`,
@@ -216,13 +189,12 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
         nseSymbol: company.nseSymbol,
         companyName: company.companyName,
         legacyNseIndustry: company.legacyNseIndustry,
-        eyebrow: "CROSS-SECTOR CONNECTION · MULTI-THEME BRIDGE",
-        highlightSummary: `Connects ${primaryEntry.theme.name.split("&")[0].trim()} with ${otherNames}`,
-        bridgeNote: `${primaryEntry.member.contextThesis} Across Lattice, filings also document active participation in ${otherNames}.`,
+        eyebrow: "Across industries",
+        bridgeNote: primaryEntry.member.contextualThesis || primaryEntry.member.contextThesis,
         originThemeId: centerTheme.themeId,
-        targetThemeIds: active.slice(0, 3).map((a) => a.theme.themeId),
+        targetThemeIds: active.slice(0, 2).map((a) => a.theme.themeId),
         citation: primaryEntry.member.citations[0] ?? null,
-        axisSummary: active.slice(0, 3).map((a) => ({
+        axisSummary: active.slice(0, 2).map((a) => ({
           themeId: a.theme.themeId,
           themeName: a.theme.name,
           classification: a.member.classification,
@@ -235,85 +207,32 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     return synthesized;
   }, [atlas, centerTheme, connectedThemeIds, getCompany, getCompanyMemberships, getTheme]);
 
-  // Multi-theme businesses operating across this theme and its immediate causal neighbors
-  const bridgingCompanies = useMemo(() => {
-    if (!atlas || !centerTheme) return [];
-    const seen = new Set<string>();
-    const results: {
-      readonly nseSymbol: string;
-      readonly companyName: string;
-      readonly legacyNseIndustry: string;
-      readonly sharedThemes: readonly ThemeCard[];
-    }[] = [];
-
-    const poolThemes = [
-      centerTheme,
-      ...upstreamEdges.map((e) => e.targetTheme),
-      ...substituteEdges.map((e) => e.targetTheme),
-      ...downstreamEdges.map((e) => e.targetTheme),
-    ];
-
-    for (const t of poolThemes) {
-      for (const m of t.activeMembers) {
-        if (seen.has(m.nseSymbol)) continue;
-        seen.add(m.nseSymbol);
-        const { active } = getCompanyMemberships(m.nseSymbol);
-        const connectedActive = active.filter(
-          (item) =>
-            item.theme.themeId === centerTheme.themeId ||
-            connectedThemeIds.has(item.theme.themeId)
-        );
-        if (connectedActive.length >= 2) {
-          const profile = getCompany(m.nseSymbol);
-          results.push({
-            nseSymbol: m.nseSymbol,
-            companyName: m.companyName,
-            legacyNseIndustry: profile?.legacyNseIndustry ?? "NSE 500",
-            sharedThemes: connectedActive.map((c) => c.theme),
-          });
-        }
-      }
-    }
-
-    return results
-      .sort((a, b) => b.sharedThemes.length - a.sharedThemes.length)
-      .slice(0, 4);
-  }, [
-    atlas,
-    centerTheme,
-    connectedThemeIds,
-    downstreamEdges,
-    getCompany,
-    getCompanyMemberships,
-    substituteEdges,
-    upstreamEdges,
-  ]);
-
   if (!atlas || !centerTheme) {
     return (
-      <section className="editorial-loading-card">
-        <GitBranch size={24} color="var(--accent-primary)" aria-hidden="true" />
-        <h1 className="editorial-h2">Theme not found in Value Chain</h1>
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={() => navigate({ view: "home", archetypeFilter: "ALL" }, { recordTrail: false })}
-        >
-          Return to Atlas
-        </button>
-      </section>
+      <div className="reading-column">
+        <section className="editorial-loading-card">
+          <h1 className="editorial-h2">Theme not found</h1>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => navigate({ view: "home", archetypeFilter: "ALL" }, { recordTrail: false })}
+          >
+            Back to Atlas
+          </button>
+        </section>
+      </div>
     );
   }
 
-  const safeSpotlightIdx =
+  const safeIdx =
     matchingSpotlights.length > 0 ? spotlightIndex % matchingSpotlights.length : 0;
-  const activeSpotlight = matchingSpotlights[safeSpotlightIdx] ?? null;
+  const activeSpotlight = matchingSpotlights[safeIdx] ?? null;
 
   const handleSaveTrail = () => {
     const saved = saveCurrentTrail();
     if (saved) {
       setSavedFeedback(true);
-      window.setTimeout(() => setSavedFeedback(false), 2600);
+      window.setTimeout(() => setSavedFeedback(false), 2400);
     }
   };
 
@@ -334,15 +253,14 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      {/* Clean Editorial Top Action Bar */}
+    <div className="reading-column" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      {/* Minimal Top Bar */}
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           gap: 10,
-          flexWrap: "wrap",
         }}
       >
         <button
@@ -351,63 +269,39 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
           onClick={() =>
             navigate({ view: "theme", themeId: centerTheme.themeId }, { recordTrail: false })
           }
-          style={{ paddingInline: "4px 10px", minHeight: 40 }}
+          style={{ paddingInline: "2px 10px" }}
         >
           <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
-          <span>Back to {centerTheme.name.split("&")[0].trim()}</span>
+          <span>{shortThemeTitle(centerTheme.name)}</span>
         </button>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={handleSaveTrail}
-            style={{
-              minHeight: 38,
-              padding: "0 13px",
-              fontSize: "0.81rem",
-              borderColor: savedFeedback ? "var(--accent-border)" : "var(--border-strong)",
-              backgroundColor: savedFeedback ? "var(--accent-wash)" : "var(--surface-card)",
-              color: savedFeedback ? "var(--accent-primary)" : "var(--ink-primary)",
-            }}
-          >
-            {savedFeedback ? (
-              <Check size={14} strokeWidth={2.2} aria-hidden="true" />
-            ) : (
-              <Bookmark size={14} strokeWidth={1.9} aria-hidden="true" />
-            )}
-            <span>{savedFeedback ? "Saved in Trails" : "Save Trail"}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={handleSaveTrail}
+          style={{
+            color: savedFeedback ? "var(--accent-primary)" : "var(--ink-secondary)",
+          }}
+        >
+          {savedFeedback ? (
+            <Check size={16} strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <Bookmark size={16} strokeWidth={1.8} aria-hidden="true" />
+          )}
+          <span>{savedFeedback ? "Trail saved" : "Save trail"}</span>
+        </button>
       </div>
 
-      {/* Editorial Heading */}
-      <header style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <p className="eyebrow eyebrow--accent">Follow the Thread · Physical Value Chain</p>
-        <h1 className="editorial-h1">How {centerTheme.name} Connects Across India&apos;s Economy</h1>
-        <p className="editorial-prose" style={{ fontSize: "0.86rem" }}>
-          Tap any adjacent node to shift the ladder and extend your trail, or open the anchor folio
-          to inspect primary BSE/NSE filings.{" "}
-          <button
-            type="button"
-            className="text-link-btn"
-            style={{ fontSize: "0.8rem", minHeight: 22, verticalAlign: "baseline" }}
-            onClick={openMethodology}
-          >
-            <Info size={12} aria-hidden="true" />
-            <span>Working-hypothesis graph</span>
-          </button>
-        </p>
-      </header>
+      {/* Quiet Breadcrumb Strip (Shown only once user has hopped >= 2 stops) */}
+      {displaySteps.length > 1 && (
+        <BreadcrumbTrail
+          steps={displaySteps}
+          activeThemeId={centerTheme.themeId}
+          onSelectStep={handleBreadcrumbSelect}
+        />
+      )}
 
-      {/* Reversible Horizontal Breadcrumb Trail */}
-      <BreadcrumbTrail
-        steps={displaySteps}
-        activeThemeId={centerTheme.themeId}
-        onSelectStep={handleBreadcrumbSelect}
-      />
-
-      {/* Vertical Causal Flow Ladder (Zero Spiderweb Clutter) */}
+      {/* Scannable Causal Reading List */}
       <CausalLadder
         centerTheme={centerTheme}
         upstreamEdges={upstreamEdges}
@@ -419,10 +313,10 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
         }
       />
 
-      {/* Across Industries — Cross-Sector Economic Relationship */}
+      {/* Across Industries Spotlight */}
       {activeSpotlight && (
         <section
-          aria-labelledby="cross-sector-section-heading"
+          aria-labelledby="across-industries-heading"
           style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}
         >
           <div
@@ -434,21 +328,18 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
               flexWrap: "wrap",
             }}
           >
-            <h2
-              id="cross-sector-section-heading"
-              className="eyebrow eyebrow--accent"
-            >
-              Across Industries
+            <h2 id="across-industries-heading" className="eyebrow">
+              Across industries
             </h2>
 
             {matchingSpotlights.length > 1 && (
               <div
                 role="tablist"
-                aria-label="Cross-sector spotlights for this theme"
+                aria-label="Companies bridging industries"
                 style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
               >
                 {matchingSpotlights.map((conn, idx) => {
-                  const active = idx === safeSpotlightIdx;
+                  const active = idx === safeIdx;
                   return (
                     <button
                       key={conn.id}
@@ -457,9 +348,10 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
                       aria-selected={active}
                       onClick={() => setSpotlightIndex(idx)}
                       style={{
-                        padding: "3px 10px",
+                        minHeight: 36,
+                        padding: "4px 12px",
                         borderRadius: "var(--radius-pill)",
-                        fontSize: "0.75rem",
+                        fontSize: "0.8125rem",
                         fontWeight: active ? 600 : 500,
                         backgroundColor: active ? "var(--accent-wash)" : "var(--surface-card)",
                         border: active
@@ -497,142 +389,6 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
               )
             }
           />
-        </section>
-      )}
-
-      {/* Businesses Bridging Connected Nodes */}
-      {bridgingCompanies.length > 0 && (
-        <section
-          aria-labelledby="bridging-businesses-heading"
-          style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 2 }}
-        >
-          <div>
-            <h2 id="bridging-businesses-heading" className="eyebrow">
-              NSE 500 Businesses Spanning This Corridor
-            </h2>
-            <p
-              style={{
-                margin: "3px 0 0",
-                fontSize: "0.8rem",
-                color: "var(--ink-muted)",
-              }}
-            >
-              Tap a theme pill to inspect its contextual role, or open the company&apos;s Full Business Map.
-            </p>
-          </div>
-
-          <div className="roster-sheet">
-            {bridgingCompanies.map((item, idx) => {
-              const quote = getQuote(item.nseSymbol);
-              const deltaClass =
-                quote?.dayChangePct == null
-                  ? "quote-delta--flat"
-                  : quote.dayChangePct > 0
-                    ? "quote-delta--positive"
-                    : quote.dayChangePct < 0
-                      ? "quote-delta--negative"
-                      : "quote-delta--flat";
-
-              return (
-                <div
-                  key={item.nseSymbol}
-                  style={{
-                    padding: "13px 15px",
-                    borderTop: idx > 0 ? "1px solid var(--border-subtle)" : undefined,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 9,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 10,
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          { view: "company", symbol: item.nseSymbol, fromThemeId: centerTheme.themeId },
-                          { recordTrail: false }
-                        )
-                      }
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                        textAlign: "left",
-                        minWidth: 0,
-                        flex: 1,
-                      }}
-                    >
-                      <span className="monogram-badge">
-                        {getCompanyMonogram(item.companyName, item.nseSymbol)}
-                      </span>
-                      <div style={{ minWidth: 0 }}>
-                        <div
-                          style={{
-                            fontSize: "0.93rem",
-                            fontWeight: 600,
-                            color: "var(--ink-primary)",
-                            lineHeight: 1.25,
-                          }}
-                        >
-                          {item.companyName}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: "0.75rem",
-                            color: "var(--ink-muted)",
-                            marginTop: 2,
-                          }}
-                        >
-                          {item.nseSymbol} · {item.legacyNseIndustry}
-                        </div>
-                      </div>
-                    </button>
-
-                    {quote && (
-                      <div className="quote-meta">
-                        <span className="quote-price">{formatInrPrice(quote.closeInr)}</span>
-                        <span className={`quote-delta ${deltaClass}`}>
-                          {formatDayDelta(quote.dayChangePct)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {item.sharedThemes.map((t) => (
-                      <button
-                        key={`${item.nseSymbol}-${t.themeId}`}
-                        type="button"
-                        className={`pastel-pill pastel-${t.pastelFamilyId}`}
-                        onClick={() =>
-                          navigate(
-                            {
-                              view: "theme",
-                              themeId: t.themeId,
-                              expandSymbol: item.nseSymbol,
-                              fromThemeId: centerTheme.themeId,
-                            },
-                            { recordTrail: true, viaSymbol: item.nseSymbol }
-                          )
-                        }
-                        style={{ minHeight: 28, fontSize: "0.74rem" }}
-                      >
-                        <span>{t.name.split("&")[0].trim()}</span>
-                        <ArrowRight size={11} aria-hidden="true" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </section>
       )}
     </div>

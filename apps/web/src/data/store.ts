@@ -1,5 +1,5 @@
 /**
- * Lattice Stage-1 Data Store, Normalizer, Hash Router & Persistent Notebook
+ * Lattice Stage-1 Data Store, Plain-English Normalizer, Hash Router & Notebook
  *
  * Loads static local JSON snapshots:
  *   - /data/atlas-snapshot.json
@@ -27,6 +27,7 @@ import {
   type EvidenceCertainty,
   type FinancialCharacteristicDef,
   type FinancialMateriality,
+  type HomeJuxtaposition,
   type LatticeAppContextValue,
   type PastelFamilyId,
   type PrimaryTab,
@@ -35,6 +36,7 @@ import {
   type SavedNote,
   type SavedTrail,
   type SecondaryEodQuote,
+  type SourceLinkKind,
   type SpecificCapTier,
   type ThemeArchetypeId,
   type ThemeCard,
@@ -46,164 +48,234 @@ import {
 } from "./types";
 
 // ---------------------------------------------------------------------------
-// 1. Default Editorial Theme Plate Map & Financial DNA Catalog
+// 1. Hand-Drawn Technical Ink Sketch Map & Editorial Defaults
 // ---------------------------------------------------------------------------
 
-export const DEFAULT_THEME_IMAGE_MAP: Readonly<Record<string, { src: string; alt: string }>> = {
+export const DEFAULT_THEME_SKETCH_MAP: Readonly<Record<string, { src: string; alt: string }>> = {
   thm_robotics: {
-    src: "/themes/theme_robotics.png",
-    alt: "Sculptural matte-titanium robotic actuator joint resting on pale honed travertine in diffused daylight",
+    src: "/illustrations/sketch_robotics.png",
+    alt: "Pen-and-ink technical sketch of an articulated robotic arm actuator joint",
   },
   thm_precision_engineering: {
-    src: "/themes/theme_precision_engineering.png",
-    alt: "Precision machined steel planetary roller screw and bearings arranged on pale warm stone in morning light",
-  },
-  thm_china_plus_one: {
-    src: "/themes/theme_china_plus_one.png",
-    alt: "Sunlit modern Indian precision export manufacturing hall in warm morning daylight",
-  },
-  thm_transformer_grid_bottlenecks: {
-    src: "/themes/theme_clean_energy_grid.png",
-    alt: "High-voltage ceramic transformer bushings and clean transmission architecture against a pale morning sky",
+    src: "/illustrations/sketch_precision_engineering.png",
+    alt: "Pen-and-ink technical sketch of a planetary roller screw and cutaway ball bearing",
   },
   thm_ev_components: {
-    src: "/themes/theme_ev_components.png",
-    alt: "Precision electric traction motor stator and differential gears photographed on warm alabaster stone",
+    src: "/illustrations/sketch_ev_components.png",
+    alt: "Pen-and-ink technical sketch of a copper-wound electric traction motor stator and differential gears",
   },
   thm_semiconductor_packaging_esdm: {
-    src: "/themes/theme_semiconductor_osat.png",
-    alt: "Packaged semiconductor lead-frame modules and precision circuit assembly in bright studio daylight",
+    src: "/illustrations/sketch_semiconductor_osat.png",
+    alt: "Pen-and-ink technical sketch of a wire-bonded semiconductor package and circuit traces",
+  },
+  thm_transformer_grid_bottlenecks: {
+    src: "/illustrations/sketch_grid_transformers.png",
+    alt: "Pen-and-ink technical sketch of high-voltage power transformer bushings and substation coils",
   },
   thm_datacentre_cooling_power: {
-    src: "/themes/theme_datacentre_power.png",
-    alt: "Architectural modular power distribution switchgear and clean cooling manifolds in bright daylight",
+    src: "/illustrations/sketch_datacentre_power.png",
+    alt: "Pen-and-ink technical sketch of liquid cooling manifolds and modular power distribution busbars",
   },
   thm_rare_earth_critical_derisking: {
-    src: "/themes/theme_rare_earth_motors.png",
-    alt: "Copper-wound ferrite synchronous motor laminations and mineral samples on pale linen stone",
+    src: "/illustrations/sketch_rare_earth_motors.png",
+    alt: "Pen-and-ink technical sketch of a magnet-free synchronous reluctance rotor lamination cross-section",
+  },
+  thm_china_plus_one: {
+    src: "/illustrations/sketch_china_plus_one.png",
+    alt: "Pen-and-ink technical sketch of precision export manufacturing machinery and trade-route geometry",
   },
   thm_falling_crude_oil: {
-    src: "/themes/theme_falling_crude.png",
-    alt: "Architectural vessels, refined polymers, and aviation wing silhouette in crisp warm morning light",
+    src: "/illustrations/sketch_falling_crude.png",
+    alt: "Pen-and-ink technical sketch of an aircraft turbine fan alongside industrial coating and polymer vessels",
   },
   thm_disruption_ai_ev_digital: {
-    src: "/themes/theme_transition_watch.png",
-    alt: "Warm sandstone architectural bridge linking traditional craftsmanship with modern industrial geometry",
+    src: "/illustrations/sketch_transition_watch.png",
+    alt: "Pen-and-ink technical sketch contrasting a mechanical gear with a modern optical silicon blade",
   },
   thm_negative_wc_pricing_power: {
-    src: "/themes/theme_negative_wc_pricing.png",
-    alt: "Minimalist glass vessels and embossed archival paper ledger in calm north-window light",
+    src: "/illustrations/sketch_negative_wc.png",
+    alt: "Pen-and-ink technical sketch of precision brass balance weights in equilibrium",
   },
   thm_railway_modernisation: {
-    src: "/themes/theme_railway_modernisation.png",
-    alt: "Aerodynamic Indian electric train bogie and brushed steel rail tracks in golden morning daylight",
+    src: "/illustrations/sketch_railway_modernisation.png",
+    alt: "Pen-and-ink technical sketch of a streamlined electric train bogie and viaduct rail tracks",
   },
 };
+
+export const DEFAULT_THEME_IMAGE_MAP: Readonly<Record<string, { src: string; alt: string }>> =
+  DEFAULT_THEME_SKETCH_MAP;
+
+export const DEFAULT_HOME_JUXTAPOSITIONS: readonly HomeJuxtaposition[] = [
+  {
+    id: "jux_mtar",
+    nseSymbol: "MTARTECH",
+    companyName: "MTAR Technologies",
+    isin: "INE864I01014",
+    conventionalLabel: "Aerospace & Defense",
+    realEconomyLine:
+      "Makes India's only domestic planetary roller screws — yet ~70% of revenue powers Bloom Energy data-centre fuel cells.",
+    themeId: "thm_datacentre_cooling_power",
+    themeName: "Data-Centre Cooling & Power",
+    secondaryThemeId: "thm_precision_engineering",
+    secondaryThemeName: "Precision Engineering",
+  },
+  {
+    id: "jux_amber",
+    nseSymbol: "AMBER",
+    companyName: "Amber Enterprises",
+    isin: "INE371P01015",
+    conventionalLabel: "Room AC contract maker",
+    realEconomyLine:
+      "Nearly half of Q2 FY27 revenue now comes from industrial electronics, PCBA and bare PCBs rather than air conditioners.",
+    themeId: "thm_semiconductor_packaging_esdm",
+    themeName: "Semiconductor Packaging & ESDM",
+  },
+  {
+    id: "jux_sonacoms",
+    nseSymbol: "SONACOMS",
+    companyName: "Sona Comstar",
+    isin: "INE073K01018",
+    conventionalLabel: "Auto Components",
+    realEconomyLine:
+      "51% of auto revenue is battery EVs, acquired Indian railway braking & air springs, and ~4% of its order book sits in robotics.",
+    themeId: "thm_robotics",
+    themeName: "Robotics & Autonomous Systems",
+    secondaryThemeId: "thm_ev_components",
+    secondaryThemeName: "EV Components",
+  },
+  {
+    id: "jux_cgpower",
+    nseSymbol: "CGPOWER",
+    companyName: "CG Power",
+    isin: "INE067A01029",
+    conventionalLabel: "Heavy Electricals",
+    realEconomyLine:
+      "Builds utility grid transformers and industrial motors while starting commercial chip packaging at its Sanand OSAT plant.",
+    themeId: "thm_semiconductor_packaging_esdm",
+    themeName: "Semiconductor Packaging & ESDM",
+    secondaryThemeId: "thm_transformer_grid_bottlenecks",
+    secondaryThemeName: "Transformer & Grid Bottlenecks",
+  },
+];
 
 export const DEFAULT_FINANCIAL_DNA_CATALOG: Readonly<Record<string, FinancialCharacteristicDef>> = {
   dna_negative_working_capital: {
     id: "dna_negative_working_capital",
     label: "Negative Working Capital Float",
-    shortLabel: "Negative WC Float",
+    shortLabel: "Negative WC float",
     description:
-      "Businesses that collect customer cash before paying suppliers, generating structural cash float (screened with anti-distress guards).",
+      "Collects customer cash before paying suppliers, generating structural cash float without stretching vendors.",
     searchAliases: ["negative working capital", "negative wc", "cash float", "upfront cash"],
   },
   dna_disciplined_wc: {
     id: "dna_disciplined_wc",
     label: "Working Capital Disciplined",
-    shortLabel: "WC Disciplined",
+    shortLabel: "WC disciplined",
     description:
-      "Tight receivables and inventory turns with consistently strong operating cash flow conversion (search alias: Positive Working Capital).",
+      "Maintains healthy positive working capital alongside tight receivables, inventory turns, and strong cash conversion.",
     searchAliases: ["positive working capital", "wc disciplined", "cash conversion", "working capital"],
   },
   dna_pricing_power: {
     id: "dna_pricing_power",
-    label: "Pricing Power & Gross Margin Stability",
-    shortLabel: "Pricing Power",
-    description: "Sustained gross margin resilience across raw-material and inflation cycles.",
+    label: "Pricing Power & Margin Stability",
+    shortLabel: "Pricing power",
+    description: "Sustained gross margin stability across raw-material and inflation cycles.",
     searchAliases: ["pricing power", "gross margin", "moat"],
   },
   dna_high_roce: {
     id: "dna_high_roce",
-    label: "High Return on Capital Employed",
+    label: "High Return on Capital",
     shortLabel: "High ROCE",
-    description: "Structurally high pre-tax capital efficiency backed by audited multi-year filings.",
+    description: "Consistently high pre-tax capital efficiency backed by audited annual filings.",
     searchAliases: ["high roce", "roce", "capital efficiency"],
   },
   dna_net_cash_fortress: {
     id: "dna_net_cash_fortress",
     label: "Net Cash Balance Sheet",
-    shortLabel: "Net Cash",
-    description: "Cash and liquid investments exceeding gross debt, enabling counter-cyclical capex.",
+    shortLabel: "Net cash",
+    description: "Cash and liquid investments exceeding gross debt, funding expansion internally.",
     searchAliases: ["net cash", "debt free", "balance sheet"],
   },
   dna_rd_led_moat: {
     id: "dna_rd_led_moat",
-    label: "R&D-Led IP & Engineering",
-    shortLabel: "R&D Moat",
-    description: "Proprietary engineering, patents, or Form B Technology Absorption R&D investments.",
+    label: "R&D-Led Engineering",
+    shortLabel: "R&D-led",
+    description: "Proprietary engineering, patents, and sustained disclosed research spending.",
     searchAliases: ["r&d", "rd moat", "patents", "ip"],
   },
   dna_export_champion: {
     id: "dna_export_champion",
     label: "Global Export Franchise",
-    shortLabel: "Export Franchise",
-    description: "Meaningful overseas revenue earned from qualified global OEM and industrial customers.",
+    shortLabel: "Export franchise",
+    description: "Meaningful overseas revenue earned from qualified global industrial and OEM buyers.",
     searchAliases: ["export", "rupee tailwind", "global oem"],
   },
   dna_high_switching_costs: {
     id: "dna_high_switching_costs",
     label: "High Switching Costs",
-    shortLabel: "Switching Costs",
+    shortLabel: "Switching costs",
     description: "Long customer qualification cycles, mission-critical specs, or embedded aftermarket service.",
     searchAliases: ["switching costs", "mission critical", "qualification"],
   },
   dna_operating_leverage: {
     id: "dna_operating_leverage",
     label: "Operating Leverage",
-    shortLabel: "Operating Leverage",
-    description: "Fixed-asset manufacturing platforms where incremental capacity utilisation expands margins.",
+    shortLabel: "Operating leverage",
+    description: "Fixed-asset manufacturing platforms where higher capacity utilisation expands margins.",
     searchAliases: ["operating leverage", "capacity utilisation"],
   },
   dna_capex_self_funded: {
     id: "dna_capex_self_funded",
-    label: "Self-Funded Capex",
-    shortLabel: "Self-Funded Capex",
-    description: "Organic capacity expansion funded predominantly from internal operating cash accruals.",
+    label: "Self-Funded Expansion",
+    shortLabel: "Self-funded capex",
+    description: "Organic capacity expansion funded mainly from operating cash flow.",
     searchAliases: ["self-funded capex", "capex"],
+  },
+  dna_recurring_revenue: {
+    id: "dna_recurring_revenue",
+    label: "Recurring Revenue Base",
+    shortLabel: "Recurring revenue",
+    description: "Repeat service, consumable, or transaction-fee income across business cycles.",
+    searchAliases: ["recurring", "annuity", "service revenue"],
+  },
+  dna_asset_light_platform: {
+    id: "dna_asset_light_platform",
+    label: "Asset-Light Platform",
+    shortLabel: "Asset-light",
+    description: "Market infrastructure or software-led model requiring minimal physical plant investment.",
+    searchAliases: ["asset light", "platform", "depository"],
   },
 };
 
 export const DEFAULT_CURATED_INQUIRIES: readonly CuratedInquiry[] = [
   {
     id: "inq_robotics_post_abb",
-    question: "Which NSE 500 companies actually build robotics or autonomy post-ABB's exit?",
-    subtitle: "6 active businesses · ABB India archived Mar 1, 2026",
+    question: "Which Indian companies build robotics after ABB's March 2026 exit?",
+    subtitle: "6 active businesses · ABB India moved to Recently exited",
     themeId: "thm_robotics",
   },
   {
     id: "inq_transformers_enrin",
-    question: "Who supplies HV power transformers after Siemens' energy demerger?",
-    subtitle: "ENRIN, CG Power & scoped MV/LV grid players",
+    question: "Who supplies high-voltage transformers after Siemens' energy demerger?",
+    subtitle: "Siemens Energy India, Hitachi Energy, CG Power & peers",
     themeId: "thm_transformer_grid_bottlenecks",
   },
   {
     id: "inq_negative_wc_pricing",
-    question: "Businesses collecting cash upfront (Negative Working Capital) with Pricing Power",
-    subtitle: "Anti-distress guarded Financial Characteristics lens",
+    question: "Businesses collecting cash upfront with durable pricing power",
+    subtitle: "Negative working capital float without vendor distress",
     themeId: "thm_negative_wc_pricing_power",
   },
   {
     id: "inq_falling_crude",
-    question: "Which Indian businesses gain when Brent crude oil falls?",
-    subtitle: "Sign-verified raw-material & fuel input beneficiaries",
+    question: "Which businesses benefit when crude oil prices fall?",
+    subtitle: "Airlines, paints, adhesives and tyres with verified oil-linked inputs",
     themeId: "thm_falling_crude_oil",
   },
   {
     id: "inq_robotics_wc",
-    question: "Robotics & Autonomous Systems + Working Capital Disciplined",
-    subtitle: "Multi-lens intersection across primary disclosures",
+    question: "Robotics businesses with disciplined working capital",
+    subtitle: "Combine two lenses across verified filings",
     searchQuery: "Robotics + Positive Working Capital",
     lenses: ["thm_robotics", "dna_disciplined_wc"],
   },
@@ -288,25 +360,41 @@ export function formatSubindexLabel(niftySubindex?: string | null): string {
 
 export function formatSourceTypeLabel(sourceType: string): string {
   const map: Record<string, string> = {
-    AUDITED_SEGMENT_NOTE: "Audited Segment Note",
-    AUDITED_FINANCIAL_STATEMENT: "Audited Results",
-    REG30_MATERIAL_EVENT: "BSE/NSE Reg 30",
-    BRSR_SUSTAINABILITY_XBRL: "BRSR XBRL",
-    TECH_ABSORPTION_RD_ANNEXURE: "Form B R&D Annexure",
-    RATING_RATIONALE: "Rating Rationale",
-    CONCALL_QA: "Earnings Call Q&A",
-    DRHP_BUSINESS_OVERVIEW: "DRHP Overview",
-    INVESTOR_PPT_SLIDE: "Investor Presentation",
-    MDA: "Annual Report MD&A",
-    CONCALL_PREPARED_REMARKS: "Earnings Remarks",
-    CHAIRMAN_LETTER: "Chairman Letter",
-    RISK_FACTORS: "Risk Disclosure",
+    AUDITED_SEGMENT_NOTE: "Audited segment report",
+    AUDITED_FINANCIAL_STATEMENT: "Audited results",
+    REG30_MATERIAL_EVENT: "Exchange filing",
+    BRSR_SUSTAINABILITY_XBRL: "Sustainability report",
+    TECH_ABSORPTION_RD_ANNEXURE: "R&D disclosure",
+    RATING_RATIONALE: "Credit rating note",
+    CONCALL_QA: "Earnings call",
+    DRHP_BUSINESS_OVERVIEW: "Prospectus overview",
+    INVESTOR_PPT_SLIDE: "Investor presentation",
+    MDA: "Annual report",
+    CONCALL_PREPARED_REMARKS: "Earnings remarks",
+    CHAIRMAN_LETTER: "Chairman's letter",
+    RISK_FACTORS: "Risk disclosure",
   };
-  return map[sourceType] || sourceType.replace(/_/g, " ");
+  return map[sourceType] || sourceType.replace(/_/g, " ").toLowerCase();
 }
 
 /**
- * Deterministic 3-Axis grouping synced to packages/contracts/src/classification.mjs.
+ * Formats a concise, plain-English 3-fact summary for Level-2 drawers:
+ * e.g. "Company filing · Small (<5% rev · ~4% order book) · Order book"
+ */
+export function formatPlainCompanyFacts(member: CompanyThemeMembership): {
+  readonly source: string;
+  readonly share: string;
+  readonly stage: string;
+} {
+  const source = EVIDENCE_CERTAINTY_META[member.classification.evidenceCertainty].label;
+  const baseShare = FINANCIAL_MATERIALITY_META[member.classification.financialMateriality].label;
+  const share = member.plainShareSummary?.trim() || baseShare;
+  const stage = COMMERCIAL_MATURITY_META[member.classification.commercialMaturity].label;
+  return { source, share, stage };
+}
+
+/**
+ * Deterministic grouping synced to packages/contracts/src/classification.mjs.
  * Never collapses dimensions into an opaque single score.
  */
 export function groupActiveMembersByMaturity(
@@ -377,18 +465,44 @@ function pick<T>(obj: RawRecord | null | undefined, ...keys: string[]): T | unde
   return undefined;
 }
 
+export function formatSourceLinkLabel(
+  kind?: SourceLinkKind | null,
+  sourceUrl?: string | null
+): { readonly ctaLabel: string; readonly archiveNote: string | null } {
+  if (kind === "DIRECT_PDF" || (!kind && sourceUrl && /\.pdf(?:$|[?#])/i.test(sourceUrl))) {
+    return { ctaLabel: "Open PDF", archiveNote: null };
+  }
+  if (kind === "DIRECT_FILING_PAGE") {
+    return { ctaLabel: "Open disclosure", archiveNote: null };
+  }
+  if (kind === "IR_DOCUMENTS_ARCHIVE") {
+    return {
+      ctaLabel: "Investor filings archive",
+      archiveNote: "Find this document in the company's official investor filings archive.",
+    };
+  }
+  return { ctaLabel: "Open source document", archiveNote: null };
+}
+
 function normalizeCitation(raw: RawRecord): Citation {
+  const rawUrl = pick<string | null>(raw, "sourceUrl", "source_url") ?? null;
+  // Never surface generic NSE ticker quote URLs as primary documents
+  const sanitizedUrl = rawUrl && /\/get-quote\/equity\//i.test(rawUrl) ? null : rawUrl;
+  const rawKind = pick<SourceLinkKind | null>(raw, "sourceLinkKind", "source_link_kind") ?? null;
+  const rawTitle = String(pick(raw, "documentTitle", "document_title") ?? "Company filing");
+  const cleanTitle = rawTitle.replace(/\s*\(Ind[\s-]AS\s+108\)/gi, "").trim();
   return {
     citationId: String(pick(raw, "citationId", "citation_id") ?? "cit_unknown"),
     sourceType: String(pick(raw, "sourceType", "source_type") ?? "MDA"),
-    documentTitle: String(pick(raw, "documentTitle", "document_title") ?? "Corporate Filing"),
+    documentTitle: cleanTitle || rawTitle,
     filingDate: String(pick(raw, "filingDate", "filing_date") ?? ""),
     fiscalPeriodEndDate: pick<string | null>(raw, "fiscalPeriodEndDate", "fiscal_period_end_date") ?? null,
     verbatimQuote: String(pick(raw, "verbatimQuote", "verbatim_quote") ?? ""),
     verifiedInSource: Boolean(pick(raw, "verifiedInSource", "verified_in_source") ?? true),
     pageRef: pick<string | null>(raw, "pageRef", "page_ref") ?? null,
     claimFacet: pick<string | null>(raw, "claimFacet", "claim_facet") ?? null,
-    sourceUrl: pick<string | null>(raw, "sourceUrl", "source_url") ?? null,
+    sourceUrl: sanitizedUrl,
+    sourceLinkKind: sanitizedUrl ? rawKind : null,
     contextBefore: pick<string | null>(raw, "contextBefore", "context_before") ?? null,
     contextAfter: pick<string | null>(raw, "contextAfter", "context_after") ?? null,
     citationRole: pick<string | null>(raw, "citationRole", "citation_role") ?? null,
@@ -418,23 +532,24 @@ function normalizeClassification(raw: RawRecord | undefined): ThreeAxisClassific
   };
 }
 
+// Plain-English position labels (zero internal L1-L6 codes leaked to readers)
 const VALUE_CHAIN_LAYER_LABELS: Readonly<Record<string, string>> = {
-  vcr_L1_raw_materials: "L1 · Raw Materials & Minerals",
-  vcr_L2_specialty_inputs: "L2 · Specialty Chemicals & Inputs",
-  vcr_L3_precision_subsystems: "L3 · Precision Sub-Systems",
-  vcr_L4_tier1_ancillaries: "L4 · Tier-1 Modules & Ancillaries",
-  vcr_L5_oems_integrators: "L5 · OEMs & System Integrators",
-  vcr_L6_platforms_infra: "L6 · Platforms & Infrastructure",
+  vcr_L1_raw_materials: "Raw materials & minerals",
+  vcr_L2_specialty_inputs: "Specialty inputs",
+  vcr_L3_precision_subsystems: "Precision sub-systems",
+  vcr_L4_tier1_ancillaries: "Tier-1 assemblies",
+  vcr_L5_oems_integrators: "Equipment & system builders",
+  vcr_L6_platforms_infra: "Platforms & infrastructure",
 };
 
 const MACRO_SENSITIVITY_LABELS: Readonly<Record<string, string>> = {
-  mac_capex_supercycle: "Capex Supercycle",
-  mac_commodity_passthrough: "Raw-Material Pass-Through",
-  mac_crude_oil_inverse_beneficiary: "Falling Crude Oil Beneficiary",
-  mac_orderbook_visibility: "Multi-Year Order Book Visibility",
-  mac_policy_pli_tailwind: "PLI & Domestic Policy Support",
-  mac_rupee_depreciation_tailwind: "Rupee Export Tailwind",
-  mac_secular_compounder: "Secular Consumption Demand",
+  mac_capex_supercycle: "Industrial capex cycle",
+  mac_commodity_passthrough: "Raw-material pass-through",
+  mac_crude_oil_inverse_beneficiary: "Lower crude oil tailwind",
+  mac_orderbook_visibility: "Multi-year order book",
+  mac_policy_pli_tailwind: "Domestic manufacturing incentives",
+  mac_rupee_depreciation_tailwind: "Export currency tailwind",
+  mac_secular_compounder: "Steady household demand",
 };
 
 export function formatValueChainLayer(raw: string | null | undefined): string | null {
@@ -442,9 +557,10 @@ export function formatValueChainLayer(raw: string | null | undefined): string | 
   if (VALUE_CHAIN_LAYER_LABELS[raw]) return VALUE_CHAIN_LAYER_LABELS[raw];
   if (raw.startsWith("vcr_")) {
     return raw
-      .replace(/^vcr_/, "")
+      .replace(/^vcr_L\d+_/i, "")
+      .replace(/^vcr_/i, "")
       .replace(/_/g, " ")
-      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+      .replace(/^\w/, (ch) => ch.toUpperCase());
   }
   return raw;
 }
@@ -453,9 +569,9 @@ export function formatMacroSensitivity(raw: string): string {
   if (MACRO_SENSITIVITY_LABELS[raw]) return MACRO_SENSITIVITY_LABELS[raw];
   if (raw.startsWith("mac_")) {
     return raw
-      .replace(/^mac_/, "")
+      .replace(/^mac_/i, "")
       .replace(/_/g, " ")
-      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+      .replace(/^\w/, (ch) => ch.toUpperCase());
   }
   return raw;
 }
@@ -470,6 +586,11 @@ function normalizeMembership(
   const rawCitations = (pick<RawRecord[]>(raw, "citations") ?? []).slice(0, 2);
   const subindex =
     pick<string>(raw, "niftySubindex", "nifty_subindex") ?? company?.niftySubindex ?? "NIFTY_500";
+  const roleSummary = String(pick(raw, "roleSummary", "role_summary") ?? "");
+  const economicRole = pick<string | null>(raw, "economicRole", "economic_role") ?? null;
+  const contextThesis = String(pick(raw, "contextThesis", "context_thesis") ?? "");
+  const contextualThesis =
+    pick<string | null>(raw, "contextualThesis", "contextual_thesis") ?? null;
 
   return {
     isin: isin || company?.isin || "",
@@ -477,8 +598,11 @@ function normalizeMembership(
     companyName: String(pick(raw, "companyName", "company_name") ?? company?.companyName ?? nseSymbol),
     status:
       pick<string>(raw, "status") === "EXITED_DIVESTED" ? "EXITED_DIVESTED" : "ACTIVE",
-    roleSummary: String(pick(raw, "roleSummary", "role_summary") ?? ""),
-    contextThesis: String(pick(raw, "contextThesis", "context_thesis") ?? ""),
+    roleSummary,
+    economicRole: economicRole || roleSummary,
+    plainShareSummary: pick<string | null>(raw, "plainShareSummary", "plain_share_summary") ?? null,
+    contextThesis,
+    contextualThesis: contextualThesis || contextThesis,
     classification: normalizeClassification(pick<RawRecord>(raw, "classification")),
     citations: rawCitations.map(normalizeCitation),
     exitEffectiveDate: pick<string | null>(raw, "exitEffectiveDate", "exit_effective_date") ?? null,
@@ -578,7 +702,10 @@ function normalizeAtlasSnapshot(raw: RawRecord): AtlasSnapshot {
       pick<RawRecord[]>(t, "exitedOrDivested", "exited_or_divested") ?? []
     ).map((m) => normalizeMembership({ ...m, status: "EXITED_DIVESTED" }, companyLookup));
 
-    const defaultImg = DEFAULT_THEME_IMAGE_MAP[themeId];
+    const defaultSketch = DEFAULT_THEME_SKETCH_MAP[themeId];
+    const oneLineThesis = String(pick(t, "oneLineThesis", "one_line_thesis") ?? "");
+    const shortThesis = pick<string | null>(t, "shortThesis", "short_thesis") ?? null;
+
     return {
       themeId,
       slug: String(pick(t, "slug") ?? themeId),
@@ -586,10 +713,13 @@ function normalizeAtlasSnapshot(raw: RawRecord): AtlasSnapshot {
       archetypeId,
       pastelFamilyId,
       polarity: String(pick(t, "polarity") ?? "BENEFICIARY_TAILWIND") as ThemePolarity,
-      oneLineThesis: String(pick(t, "oneLineThesis", "one_line_thesis") ?? ""),
+      oneLineThesis,
+      shortThesis: shortThesis || oneLineThesis,
       membershipModel: "VARIABLE_EVIDENCE_DRIVEN",
-      heroImage: pick<string | null>(t, "heroImage", "hero_image") ?? defaultImg?.src ?? null,
-      heroAlt: pick<string | null>(t, "heroAlt", "hero_alt") ?? defaultImg?.alt ?? null,
+      heroImage: pick<string | null>(t, "heroImage", "hero_image") ?? null,
+      heroAlt: pick<string | null>(t, "heroAlt", "hero_alt") ?? null,
+      sketchImage: pick<string | null>(t, "sketchImage", "sketch_image") ?? defaultSketch?.src ?? null,
+      sketchAlt: pick<string | null>(t, "sketchAlt", "sketch_alt") ?? defaultSketch?.alt ?? null,
       activeMembers,
       exitedOrDivested,
       valueChainEdges,
@@ -600,7 +730,7 @@ function normalizeAtlasSnapshot(raw: RawRecord): AtlasSnapshot {
     };
   });
 
-  // Backfill any company encountered in theme memberships that wasn't listed in top-level companies[]
+  // Backfill any company encountered in theme memberships
   const enrichedCompanies = [...companies];
   for (const theme of themes) {
     for (const member of [...theme.activeMembers, ...theme.exitedOrDivested]) {
@@ -639,7 +769,7 @@ function normalizeAtlasSnapshot(raw: RawRecord): AtlasSnapshot {
       legacyNseIndustry: String(
         pick(conn, "legacyNseIndustry", "legacy_nse_industry") ?? company?.legacyNseIndustry ?? "NSE 500"
       ),
-      eyebrow: String(pick(conn, "eyebrow") ?? "CROSS-SECTOR CONNECTION"),
+      eyebrow: String(pick(conn, "eyebrow") ?? "Across industries"),
       bridgeNote: String(pick(conn, "bridgeNote", "bridge_note", "summary") ?? ""),
       originThemeId: String(pick(conn, "originThemeId", "origin_theme_id") ?? "thm_robotics"),
       targetThemeIds: pick<string[]>(conn, "targetThemeIds", "target_theme_ids") ?? [],
@@ -652,6 +782,30 @@ function normalizeAtlasSnapshot(raw: RawRecord): AtlasSnapshot {
       })),
     };
   });
+
+  const rawJux = pick<RawRecord[]>(raw, "homeJuxtapositions", "home_juxtapositions");
+  const homeJuxtapositions: readonly HomeJuxtaposition[] = rawJux?.length
+    ? rawJux.map((j, idx) => {
+        const nseSymbol = String(pick(j, "nseSymbol", "nse_symbol") ?? "").toUpperCase();
+        const company = companyLookup.get(nseSymbol);
+        return {
+          id: String(pick(j, "id") ?? `jux_${idx}`),
+          nseSymbol,
+          companyName: String(pick(j, "companyName", "company_name") ?? company?.companyName ?? nseSymbol),
+          isin: pick<string>(j, "isin") ?? company?.isin,
+          conventionalLabel: String(
+            pick(j, "conventionalLabel", "conventional_label", "legacyNseIndustry") ??
+              company?.legacyNseIndustry ??
+              "NSE 500"
+          ),
+          realEconomyLine: String(pick(j, "realEconomyLine", "real_economy_line", "summary") ?? ""),
+          themeId: String(pick(j, "themeId", "theme_id") ?? "thm_robotics"),
+          themeName: pick<string>(j, "themeName", "theme_name"),
+          secondaryThemeId: pick<string>(j, "secondaryThemeId", "secondary_theme_id"),
+          secondaryThemeName: pick<string>(j, "secondaryThemeName", "secondary_theme_name"),
+        };
+      })
+    : DEFAULT_HOME_JUXTAPOSITIONS;
 
   const rawCatalog = pick<RawRecord>(
     raw,
@@ -672,7 +826,7 @@ function normalizeAtlasSnapshot(raw: RawRecord): AtlasSnapshot {
     : DEFAULT_CURATED_INQUIRIES;
 
   return {
-    schemaVersion: String(pick(raw, "schemaVersion", "schema_version") ?? "3.0.0"),
+    schemaVersion: String(pick(raw, "schemaVersion", "schema_version") ?? "3.1.0"),
     universe: String(pick(raw, "universe") ?? "NIFTY_500_INDIA"),
     asOfDate: String(pick(raw, "asOfDate", "as_of_date") ?? "2026-12-24"),
     generatedAtIso: pick<string>(raw, "generatedAtIso", "generated_at_iso"),
@@ -680,6 +834,7 @@ function normalizeAtlasSnapshot(raw: RawRecord): AtlasSnapshot {
     themes,
     companies: enrichedCompanies,
     crossSectorConnections,
+    homeJuxtapositions,
     curatedInquiries,
     financialCharacteristicsCatalog: {
       ...DEFAULT_FINANCIAL_DNA_CATALOG,
@@ -711,7 +866,7 @@ function normalizeQuotesSnapshot(raw: RawRecord): QuotesSnapshot {
       sourceName: String(
         pick(q, "sourceName", "source_name") ??
           pick(raw, "source", "sourceName") ??
-          "Official NSE Bhavcopy MCP (Non-Commercial Personal Use)"
+          "NSE India End-of-Day Quotes (Personal Non-Commercial Use)"
       ),
       commercialPermitted: Boolean(pick(q, "commercialPermitted", "commercial_permitted") ?? false),
       pricesAdjusted: Boolean(pick(q, "pricesAdjusted", "prices_adjusted") ?? false),
@@ -750,7 +905,7 @@ function normalizeQuotesSnapshot(raw: RawRecord): QuotesSnapshot {
     source: String(
       pick(raw, "source", "displayName") ??
         pick(providerMeta, "displayName") ??
-        "Official NSE Bhavcopy MCP (Non-Commercial Personal Use)"
+        "NSE India End-of-Day Quotes (Personal Non-Commercial Use)"
     ),
     providerId: String(
       pick(raw, "providerId", "provider_id") ?? pick(providerMeta, "id") ?? "nse-mcp"
@@ -768,7 +923,7 @@ function normalizeQuotesSnapshot(raw: RawRecord): QuotesSnapshot {
     attributionText: String(
       pick(raw, "attributionText", "attribution_text") ??
         pick(providerMeta, "attributionText") ??
-        "EOD closing prices via replaceable NSE Bhavcopy feed (personal non-commercial use; prices secondary)."
+        "Delayed end-of-day prices via NSE India (personal educational use)."
     ),
     quotesBySymbol,
     quotesByIsin,
@@ -872,8 +1027,6 @@ const STORAGE_KEYS = {
   notes: "lattice:v1:notes",
   savedTrails: "lattice:v1:savedTrails",
   bookmarkedThemes: "lattice:v1:bookmarkedThemes",
-  monochromeQuotes: "lattice:v1:monochromeQuotes",
-  capTier: "lattice:v1:capTier",
 } as const;
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -927,12 +1080,11 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
   );
   const historyStackRef = useRef<RouteState[]>([]);
 
-  const [capTier, setCapTierState] = useState<CapTier>(() =>
-    readStorage<CapTier>(STORAGE_KEYS.capTier, "ALL")
-  );
-  const [monochromeQuotes, setMonochromeQuotes] = useState<boolean>(() =>
-    readStorage<boolean>(STORAGE_KEYS.monochromeQuotes, false)
-  );
+  // Cap-tier defaults cleanly to ALL (header filter chrome retired in Phase 4)
+  const [capTier, setCapTierState] = useState<CapTier>("ALL");
+  // Quiet muted prices by default (preference toggle retired in Phase 4)
+  const [monochromeQuotes, setMonochromeQuotes] = useState<boolean>(false);
+
   const [trail, setTrail] = useState<TrailStep[]>(() =>
     readStorage<TrailStep[]>(STORAGE_KEYS.trail, [])
   );
@@ -949,15 +1101,9 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
   const [activeCitation, setActiveCitation] = useState<CitationModalPayload | null>(null);
   const [isMethodologyOpen, setIsMethodologyOpen] = useState<boolean>(false);
 
-  // Sync monochrome quote attribute on <html> so CSS applies cleanly across every view
   useEffect(() => {
     document.documentElement.dataset.monochromeQuotes = monochromeQuotes ? "true" : "false";
-    writeStorage(STORAGE_KEYS.monochromeQuotes, monochromeQuotes);
   }, [monochromeQuotes]);
-
-  useEffect(() => {
-    writeStorage(STORAGE_KEYS.capTier, capTier);
-  }, [capTier]);
 
   useEffect(() => {
     writeStorage(STORAGE_KEYS.trail, trail);
@@ -994,7 +1140,7 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
           setAtlas(normalizeAtlasSnapshot(rawAtlas));
         } else {
           setError(
-            "Atlas data snapshot (/data/atlas-snapshot.json) is not available yet. Run the local snapshot builder to populate the NSE 500 atlas."
+            "Atlas data snapshot (/data/atlas-snapshot.json) is not available yet."
           );
         }
 
@@ -1004,7 +1150,7 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Unable to load Lattice atlas snapshots.");
+          setError(err instanceof Error ? err.message : "Unable to load Lattice snapshots.");
         }
       } finally {
         if (!cancelled) {
@@ -1018,7 +1164,6 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
     };
   }, []);
 
-  // Listen to browser hash navigation (Back / Forward gestures)
   useEffect(() => {
     const onHashChange = () => {
       const parsed = parseHashToRoute(window.location.hash);
@@ -1029,7 +1174,6 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  // Fast indexed lookups
   const themeById = useMemo(() => {
     const map = new Map<string, ThemeCard>();
     if (atlas) {
@@ -1080,7 +1224,6 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
     [themeById]
   );
 
-  // If user directly deep-linked into a theme URL, record it once atlas loads
   useEffect(() => {
     if (!atlas) return;
     if (route.view === "theme" || route.view === "value-chain") {
@@ -1271,7 +1414,7 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
             ? discoveryPath
             : input.themeName
               ? [input.themeName]
-              : ["Economy Atlas"],
+              : ["Atlas"],
         noteText: input.noteText ?? "",
         savedAtIso: new Date().toISOString(),
       };

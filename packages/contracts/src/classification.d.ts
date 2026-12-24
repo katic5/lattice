@@ -67,6 +67,11 @@ export interface HypothesisTag {
   readonly validationReference?: string;
 }
 
+export type SourceLinkKind =
+  | "DIRECT_PDF"
+  | "DIRECT_FILING_PAGE"
+  | "IR_DOCUMENTS_ARCHIVE";
+
 export interface Citation {
   readonly citationId: string;
   readonly sourceType: CanonicalSectionType;
@@ -78,6 +83,7 @@ export interface Citation {
   readonly pageRef?: string;
   readonly claimFacet?: string;
   readonly sourceUrl?: string;
+  readonly sourceLinkKind?: SourceLinkKind;
 }
 
 export interface ThreeAxisClassification {
@@ -226,6 +232,7 @@ export declare const VALUE_CHAIN_EDGE_TYPES: readonly ValueChainEdgeType[];
 export declare const CANONICAL_SECTION_TYPES: readonly CanonicalSectionType[];
 export declare const AUDITED_STATUTORY_SECTION_TYPES: readonly CanonicalSectionType[];
 export declare const EXCLUSION_REASON_CODES: readonly string[];
+export declare const SOURCE_LINK_KINDS: readonly SourceLinkKind[];
 export declare const MAX_CITATIONS_PER_MEMBERSHIP: 2;
 export declare const FORBIDDEN_COLLAPSED_SCORE_KEYS: readonly string[];
 

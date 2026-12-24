@@ -1,11 +1,4 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Bookmark,
-  BookmarkCheck,
-  Building2,
-  FileText,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, FileText } from "lucide-react";
 import {
   COMMERCIAL_MATURITY_META,
   EVIDENCE_CERTAINTY_META,
@@ -16,10 +9,14 @@ import {
   formatDayDelta,
   formatInrPrice,
   formatMonthYear,
-  formatSourceTypeLabel,
-  getCompanyMonogram,
+  formatPlainCompanyFacts,
   useLattice,
 } from "../data/store";
+
+function shortThemeName(name: string): string {
+  const first = name.split(/\s*[,&–—:]\s*/)[0]?.trim() || name;
+  return first.length <= 28 ? first : `${first.slice(0, 26).trimEnd()}…`;
+}
 
 export function CrossSectorSpotlight({
   connection,
@@ -37,33 +34,38 @@ export function CrossSectorSpotlight({
 
   const memberships = getCompanyMemberships(connection.nseSymbol);
 
-  // Resolve transparent 3-axis roles across connected themes (never padded!)
-  const resolvedAxes =
+  const roleEntries =
     connection.axisSummary && connection.axisSummary.length > 0
-      ? connection.axisSummary
-      : memberships.active.slice(0, 3).map(({ theme, member }) => ({
+      ? connection.axisSummary.map((item) => {
+          const match = memberships.active.find((m) => m.theme.themeId === item.themeId);
+          const facts = match
+            ? formatPlainCompanyFacts(match.member)
+            : {
+                source: EVIDENCE_CERTAINTY_META[item.classification.evidenceCertainty].label,
+                share: FINANCIAL_MATERIALITY_META[item.classification.financialMateriality].label,
+                stage: COMMERCIAL_MATURITY_META[item.classification.commercialMaturity].label,
+              };
+          return {
+            themeId: item.themeId,
+            themeName: item.themeName,
+            facts,
+          };
+        })
+      : memberships.active.slice(0, 2).map(({ theme, member }) => ({
           themeId: theme.themeId,
           themeName: theme.name,
-          classification: member.classification,
+          facts: formatPlainCompanyFacts(member),
         }));
 
-  // Resolve primary filing citation (prefer explicit spotlight citation, else first verified membership filing)
   const spotlightCitation =
     connection.citation ??
     memberships.active.find((m) => m.member.citations.length > 0)?.member.citations[0] ??
     null;
 
-  // Resolve target themes cleanly so every pill opens a valid Theme Card
-  const targetThemes = connection.targetThemeIds
-    .map((id) => getTheme(id))
-    .filter((t): t is NonNullable<typeof t> => Boolean(t));
+  const primaryTargetTheme =
+    (connection.targetThemeIds[0] ? getTheme(connection.targetThemeIds[0]) : undefined) ??
+    memberships.active[0]?.theme;
 
-  const fallbackThemes =
-    targetThemes.length > 0
-      ? targetThemes
-      : memberships.active.slice(0, 2).map((m) => m.theme);
-
-  const primaryTargetTheme = fallbackThemes[0];
   const isNoteSaved = hasSavedNote(connection.nseSymbol, primaryTargetTheme?.themeId);
 
   const deltaClass =
@@ -75,7 +77,7 @@ export function CrossSectorSpotlight({
           ? "quote-delta--negative"
           : "quote-delta--flat";
 
-  const handleSaveSpotlightNote = () => {
+  const handleSaveNote = () => {
     saveNote({
       kind: primaryTargetTheme ? "company_in_theme" : "company",
       nseSymbol: connection.nseSymbol,
@@ -89,42 +91,16 @@ export function CrossSectorSpotlight({
   return (
     <article
       className="folio-card"
-      aria-label={`Cross-sector economic connection: ${connection.companyName}`}
+      aria-label={`Cross-sector note: ${connection.companyName}`}
       style={{
-        border: "1.5px solid var(--accent-border)",
-        backgroundColor: "var(--surface-card)",
-        padding: "18px 18px 16px",
+        borderLeft: "3px solid var(--accent-primary)",
+        padding: "16px 18px",
         display: "flex",
         flexDirection: "column",
-        gap: 14,
+        gap: 12,
       }}
     >
-      {/* Eyebrow Monograph Frame */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
-          flexWrap: "wrap",
-        }}
-      >
-        <p className="eyebrow eyebrow--accent">
-          {connection.eyebrow || "Cross-Sector Link"}
-        </p>
-
-        <span
-          style={{
-            fontSize: "0.72rem",
-            color: "var(--ink-tertiary)",
-            fontWeight: 500,
-          }}
-        >
-          Filing-backed bridge
-        </span>
-      </div>
-
-      {/* Business Identity + Quiet Secondary Quote */}
+      {/* Company Identity + Quiet Secondary Price */}
       <div
         style={{
           display: "flex",
@@ -137,49 +113,18 @@ export function CrossSectorSpotlight({
           type="button"
           onClick={() => onOpenCompany(connection.nseSymbol)}
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
             textAlign: "left",
             minWidth: 0,
             flex: 1,
+            minHeight: 44,
           }}
         >
-          <span
-            className="monogram-badge"
-            style={{
-              backgroundColor: "var(--accent-wash)",
-              borderColor: "var(--accent-border)",
-              color: "var(--accent-primary)",
-              width: 42,
-              height: 42,
-              fontSize: "0.84rem",
-            }}
-          >
-            {getCompanyMonogram(connection.companyName, connection.nseSymbol)}
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <h3
-              className="editorial-h2"
-              style={{
-                fontSize: "1.2rem",
-                lineHeight: 1.2,
-                color: "var(--ink-primary)",
-              }}
-            >
-              {connection.companyName}
-            </h3>
-            <p
-              style={{
-                margin: "2px 0 0",
-                fontSize: "0.76rem",
-                color: "var(--ink-muted)",
-                letterSpacing: "0.02em",
-              }}
-            >
-              {connection.nseSymbol} · NSE
-            </p>
-          </div>
+          <h3 className="editorial-h2" style={{ fontSize: "1.22rem" }}>
+            {connection.companyName}
+          </h3>
+          <p className="editorial-meta" style={{ marginTop: 2 }}>
+            Listed under {connection.legacyNseIndustry} · {connection.nseSymbol}
+          </p>
         </button>
 
         {quote && (
@@ -192,141 +137,67 @@ export function CrossSectorSpotlight({
         )}
       </div>
 
-      {/* The "Aha!" Contrast Box: Legacy Sector Label vs Real-Economy Reality */}
-      <div
-        style={{
-          backgroundColor: "var(--surface-inset)",
-          border: "1px solid var(--border-subtle)",
-          borderRadius: "var(--radius-sm)",
-          padding: "10px 12px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 6,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            flexWrap: "wrap",
-            fontSize: "0.77rem",
-            color: "var(--ink-muted)",
-          }}
-        >
-          <Building2 size={13} strokeWidth={1.8} aria-hidden="true" />
-          <span>Traditional NSE industry:</span>
-          <strong style={{ color: "var(--ink-primary)", fontWeight: 600 }}>
-            &ldquo;{connection.legacyNseIndustry}&rdquo;
-          </strong>
-        </div>
+      {/* Plain-English Factual Explanation */}
+      <p className="editorial-prose">{connection.bridgeNote}</p>
 
-        {connection.highlightSummary && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              gap: 6,
-              fontSize: "0.8rem",
-              color: "var(--accent-primary)",
-              fontWeight: 500,
-              lineHeight: 1.4,
-            }}
-          >
-            <span aria-hidden="true">→</span>
-            <span>{connection.highlightSummary}</span>
-          </div>
-        )}
-      </div>
-
-      {/* Concise Factual Bridge Narrative */}
-      <p className="editorial-prose" style={{ fontSize: "0.88rem", lineHeight: 1.6 }}>
-        {connection.bridgeNote}
-      </p>
-
-      {/* Transparent 3-Axis Role Summary Across Connected Themes */}
-      {resolvedAxes.length > 0 && (
+      {/* Clean Plain-English Role Lines Across Connected Themes */}
+      {roleEntries.length > 0 && (
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: 8,
-            paddingTop: 4,
+            gap: 2,
+            borderTop: "1px solid var(--border-subtle)",
+            paddingTop: 8,
           }}
         >
-          <p className="eyebrow" style={{ fontSize: "0.68rem" }}>
-            Honest 3-Axis Roles Across Connected Themes
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {resolvedAxes.map((item) => {
-              const certainty = EVIDENCE_CERTAINTY_META[item.classification.evidenceCertainty];
-              const materiality =
-                FINANCIAL_MATERIALITY_META[item.classification.financialMateriality];
-              const maturity = COMMERCIAL_MATURITY_META[item.classification.commercialMaturity];
-
-              return (
-                <div
-                  key={item.themeId}
+          {roleEntries.map(({ themeId, themeName, facts }) => (
+            <button
+              key={themeId}
+              type="button"
+              onClick={() => onOpenTheme(themeId, connection.nseSymbol)}
+              style={{
+                width: "100%",
+                minHeight: 44,
+                padding: "6px 0",
+                textAlign: "left",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <span
                   style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 5,
-                    padding: "9px 11px",
-                    borderRadius: "var(--radius-sm)",
-                    backgroundColor: "var(--surface-modal)",
-                    border: "1px solid var(--border-subtle)",
+                    fontSize: "0.875rem",
+                    fontWeight: 600,
+                    color: "var(--ink-primary)",
                   }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 8,
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: "0.81rem",
-                        fontWeight: 600,
-                        color: "var(--ink-primary)",
-                      }}
-                    >
-                      {item.themeName}
-                    </span>
-                    <button
-                      type="button"
-                      className="text-link-btn"
-                      style={{ fontSize: "0.74rem", minHeight: 24 }}
-                      onClick={() => onOpenTheme(item.themeId, connection.nseSymbol)}
-                    >
-                      <span>Open</span>
-                      <ArrowRight size={12} aria-hidden="true" />
-                    </button>
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                    <span className={`axis-pill axis-pill--compact ${certainty.pillClass}`}>
-                      {certainty.shortLabel}
-                    </span>
-                    <span className={`axis-pill axis-pill--compact ${materiality.pillClass}`}>
-                      {materiality.shortLabel}
-                    </span>
-                    <span className={`axis-pill axis-pill--compact ${maturity.pillClass}`}>
-                      {maturity.shortLabel}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                  {shortThemeName(themeName)}
+                </span>
+                <span className="editorial-meta" style={{ display: "block" }}>
+                  {facts.source} · {facts.share} · {facts.stage}
+                </span>
+              </div>
+              <ArrowRight
+                size={15}
+                strokeWidth={1.8}
+                color="var(--accent-primary)"
+                style={{ flexShrink: 0 }}
+                aria-hidden="true"
+              />
+            </button>
+          ))}
         </div>
       )}
 
-      {/* Primary-Source Filing Citation Card */}
+      {/* Level-2 Compact Single-Line Primary Source Link */}
       {spotlightCitation && (
         <button
           type="button"
-          className="citation-card"
+          className="source-link-row"
           onClick={() =>
             openCitation({
               citation: spotlightCitation,
@@ -337,139 +208,83 @@ export function CrossSectorSpotlight({
             })
           }
         >
-          <div
+          <span
             style={{
-              display: "flex",
+              display: "inline-flex",
               alignItems: "center",
-              justifyContent: "space-between",
               gap: 8,
-              width: "100%",
+              minWidth: 0,
+              fontSize: "0.84rem",
+              fontWeight: 500,
+              color: "var(--ink-primary)",
             }}
           >
+            <FileText size={15} color="var(--accent-primary)" aria-hidden="true" />
             <span
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                fontSize: "0.79rem",
-                fontWeight: 600,
-                color: "var(--ink-primary)",
-                minWidth: 0,
-              }}
-            >
-              <FileText
-                size={14}
-                strokeWidth={1.8}
-                color="var(--accent-primary)"
-                style={{ flexShrink: 0 }}
-                aria-hidden="true"
-              />
-              <span
-                style={{
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {formatSourceTypeLabel(spotlightCitation.sourceType)} ·{" "}
-                {spotlightCitation.documentTitle}
-              </span>
-            </span>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                fontSize: "0.73rem",
-                color: "var(--accent-primary)",
-                flexShrink: 0,
-              }}
-            >
-              <span>{formatMonthYear(spotlightCitation.filingDate)}</span>
-              <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
-            </span>
-          </div>
-
-          {spotlightCitation.verbatimQuote && (
-            <p
-              style={{
-                margin: 0,
-                fontSize: "0.78rem",
-                lineHeight: 1.45,
-                color: "var(--ink-secondary)",
-                display: "-webkit-box",
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: "vertical",
                 overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
               }}
             >
-              &ldquo;{spotlightCitation.verbatimQuote}&rdquo;
-            </p>
-          )}
+              {spotlightCitation.documentTitle}
+            </span>
+          </span>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              fontSize: "0.8125rem",
+              color: "var(--accent-primary)",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            <span>{formatMonthYear(spotlightCitation.filingDate)}</span>
+            <ArrowUpRight size={14} strokeWidth={1.9} aria-hidden="true" />
+          </span>
         </button>
       )}
 
-      {/* Calm Action Footer */}
+      {/* Quiet Footer Actions */}
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 10,
-          flexWrap: "wrap",
-          paddingTop: 10,
+          gap: 12,
+          paddingTop: 4,
           borderTop: "1px solid var(--border-subtle)",
         }}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {fallbackThemes.slice(0, 2).map((t) => (
-            <button
-              key={t.themeId}
-              type="button"
-              className={`pastel-pill pastel-${t.pastelFamilyId}`}
-              onClick={() => onOpenTheme(t.themeId, connection.nseSymbol)}
-              style={{
-                minHeight: 34,
-                padding: "4px 11px",
-                fontSize: "0.77rem",
-                fontWeight: 600,
-              }}
-            >
-              <span>Explore in {t.name.split("&")[0].trim()}</span>
-              <ArrowRight size={12} strokeWidth={2} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          className="text-link-btn"
+          style={{ fontSize: "0.875rem" }}
+          onClick={() => onOpenCompany(connection.nseSymbol)}
+        >
+          <span>Full profile</span>
+          <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
+        </button>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={handleSaveSpotlightNote}
-            aria-pressed={isNoteSaved}
-            style={{
-              fontSize: "0.79rem",
-              color: isNoteSaved ? "var(--accent-primary)" : "var(--ink-secondary)",
-            }}
-          >
-            {isNoteSaved ? (
-              <BookmarkCheck size={15} strokeWidth={1.9} aria-hidden="true" />
-            ) : (
-              <Bookmark size={15} strokeWidth={1.8} aria-hidden="true" />
-            )}
-            <span>{isNoteSaved ? "Saved Note" : "Save Note"}</span>
-          </button>
-
-          <button
-            type="button"
-            className="text-link-btn"
-            style={{ fontSize: "0.79rem" }}
-            onClick={() => onOpenCompany(connection.nseSymbol)}
-          >
-            <span>Business Map</span>
-            <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={handleSaveNote}
+          aria-pressed={isNoteSaved}
+          style={{
+            color: isNoteSaved ? "var(--accent-primary)" : "var(--ink-muted)",
+            fontSize: "0.84rem",
+          }}
+        >
+          {isNoteSaved ? (
+            <BookmarkCheck size={16} strokeWidth={1.9} aria-hidden="true" />
+          ) : (
+            <Bookmark size={16} strokeWidth={1.8} aria-hidden="true" />
+          )}
+          <span>{isNoteSaved ? "Saved" : "Save note"}</span>
+        </button>
       </div>
     </article>
   );

@@ -209,6 +209,24 @@ describe("@lattice/contracts — 3-Axis Schema, Variable Membership & Neutrality
     const unverified = validateCitation(makeCitation("cit_unv", { verifiedInSource: false }));
     assert.equal(unverified.ok, false);
 
+    // Generic NSE ticker quote page rejected as primary document URL
+    const genericQuoteUrl = validateCitation(
+      makeCitation("cit_bad_url", {
+        sourceUrl: "https://www.nseindia.in/get-quote/equity/SIEMENS/Siemens-Limited",
+        sourceLinkKind: "DIRECT_FILING_PAGE",
+      })
+    );
+    assert.equal(genericQuoteUrl.ok, false);
+
+    // Direct verified PDF URL accepted
+    const directPdfUrl = validateCitation(
+      makeCitation("cit_good_pdf", {
+        sourceUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/sample.pdf",
+        sourceLinkKind: "DIRECT_PDF",
+      })
+    );
+    assert.equal(directPdfUrl.ok, true, directPdfUrl.errors.join("; "));
+
     // LCE v3.1 invariant: AUDITED_STATUTORY cannot rely solely on REG30_MATERIAL_EVENT
     const reg30OnlyAudited = validateCompanyThemeMembership(
       makeMember(6, {

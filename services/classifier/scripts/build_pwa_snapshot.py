@@ -95,6 +95,74 @@ _CLAIM_FACET_MAP = {
     "MACRO_SENSITIVITY_PROOF": ClaimFacet.MACRO_SENSITIVITY_PROOF,
 }
 
+DEFAULT_THEME_SKETCH_MAP: Dict[str, str] = {
+    "thm_robotics": "/illustrations/sketch_robotics.png",
+    "thm_precision_engineering": "/illustrations/sketch_precision_engineering.png",
+    "thm_ev_components": "/illustrations/sketch_ev_components.png",
+    "thm_semiconductor_packaging_esdm": "/illustrations/sketch_semiconductor_osat.png",
+    "thm_transformer_grid_bottlenecks": "/illustrations/sketch_grid_transformers.png",
+    "thm_datacentre_cooling_power": "/illustrations/sketch_datacentre_power.png",
+    "thm_rare_earth_critical_derisking": "/illustrations/sketch_rare_earth_motors.png",
+    "thm_china_plus_one": "/illustrations/sketch_china_plus_one.png",
+    "thm_falling_crude_oil": "/illustrations/sketch_falling_crude.png",
+    "thm_disruption_ai_ev_digital": "/illustrations/sketch_transition_watch.png",
+    "thm_negative_wc_pricing_power": "/illustrations/sketch_negative_wc.png",
+    "thm_railway_modernisation": "/illustrations/sketch_railway_modernisation.png",
+}
+
+ALLOWED_SOURCE_LINK_KINDS = frozenset(
+    {"DIRECT_PDF", "DIRECT_FILING_PAGE", "IR_DOCUMENTS_ARCHIVE"}
+)
+
+FORBIDDEN_GENERIC_URL_SUBSTRINGS = (
+    "/get-quote/equity",
+    "/get-quotes",
+    "stock-share-price",
+    "vertexaisearch",
+    "nseindia.in/get-quote",
+    "nseindia.com/get-quote",
+)
+
+
+def _validate_primary_source_url(
+    raw_cit: Dict[str, Any],
+    *,
+    require_direct_source_urls: bool = True,
+) -> Tuple[str, Optional[str]]:
+    """Enforce exact primary-document URLs and block generic stock-quote pages."""
+    cit_id = str(raw_cit.get("citationId") or "<unknown>")
+    source_url = str(raw_cit.get("sourceUrl") or "").strip()
+    link_kind_raw = raw_cit.get("sourceLinkKind")
+    link_kind = str(link_kind_raw).strip() if link_kind_raw else None
+
+    if source_url:
+        lower_url = source_url.lower()
+        for bad in FORBIDDEN_GENERIC_URL_SUBSTRINGS:
+            if bad in lower_url:
+                raise ValueError(
+                    f"Citation '{cit_id}' links to a forbidden generic quote/proxy URL: {source_url}"
+                )
+        if not (lower_url.startswith("https://") or lower_url.startswith("http://")):
+            raise ValueError(
+                f"Citation '{cit_id}' has non-HTTP sourceUrl: {source_url}"
+            )
+    elif require_direct_source_urls:
+        raise ValueError(
+            f"Citation '{cit_id}' is missing a verified primary-document sourceUrl."
+        )
+
+    if link_kind is not None:
+        if link_kind not in ALLOWED_SOURCE_LINK_KINDS:
+            raise ValueError(
+                f"Citation '{cit_id}' has unsupported sourceLinkKind '{link_kind}'."
+            )
+    elif require_direct_source_urls:
+        raise ValueError(
+            f"Citation '{cit_id}' is missing sourceLinkKind ({sorted(ALLOWED_SOURCE_LINK_KINDS)})."
+        )
+
+    return (source_url, link_kind)
+
 
 def _parse_iso_date(value: Optional[str], fallback: date) -> date:
     if not value:
@@ -122,7 +190,9 @@ def _assert_no_opaque_scores(payload: Any, path: str = "$") -> None:
 def _validate_and_convert_citation(
     raw_cit: Dict[str, Any],
     default_date: date,
-) -> SelectedCitation:
+    *,
+    require_direct_source_urls: bool = True,
+) -> Tuple[SelectedCitation, Optional[str]]:
     verified = bool(raw_cit.get("verifiedInSource", False))
     if not verified:
         raise ValueError(
@@ -133,6 +203,10 @@ def _validate_and_convert_citation(
         raise ValueError(
             f"Citation missing verbatimQuote: {raw_cit.get('citationId', '<unknown>')}"
         )
+
+    source_url, link_kind = _validate_primary_source_url(
+        raw_cit, require_direct_source_urls=require_direct_source_urls
+    )
 
     source_type_raw = str(raw_cit.get("sourceType") or "MDA")
     try:
@@ -148,20 +222,23 @@ def _validate_and_convert_citation(
     period_end_raw = raw_cit.get("fiscalPeriodEndDate")
     period_end_dt = _parse_iso_date(period_end_raw, filing_dt) if period_end_raw else None
 
-    return SelectedCitation(
-        span_id=str(raw_cit.get("citationId") or "cit_unknown"),
-        doc_id=str(raw_cit.get("citationId") or "doc_unknown"),
-        doc_type=source_type_raw,
-        section_type=section_type,
-        claim_facet=claim_facet,
-        fiscal_period=str(raw_cit.get("documentTitle") or "Primary Filing"),
-        fiscal_period_end_date=period_end_dt,
-        event_effective_date=filing_dt if section_type == SectionType.REG30_MATERIAL_EVENT else None,
-        publish_date=filing_dt,
-        page_number=1,
-        source_url=str(raw_cit.get("sourceUrl") or ""),
-        verbatim_quote=quote,
-        verified_in_source=True,
+    return (
+        SelectedCitation(
+            span_id=str(raw_cit.get("citationId") or "cit_unknown"),
+            doc_id=str(raw_cit.get("citationId") or "doc_unknown"),
+            doc_type=source_type_raw,
+            section_type=section_type,
+            claim_facet=claim_facet,
+            fiscal_period=str(raw_cit.get("documentTitle") or "Primary Filing"),
+            fiscal_period_end_date=period_end_dt,
+            event_effective_date=filing_dt if section_type == SectionType.REG30_MATERIAL_EVENT else None,
+            publish_date=filing_dt,
+            page_number=1,
+            source_url=source_url,
+            verbatim_quote=quote,
+            verified_in_source=True,
+        ),
+        link_kind,
     )
 
 
@@ -188,6 +265,9 @@ def _validate_member(
     theme_polarity_raw: str,
     as_of: date,
     expected_status: str,
+    *,
+    require_direct_source_urls: bool = True,
+    link_kind_counts: Optional[Dict[str, int]] = None,
 ) -> ThemeMembership:
     symbol = str(raw_member["nseSymbol"]).upper()
     isin = str(raw_member["isin"])
@@ -200,7 +280,17 @@ def _validate_member(
     maturity = CommercialMaturity(str(cls_raw["commercialMaturity"]))
 
     raw_citations = raw_member.get("citations") or []
-    citations = tuple(_validate_and_convert_citation(c, as_of) for c in raw_citations)
+    converted = [
+        _validate_and_convert_citation(
+            c, as_of, require_direct_source_urls=require_direct_source_urls
+        )
+        for c in raw_citations
+    ]
+    citations = tuple(pair[0] for pair in converted)
+    if link_kind_counts is not None:
+        for _, kind in converted:
+            if kind:
+                link_kind_counts[kind] = link_kind_counts.get(kind, 0) + 1
     _check_citation_non_duplication(citations, label)
 
     if expected_status == "ACTIVE":
@@ -257,9 +347,13 @@ def _validate_member(
         evidence_certainty=certainty,
         financial_materiality=materiality,
         commercial_maturity=maturity,
-        role_scope_label=str(raw_member.get("roleSummary") or ""),
+        role_scope_label=str(
+            raw_member.get("economicRole") or raw_member.get("roleSummary") or ""
+        ),
         materiality_scope_note=cls_raw.get("materialityScopeNote"),
-        context_summary=str(raw_member.get("contextThesis") or ""),
+        context_summary=str(
+            raw_member.get("contextualThesis") or raw_member.get("contextThesis") or ""
+        ),
         citations=citations,
         active_exit_event=exit_event,
         latest_filing_date=latest_filing,
@@ -403,6 +497,11 @@ def build_pwa_snapshot(
     seen_edges: Set[Tuple[str, str, str]] = set()
     total_active_memberships = 0
     total_exited_memberships = 0
+    link_kind_counts: Dict[str, int] = {
+        "DIRECT_PDF": 0,
+        "DIRECT_FILING_PAGE": 0,
+        "IR_DOCUMENTS_ARCHIVE": 0,
+    }
 
     for raw_theme in raw_theme_cards:
         theme_id = str(raw_theme["themeId"])
@@ -417,11 +516,27 @@ def build_pwa_snapshot(
         exited_raw = list(raw_theme.get("exitedOrDivested") or [])
 
         active_members = tuple(
-            _validate_member(m, theme_id, polarity_raw, as_of, "ACTIVE")
+            _validate_member(
+                m,
+                theme_id,
+                polarity_raw,
+                as_of,
+                "ACTIVE",
+                require_direct_source_urls=True,
+                link_kind_counts=link_kind_counts,
+            )
             for m in sorted_active_raw
         )
         exited_members = tuple(
-            _validate_member(m, theme_id, polarity_raw, as_of, "EXITED_DIVESTED")
+            _validate_member(
+                m,
+                theme_id,
+                polarity_raw,
+                as_of,
+                "EXITED_DIVESTED",
+                require_direct_source_urls=True,
+                link_kind_counts=link_kind_counts,
+            )
             for m in exited_raw
         )
 
@@ -492,6 +607,8 @@ def build_pwa_snapshot(
         compiled_theme = dict(raw_theme)
         compiled_theme["activeMembers"] = sorted_active_raw
         compiled_theme["exitedOrDivested"] = exited_raw
+        if not compiled_theme.get("sketchImage") and theme_id in DEFAULT_THEME_SKETCH_MAP:
+            compiled_theme["sketchImage"] = DEFAULT_THEME_SKETCH_MAP[theme_id]
         if "excludedCandidatesAudit" in raw_theme:
             compiled_theme["excludedCandidatesAudit"] = list(
                 raw_theme.get("excludedCandidatesAudit") or []
@@ -577,6 +694,17 @@ def build_pwa_snapshot(
         if sidecar.exists():
             sidecar.unlink()
 
+    # Validate cross-sector connection citations for primary-document URL compliance too
+    raw_cross_sector = launch_doc.get("crossSectorConnections") or []
+    for conn in raw_cross_sector:
+        conn_cit = conn.get("citation")
+        if isinstance(conn_cit, dict):
+            _, conn_kind = _validate_primary_source_url(
+                conn_cit, require_direct_source_urls=True
+            )
+            if conn_kind:
+                link_kind_counts[conn_kind] = link_kind_counts.get(conn_kind, 0) + 1
+
     # 6. Export Clean Static PWA Snapshot (`apps/web/public/data/atlas-snapshot.json`)
     generated_at_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     atlas_snapshot: Dict[str, Any] = {
@@ -592,6 +720,10 @@ def build_pwa_snapshot(
             "activeMembershipCount": total_active_memberships,
             "exitedMembershipCount": total_exited_memberships,
             "valueChainEdgeCount": len(vc_links),
+            "directPdfCitationCount": link_kind_counts["DIRECT_PDF"],
+            "directFilingPageCitationCount": link_kind_counts["DIRECT_FILING_PAGE"],
+            "irArchiveCitationCount": link_kind_counts["IR_DOCUMENTS_ARCHIVE"],
+            "genericQuotePageCount": 0,
             "opaqueScoreCheck": "PASSED_ZERO_OPAQUE_SCORES",
             "lexiconGuard": "PASSED_ZERO_VIOLATIONS",
             "nseMcpAirGap": "ENFORCED_ZERO_PRICE_TABLES",
@@ -601,7 +733,8 @@ def build_pwa_snapshot(
         "archetypes": archetypes_list,
         "themes": compiled_themes_json,
         "companies": raw_companies,
-        "crossSectorConnections": launch_doc.get("crossSectorConnections") or [],
+        "crossSectorConnections": raw_cross_sector,
+        "homeJuxtapositions": launch_doc.get("homeJuxtapositions") or [],
         "curatedInquiries": launch_doc.get("curatedInquiries") or [],
         "financialCharacteristicsCatalog": launch_doc.get("financialCharacteristicsCatalog") or {},
     }
@@ -636,6 +769,10 @@ def build_pwa_snapshot(
         "value_chain_edges": len(vc_links),
         "fts_sona_hits": len(fts_sona),
         "cte_robotics_hops": len(cte_trail),
+        "direct_pdf_citations": link_kind_counts["DIRECT_PDF"],
+        "direct_filing_page_citations": link_kind_counts["DIRECT_FILING_PAGE"],
+        "ir_archive_citations": link_kind_counts["IR_DOCUMENTS_ARCHIVE"],
+        "home_juxtapositions": len(atlas_snapshot["homeJuxtapositions"]),
     }
 
 

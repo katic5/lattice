@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef } from "react";
-import { Check, Layers, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import {
   type ArchetypeDefinition,
   type ArchetypeSheetProps,
@@ -10,50 +10,43 @@ import {
 const FAMILY_ORDER: readonly {
   readonly familyId: PastelFamilyId;
   readonly bandTitle: string;
-  readonly swatchVar: string;
-  readonly borderVar: string;
+  readonly dotColorVar: string;
 }[] = [
   {
     familyId: "sand",
-    bandTitle: "Real-Economy Structure",
-    swatchVar: "var(--pastel-sand-bg)",
-    borderVar: "var(--pastel-sand-border)",
+    bandTitle: "Industry & Supply Chains",
+    dotColorVar: "var(--pastel-sand-accent)",
   },
   {
     familyId: "periwinkle",
     bandTitle: "Technology & Bottlenecks",
-    swatchVar: "var(--pastel-periwinkle-bg)",
-    borderVar: "var(--pastel-periwinkle-border)",
+    dotColorVar: "var(--pastel-periwinkle-accent)",
   },
   {
     familyId: "sage",
-    bandTitle: "Policy, Geopolitics & Climate",
-    swatchVar: "var(--pastel-sage-bg)",
-    borderVar: "var(--pastel-sage-border)",
+    bandTitle: "Policy, Trade & Climate",
+    dotColorVar: "var(--pastel-sage-accent)",
   },
   {
     familyId: "clay",
     bandTitle: "Macro, Infrastructure & Commodities",
-    swatchVar: "var(--pastel-clay-bg)",
-    borderVar: "var(--pastel-clay-border)",
+    dotColorVar: "var(--pastel-clay-accent)",
   },
   {
     familyId: "lavender",
-    bandTitle: "Society, Consumer & Financial DNA",
-    swatchVar: "var(--pastel-lavender-bg)",
-    borderVar: "var(--pastel-lavender-border)",
+    bandTitle: "Consumers & Financial Structure",
+    dotColorVar: "var(--pastel-lavender-accent)",
   },
   {
     familyId: "transition",
-    bandTitle: "Structural Transition Watch",
-    swatchVar: "var(--pastel-transition-bg)",
-    borderVar: "var(--pastel-transition-border)",
+    bandTitle: "Transition Watch",
+    dotColorVar: "var(--pastel-transition-accent)",
   },
 ];
 
 /**
- * Native <dialog> sheet presenting all 16 Theme Archetypes cleanly grouped
- * across Lattice's 6 mineral & botanical pastel families.
+ * Native <dialog> listing all 16 economic lenses grouped into 6 calm editorial
+ * families, with legible 13px+ metadata and >=44px tap targets.
  */
 export function ArchetypeSheet({
   isOpen,
@@ -143,26 +136,25 @@ export function ArchetypeSheet({
       <div className="editorial-dialog__inner">
         <header className="editorial-dialog__header">
           <div>
-            <p className="eyebrow eyebrow--accent">The 16 Economic Lenses</p>
-            <h2 id={titleId} className="editorial-h2" style={{ marginTop: 4 }}>
-              Browse by Theme Archetype
+            <h2 id={titleId} className="editorial-h2">
+              All 16 Economic Lenses
             </h2>
-            <p className="editorial-prose" style={{ marginTop: 4, fontSize: "0.82rem" }}>
-              Organised across 6 mineral pastel families spanning India&apos;s real economy.
+            <p className="editorial-meta" style={{ marginTop: 4 }}>
+              Filter themes by the underlying force shaping the business.
             </p>
           </div>
           <button
             type="button"
             className="editorial-dialog__close"
             onClick={() => dialogRef.current?.close()}
-            aria-label="Close archetype directory"
+            aria-label="Close economic lenses"
           >
             <X size={18} strokeWidth={1.8} aria-hidden="true" />
           </button>
         </header>
 
         <div className="editorial-dialog__body">
-          {/* Reset / View All Themes */}
+          {/* Show All Themes */}
           <button
             type="button"
             onClick={() => handleChoose("ALL")}
@@ -170,7 +162,8 @@ export function ArchetypeSheet({
               width: "100%",
               textAlign: "left",
               padding: "12px 14px",
-              borderRadius: "var(--radius-md)",
+              minHeight: 48,
+              borderRadius: "var(--radius-sm)",
               backgroundColor:
                 selectedArchetype === "ALL" ? "var(--accent-wash)" : "var(--surface-card)",
               border: `1px solid ${
@@ -180,160 +173,128 @@ export function ArchetypeSheet({
               alignItems: "center",
               justifyContent: "space-between",
               gap: 12,
-              minHeight: 50,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <Layers
-                size={16}
-                strokeWidth={1.8}
-                color={
-                  selectedArchetype === "ALL" ? "var(--accent-primary)" : "var(--ink-secondary)"
-                }
-                aria-hidden="true"
-              />
-              <div>
-                <div
-                  style={{
-                    fontSize: "0.88rem",
-                    fontWeight: 600,
-                    color:
-                      selectedArchetype === "ALL"
-                        ? "var(--accent-primary)"
-                        : "var(--ink-primary)",
-                  }}
-                >
-                  All 16 Archetypes
-                </div>
-                <div style={{ fontSize: "0.76rem", color: "var(--ink-muted)" }}>
-                  Show every launch theme across the NSE 500 atlas
-                </div>
-              </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-              <span
-                className="tabular-nums"
-                style={{ fontSize: "0.78rem", fontWeight: 500, color: "var(--ink-muted)" }}
-              >
-                {totalThemes} {totalThemes === 1 ? "theme" : "themes"}
-              </span>
+            <span
+              style={{
+                fontSize: "0.9375rem",
+                fontWeight: 600,
+                color:
+                  selectedArchetype === "ALL" ? "var(--accent-primary)" : "var(--ink-primary)",
+              }}
+            >
+              All themes
+            </span>
+            <span
+              className="tabular-nums"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: "0.8125rem",
+                color: "var(--ink-muted)",
+              }}
+            >
+              <span>{totalThemes} active</span>
               {selectedArchetype === "ALL" && (
                 <Check size={16} strokeWidth={2.2} color="var(--accent-primary)" aria-hidden="true" />
               )}
-            </div>
+            </span>
           </button>
 
-          {/* 6 Mineral Pastel Family Bands */}
+          {/* 6 Editorial Groups */}
           {groupedByFamily.map((group) => (
             <section
               key={group.familyId}
               aria-label={group.bandTitle}
-              style={{ display: "flex", flexDirection: "column", gap: 8 }}
+              style={{ display: "flex", flexDirection: "column", gap: 6 }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 2 }}>
                 <span
                   aria-hidden="true"
                   style={{
-                    width: 11,
-                    height: 11,
+                    width: 8,
+                    height: 8,
                     borderRadius: "50%",
-                    backgroundColor: group.swatchVar,
-                    border: `1px solid ${group.borderVar}`,
+                    backgroundColor: group.dotColorVar,
                     flexShrink: 0,
                   }}
                 />
-                <h3 className="eyebrow" style={{ color: "var(--ink-secondary)" }}>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: "0.8125rem",
+                    fontWeight: 600,
+                    color: "var(--ink-secondary)",
+                  }}
+                >
                   {group.bandTitle}
                 </h3>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                {group.items.map((arch) => {
+              <div
+                style={{
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border-subtle)",
+                  backgroundColor: "var(--surface-card)",
+                  overflow: "hidden",
+                }}
+              >
+                {group.items.map((arch, idx) => {
                   const count = themeCountByArchetype[arch.archetypeId] ?? 0;
                   const isSelected = selectedArchetype === arch.archetypeId;
-                  const isTransition = arch.pastelFamilyId === "transition";
 
                   return (
                     <button
                       key={arch.archetypeId}
                       type="button"
                       onClick={() => handleChoose(arch.archetypeId)}
-                      className={
-                        isSelected
-                          ? `pastel-surface-${arch.pastelFamilyId}`
-                          : undefined
-                      }
                       style={{
                         width: "100%",
                         textAlign: "left",
-                        padding: "11px 13px",
-                        borderRadius: "var(--radius-md)",
-                        backgroundColor: isSelected
-                          ? undefined
-                          : isTransition
-                            ? "var(--pastel-transition-subtle)"
-                            : "var(--surface-card)",
-                        border: `1px solid ${
-                          isSelected
-                            ? "var(--accent-primary)"
-                            : isTransition
-                              ? "var(--pastel-transition-border)"
-                              : "var(--border-subtle)"
-                        }`,
+                        padding: "11px 14px",
+                        minHeight: 52,
+                        borderTop: idx > 0 ? "1px solid var(--border-subtle)" : undefined,
+                        backgroundColor: isSelected ? "var(--accent-wash)" : "transparent",
                         display: "flex",
                         flexDirection: "column",
-                        gap: 5,
-                        opacity: count === 0 && !isSelected ? 0.8 : 1,
-                        transition: "border-color 140ms ease, background-color 140ms ease",
+                        gap: 3,
+                        opacity: count === 0 && !isSelected ? 0.72 : 1,
                       }}
                     >
                       <div
                         style={{
+                          width: "100%",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
-                          flexWrap: "wrap",
-                          gap: "6px 8px",
-                          width: "100%",
+                          gap: 10,
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: "1 1 180px" }}>
-                          <span
-                            className="tabular-nums"
-                            style={{
-                              fontSize: "0.72rem",
-                              fontWeight: 600,
-                              color: "var(--ink-tertiary)",
-                              minWidth: 18,
-                              flexShrink: 0,
-                            }}
-                          >
-                            {String(arch.order).padStart(2, "0")}
-                          </span>
-                          <span
-                            className={`pastel-pill pastel-${arch.pastelFamilyId}`}
-                            style={{ whiteSpace: "normal", textAlign: "left", maxWidth: "100%" }}
-                          >
-                            {arch.name}
-                          </span>
-                        </div>
-
-                        <div
+                        <span
                           style={{
-                            display: "flex",
+                            fontSize: "0.906rem",
+                            fontWeight: 600,
+                            color: isSelected ? "var(--accent-primary)" : "var(--ink-primary)",
+                          }}
+                        >
+                          {arch.archetypeId === "ARCH_ECONOMIC_DISRUPTION"
+                            ? "Transition Watch"
+                            : arch.name}
+                        </span>
+
+                        <span
+                          className="tabular-nums"
+                          style={{
+                            display: "inline-flex",
                             alignItems: "center",
                             gap: 6,
+                            fontSize: "0.8125rem",
+                            color: count > 0 ? "var(--ink-secondary)" : "var(--ink-tertiary)",
                             flexShrink: 0,
                           }}
                         >
-                          <span
-                            className="tabular-nums"
-                            style={{
-                              fontSize: "0.75rem",
-                              fontWeight: count > 0 ? 500 : 400,
-                              color: count > 0 ? "var(--ink-secondary)" : "var(--ink-tertiary)",
-                            }}
-                          >
+                          <span>
                             {count > 0
                               ? `${count} ${count === 1 ? "theme" : "themes"}`
                               : "Planned"}
@@ -346,19 +307,12 @@ export function ArchetypeSheet({
                               aria-hidden="true"
                             />
                           )}
-                        </div>
+                        </span>
                       </div>
 
-                      <p
-                        style={{
-                          margin: "0 0 0 26px",
-                          fontSize: "0.78rem",
-                          lineHeight: 1.48,
-                          color: "var(--ink-muted)",
-                        }}
-                      >
+                      <span className="editorial-meta" style={{ lineHeight: 1.42 }}>
                         {arch.description}
-                      </p>
+                      </span>
                     </button>
                   );
                 })}

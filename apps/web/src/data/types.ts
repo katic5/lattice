@@ -1,14 +1,13 @@
 /**
- * Lattice Stage-1 PWA Core TypeScript Contracts
+ * Lattice Stage-1 PWA Core TypeScript Contracts (Phase 4 — Plain-English Editorial Edition)
  *
- * Strictly synchronized with:
- * - packages/contracts/src/classification.mjs (3 orthogonal axes, max-2 citations, variable membership)
- * - packages/tokens/src/tokens.mjs (Alabaster & Mineral Atelier — 6 pastel families across 16 archetypes)
- * - services/market-data/src/port.d.ts (SecondaryEodQuote replaceable provider DTO)
+ * Strictly preserves three separate transparent facts per company-theme link
+ * (Source Quality · Share of Business · Operating Stage) with zero blended scores
+ * and warm, plain-English labels throughout the user interface.
  */
 
 // ---------------------------------------------------------------------------
-// 1. Three Orthogonal Classification Dimensions (Never Collapsed into 1 Score)
+// 1. Three Separate Plain-English Facts (Never Collapsed into One Score)
 // ---------------------------------------------------------------------------
 
 export type EvidenceCertainty =
@@ -34,6 +33,7 @@ export type CommercialMaturity =
 export interface AxisOptionMeta {
   readonly label: string;
   readonly shortLabel: string;
+  readonly groupHeading?: string;
   readonly description: string;
   readonly rank: number;
   readonly pillClass: string;
@@ -42,37 +42,37 @@ export interface AxisOptionMeta {
 
 export const EVIDENCE_CERTAINTY_META: Readonly<Record<EvidenceCertainty, AxisOptionMeta>> = {
   AUDITED_STATUTORY: {
-    label: "Audited / Statutory",
-    shortLabel: "Audited",
-    description: "Explicit Ind-AS 108 segment note, audited financial statement, or statutory XBRL filing.",
+    label: "Audited report",
+    shortLabel: "Audited report",
+    description: "Confirmed directly in an audited annual report, segment table, or statutory disclosure.",
     rank: 1,
     pillClass: "axis-certainty-direct",
   },
   FILING_DISCLOSED: {
-    label: "Filing Disclosed",
-    shortLabel: "Filing Disclosed",
-    description: "Verified BSE/NSE Reg 30 announcement, Annual Report MD&A, investor deck, or earnings transcript.",
+    label: "Company filing",
+    shortLabel: "Company filing",
+    description: "Confirmed in an exchange announcement, annual report commentary, investor deck, or earnings call.",
     rank: 2,
     pillClass: "axis-certainty-documented",
   },
   EARLY_DISCLOSURE: {
-    label: "Early Disclosure",
-    shortLabel: "Early Disclosure",
-    description: "Initial disclosed program or single early corporate filing awaiting follow-through.",
+    label: "Early disclosure",
+    shortLabel: "Early disclosure",
+    description: "Initial company announcement awaiting follow-through in subsequent filings.",
     rank: 3,
     pillClass: "axis-certainty-provisional",
   },
   EXITED_DIVESTED: {
-    label: "Exited / Divested",
-    shortLabel: "Exited",
-    description: "Archival status: business unit was sold, carved out, or formally discontinued.",
+    label: "Divested",
+    shortLabel: "Divested",
+    description: "This business unit has been sold, demerged, or formally discontinued.",
     rank: 99,
     pillClass: "axis-certainty-exited",
   },
   INSUFFICIENT_OR_EXCLUDED: {
-    label: "Insufficient / Excluded",
+    label: "Unverified",
     shortLabel: "Unverified",
-    description: "Insufficient primary disclosure to confirm active operating participation.",
+    description: "Insufficient public filing evidence to confirm active participation.",
     rank: 100,
     pillClass: "axis-certainty-unverified",
     dashed: true,
@@ -81,38 +81,38 @@ export const EVIDENCE_CERTAINTY_META: Readonly<Record<EvidenceCertainty, AxisOpt
 
 export const FINANCIAL_MATERIALITY_META: Readonly<Record<FinancialMateriality, AxisOptionMeta>> = {
   PRIMARY: {
-    label: "Primary (>25%)",
-    shortLabel: "Primary (>25%)",
-    description: "Core revenue, profit, or capital allocation pillar exceeding 25% of consolidated business.",
+    label: "Major (>25%)",
+    shortLabel: "Major (>25%)",
+    description: "Core business pillar representing more than a quarter of revenue or operating scale.",
     rank: 1,
     pillClass: "axis-materiality-core",
   },
   MEANINGFUL: {
     label: "Meaningful (5–25%)",
     shortLabel: "Meaningful (5–25%)",
-    description: "Disclosed meaningful operating vertical contributing roughly 5% to 25%.",
+    description: "Substantial business line contributing roughly 5% to 25% of operations.",
     rank: 2,
     pillClass: "axis-materiality-meaningful",
   },
   MINOR: {
-    label: "Minor (<5%)",
-    shortLabel: "Minor (<5%)",
-    description: "Verified commercial or order-book participation currently below 5% of consolidated revenue.",
+    label: "Small (<5%)",
+    shortLabel: "Small (<5%)",
+    description: "Verified activity currently below 5% of consolidated revenue.",
     rank: 3,
     pillClass: "axis-materiality-secondary",
   },
   UNDISCLOSED_BELOW_THRESHOLD: {
-    label: "Undisclosed (<10% Ind-AS)",
-    shortLabel: "Undisclosed (<10%)",
-    description: "Confirmed business line embedded inside a broader segment without standalone revenue breakout.",
+    label: "Not broken out",
+    shortLabel: "Not broken out",
+    description: "Confirmed line embedded inside a broader division without standalone revenue breakout.",
     rank: 4,
     pillClass: "axis-materiality-undisclosed",
     dashed: true,
   },
   NONE_OR_EXITED: {
-    label: "None / Exited",
-    shortLabel: "None / Exited",
-    description: "Zero continuing financial exposure following divestiture or demerger.",
+    label: "None / exited",
+    shortLabel: "Exited",
+    description: "No continuing financial exposure after divestiture or demerger.",
     rank: 99,
     pillClass: "axis-materiality-exited",
   },
@@ -120,30 +120,34 @@ export const FINANCIAL_MATERIALITY_META: Readonly<Record<FinancialMateriality, A
 
 export const COMMERCIAL_MATURITY_META: Readonly<Record<CommercialMaturity, AxisOptionMeta>> = {
   AT_SCALE: {
-    label: "At Scale",
-    shortLabel: "At Scale",
-    description: "Established commercial deliveries and recurring operating revenue at industrial scale.",
+    label: "At scale",
+    shortLabel: "At scale",
+    groupHeading: "Operating at scale",
+    description: "Established commercial deliveries and recurring operating revenue.",
     rank: 1,
     pillClass: "axis-maturity-scale",
   },
   SCALING_ORDER_BOOK: {
-    label: "Scaling / Order Book",
-    shortLabel: "Scaling / Order Book",
-    description: "Binding multi-year contracts, meaningful order book ramp, or plant commissioning underway.",
+    label: "Order book",
+    shortLabel: "Order book",
+    groupHeading: "Building through order book",
+    description: "Contracted programs, growing order book, or new factory capacity ramping up.",
     rank: 2,
     pillClass: "axis-maturity-scaling",
   },
   PILOT_MOU_RD: {
-    label: "Pilot / MoU / R&D",
-    shortLabel: "Pilot / MoU / R&D",
-    description: "Strategic MoU, approved capex program, qualification samples, or pre-commercial R&D.",
+    label: "Early / pilot",
+    shortLabel: "Early / pilot",
+    groupHeading: "Early pilots",
+    description: "Early partnership, approved capital outlay, qualification samples, or R&D stage.",
     rank: 3,
     pillClass: "axis-maturity-pilot",
   },
   DIVESTED_WINDING_DOWN: {
-    label: "Divested / Winding Down",
-    shortLabel: "Divested",
-    description: "Transferred, demerged, or formally winding down operations.",
+    label: "Exited",
+    shortLabel: "Exited",
+    groupHeading: "Recently exited",
+    description: "Sold, carved out, or winding down operations.",
     rank: 99,
     pillClass: "axis-maturity-divested",
   },
@@ -228,14 +232,14 @@ export interface EdgeTypeMeta {
 }
 
 export const VALUE_CHAIN_EDGE_META: Readonly<Record<ValueChainEdgeType, EdgeTypeMeta>> = {
-  UPSTREAM_SUPPLIES: { label: "Upstream Supply", zone: "upstream", badgeSymbol: "↑" },
-  SHARED_CAPABILITY_BRIDGE: { label: "Shared Capability", zone: "upstream", badgeSymbol: "↔" },
-  ENABLES_TECH: { label: "Enabling Technology", zone: "upstream", badgeSymbol: "↑" },
-  SUBSTITUTES: { label: "Supply Substitute", zone: "substitute", badgeSymbol: "⇄" },
-  DISRUPTS_LEGACY: { label: "Structural Shift", zone: "substitute", badgeSymbol: "↻" },
-  COMPETES_WITH: { label: "Parallel Path", zone: "substitute", badgeSymbol: "⇄" },
-  DOWNSTREAM_BUYS: { label: "Downstream Demand", zone: "downstream", badgeSymbol: "↓" },
-  CO_BENEFICIARY_MACRO: { label: "Macro Co-Movement", zone: "downstream", badgeSymbol: "↓" },
+  UPSTREAM_SUPPLIES: { label: "Upstream supply", zone: "upstream", badgeSymbol: "↑" },
+  SHARED_CAPABILITY_BRIDGE: { label: "Shared capability", zone: "upstream", badgeSymbol: "↔" },
+  ENABLES_TECH: { label: "Enabling technology", zone: "upstream", badgeSymbol: "↑" },
+  SUBSTITUTES: { label: "Supply alternative", zone: "substitute", badgeSymbol: "⇄" },
+  DISRUPTS_LEGACY: { label: "Structural shift", zone: "substitute", badgeSymbol: "↻" },
+  COMPETES_WITH: { label: "Parallel path", zone: "substitute", badgeSymbol: "⇄" },
+  DOWNSTREAM_BUYS: { label: "Downstream demand", zone: "downstream", badgeSymbol: "↓" },
+  CO_BENEFICIARY_MACRO: { label: "Shared tailwind", zone: "downstream", badgeSymbol: "↓" },
 };
 
 export interface ArchetypeDefinition {
@@ -257,7 +261,7 @@ export interface ValueChainEdge {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Citations, Memberships, Theme Cards & Company Profiles
+// 3. Citations, Memberships, Theme Cards, Juxtapositions & Company Profiles
 // ---------------------------------------------------------------------------
 
 export interface HypothesisTag {
@@ -271,6 +275,11 @@ export interface HypothesisTag {
   readonly validationReference?: string;
 }
 
+export type SourceLinkKind =
+  | "DIRECT_PDF"
+  | "DIRECT_FILING_PAGE"
+  | "IR_DOCUMENTS_ARCHIVE";
+
 export interface Citation {
   readonly citationId: string;
   readonly sourceType: string;
@@ -282,6 +291,7 @@ export interface Citation {
   readonly pageRef?: string | null;
   readonly claimFacet?: string | null;
   readonly sourceUrl?: string | null;
+  readonly sourceLinkKind?: SourceLinkKind | null;
   readonly contextBefore?: string | null;
   readonly contextAfter?: string | null;
   readonly citationRole?: "LEGACY_EXPOSURE" | "ADAPTATION_PIVOT" | string | null;
@@ -311,7 +321,13 @@ export interface CompanyThemeMembership {
   readonly companyName: string;
   readonly status: "ACTIVE" | "EXITED_DIVESTED";
   readonly roleSummary: string;
+  /** Concise <=70-char plain-English role for Level 1 collapsed roster rows */
+  readonly economicRole?: string | null;
+  /** Tight 4-8 word share note (e.g. "~4% of order book · <5% rev") for Level 2 single-line strip */
+  readonly plainShareSummary?: string | null;
   readonly contextThesis: string;
+  /** Tight 2-sentence factual summary with zero scope-note duplication */
+  readonly contextualThesis?: string | null;
   readonly classification: ThreeAxisClassification;
   readonly citations: readonly Citation[];
   readonly exitEffectiveDate?: string | null;
@@ -331,9 +347,14 @@ export interface ThemeCard {
   readonly pastelFamilyId: PastelFamilyId;
   readonly polarity: ThemePolarity;
   readonly oneLineThesis: string;
+  /** Tight <=100-char editorial summary for Home cards and compact Theme header */
+  readonly shortThesis?: string | null;
   readonly membershipModel: "VARIABLE_EVIDENCE_DRIVEN";
   readonly heroImage?: string | null;
   readonly heroAlt?: string | null;
+  /** Hand-drawn charcoal & Prussian-indigo pen-and-ink spot illustration (blended via multiply) */
+  readonly sketchImage?: string | null;
+  readonly sketchAlt?: string | null;
   readonly activeMembers: readonly CompanyThemeMembership[];
   readonly exitedOrDivested: readonly CompanyThemeMembership[];
   readonly valueChainEdges: readonly ValueChainEdge[];
@@ -384,6 +405,19 @@ export interface CrossSectorConnection {
   }[];
 }
 
+export interface HomeJuxtaposition {
+  readonly id: string;
+  readonly nseSymbol: string;
+  readonly companyName: string;
+  readonly isin?: string;
+  readonly conventionalLabel: string;
+  readonly realEconomyLine: string;
+  readonly themeId: string;
+  readonly themeName?: string;
+  readonly secondaryThemeId?: string;
+  readonly secondaryThemeName?: string;
+}
+
 export interface FinancialCharacteristicDef {
   readonly id: string;
   readonly label: string;
@@ -410,6 +444,7 @@ export interface AtlasSnapshot {
   readonly themes: readonly ThemeCard[];
   readonly companies: readonly CompanyProfile[];
   readonly crossSectorConnections: readonly CrossSectorConnection[];
+  readonly homeJuxtapositions: readonly HomeJuxtaposition[];
   readonly curatedInquiries: readonly CuratedInquiry[];
   readonly financialCharacteristicsCatalog: Readonly<Record<string, FinancialCharacteristicDef>>;
 }
@@ -568,7 +603,7 @@ export interface LatticeAppContextValue {
   closeMethodology(): void;
 }
 
-// View Props (owned by @pwa-atlas-builder)
+// View & Component Props (owned by @pwa-atlas-builder)
 export interface HomeAtlasViewProps {
   readonly archetypeFilter: ThemeArchetypeId | "ALL";
   readonly onSelectArchetype: (archetypeId: ThemeArchetypeId | "ALL") => void;
@@ -590,6 +625,7 @@ export interface SplitFrameFolioCardProps {
 
 export interface ThreeAxisPillsProps {
   readonly classification: ThreeAxisClassification;
+  readonly plainShareSummary?: string | null;
   readonly compact?: boolean;
   readonly onInfoClick?: () => void;
 }
@@ -616,7 +652,7 @@ export interface ArchetypeSheetProps {
   readonly onClose: () => void;
 }
 
-// View Props (owned by @pwa-explorer-builder)
+// View & Component Props (owned by @pwa-explorer-builder)
 export interface ValueChainViewProps {
   readonly themeId: string;
 }
@@ -636,6 +672,7 @@ export interface CompanyProfileViewProps {
 export interface BreadcrumbTrailProps {
   readonly steps: readonly TrailStep[];
   readonly activeThemeId?: string;
+  readonly embedded?: boolean;
   readonly onSelectStep: (themeId: string) => void;
 }
 

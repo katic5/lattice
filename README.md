@@ -2,7 +2,7 @@
 
 **A personal, light-first, mobile-first PWA atlas for exploring Indian NSE 500 businesses across 16 real-economy theme archetypes, causal value chains, and verifiable primary corporate disclosures.**
 
-> **Stage 1 Live Local PWA Ready:** Lattice now runs locally (`npm run dev` or `npm run build && npm run preview`) with **12 deeply verified, variable-membership NSE 500 Launch Theme Cards** (**50 live-verified NSE 500 issuers, 71 active memberships, 2 archived corporate exits**), **12 cohesive daylight editorial plates**, **50/50 live Official NSE Bhavcopy MCP EOD quotes** (strictly secondary & personal non-commercial), an independent economic-reality filing audit (`docs/research/independent-reality-audit.md`), and a 2-round live mobile/desktop browser QA pass (`docs/ux/ui-critic.md`).
+> **Stage 1 Live Local PWA Ready (Phase 4 Editorial Redesign):** Lattice runs locally (`npm run dev` or `npm run build && npm run preview`) with **12 deeply verified, variable-membership NSE 500 Launch Theme Cards** (**50 live-verified NSE 500 issuers, 71 active memberships, 2 archived corporate exits**), **12 hand-drawn technical pen-and-ink spot illustrations** (`mix-blend-mode: multiply` over warm paper), **129/129 live HTTP-verified direct primary document URLs** (`126 DIRECT_PDF` + `3 DIRECT_FILING_PAGE`, zero generic ticker quote pages), **50/50 live Official NSE Bhavcopy MCP EOD quotes**, an independent economic-reality audit (`docs/research/independent-reality-audit.md`), and multi-round mobile/desktop live browser QA (`docs/ux/ui-critic.md`).
 
 ---
 
@@ -45,22 +45,21 @@ LATTICE_RUN_LIVE_MCP_TEST=1 node --test services/market-data/test/market-data.te
 ## Core Design & Editorial Principles
 
 1. **Curiosity & Comprehension First — Prices Visually Secondary**
-   Lattice is built for discovering unexpected, economically meaningful relationships between businesses and verifying them directly in primary BSE/NSE disclosures. Daily EOD `₹` prices sit quietly in muted stone ink (`#5A606A`) with a 1-tap **Quiet Prices (Monochrome)** toggle—zero candlestick charts, zero advisory ratings, and a calm 3-tab mobile dock (**`Atlas · Search · Trails`**).
-2. **Light-First Editorial System (*Alabaster & Mineral Atelier*)**
-   Warm Alabaster (`#F7F4EE`) stage canvas, Soft Ivory (`#FDFCF9`) Split-Frame Folio Cards, Soft Linen (`#F0EBE1`) citation wells, Deep Sumi Ink (`#1C1F24`, 16.11:1 WCAG AAA), Deep Prussian Indigo (`#1E4466`) signature accent, `Newsreader` + `Inter` (`tabular-nums`), and 6 mineral/botanical pastel families (`F1`–`F6`, all `>= 8.10:1 AAA`) spanning all 16 theme archetypes—including dedicated Warm Stone-Amber (`#F7E8D0` / `#623B0C`) for Archetype #13 (**Transition Watch**). Natural daylight photography uses Split-Frame Folio Cards and Inset Daylight Plates with zero text overlaid on photography.
-3. **Three Separate Transparent Dimensions (No Opaque Composite Score)**
-   Every `(company, theme)` classification is displayed across three distinct, unblended axes:
-   - **Evidence Certainty:** `Audited / Statutory` · `Filing Disclosed` · `Early Disclosure` · `Exited / Divested` · `Insufficient / Excluded`
-   - **Financial Materiality:** `Primary (>25%)` · `Meaningful (5–25%)` · `Minor (<5%)` · `Undisclosed (<10% Ind-AS)` · `None / Exited`
-   - **Commercial Maturity:** `At Scale` · `Scaling / Order Book` · `Pilot / MoU / R&D` · `Divested / Winding Down`
-   All initial numeric rules and thresholds are explicitly tagged `HYPOTHESIS_UNVALIDATED` until empirically tested against real primary filings and independent human review. Realized materiality never divides multi-year order books or capex by 1-year revenue (stock-vs-flow invariant enforced in `services/classifier`).
+   Lattice is built for discovering economically meaningful relationships across businesses and verifying them directly in primary BSE/NSE disclosures. Daily EOD `₹` prices sit quietly in muted stone ink (`#5A606A`) by default—zero candlestick charts, zero advisory ratings, zero permanent desktop sidebars, and a calm 3-tab navigation (**`Atlas · Search · Trails`**) using bespoke folded-map, lens, and winding-trail line icons.
+2. **Light-First Editorial System (*Alabaster & Mineral Atelier*) & Hand-Drawn Technical Ink**
+   Warm Alabaster (`#F7F4EE`) canvas, Soft Ivory (`#FDFCF9`) cards, Soft Linen (`#F0EBE1`) citation wells, Deep Sumi Ink (`#1C1F24`, 16.11:1 WCAG AAA), Deep Prussian Indigo (`#1E4466`) signature accent, `Newsreader` + `Inter` (`tabular-nums`), and subtle hand-drawn charcoal & Prussian-indigo technical pen-and-ink spot illustrations (`assets/illustrations/sketch_*.png`) blended seamlessly onto warm paper via `mix-blend-mode: multiply`. Dedicated Warm Stone-Amber (`#F7E8D0` / `#623B0C`) frames Archetype #13 (**Transition Watch**).
+3. **Three-Level Progressive Disclosure & Three Separate Transparent Dimensions**
+   - **Level 1 (Discovery):** Immediate 3-column desktop Theme Index + `Across Industries` strip above the fold; company-first Theme pages with clean collapsed rows (name, plain-English role, quiet `₹` price — zero pill clutter).
+   - **Level 2 (Understanding):** Expanding a company reveals one compact plain-English 3-fact strip (**Evidence**, **Share of business**, **Stage** — never collapsed into a single score), a crisp 2-sentence factual summary, and strictly **1 or 2** single-line primary source links.
+   - **Level 3 (Evidence Verification):** Clicking a source opens a native `<dialog>` reader displaying the highlighted excerpt, filing context, and a direct **`Open PDF ↗`** / **`Open disclosure ↗`** link to the exact BSE/NSE/IR document (`0` generic stock-quote pages, enforced in CI).
+   All initial numeric rules and thresholds remain explicitly tagged `HYPOTHESIS_UNVALIDATED` until empirically tested against automated full-filing parses and independent human review. Realized materiality never divides multi-year order books or capex by 1-year revenue (stock-vs-flow invariant enforced in `services/classifier`).
 4. **Variable Evidence-Driven Theme Membership**
    Underlying primary disclosure evidence—never an arbitrary fixed stock count—determines roster size (currently ranging from 4 to 7 active issuers across the 12 launch themes), grouped cleanly by Commercial Maturity alongside collapsible archival disclosure footers for recent exits and demergers.
 5. **Forensic Credibility Gates (`test_abb_march_2026.py`)**
    - **Canonical Test Case #0 — ABB India March 1, 2026 Robotics Divestiture:** Effective March 1, 2026, ABB India transferred its Robotics division via slump sale for ₹1,568.20 Cr (Ind AS 105 Discontinued Operations). Even when ABB India circulated its CY25 Integrated Annual Report (`fiscal_period_end_date = 2025-12-31`) on April 9, 2026 (39 days post-exit), Lattice's epoch gate (`fiscal_period_end_date <= exit_effective_date`) blocks resurrection into active Robotics, excludes unlisted fellow subsidiary `B&R India`, preserves ABB India's retained Electrification, Motion, Process Automation, MV/LV Grid, and Bengaluru IE5 magnet-free motor themes, and leaves **6 verified active NIFTY 500 businesses** in `thm_robotics` (`SIEMENS`, `CRAFTSMAN`, `SONACOMS`, `ZENTEC`, `BHARATFORG`, `TATAELXSI`) plus **1 archived exit (`ABB`)**.
    - **Canonical Test Case #1 — Sona Comstar Q2 FY27 Order-Book Upgrade (`SONACOMS`):** Independently audited Q2 FY27 disclosures (Oct 26, 2026; ₹25,100 Cr net order book, ~4% / ~₹1,004 Cr Robotics & Physical AI across 5 contracted programs; early-ramp quarterly revenue `<5%`) upgrade Sona Comstar from `Pilot / MoU / R&D` to **`Scaling / Order Book`** while honestly keeping `Financial Materiality = Minor (<5%)`.
-6. **In-Context Max-2 Verifiable Citations & Independent Economic Reality Audit**
-   Every active membership surfaces strictly **1 or 2** non-padded primary-source citations (paired `Legacy Exposure` + `Disclosed Pivot` citations for Archetype #13 *Transition Watch*), opening a native `<dialog>` Citation Reader with warm `#F5ECD6` quote highlighting. Every company-theme claim across all 12 launch themes was independently challenged against live public filings in [independent-reality-audit.md](docs/research/independent-reality-audit.md).
+6. **Exact Direct Primary Document Links & Independent Economic Reality Audit**
+   Every active membership surfaces strictly **1 or 2** non-padded primary-source citations (paired `Legacy Exposure` + `Disclosed Pivot` citations for Archetype #13 *Transition Watch*) linked directly to HTTP-verified BSE/NSE/company PDF filings (`129/129` verified in [verified-source-urls.md](docs/research/verified-source-urls.md), zero generic `/get-quote/equity/` pages). Every company-theme claim across all 12 launch themes was independently challenged against live public filings in [independent-reality-audit.md](docs/research/independent-reality-audit.md).
 7. **`$0/mo` Personal Local-First Stack & Replaceable NSE MCP Data Port**
    Built for local execution on personal hardware (native `npm` workspaces, Python 3.9+ stdlib, local SQLite 3.54 `FTS5` + Recursive CTEs, Vite static PWA bundle). Free EOD quotes sit behind a swappable `MarketDataProvider` port (`services/market-data`) supporting the official NSE Bhavcopy MCP server (`https://mcp.nseindia.in/bhavcopy/cm/mcp`) with compound corporate-action adjustment (verified live on `BOSCHLTD` simultaneous 3:1 bonus + 5:1 split) and UDiFF CSV fallbacks, fail-closed `CommercialLicenseRequiredError` guards, and a hard Zero-AI-Training air-gap isolating market quotes from `services/classifier/`.
 
@@ -90,19 +89,22 @@ lattice/
 ├── apps/
 │   └── web/                  # Stage 1 Light-First Mobile-First Editorial PWA (Vite + React 19 + TS)
 │       ├── public/data/      # Compiled atlas-snapshot.json & live 50-symbol quotes-latest.json
-│       ├── public/themes/    # 12 verified daylight editorial theme plates (1152x864, 4:3)
+│       ├── public/illustrations/ # 12 pure-white hand-drawn technical ink sketches (mix-blend-mode: multiply)
+│       ├── public/themes/    # 12 archival daylight editorial theme plates (1152x864, 4:3)
 │       └── src/              # AppShell, HomeAtlas, ThemeDetail, ValueChain, Search, Trails, CompanyProfile
 ├── packages/
 │   ├── tokens/               # Light-first Alabaster & Mineral Atelier CSS/JS tokens + WCAG AAA/AA tests
-│   ├── contracts/            # Strict 3-axis contracts, variable ThemeCard, max-2 Citation, MarketDataProvider port & lexicon guard
-│   └── ontology/             # 16 Archetypes, 30 NIFTY 500 themes, launch-dataset.json (12 themes / 50 issuers) & integrity tests
+│   ├── contracts/            # Strict 3-axis contracts, direct-source URL guards, MarketDataProvider port & lexicon guard
+│   └── ontology/             # 16 Archetypes, 30 NIFTY 500 themes, launch-dataset.json (12 themes / 50 issuers / 129 direct URLs)
 ├── services/
 │   ├── classifier/           # Python 3.9+ stdlib 3-axis engine, ABB Mar 2026 & SONACOMS Q2 FY27 tests, SQLite 3.54 snapshot builder
 │   └── market-data/          # Replaceable MarketDataProvider port + Official NSE MCP Bhavcopy + live sync-eod.mjs + commercial guard
-├── assets/themes/            # 12 canonical daylight editorial concept plates
+├── assets/
+│   ├── illustrations/        # 12 canonical 512x512 hand-drawn pen-and-ink technical spot illustrations
+│   └── themes/               # 12 canonical daylight editorial concept plates
 ├── docs/
 │   ├── architecture/         # System architecture, local data pipeline, LCE v3.1 engine, ontology & GitHub program
-│   ├── research/             # Independent Reality Audit, ABB/Q2 FY27 forensics, Official NSE MCP probe, palette study & critic audit
+│   ├── research/             # Independent Reality Audit, 129-URL verification ledger, ABB/Q2 FY27 forensics, NSE MCP probe & palette study
 │   ├── ux/                   # Light-first UX architecture, wireframe specs, visual asset guide & live UI QA critique
 │   └── wireframes/           # 5 verified light-first mobile storyboard wireframes (wireframe_01..05.png)
 ├── scripts/

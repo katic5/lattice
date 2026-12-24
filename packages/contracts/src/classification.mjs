@@ -195,6 +195,12 @@ export const EXCLUSION_REASON_CODES = Object.freeze([
   "DISTRESS_PAYABLE_STRETCH_VETO",
 ]);
 
+export const SOURCE_LINK_KINDS = Object.freeze([
+  "DIRECT_PDF",
+  "DIRECT_FILING_PAGE",
+  "IR_DOCUMENTS_ARCHIVE",
+]);
+
 export const MAX_CITATIONS_PER_MEMBERSHIP = 2;
 
 // lexicon-ignore-start
@@ -319,6 +325,22 @@ export function validateCitation(citation, fieldPath = "citation") {
   }
   if (citation.verifiedInSource !== true) {
     errors.push(`${fieldPath}.verifiedInSource must be strictly true for displayable citations`);
+  }
+  if (typeof citation.sourceUrl === "string" && citation.sourceUrl.trim().length > 0) {
+    if (/\/get-quote\/equity\//i.test(citation.sourceUrl)) {
+      errors.push(
+        `${fieldPath}.sourceUrl "${citation.sourceUrl}" must point to an exact primary document or issuer filings archive, never a generic NSE quote page`
+      );
+    }
+  }
+  if (
+    citation.sourceLinkKind !== undefined &&
+    citation.sourceLinkKind !== null &&
+    !SOURCE_LINK_KINDS.includes(citation.sourceLinkKind)
+  ) {
+    errors.push(
+      `${fieldPath}.sourceLinkKind "${citation.sourceLinkKind}" must be one of ${SOURCE_LINK_KINDS.join(", ")}`
+    );
   }
 
   const lint = lintObjectNeutrality(

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowRight, Route } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { BreadcrumbTrailProps } from "../data/types";
 
 function shortenTrailLabel(name: string): string {
@@ -15,23 +15,35 @@ function shortenTrailLabel(name: string): string {
 export function BreadcrumbTrail({
   steps,
   activeThemeId,
-  onSelectStep,
   embedded = false,
-}: BreadcrumbTrailProps & { readonly embedded?: boolean }) {
+  onSelectStep,
+}: BreadcrumbTrailProps) {
+  const listRef = useRef<HTMLOListElement | null>(null);
   const activeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const el = activeBtnRef.current;
-    if (!el) return;
+    const list = listRef.current;
+    if (!el || !list) return;
+    const isLast =
+      steps.length > 0 &&
+      (!activeThemeId || steps[steps.length - 1].themeId === activeThemeId);
+    if (isLast) {
+      list.scrollLeft = list.scrollWidth;
+      const frame = window.requestAnimationFrame(() => {
+        list.scrollLeft = list.scrollWidth;
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({
-      inline: "nearest",
+      inline: "center",
       block: "nearest",
       behavior: prefersReduced ? "auto" : "smooth",
     });
-  }, [activeThemeId, steps.length]);
+  }, [activeThemeId, steps]);
 
   if (steps.length === 0) {
     return null;
@@ -39,70 +51,25 @@ export function BreadcrumbTrail({
 
   return (
     <nav
-      aria-label="Reversible exploration breadcrumb trail"
+      aria-label="Exploration path"
       style={
         embedded
           ? undefined
           : {
-              backgroundColor: "var(--surface-inset)",
-              border: "1px solid var(--border-subtle)",
-              borderRadius: "var(--radius-md)",
-              padding: "9px 11px",
+              paddingBottom: 10,
+              borderBottom: "1px solid var(--border-subtle)",
             }
       }
     >
-      {!embedded && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-            marginBottom: 6,
-            paddingInline: 2,
-          }}
-        >
-          <span
-            className="eyebrow"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 5,
-              fontSize: "0.68rem",
-              color: "var(--ink-muted)",
-              minWidth: 0,
-            }}
-          >
-            <Route
-              size={12}
-              strokeWidth={2}
-              color="var(--accent-primary)"
-              style={{ flexShrink: 0 }}
-              aria-hidden="true"
-            />
-            <span>Exploration Trail · Tap to rewind</span>
-          </span>
-          <span
-            className="tabular-nums"
-            style={{
-              fontSize: "0.7rem",
-              color: "var(--ink-tertiary)",
-              fontWeight: 500,
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-            }}
-          >
-            {steps.length} {steps.length === 1 ? "stop" : "stops"}
-          </span>
-        </div>
-      )}
-
       <ol
-        className="scroll-rail"
+        ref={listRef}
+        className="scroll-rail scroll-rail--fade"
         style={{
           listStyle: "none",
           margin: 0,
-          padding: "2px 0",
+          paddingTop: 0,
+          paddingBottom: 2,
+          paddingLeft: 0,
           gap: 6,
         }}
       >
@@ -110,7 +77,7 @@ export function BreadcrumbTrail({
           const isActive = activeThemeId
             ? step.themeId === activeThemeId
             : index === steps.length - 1;
-          const shortLabel = shortenTrailLabel(step.themeName);
+          const label = shortenTrailLabel(step.themeName);
 
           return (
             <li
@@ -125,7 +92,7 @@ export function BreadcrumbTrail({
               {index > 0 && (
                 <ArrowRight
                   size={13}
-                  strokeWidth={1.8}
+                  strokeWidth={1.75}
                   color="var(--ink-tertiary)"
                   aria-hidden="true"
                   style={{ flexShrink: 0 }}
@@ -137,42 +104,22 @@ export function BreadcrumbTrail({
                 type="button"
                 onClick={() => onSelectStep(step.themeId)}
                 aria-current={isActive ? "step" : undefined}
-                title={
-                  step.viaEdgeVerb
-                    ? `${step.themeName} — ${step.viaEdgeVerb}`
-                    : step.themeName
-                }
+                title={step.themeName}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: 6,
-                  minHeight: 34,
-                  padding: "4px 11px",
+                  minHeight: 40,
+                  padding: "4px 10px",
                   borderRadius: "var(--radius-pill)",
-                  border: isActive
-                    ? "1px solid var(--accent-border)"
-                    : "1px solid var(--border-subtle)",
-                  backgroundColor: isActive
-                    ? "var(--accent-wash)"
-                    : "var(--surface-card)",
-                  color: isActive ? "var(--accent-primary)" : "var(--ink-secondary)",
-                  fontSize: "0.79rem",
+                  backgroundColor: isActive ? "var(--accent-wash)" : "transparent",
+                  color: isActive ? "var(--accent-primary)" : "var(--ink-muted)",
+                  fontSize: "0.84rem",
                   fontWeight: isActive ? 600 : 500,
                   whiteSpace: "nowrap",
-                  transition: "background-color 140ms ease, border-color 140ms ease, color 140ms ease",
+                  transition: "background-color 140ms ease, color 140ms ease",
                 }}
               >
-                <span
-                  className="tabular-nums"
-                  style={{
-                    fontSize: "0.68rem",
-                    fontWeight: 600,
-                    opacity: isActive ? 0.9 : 0.65,
-                  }}
-                >
-                  {index + 1}
-                </span>
-                <span>{shortLabel}</span>
+                {label}
               </button>
             </li>
           );

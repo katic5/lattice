@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Lattice Editorial Design System — Stage 1 Light-First Mobile-First PWA
+   Lattice Editorial Design System — Phase 4 Simplified Light-First PWA
    Built on @lattice/tokens ("Alabaster & Mineral Atelier") + Modern Baseline CSS
-   - Warm Alabaster Washi (#F7F4EE) · Soft Ivory (#FDFCF9) · Deep Sumi (#1C1F24)
-   - Newsreader optical serif + Inter tabular sans (13px readable body floor)
-   - Native <dialog> top-layer motion, interpolate-size disclosure, reduced-motion opt-in
+   - High useful density + low visual complexity (never shrinking type or targets)
+   - Body legibility: 14.5px–15.5px · Metadata floor: 13px · Tap targets >= 44px
+   - Hand-drawn technical ink sketches blended seamlessly via mix-blend-mode: multiply
+   - Desktop: Full-width 1120px canvas (3-col Home grid; 720px + 240px borderless Theme spread)
    ========================================================================== */
 
 @import "@lattice/tokens/colors.css";
@@ -11,12 +12,12 @@
 :root {
   interpolate-size: allow-keywords;
 
-  /* Editorial layout rhythm & geometry */
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
+  /* Editorial layout geometry */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
 
   --space-1: 4px;
@@ -28,20 +29,19 @@
   --space-8: 32px;
   --space-10: 40px;
 
-  --header-height: 56px;
+  --header-height: 54px;
   --dock-height: 58px;
-  --content-max-mobile: 620px;
-  --desk-max-width: 1120px;
-  --desk-rail-width: 304px;
+  --canvas-max-width: 1120px;
+  --reading-max-width: 760px;
 
-  /* Calibrated subtle paper shadows */
-  --shadow-card-hover: 0 2px 6px rgba(28, 31, 36, 0.05), 0 14px 32px -18px rgba(28, 31, 36, 0.14);
+  /* Whisper paper elevation */
+  --shadow-card-hover: 0 2px 6px rgba(28, 31, 36, 0.04), 0 12px 26px -18px rgba(28, 31, 36, 0.12);
   --shadow-modal: 0 20px 56px -16px rgba(28, 31, 36, 0.22), 0 2px 6px rgba(28, 31, 36, 0.08);
   --backdrop-warm: color-mix(in oklab, var(--ink-primary) 34%, transparent);
 }
 
 /* --------------------------------------------------------------------------
-   1. Base Reset, Typography & Accessibility Foundations
+   1. Base Reset, Legible Typography Scale & Accessibility Foundations
    -------------------------------------------------------------------------- */
 
 *,
@@ -131,7 +131,7 @@ a:hover {
   border: 0;
 }
 
-/* Editorial Typography Helpers */
+/* Editorial Typography Helpers (Body 14.5–15.5px, Metadata >= 13px) */
 .font-editorial {
   font-family: var(--font-editorial-display);
   font-optical-sizing: auto;
@@ -143,7 +143,7 @@ a:hover {
   font-family: var(--font-editorial-display);
   font-optical-sizing: auto;
   font-weight: 600;
-  font-size: clamp(1.45rem, 1.3rem + 0.8vw, 1.95rem);
+  font-size: clamp(1.5rem, 1.35rem + 0.7vw, 1.95rem);
   line-height: 1.18;
   letter-spacing: -0.022em;
   color: var(--ink-primary);
@@ -155,7 +155,7 @@ a:hover {
   font-family: var(--font-editorial-display);
   font-optical-sizing: auto;
   font-weight: 600;
-  font-size: clamp(1.2rem, 1.12rem + 0.45vw, 1.45rem);
+  font-size: clamp(1.18rem, 1.12rem + 0.35vw, 1.38rem);
   line-height: 1.24;
   letter-spacing: -0.018em;
   color: var(--ink-primary);
@@ -167,27 +167,33 @@ a:hover {
   font-family: var(--font-editorial-display);
   font-optical-sizing: auto;
   font-weight: 500;
-  font-size: 1.08rem;
-  line-height: 1.3;
-  letter-spacing: -0.012em;
+  font-size: 1.125rem;
+  line-height: 1.28;
+  letter-spacing: -0.014em;
   color: var(--ink-primary);
 }
 
 .editorial-prose {
   margin: 0;
-  font-size: 0.875rem; /* 14px */
-  line-height: 1.58;
+  font-size: 0.9375rem; /* 15px readable body */
+  line-height: 1.56;
   color: var(--ink-secondary);
   text-wrap: pretty;
 }
 
+.editorial-meta {
+  margin: 0;
+  font-size: 0.8125rem; /* 13px minimum metadata floor */
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
 .eyebrow {
   margin: 0;
-  font-size: 0.72rem; /* 11.5px floor */
-  font-weight: 600;
-  letter-spacing: 0.065em;
-  text-transform: uppercase;
-  line-height: 1.3;
+  font-size: 0.8125rem; /* 13px floor — calm, legible, never tiny */
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
   color: var(--ink-muted);
 }
 
@@ -200,7 +206,7 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   2. App Shell — Responsive Editorial Reading Desk + Mobile PWA Framing
+   2. Calm Minimal Shell (54px Masthead · Zero Sidebar · Full 1120px Stage)
    -------------------------------------------------------------------------- */
 
 .app-shell {
@@ -215,7 +221,7 @@ a:hover {
   top: 0;
   z-index: 40;
   height: var(--header-height);
-  background-color: color-mix(in oklab, var(--surface-canvas) 88%, transparent);
+  background-color: color-mix(in oklab, var(--surface-canvas) 90%, transparent);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border-subtle);
@@ -223,13 +229,13 @@ a:hover {
 
 .app-header__inner {
   height: 100%;
-  max-width: var(--desk-max-width);
+  max-width: var(--canvas-max-width);
   margin: 0 auto;
   padding: 0 var(--space-4);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .app-brand {
@@ -251,42 +257,24 @@ a:hover {
   line-height: 1;
 }
 
-.universe-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-pill-neutral);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-/* Desktop Center Quiet Nav (hidden on mobile where bottom capsule dock lives) */
+/* Quiet Editorial Text Nav (Desktop >= 720px; zero heavy capsule chrome) */
 .desktop-nav {
   display: none;
   align-items: center;
-  gap: 4px;
-  padding: 3px;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-inset);
-  border: 1px solid var(--border-subtle);
+  gap: 6px;
 }
 
 .desktop-nav__btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  font-size: 0.84rem;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--ink-muted);
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: color 150ms ease;
 }
 
 .desktop-nav__btn:hover {
@@ -294,82 +282,25 @@ a:hover {
 }
 
 .desktop-nav__btn[aria-current="page"] {
-  background-color: var(--surface-card);
   color: var(--accent-primary);
-  box-shadow: 0 1px 2px rgba(28, 31, 36, 0.06);
+  font-weight: 600;
+}
+
+.desktop-nav__btn[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--accent-primary);
+  border-radius: 2px 2px 0 0;
 }
 
 .app-header__controls {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.mobile-cap-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-/* Segmented Cap-Tier Control [ All | Large | Mid | Small ] */
-.segmented-control {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-inset);
-  border: 1px solid var(--border-subtle);
-}
-
-.segmented-control.header-cap-desktop {
-  display: none;
-}
-
-@media (min-width: 720px) {
-  .segmented-control.header-cap-desktop {
-    display: inline-flex;
-  }
-
-  .mobile-cap-bar {
-    display: none;
-  }
-}
-
-/* Hide inline mobile-only trail blocks once sticky desktop right rail is visible */
-.hide-on-desktop-rail {
-  display: block;
-}
-
-@media (min-width: 1080px) {
-  .hide-on-desktop-rail {
-    display: none;
-  }
-}
-
-.segmented-control__btn {
-  min-height: 30px;
-  min-width: 34px;
-  padding: 0 9px;
-  border-radius: var(--radius-pill);
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--ink-muted);
-  white-space: nowrap;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.segmented-control__btn:hover {
-  color: var(--ink-primary);
-}
-
-.segmented-control__btn[aria-pressed="true"] {
-  background-color: var(--surface-card);
-  color: var(--ink-primary);
-  box-shadow: 0 1px 2px rgba(28, 31, 36, 0.07);
+  gap: 6px;
 }
 
 .icon-action-btn {
@@ -377,93 +308,150 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 38px;
-  min-height: 38px;
-  padding: 0 9px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--surface-card);
-  color: var(--ink-secondary);
-  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
   font-weight: 500;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .icon-action-btn:hover {
   background-color: var(--surface-hover);
-  border-color: var(--border-strong);
   color: var(--ink-primary);
 }
 
-.icon-action-btn[aria-pressed="true"] {
-  background-color: var(--accent-wash);
-  border-color: var(--accent-border);
-  color: var(--accent-primary);
-}
-
-.quiet-toggle-label {
-  display: none;
-}
-
-/* Workspace Stage Layout */
+/* Main Full-Width Editorial Stage (Zero Permanent Sidebar) */
 .app-workspace {
   flex: 1 1 auto;
   width: 100%;
-  max-width: var(--content-max-mobile);
+  max-width: var(--canvas-max-width);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-4) calc(var(--dock-height) + 44px + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-4) var(--space-4) calc(var(--dock-height) + 78px + env(safe-area-inset-bottom, 0px));
 }
 
 .app-main {
+  width: 100%;
   min-width: 0;
 }
 
-.desk-rail {
-  display: none;
-}
-
-/* Desktop Reading Desk Upgrade (>= 1080px) */
-@media (min-width: 1080px) {
-  :root {
-    --header-height: 62px;
-  }
-
+@media (min-width: 720px) {
   .app-header__inner {
-    padding: 0 var(--space-8);
+    padding: 0 var(--space-6);
   }
 
   .desktop-nav {
     display: inline-flex;
   }
 
-  .quiet-toggle-label {
-    display: inline;
-  }
-
   .app-workspace {
-    max-width: var(--desk-max-width);
-    padding: var(--space-6) var(--space-8) var(--space-10);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--desk-rail-width);
-    gap: var(--space-10);
-    align-items: start;
-  }
-
-  .app-main {
-    max-width: 744px;
-    width: 100%;
-  }
-
-  .desk-rail {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    position: sticky;
-    top: calc(var(--header-height) + var(--space-6));
+    padding: var(--space-5) var(--space-6) var(--space-10);
   }
 }
 
-/* Mobile Frosted Warm-Paper Bottom Capsule Dock (< 1080px) */
+@media (min-width: 1080px) {
+  .app-header__inner {
+    padding: 0 var(--space-8);
+  }
+
+  .app-workspace {
+    padding: var(--space-6) var(--space-8) var(--space-10);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Page Layout Grids (Desktop-Native 3-Col Home · Company-First Theme Spread)
+   -------------------------------------------------------------------------- */
+
+/* Homepage 3-Col Editorial Theme Index (Desktop 3-col · Tablet 2-col · Mobile 1-col) */
+.home-theme-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .home-theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-theme-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+/* Homepage Concise "Across Industries" Juxtaposition Strip */
+.across-industries-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 680px) {
+  .across-industries-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .across-industries-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Theme Page Company-First Spread: ~720px Roster + Quiet Borderless 240px Related Margin */
+.theme-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.theme-spread__main {
+  min-width: 0;
+  width: 100%;
+}
+
+.theme-spread__margin {
+  min-width: 0;
+  width: 100%;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (min-width: 960px) {
+  .theme-spread {
+    grid-template-columns: minmax(0, 720px) minmax(210px, 248px);
+    justify-content: space-between;
+    gap: var(--space-10);
+  }
+
+  .theme-spread__margin {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+    padding-top: 6px;
+    border-top: 0;
+    border-left: 1px solid var(--border-subtle);
+    padding-left: var(--space-6);
+  }
+}
+
+/* Centered Single Reading Column for Search, Value-Chain, Trails, Company Profile */
+.reading-column {
+  width: 100%;
+  max-width: var(--reading-max-width);
+  margin: 0 auto;
+}
+
+/* Mobile Frosted Warm-Paper Bottom Capsule Dock (< 720px) */
 .mobile-dock-wrap {
   position: fixed;
   left: 0;
@@ -487,11 +475,11 @@ a:hover {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  width: min(358px, 100%);
-  height: var(--dock-height);
-  padding: 4px;
+  width: min(336px, 100%);
+  height: 62px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background-color: var(--surface-dock);
+  background-color: rgba(250, 248, 243, 0.93);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border: 1px solid var(--border-subtle);
@@ -505,138 +493,51 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  height: 48px;
+  height: 52px;
+  padding-bottom: 4px;
   border-radius: var(--radius-pill);
   color: var(--ink-muted);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: color 150ms ease;
 }
 
 .mobile-dock__item[aria-current="page"] {
-  background-color: var(--accent-wash);
   color: var(--accent-primary);
   font-weight: 600;
 }
 
-.dock-count-dot {
+.mobile-dock__item[aria-current="page"]::after {
+  content: "";
   position: absolute;
-  top: 6px;
-  right: calc(50% - 19px);
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
   background-color: var(--accent-primary);
-  color: var(--ink-on-accent);
-  font-size: 0.65rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
-@media (min-width: 1080px) {
+@media (min-width: 720px) {
   .mobile-dock-wrap {
     display: none;
   }
 }
 
-/* Desktop Reading Desk Rail Cards */
-.rail-card {
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  box-shadow: var(--shadow-card);
-}
-
-.rail-card--inset {
-  background-color: var(--surface-inset);
-  box-shadow: none;
-}
-
-.rail-trail-list {
-  list-style: none;
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.rail-trail-item {
-  position: relative;
-  padding-left: 16px;
-}
-
-.rail-trail-item::before {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 12px;
-  bottom: -6px;
-  width: 1px;
-  background-color: var(--border-strong);
-}
-
-.rail-trail-item:last-child::before {
-  display: none;
-}
-
-.rail-trail-item::after {
-  content: "";
-  position: absolute;
-  left: 2.5px;
-  top: 11px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--border-strong);
-}
-
-.rail-trail-item--active::after {
-  background-color: var(--accent-primary);
-}
-
-.rail-trail-btn {
-  width: 100%;
-  text-align: left;
-  padding: 5px 8px;
-  border-radius: var(--radius-xs);
-  font-size: 0.83rem;
-  color: var(--ink-secondary);
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.rail-trail-btn:hover {
-  background-color: var(--surface-hover);
-  color: var(--ink-primary);
-}
-
-.rail-trail-item--active .rail-trail-btn {
-  color: var(--accent-primary);
-  font-weight: 600;
-}
-
 /* Quiet Editorial Footer */
 .app-footer {
-  margin-top: var(--space-8);
-  padding-top: var(--space-5);
+  margin-top: var(--space-10);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--ink-tertiary);
-}
-
-.app-footer__links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-tertiary);
 }
 
 .text-link-btn {
@@ -646,7 +547,11 @@ a:hover {
   color: var(--accent-primary);
   font-weight: 500;
   font-size: inherit;
-  min-height: 32px;
+  min-height: 44px;
+}
+
+.text-link-btn--compact {
+  min-height: 36px;
 }
 
 .text-link-btn:hover {
@@ -656,20 +561,53 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   3. Shared Editorial Surface Primitives & Micro-Interactions
+   4. Hand-Drawn Technical Ink Illustrations (Seamless Paper Blend)
+   -------------------------------------------------------------------------- */
+
+.ink-sketch {
+  display: block;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: contrast(1.04);
+  user-select: none;
+  pointer-events: none;
+  background-color: transparent;
+}
+
+.ink-sketch--card {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+}
+
+.ink-sketch--header {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .ink-sketch--header {
+    width: 108px;
+    height: 108px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Shared Editorial Surface Primitives & Micro-Interactions
    -------------------------------------------------------------------------- */
 
 .folio-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 2px rgba(28, 31, 36, 0.03);
   overflow: hidden;
 }
 
 .folio-card--interactive {
   cursor: pointer;
-  transition: border-color 180ms ease, box-shadow 220ms ease;
+  transition: border-color 180ms ease, box-shadow 200ms ease, background-color 160ms ease;
 }
 
 .folio-card--interactive:hover {
@@ -679,16 +617,16 @@ a:hover {
 
 @media (prefers-reduced-motion: no-preference) {
   .folio-card--interactive {
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease,
-      box-shadow 220ms ease;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease,
+      box-shadow 200ms ease;
   }
 
   .folio-card--interactive:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .folio-card--interactive:active {
-    transform: translateY(0) scale(0.994);
+    transform: translateY(0) scale(0.995);
   }
 }
 
@@ -702,18 +640,31 @@ a:hover {
 .roster-sheet {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 .transition-watch-card {
   background-color: var(--pastel-transition-subtle);
   border: 1px solid var(--pastel-transition-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 
-/* Buttons */
+/* Subtle Category / Universe Metadata Tag (13px floor) */
+.universe-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-pill-neutral);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Buttons (>= 44px touch targets for primary/secondary actions) */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -724,7 +675,7 @@ a:hover {
   border-radius: var(--radius-pill);
   background-color: var(--accent-primary);
   color: var(--ink-on-accent);
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   font-weight: 500;
   transition: background-color 150ms ease;
 }
@@ -739,13 +690,13 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 15px;
   border-radius: var(--radius-pill);
   background-color: var(--surface-card);
   border: 1px solid var(--border-strong);
   color: var(--ink-primary);
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 500;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
@@ -760,11 +711,11 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
   color: var(--ink-secondary);
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 500;
   transition: background-color 140ms ease, color 140ms ease;
 }
@@ -774,8 +725,40 @@ a:hover {
   color: var(--ink-primary);
 }
 
+/* Segmented Control (retained for any view-level tabs) */
+.segmented-control {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.segmented-control__btn {
+  min-height: 36px;
+  min-width: 38px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.segmented-control__btn:hover {
+  color: var(--ink-primary);
+}
+
+.segmented-control__btn[aria-pressed="true"] {
+  background-color: var(--surface-card);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 2px rgba(28, 31, 36, 0.07);
+}
+
 /* --------------------------------------------------------------------------
-   4. Six Mineral & Botanical Pastel Families (Covering All 16 Archetypes)
+   6. Mineral & Botanical Pastel Accents (Used with Restraint)
    -------------------------------------------------------------------------- */
 
 .pastel-pill {
@@ -785,7 +768,7 @@ a:hover {
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
-  font-size: 0.76rem;
+  font-size: 0.8125rem; /* 13px floor */
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
@@ -852,8 +835,23 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   5. Three-Axis Transparent Classification Pills (WCAG AAA/AA Verified)
+   7. Level-2 Plain-English Three-Fact Line & Axis Tones
    -------------------------------------------------------------------------- */
+
+.three-fact-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem; /* 13.5px legible metadata */
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.three-fact-line__sep {
+  color: var(--ink-tertiary);
+  user-select: none;
+}
 
 .axis-pill {
   display: inline-flex;
@@ -862,18 +860,18 @@ a:hover {
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
 }
 
 .axis-pill--compact {
-  padding: 2px 8px;
-  font-size: 0.73rem;
+  padding: 2px 9px;
+  font-size: 0.8125rem;
 }
 
-/* Axis 1: Evidence Certainty */
+/* Source Quality */
 .axis-certainty-direct {
   background-color: var(--axis-certainty-direct-bg);
   color: var(--axis-certainty-direct-ink);
@@ -901,7 +899,7 @@ a:hover {
   border-color: var(--axis-maturity-divested-border);
 }
 
-/* Axis 2: Financial Materiality */
+/* Share of Business */
 .axis-materiality-core {
   background-color: var(--axis-materiality-core-bg);
   color: var(--axis-materiality-core-ink);
@@ -929,7 +927,7 @@ a:hover {
   border-color: var(--axis-maturity-divested-border);
 }
 
-/* Axis 3: Commercial Maturity */
+/* Operating Stage */
 .axis-maturity-scale {
   background-color: var(--axis-maturity-scale-bg);
   color: var(--axis-maturity-scale-ink);
@@ -957,51 +955,51 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   6. Monograms, Secondary EOD Quotes & Quiet Monochrome Mode
+   8. Monograms & Quiet Secondary End-of-Day Prices
    -------------------------------------------------------------------------- */
 
 .monogram-badge {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   border: 1px solid var(--border-subtle);
   background-color: var(--surface-pill-neutral);
   color: var(--ink-secondary);
 }
 
 .monogram-badge--lg {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   font-size: 0.9rem;
 }
 
-/* Secondary EOD Quote Block — Intentionally Quiet Stone Ink, NEVER Bold! */
+/* Secondary EOD Prices — Quiet Stone Ink, NEVER Bold or Loud */
 .quote-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  line-height: 1.35;
   text-align: right;
 }
 
 .quote-price {
-  font-size: 0.84rem; /* 13.5px */
-  font-weight: 500;
+  font-size: 0.875rem; /* 14px legible, muted */
+  font-weight: 400;
   color: var(--ink-muted);
 }
 
 .quote-delta {
-  font-size: 0.76rem; /* 12.2px */
-  font-weight: 500;
+  font-size: 0.8125rem; /* 13px floor */
+  font-weight: 400;
   color: var(--ink-muted);
 }
 
@@ -1017,15 +1015,8 @@ a:hover {
   color: var(--ink-muted);
 }
 
-/* 1-Tap Quiet Prices / Monochrome Mode — Zero Color on Daily Moves */
-[data-monochrome-quotes="true"] .quote-delta--positive,
-[data-monochrome-quotes="true"] .quote-delta--negative,
-[data-monochrome-quotes="true"] .quote-delta--flat {
-  color: var(--delta-monochrome);
-}
-
 /* --------------------------------------------------------------------------
-   7. Smooth Inline Drawer & Native <details> Disclosure Animations
+   9. Smooth Inline Drawer, Single-Line Source Links & Native <details>
    -------------------------------------------------------------------------- */
 
 .drawer-collapse {
@@ -1041,7 +1032,7 @@ a:hover {
 
 @media (prefers-reduced-motion: no-preference) {
   .drawer-collapse {
-    transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
   }
 }
 
@@ -1053,11 +1044,36 @@ a:hover {
 .inline-drawer-surface {
   background-color: var(--surface-inset);
   border-top: 1px solid var(--border-subtle);
-  border-left: 3px solid var(--accent-primary);
-  padding: var(--space-4);
+  border-left: 2.5px solid var(--accent-primary);
+  padding: 16px 18px;
 }
 
-/* Native <details> smooth intrinsic animation (Baseline ::details-content + interpolate-size) */
+/* Level 2 Compact Single-Line Primary Source Link */
+.source-link-row {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.source-link-row:hover {
+  background-color: var(--surface-modal);
+  border-color: var(--accent-border);
+}
+
+.source-link-row svg {
+  flex-shrink: 0;
+}
+
+/* Native <details> smooth intrinsic animation */
 .editorial-details {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
@@ -1110,11 +1126,11 @@ a:hover {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  padding: 11px 13px;
+  padding: 10px 13px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  min-height: 52px;
+  gap: 4px;
+  min-height: 48px;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
@@ -1133,12 +1149,12 @@ a:hover {
   border-radius: var(--radius-sm);
   background-color: var(--surface-quote-highlight);
   border-left: 3px solid var(--accent-primary);
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
   line-height: 1.62;
   color: var(--ink-primary);
 }
 
-/* Horizontal Quiet Scroll Rail */
+/* Horizontal Quiet Scroll Rail (for compact filter bar) */
 .scroll-rail {
   display: flex;
   align-items: center;
@@ -1153,7 +1169,15 @@ a:hover {
   display: none;
 }
 
-/* Editorial Plate Fallback Pattern (when an image is loading or unavailable) */
+/* Soft right-edge fade eliminating mid-character clipping on horizontal scroll strips */
+.scroll-rail--fade {
+  padding-right: 28px;
+  padding-block: 3px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+}
+
+/* Legacy plate container preserved gracefully */
 .editorial-plate-frame {
   position: relative;
   width: 100%;
@@ -1169,7 +1193,7 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   8. Native <dialog> Reader & Methodology Sheets (Light-Dismiss + Top-Layer)
+   10. Native <dialog> Level-3 Source Reader & About Sheet (Light-Dismiss)
    -------------------------------------------------------------------------- */
 
 dialog.editorial-dialog {
@@ -1258,8 +1282,8 @@ dialog.editorial-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   border-radius: 50%;
   background-color: var(--surface-inset);
@@ -1287,7 +1311,7 @@ dialog.editorial-dialog::backdrop {
 }
 
 .skeleton-shimmer {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: linear-gradient(
     90deg,
     var(--surface-inset) 0%,
@@ -1313,7 +1337,7 @@ dialog.editorial-dialog::backdrop {
 }
 
 /* --------------------------------------------------------------------------
-   9. Forced Colors Mode (Windows High Contrast Accessibility)
+   11. Forced Colors Mode (Windows High Contrast Accessibility)
    -------------------------------------------------------------------------- */
 
 @media (forced-colors: active) {
@@ -1323,6 +1347,7 @@ dialog.editorial-dialog::backdrop {
   .pastel-pill,
   .axis-pill,
   .citation-card,
+  .source-link-row,
   .mobile-dock,
   dialog.editorial-dialog {
     border: 1px solid CanvasText;
@@ -1330,8 +1355,7 @@ dialog.editorial-dialog::backdrop {
   }
 
   .mobile-dock__item[aria-current="page"],
-  .desktop-nav__btn[aria-current="page"],
-  .segmented-control__btn[aria-pressed="true"] {
+  .desktop-nav__btn[aria-current="page"] {
     outline: 2px solid Highlight;
   }
 }

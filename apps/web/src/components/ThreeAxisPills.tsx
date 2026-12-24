@@ -7,197 +7,91 @@ import {
 } from "../data/types";
 
 /**
- * Transparent 3-Axis Classification Strip.
- * Displays Evidence Certainty, Financial Materiality, and Commercial Maturity
- * as three distinct, human-verifiable dimensions — never collapsed into one score.
+ * Level 2 — Plain-English Three-Fact Summary Line.
+ * Displays source quality, share of business, and operating stage on one calm,
+ * scannable line — never collapsed into one opaque score and never boxed in chrome.
  */
 export function ThreeAxisPills({
   classification,
+  plainShareSummary,
   compact = false,
   onInfoClick,
 }: ThreeAxisPillsProps) {
-  const certainty = EVIDENCE_CERTAINTY_META[classification.evidenceCertainty];
+  const source = EVIDENCE_CERTAINTY_META[classification.evidenceCertainty];
   const materiality = FINANCIAL_MATERIALITY_META[classification.financialMateriality];
-  const maturity = COMMERCIAL_MATURITY_META[classification.commercialMaturity];
+  const stage = COMMERCIAL_MATURITY_META[classification.commercialMaturity];
 
-  if (compact) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: 6,
-        }}
-        aria-label="Three-axis classification"
-      >
-        <span
-          className={`axis-pill axis-pill--compact ${certainty.pillClass}`}
-          title={`Evidence Certainty: ${certainty.description}`}
-        >
-          {certainty.shortLabel}
-        </span>
-        <span
-          className={`axis-pill axis-pill--compact ${materiality.pillClass}`}
-          title={`Financial Materiality: ${materiality.description}`}
-        >
-          {materiality.shortLabel}
-        </span>
-        <span
-          className={`axis-pill axis-pill--compact ${maturity.pillClass}`}
-          title={`Commercial Maturity: ${maturity.description}`}
-        >
-          {maturity.shortLabel}
-        </span>
-        {onInfoClick && (
-          <button
-            type="button"
-            onClick={onInfoClick}
-            aria-label="How Lattice separates these three classification axes"
-            title="Explain the 3 transparent classification axes"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 28,
-              height: 28,
-              borderRadius: "50%",
-              color: "var(--ink-muted)",
-            }}
-          >
-            <Info size={14} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-        )}
-      </div>
-    );
-  }
-
-  const axes = [
-    {
-      key: "certainty",
-      heading: "Certainty",
-      fullHeading: "Evidence Certainty",
-      meta: certainty,
-    },
-    {
-      key: "materiality",
-      heading: "Materiality",
-      fullHeading: "Financial Materiality",
-      meta: materiality,
-    },
-    {
-      key: "maturity",
-      heading: "Maturity",
-      fullHeading: "Commercial Maturity",
-      meta: maturity,
-    },
-  ] as const;
+  const shareText = plainShareSummary?.trim() || materiality.label;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+    <div
+      className="three-fact-line"
+      style={{
+        fontSize: compact ? "0.8125rem" : "0.84rem",
+        display: "flex",
+        flexWrap: "nowrap",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
+        gap: 8,
+      }}
+      aria-label={`Source: ${source.label}. Share of business: ${shareText}. Stage: ${stage.label}.`}
+    >
       <div
         style={{
+          flex: "1 1 auto",
           display: "flex",
+          flexWrap: "wrap",
           alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "nowrap",
-          gap: 8,
+          gap: "2px 7px",
+          minWidth: 0,
         }}
       >
         <span
-          style={{
-            fontSize: "0.72rem",
-            fontWeight: 600,
-            letterSpacing: "0.055em",
-            textTransform: "uppercase",
-            color: "var(--ink-muted)",
-            whiteSpace: "nowrap",
-          }}
+          style={{ fontWeight: 500, color: "var(--ink-primary)" }}
+          title={source.description}
         >
-          3-Axis Classification
+          {source.label}
         </span>
-        {onInfoClick && (
-          <button
-            type="button"
-            onClick={onInfoClick}
-            className="text-link-btn"
-            style={{
-              fontSize: "0.74rem",
-              minHeight: 24,
-              padding: "0 4px",
-              color: "var(--ink-muted)",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-            }}
-            aria-label="Explain the three separate classification axes"
-            title="Why Lattice uses three separate dimensions instead of one score"
-          >
-            <Info size={13} strokeWidth={1.85} aria-hidden="true" />
-            <span>Methodology</span>
-          </button>
-        )}
+        <span className="three-fact-line__sep" aria-hidden="true">
+          ·
+        </span>
+        <span
+          style={{ fontWeight: 500, color: "var(--ink-secondary)" }}
+          title={materiality.description}
+        >
+          {shareText}
+        </span>
+        <span className="three-fact-line__sep" aria-hidden="true">
+          ·
+        </span>
+        <span
+          style={{ fontWeight: 500, color: "var(--ink-primary)" }}
+          title={stage.description}
+        >
+          {stage.label}
+        </span>
       </div>
 
-      {/* Compact Unified Ledger: 3 tight aligned rows on 390px (~90px), single 3-col bar on desktop */}
-      <div
-        style={{
-          backgroundColor: "var(--surface-card)",
-          border: "1px solid var(--border-subtle)",
-          borderRadius: "var(--radius-sm)",
-          padding: "8px 11px",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "6px 14px",
-        }}
-      >
-        {axes.map(({ key, heading, fullHeading, meta }) => (
-          <div
-            key={key}
-            style={{
-              flex: "1 1 200px",
-              minWidth: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-            }}
-            title={`${fullHeading}: ${meta.description}`}
-          >
-            <span
-              style={{
-                fontSize: "0.74rem",
-                fontWeight: 500,
-                color: "var(--ink-muted)",
-                lineHeight: 1.25,
-                flexShrink: 0,
-              }}
-            >
-              {heading}
-            </span>
-            <span
-              className={`axis-pill axis-pill--compact ${meta.pillClass}`}
-              style={{ whiteSpace: "normal", textAlign: "right" }}
-            >
-              {meta.shortLabel}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      {classification.materialityScopeNote && (
-        <p
+      {onInfoClick && (
+        <button
+          type="button"
+          onClick={onInfoClick}
+          aria-label="How Lattice organises company disclosures"
+          title="About these three facts"
           style={{
-            margin: 0,
-            fontSize: "0.77rem",
-            lineHeight: 1.46,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            minWidth: 44,
+            minHeight: 44,
+            margin: "-11px -10px -11px 0",
+            borderRadius: "50%",
             color: "var(--ink-muted)",
+            flexShrink: 0,
           }}
         >
-          <strong style={{ fontWeight: 600, color: "var(--ink-secondary)" }}>
-            Scope note:
-          </strong>{" "}
-          {classification.materialityScopeNote}
-        </p>
+          <Info size={15} strokeWidth={1.8} aria-hidden="true" />
+        </button>
       )}
     </div>
   );

@@ -1,31 +1,40 @@
 import { useMemo, useState } from "react";
+import { ArrowRight, ChevronDown, Compass, X } from "lucide-react";
 import {
-  ArrowRight,
-  ChevronDown,
-  Compass,
-  Route,
-  X,
-} from "lucide-react";
-import {
-  CAP_TIER_LABELS,
   type HomeAtlasViewProps,
   type ThemeArchetypeId,
   type ThemeCard,
 } from "../data/types";
-import {
-  formatDayDelta,
-  formatInrPrice,
-  getCompanyMonogram,
-  useLattice,
-} from "../data/store";
+import { useLattice } from "../data/store";
 import { ArchetypeSheet } from "../components/ArchetypeSheet";
 import { SplitFrameFolioCard } from "../components/SplitFrameFolioCard";
 
+const SHORT_THEME_LABELS: Readonly<Record<string, string>> = {
+  thm_robotics: "Robotics",
+  thm_precision_engineering: "Precision Eng",
+  thm_ev_components: "EV Components",
+  thm_semiconductor_packaging_esdm: "Semicon OSAT",
+  thm_transformer_grid_bottlenecks: "Grid Transformers",
+  thm_datacentre_cooling_power: "Data-Centre Power",
+  thm_rare_earth_critical_derisking: "Rare-Earth Motors",
+  thm_china_plus_one: "China+1",
+  thm_falling_crude_oil: "Falling Crude",
+  thm_disruption_ai_ev_digital: "Transition Watch",
+  thm_negative_wc_pricing_power: "Negative WC",
+  thm_railway_modernisation: "Railways",
+};
+
+function formatRecentThemeLabel(themeId: string, themeName: string): string {
+  if (SHORT_THEME_LABELS[themeId]) return SHORT_THEME_LABELS[themeId];
+  return themeName.split(",")[0].split(":")[0].split("&")[0].trim();
+}
+
 /**
- * Screen 1 — "The Economy Atlas" (Home View).
- * Light-first editorial monograph presenting India's NSE 500 businesses through
- * 16 structural economic archetypes, Split-Frame daylight Folio Cards, live
- * Exploration Trail resume strip, and multi-theme connectors.
+ * Phase 4 — Simplified Editorial Economy Index (Home View).
+ * Starts immediately with a compact 1-line lens bar, wide 3-col Theme Index
+ * (6–9 themes above the fold on desktop) with seamless hand-drawn technical ink
+ * sketches, and a concise "Across Industries" strip — zero hero essay, zero carousel,
+ * zero permanent sidebar.
  */
 export function HomeAtlasView({
   archetypeFilter,
@@ -33,15 +42,10 @@ export function HomeAtlasView({
 }: HomeAtlasViewProps) {
   const {
     atlas,
-    capTier,
-    setCapTier,
     trail,
     navigate,
     rewindTrailTo,
     getArchetype,
-    getQuote,
-    getCompanyMemberships,
-    matchesCapTier,
   } = useLattice();
 
   const [isArchetypeSheetOpen, setIsArchetypeSheetOpen] = useState(false);
@@ -57,7 +61,6 @@ export function HomeAtlasView({
     );
   }, [atlas]);
 
-  // Count themes per archetype for filter rail and ArchetypeSheet
   const themeCountByArchetype = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const theme of launchThemes) {
@@ -66,37 +69,6 @@ export function HomeAtlasView({
     return counts;
   }, [launchThemes]);
 
-  // Featured horizontal deck (top 4 signature themes when browsing All)
-  const featuredThemes = useMemo(() => {
-    const priorityIds = [
-      "thm_robotics",
-      "thm_transformer_grid_bottlenecks",
-      "thm_precision_engineering",
-      "thm_datacentre_cooling_power",
-    ];
-    const eligible =
-      capTier === "ALL"
-        ? launchThemes
-        : launchThemes.filter((t) => t.activeMembers.some((m) => matchesCapTier(m)));
-    const byId = new Map(eligible.map((t) => [t.themeId, t]));
-    const picked: ThemeCard[] = [];
-    for (const id of priorityIds) {
-      const found = byId.get(id);
-      if (found) picked.push(found);
-    }
-    for (const t of eligible) {
-      if (picked.length >= 4) break;
-      if (!picked.some((p) => p.themeId === t.themeId)) picked.push(t);
-    }
-    return picked;
-  }, [launchThemes, capTier, matchesCapTier]);
-
-  const featuredThemeIdSet = useMemo(
-    () => new Set(featuredThemes.map((t) => t.themeId)),
-    [featuredThemes]
-  );
-
-  // Quick-access archetypes for the horizontal pastel rail
   const railArchetypes = useMemo(() => {
     if (!atlas) return [];
     return [...atlas.archetypes]
@@ -107,66 +79,26 @@ export function HomeAtlasView({
           a.archetypeId === archetypeFilter
       )
       .sort((a, b) => {
-        // Place Transition Watch cleanly at the end of the quick rail as its dedicated lens
         if (a.archetypeId === "ARCH_ECONOMIC_DISRUPTION") return 1;
         if (b.archetypeId === "ARCH_ECONOMIC_DISRUPTION") return -1;
         return a.order - b.order;
       });
   }, [atlas, themeCountByArchetype, archetypeFilter]);
 
-  // Filtered themes matching both Archetype lens and active Cap-Tier slice
-  const filteredThemeEntries = useMemo(() => {
-    const byArch =
-      archetypeFilter === "ALL"
-        ? launchThemes
-        : launchThemes.filter((t) => t.archetypeId === archetypeFilter);
-
-    return byArch.map((theme) => {
-      const matchingCount = theme.activeMembers.filter((m) => matchesCapTier(m)).length;
-      return { theme, matchingCount };
-    });
-  }, [launchThemes, archetypeFilter, matchesCapTier]);
-
-  const visibleThemeEntries = useMemo(() => {
-    const capMatched =
-      capTier === "ALL"
-        ? filteredThemeEntries
-        : filteredThemeEntries.filter((entry) => entry.matchingCount > 0);
-    if (archetypeFilter === "ALL" && featuredThemeIdSet.size > 0) {
-      return capMatched.filter((entry) => !featuredThemeIdSet.has(entry.theme.themeId));
-    }
-    return capMatched;
-  }, [filteredThemeEntries, capTier, archetypeFilter, featuredThemeIdSet]);
-
-  const hiddenByCapCount =
-    capTier === "ALL"
-      ? 0
-      : filteredThemeEntries.filter((entry) => entry.matchingCount === 0).length;
-
-  // Cross-Theme Connectors: NSE 500 businesses spanning multiple real-economy themes
-  const crossThemeConnectors = useMemo(() => {
-    if (!atlas) return [];
-    const candidates = atlas.companies
-      .filter((c) => matchesCapTier(c))
-      .map((company) => {
-        const memberships = getCompanyMemberships(company.nseSymbol);
-        return { company, memberships };
-      })
-      .filter(({ memberships }) => memberships.active.length >= 2)
-      .sort((a, b) => {
-        const totalB = b.memberships.active.length + (b.memberships.exited.length > 0 ? 0.5 : 0);
-        const totalA = a.memberships.active.length + (a.memberships.exited.length > 0 ? 0.5 : 0);
-        if (totalB !== totalA) return totalB - totalA;
-        return a.company.companyName.localeCompare(b.company.companyName);
-      });
-
-    return candidates.slice(0, 6);
-  }, [atlas, getCompanyMemberships, matchesCapTier]);
+  const visibleThemes = useMemo(() => {
+    if (archetypeFilter === "ALL") return launchThemes;
+    return launchThemes.filter((t) => t.archetypeId === archetypeFilter);
+  }, [launchThemes, archetypeFilter]);
 
   if (!atlas) return null;
 
   const selectedArchetypeDef =
     archetypeFilter !== "ALL" ? getArchetype(archetypeFilter) : undefined;
+
+  const juxtapositions = atlas.homeJuxtapositions.slice(0, 4);
+  const showAcrossIndustries = archetypeFilter === "ALL" && juxtapositions.length > 0;
+  const topThemes = showAcrossIndustries ? visibleThemes.slice(0, 6) : visibleThemes;
+  const remainingThemes = showAcrossIndustries ? visibleThemes.slice(6) : [];
 
   const handleOpenTheme = (themeId: string) => {
     navigate({ view: "theme", themeId });
@@ -177,272 +109,44 @@ export function HomeAtlasView({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-      {/* 1. Unhurried Editorial Masthead */}
-      <header style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 2 }}>
-        <p className="eyebrow eyebrow--accent">The Economy Atlas · India NSE 500</p>
-        <h1 className="editorial-h1">
-          Explore the Indian economy by how businesses actually work —{" "}
-          <em
-            style={{
-              fontStyle: "italic",
-              fontWeight: 400,
-              color: "var(--accent-primary)",
-            }}
-          >
-            not just tickers.
-          </em>
-        </h1>
-        <p
-          className="editorial-prose tabular-nums"
-          style={{ fontSize: "0.84rem", color: "var(--ink-muted)" }}
-        >
-          {launchThemes.length} evidence-driven themes · {atlas.companies.length} NSE 500
-          businesses · Grounded in primary BSE/NSE disclosures
-        </p>
-      </header>
-
-      {/* 2. Live "Continue Your Trail" Strip — Mobile/Tablet only (Desktop uses Sticky Right Rail) */}
-      {trail.length > 0 && (
-        <section
-          aria-label="Continue your exploration trail"
-          className="inset-well hide-on-desktop-rail"
-          style={{
-            borderLeft: "3px solid var(--accent-primary)",
-            padding: "11px 14px",
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 8,
-                flexWrap: "nowrap",
-              }}
-            >
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-                <Route
-                  size={13}
-                  strokeWidth={1.9}
-                  color="var(--accent-primary)"
-                  aria-hidden="true"
-                  style={{ flexShrink: 0 }}
-                />
-                <span
-                  className="eyebrow eyebrow--accent tabular-nums"
-                  style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
-                >
-                  Continue Trail · Stop {trail.length}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                className="text-link-btn"
-                style={{ fontSize: "0.76rem", minHeight: 26, whiteSpace: "nowrap", flexShrink: 0 }}
-                onClick={() =>
-                  navigate(
-                    {
-                      view: "value-chain",
-                      themeId: trail[trail.length - 1].themeId,
-                    },
-                    { recordTrail: false }
-                  )
-                }
-              >
-                <span>Follow thread</span>
-                <ArrowRight size={12} strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div
-              className="scroll-rail"
-              style={{
-                gap: 6,
-                paddingBottom: 0,
-              }}
-            >
-              {trail.slice(-4).map((step, idx, arr) => {
-                const isLatest = idx === arr.length - 1;
-                const compactStepLabel = step.themeName.split(",")[0].split(":")[0].trim();
-                return (
-                  <span
-                    key={step.themeId}
-                    style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}
-                  >
-                    {idx > 0 && (
-                      <span
-                        style={{ color: "var(--ink-tertiary)", fontSize: "0.75rem" }}
-                        aria-hidden="true"
-                      >
-                        →
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => rewindTrailTo(step.themeId)}
-                      title={step.themeName}
-                      style={{
-                        padding: "3px 10px",
-                        minHeight: 28,
-                        borderRadius: "var(--radius-pill)",
-                        backgroundColor: isLatest
-                          ? "var(--accent-wash)"
-                          : "var(--surface-card)",
-                        border: `1px solid ${
-                          isLatest ? "var(--accent-border)" : "var(--border-subtle)"
-                        }`,
-                        color: isLatest ? "var(--accent-primary)" : "var(--ink-secondary)",
-                        fontSize: "0.76rem",
-                        fontWeight: isLatest ? 600 : 500,
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {compactStepLabel}
-                    </button>
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 3. Featured Theme Folio Horizontal Snap-Scroll Deck (when browsing All) */}
-      {archetypeFilter === "ALL" && featuredThemes.length > 0 && (
-        <section aria-labelledby="featured-folios-heading" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              justifyContent: "space-between",
-              gap: 10,
-            }}
-          >
-            <h2 id="featured-folios-heading" className="eyebrow">
-              Featured Folios
-            </h2>
-            <span style={{ fontSize: "0.75rem", color: "var(--ink-muted)" }}>
-              Swipe to explore
-            </span>
-          </div>
-
-          <div
-            className="scroll-rail"
-            style={{
-              alignItems: "stretch",
-              gap: 14,
-              scrollSnapType: "x mandatory",
-              paddingBottom: 6,
-            }}
-          >
-            {featuredThemes.map((theme) => {
-              const filteredCount =
-                capTier === "ALL"
-                  ? undefined
-                  : theme.activeMembers.filter((m) => matchesCapTier(m)).length;
-
-              return (
-                <div
-                  key={theme.themeId}
-                  style={{
-                    flex: "0 0 min(86%, 408px)",
-                    maxWidth: "min(86%, 408px)",
-                    minWidth: 0,
-                    scrollSnapAlign: "start",
-                    display: "flex",
-                  }}
-                >
-                  <SplitFrameFolioCard
-                    theme={theme}
-                    archetype={getArchetype(theme.archetypeId)}
-                    variant="featured"
-                    activeCountOverride={filteredCount}
-                    onSelect={handleOpenTheme}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* 4. Horizontal Pastel 16-Archetype Filter Bar + All 16 Trigger */}
-      <section aria-labelledby="lenses-heading" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      {/* 1. Compact Single-Line Lens Filter Strip (Zero Hero Essay, Zero Clutter) */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          borderBottom: "1px solid var(--border-subtle)",
+          paddingBottom: 6,
+        }}
+      >
         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-          }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <h2 id="lenses-heading" className="editorial-h2">
-              {selectedArchetypeDef
-                ? selectedArchetypeDef.name
-                : featuredThemes.length > 0 && visibleThemeEntries.length > 0
-                  ? `More Across the Economy (${visibleThemeEntries.length})`
-                  : "Browse by Economic Lens"}
-            </h2>
-            {!selectedArchetypeDef && featuredThemes.length > 0 && visibleThemeEntries.length > 0 && (
-              <p
-                className="tabular-nums"
-                style={{
-                  margin: "2px 0 0",
-                  fontSize: "0.75rem",
-                  color: "var(--ink-muted)",
-                }}
-              >
-                {featuredThemes.length} featured above · filter across all {atlas.archetypes.length} lenses
-              </p>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="btn-secondary"
-            style={{
-              minHeight: 36,
-              padding: "0 12px",
-              fontSize: "0.78rem",
-              flexShrink: 0,
-            }}
-            onClick={() => setIsArchetypeSheetOpen(true)}
-            aria-haspopup="dialog"
-          >
-            <span>All {atlas.archetypes.length}</span>
-            <ChevronDown size={14} strokeWidth={2} aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Horizontal Pastel Lens Rail */}
-        <div
-          className="scroll-rail"
+          className="scroll-rail scroll-rail--fade"
           role="tablist"
-          aria-label="Filter atlas by economic archetype"
-          style={{ paddingBlock: 2 }}
+          aria-label="Filter themes by economic lens"
+          style={{ flex: "1 1 auto", minWidth: 0, gap: 4, paddingBottom: 0 }}
         >
           <button
             type="button"
             role="tab"
             aria-selected={archetypeFilter === "ALL"}
             onClick={() => handleSelectArchetype("ALL")}
-            className="pastel-pill"
             style={{
-              minHeight: 34,
-              padding: "4px 12px",
+              minHeight: 44,
+              padding: "0 12px",
+              borderRadius: "var(--radius-pill)",
               backgroundColor:
-                archetypeFilter === "ALL" ? "var(--accent-primary)" : "var(--surface-card)",
-              borderColor:
-                archetypeFilter === "ALL" ? "var(--accent-primary)" : "var(--border-subtle)",
+                archetypeFilter === "ALL" ? "var(--accent-wash)" : "transparent",
               color:
-                archetypeFilter === "ALL" ? "var(--ink-on-accent)" : "var(--ink-secondary)",
+                archetypeFilter === "ALL" ? "var(--accent-primary)" : "var(--ink-secondary)",
+              fontSize: "0.875rem",
+              fontWeight: archetypeFilter === "ALL" ? 600 : 500,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
             }}
           >
-            <span>All ({launchThemes.length})</span>
+            All ({launchThemes.length})
           </button>
 
           {railArchetypes.map((arch) => {
@@ -451,6 +155,7 @@ export function HomeAtlasView({
               arch.archetypeId === "ARCH_ECONOMIC_DISRUPTION"
                 ? "Transition Watch"
                 : arch.name;
+
             return (
               <button
                 key={arch.archetypeId}
@@ -458,335 +163,274 @@ export function HomeAtlasView({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => handleSelectArchetype(arch.archetypeId)}
-                className={`pastel-pill pastel-${arch.pastelFamilyId}`}
                 style={{
-                  minHeight: 34,
-                  padding: "4px 12px",
-                  boxShadow: isSelected ? "inset 0 0 0 1.5px var(--accent-primary)" : "none",
+                  minHeight: 44,
+                  padding: "0 12px",
+                  borderRadius: "var(--radius-pill)",
+                  backgroundColor: isSelected
+                    ? `var(--pastel-${arch.pastelFamilyId}-bg)`
+                    : "transparent",
+                  color: isSelected
+                    ? `var(--pastel-${arch.pastelFamilyId}-ink)`
+                    : "var(--ink-secondary)",
+                  fontSize: "0.875rem",
                   fontWeight: isSelected ? 600 : 500,
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
                 }}
               >
-                <span>{label}</span>
+                {label}
               </button>
             );
           })}
+        </div>
+
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() => setIsArchetypeSheetOpen(true)}
+          aria-haspopup="dialog"
+          style={{
+            minHeight: 44,
+            padding: "0 10px",
+            fontSize: "0.84rem",
+            color: "var(--ink-secondary)",
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+          }}
+        >
+          <span>All {atlas.archetypes.length}</span>
+          <ChevronDown size={15} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Quiet Single-Line Trail Resume (Shown only after visiting >= 1 theme) */}
+      {trail.length > 0 && archetypeFilter === "ALL" && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            marginTop: -10,
+            fontSize: "0.84rem",
+          }}
+        >
+          <div
+            className="scroll-rail scroll-rail--fade"
+            style={{ flex: "1 1 auto", minWidth: 0, gap: 6, paddingBottom: 0 }}
+          >
+            <span style={{ color: "var(--ink-muted)", whiteSpace: "nowrap", flexShrink: 0 }}>
+              Recent:
+            </span>
+            {trail.slice(-3).map((step, idx) => (
+              <span
+                key={step.themeId}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}
+              >
+                {idx > 0 && (
+                  <span aria-hidden="true" style={{ color: "var(--ink-tertiary)" }}>
+                    →
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="text-link-btn"
+                  style={{ minHeight: 44, fontSize: "0.84rem", whiteSpace: "nowrap" }}
+                  title={step.themeName}
+                  onClick={() => rewindTrailTo(step.themeId)}
+                >
+                  {formatRecentThemeLabel(step.themeId, step.themeName)}
+                </button>
+              </span>
+            ))}
+          </div>
 
           <button
             type="button"
-            onClick={() => setIsArchetypeSheetOpen(true)}
-            className="pastel-pill"
-            style={{
-              minHeight: 34,
-              padding: "4px 12px",
-              backgroundColor: "var(--surface-inset)",
-              borderColor: "var(--border-strong)",
-              color: "var(--ink-secondary)",
-            }}
+            className="text-link-btn"
+            style={{ fontSize: "0.84rem", whiteSpace: "nowrap", flexShrink: 0 }}
+            onClick={() =>
+              navigate(
+                { view: "value-chain", themeId: trail[trail.length - 1].themeId },
+                { recordTrail: false }
+              )
+            }
           >
-            <span>All 16 ▾</span>
+            <span>Supply chain</span>
+            <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
           </button>
         </div>
+      )}
 
-        {/* Active Archetype Context Explainer */}
-        {selectedArchetypeDef && (
-          <div
-            className={`pastel-surface-${selectedArchetypeDef.pastelFamilyId}`}
-            style={{
-              padding: "11px 14px",
-              borderRadius: "var(--radius-md)",
-              border: "1px solid var(--border-subtle)",
-              display: "flex",
-              alignItems: "flex-start",
-              justifyContent: "space-between",
-              gap: 12,
-            }}
+      {/* Selected Archetype 1-Line Context Note */}
+      {selectedArchetypeDef && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            marginTop: -6,
+          }}
+        >
+          <p className="editorial-prose" style={{ fontSize: "0.906rem", color: "var(--ink-secondary)" }}>
+            {selectedArchetypeDef.description}
+          </p>
+          <button
+            type="button"
+            className="btn-ghost"
+            style={{ flexShrink: 0, fontSize: "0.84rem" }}
+            onClick={() => handleSelectArchetype("ALL")}
           >
-            <p
-              style={{
-                margin: 0,
-                fontSize: "0.82rem",
-                lineHeight: 1.5,
-                color: "var(--ink-secondary)",
-              }}
-            >
-              {selectedArchetypeDef.description}
-            </p>
-            <button
-              type="button"
-              className="btn-ghost"
-              style={{ minHeight: 30, padding: "0 8px", flexShrink: 0, fontSize: "0.78rem" }}
-              onClick={() => handleSelectArchetype("ALL")}
-            >
-              <X size={14} aria-hidden="true" />
-              <span>Clear</span>
-            </button>
-          </div>
-        )}
+            <X size={15} aria-hidden="true" />
+            <span>Clear</span>
+          </button>
+        </div>
+      )}
 
-        {/* Active Cap-Tier Slice Banner (when narrowed from AppShell) */}
-        {capTier !== "ALL" && (
+      {/* 2. Immediate Wide 3-Col Editorial Theme Index (Top 6 Themes Above the Fold) */}
+      {topThemes.length > 0 ? (
+        <section aria-label="Economic themes" className="home-theme-grid">
+          {topThemes.map((theme) => (
+            <SplitFrameFolioCard
+              key={theme.themeId}
+              theme={theme}
+              archetype={getArchetype(theme.archetypeId)}
+              onSelect={handleOpenTheme}
+            />
+          ))}
+        </section>
+      ) : (
+        <div className="editorial-loading-card" style={{ padding: "32px 20px" }}>
+          <Compass size={24} strokeWidth={1.6} color="var(--accent-primary)" aria-hidden="true" />
+          <h2 className="editorial-h3">
+            No active themes under {selectedArchetypeDef?.name ?? "this lens"} yet
+          </h2>
+          <p className="editorial-prose" style={{ maxWidth: "46ch" }}>
+            Themes are added as primary company filings are verified. Return to all active themes to
+            continue exploring.
+          </p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => handleSelectArchetype("ALL")}
+          >
+            Show all themes
+          </button>
+        </div>
+      )}
+
+      {/* 3. Concise "Across Industries" Surprising-Connections Strip (Above the Fold on Desktop) */}
+      {showAcrossIndustries && (
+        <section
+          aria-labelledby="across-industries-heading"
+          style={{
+            padding: "18px 0",
+            borderTop: "1px solid var(--border-subtle)",
+            borderBottom: "1px solid var(--border-subtle)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+          }}
+        >
           <div
             style={{
               display: "flex",
-              alignItems: "center",
+              alignItems: "baseline",
               justifyContent: "space-between",
               flexWrap: "wrap",
-              gap: 8,
-              padding: "8px 12px",
-              borderRadius: "var(--radius-sm)",
-              backgroundColor: "var(--surface-inset)",
-              border: "1px solid var(--border-subtle)",
-              fontSize: "0.79rem",
-              color: "var(--ink-secondary)",
+              gap: "4px 12px",
             }}
           >
-            <span>
-              Showing <strong>{CAP_TIER_LABELS[capTier]}-cap</strong> NSE 500 slice
-              {hiddenByCapCount > 0
-                ? ` (${hiddenByCapCount} ${hiddenByCapCount === 1 ? "theme has" : "themes have"} no ${CAP_TIER_LABELS[capTier].toLowerCase()}-cap members)`
-                : ""}
-            </span>
-            <button
-              type="button"
-              className="text-link-btn"
-              style={{ fontSize: "0.79rem", minHeight: 28 }}
-              onClick={() => setCapTier("ALL")}
-            >
-              Show all NSE 500
-            </button>
-          </div>
-        )}
-
-        {/* 5. Responsive 1-col / 2-col Editorial Theme Grid */}
-        {visibleThemeEntries.length > 0 ? (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))",
-              gap: 16,
-              alignItems: "stretch",
-            }}
-          >
-            {visibleThemeEntries.map(({ theme, matchingCount }) => {
-              const isTransition =
-                theme.archetypeId === "ARCH_ECONOMIC_DISRUPTION" ||
-                theme.pastelFamilyId === "transition";
-
-              return (
-                <div
-                  key={theme.themeId}
-                  style={{
-                    gridColumn: isTransition ? "1 / -1" : undefined,
-                    display: "flex",
-                  }}
-                >
-                  <SplitFrameFolioCard
-                    theme={theme}
-                    archetype={getArchetype(theme.archetypeId)}
-                    variant={isTransition ? "full" : "compact"}
-                    activeCountOverride={capTier === "ALL" ? undefined : matchingCount}
-                    onSelect={handleOpenTheme}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        ) : archetypeFilter === "ALL" && featuredThemes.length > 0 ? (
-          <p
-            className="editorial-prose"
-            style={{ fontSize: "0.82rem", color: "var(--ink-muted)", paddingTop: 2 }}
-          >
-            All {featuredThemes.length} matching{" "}
-            {capTier !== "ALL" ? `${CAP_TIER_LABELS[capTier].toLowerCase()}-cap ` : ""}folios are
-            featured above. Select any economic lens to inspect by archetype.
-          </p>
-        ) : (
-          <div className="editorial-loading-card" style={{ padding: "32px 20px" }}>
-            <Compass size={24} strokeWidth={1.6} color="var(--accent-primary)" aria-hidden="true" />
-            <h3 className="editorial-h3">
-              {selectedArchetypeDef
-                ? `No launch folios under ${selectedArchetypeDef.name} yet`
-                : `No ${CAP_TIER_LABELS[capTier]}-cap matches in this view`}
-            </h3>
-            <p className="editorial-prose" style={{ maxWidth: "44ch", fontSize: "0.83rem" }}>
-              {selectedArchetypeDef
-                ? "Lattice expands themes only when primary BSE/NSE filings verify every constituent. Explore all active launch folios across the atlas."
-                : "Try resetting the cap-tier filter to explore the complete NSE 500 membership."}
-            </p>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
-              {archetypeFilter !== "ALL" && (
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() => handleSelectArchetype("ALL")}
-                >
-                  View all launch themes
-                </button>
-              )}
-              {capTier !== "ALL" && (
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => setCapTier("ALL")}
-                >
-                  Show all NSE 500
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* 6. Quiet Cross-Theme Connectors Shelf (Discovery Interlude) */}
-      {archetypeFilter === "ALL" && crossThemeConnectors.length > 0 && (
-        <section
-          aria-labelledby="connectors-heading"
-          style={{ display: "flex", flexDirection: "column", gap: 12 }}
-        >
-          <div>
-            <p className="eyebrow">Cross-Theme Connectors</p>
-            <h2 id="connectors-heading" className="editorial-h2" style={{ marginTop: 4 }}>
-              Businesses bridging multiple parts of the economy
+            <h2 id="across-industries-heading" className="editorial-h2">
+              Across Industries
             </h2>
-            <p className="editorial-prose" style={{ marginTop: 4, fontSize: "0.83rem" }}>
-              Tap any theme pill to see how the exact same business shifts role and evidence across cards.
-            </p>
+            <span className="editorial-meta">
+              Where filings tell a different story than traditional sector labels
+            </span>
           </div>
 
-          <div
-            className="scroll-rail"
-            style={{
-              alignItems: "stretch",
-              gap: 12,
-              scrollSnapType: "x mandatory",
-              paddingBottom: 6,
-            }}
-          >
-            {crossThemeConnectors.map(({ company, memberships }) => {
-              const quote = getQuote(company.nseSymbol, company.isin);
-              const deltaClass =
-                quote?.dayChangePct == null
-                  ? "quote-delta--flat"
-                  : quote.dayChangePct > 0
-                    ? "quote-delta--positive"
-                    : quote.dayChangePct < 0
-                      ? "quote-delta--negative"
-                      : "quote-delta--flat";
-
-              return (
-                <article
-                  key={company.nseSymbol}
-                  className="folio-card"
+          <div className="across-industries-grid">
+            {juxtapositions.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="folio-card folio-card--interactive"
+                onClick={() =>
+                  navigate(
+                    {
+                      view: "theme",
+                      themeId: item.themeId,
+                      expandSymbol: item.nseSymbol,
+                    },
+                    { viaSymbol: item.nseSymbol }
+                  )
+                }
+                style={{
+                  textAlign: "left",
+                  padding: "11px 13px",
+                  borderRadius: "var(--radius-sm)",
+                  minHeight: 44,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 5,
+                }}
+              >
+                <div
                   style={{
-                    flex: "0 0 min(84%, 312px)",
-                    scrollSnapAlign: "start",
-                    padding: "14px 15px",
                     display: "flex",
                     flexDirection: "column",
-                    gap: 11,
+                    alignItems: "flex-start",
+                    gap: 1,
                   }}
                 >
-                  <div
+                  <span
                     style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      justifyContent: "space-between",
-                      gap: 10,
+                      fontSize: "0.9375rem",
+                      fontWeight: 600,
+                      color: "var(--ink-primary)",
+                      lineHeight: 1.3,
                     }}
                   >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          { view: "company", symbol: company.nseSymbol },
-                          { recordTrail: false }
-                        )
-                      }
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                        textAlign: "left",
-                        minWidth: 0,
-                        flex: "1 1 auto",
-                      }}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="monogram-badge"
-                        style={{ width: 36, height: 36, fontSize: "0.74rem" }}
-                      >
-                        {getCompanyMonogram(company.companyName, company.nseSymbol)}
-                      </span>
-                      <div style={{ minWidth: 0 }}>
-                        <div
-                          style={{
-                            fontSize: "0.92rem",
-                            fontWeight: 600,
-                            color: "var(--ink-primary)",
-                            lineHeight: 1.25,
-                          }}
-                        >
-                          {company.companyName}
-                        </div>
-                        <div
-                          className="tabular-nums"
-                          style={{ fontSize: "0.74rem", color: "var(--ink-muted)", marginTop: 2 }}
-                        >
-                          {company.nseSymbol} · {memberships.active.length} active themes
-                        </div>
-                      </div>
-                    </button>
+                    {item.companyName}
+                  </span>
+                  <span style={{ fontSize: "0.8125rem", color: "var(--ink-muted)", lineHeight: 1.35 }}>
+                    {item.conventionalLabel}
+                  </span>
+                </div>
 
-                    <div className="quote-meta">
-                      <span className="quote-price">
-                        {quote ? formatInrPrice(quote.closeInr) : "—"}
-                      </span>
-                      <span className={`quote-delta ${deltaClass}`}>
-                        {quote ? formatDayDelta(quote.dayChangePct) : "EOD"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Tappable Pastel Theme Pills */}
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {memberships.active.slice(0, 4).map(({ theme: t }) => (
-                      <button
-                        key={t.themeId}
-                        type="button"
-                        className={`pastel-pill pastel-${t.pastelFamilyId}`}
-                        style={{ fontSize: "0.73rem", minHeight: 28, padding: "2px 9px" }}
-                        onClick={() =>
-                          navigate(
-                            {
-                              view: "theme",
-                              themeId: t.themeId,
-                              expandSymbol: company.nseSymbol,
-                            },
-                            { viaSymbol: company.nseSymbol }
-                          )
-                        }
-                      >
-                        {t.name.split(",")[0].split("&")[0].trim()}
-                      </button>
-                    ))}
-                    {memberships.exited.length > 0 && (
-                      <span
-                        className="axis-pill axis-pill--compact axis-maturity-divested"
-                        style={{ fontSize: "0.71rem" }}
-                      >
-                        {memberships.exited.length} archived exit
-                      </span>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "0.875rem",
+                    lineHeight: 1.46,
+                    color: "var(--ink-secondary)",
+                  }}
+                >
+                  {item.realEconomyLine}
+                </p>
+              </button>
+            ))}
           </div>
         </section>
       )}
 
-      {/* Native <dialog> 16-Archetype Directory Sheet */}
+      {/* 4. Remaining Editorial Theme Index Rows */}
+      {remainingThemes.length > 0 && (
+        <section aria-label="More economic themes" className="home-theme-grid">
+          {remainingThemes.map((theme) => (
+            <SplitFrameFolioCard
+              key={theme.themeId}
+              theme={theme}
+              archetype={getArchetype(theme.archetypeId)}
+              onSelect={handleOpenTheme}
+            />
+          ))}
+        </section>
+      )}
+
+      {/* Native <dialog> 16-Lens Directory */}
       <ArchetypeSheet
         isOpen={isArchetypeSheetOpen}
         archetypes={atlas.archetypes}

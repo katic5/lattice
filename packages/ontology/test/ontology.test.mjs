@@ -243,4 +243,104 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Q2 FY27 Lau
     assert.equal(rawLaunch.includes('"TATAMOTORS"'), false);
     assert.equal(rawLaunch.includes('"SKFINDIA"'), false);
   });
+
+  it("enforces Phase 4 editorial copy standards (concise theses, plain English, sketch paths, Across Industries, zero generic NSE quote URLs)", () => {
+    const bannedJargon = [
+      /Ind[\s-]AS\s*108/i,
+      /Ind[\s-]AS\s*115/i,
+      /3-Axis\s+Classification/i,
+      /Scope\s+note/i,
+      /Reading\s+Desk/i,
+      /Featured\s+Folios/i,
+      /\bUnexpected\b/i,
+      /\bSparkles?\b/i,
+    ];
+
+    for (const card of LAUNCH_DATASET.themeCards) {
+      assert.ok(
+        typeof card.shortThesis === "string" && card.shortThesis.length <= 100,
+        `${card.themeId}.shortThesis must be <= 100 chars`
+      );
+      assert.ok(
+        typeof card.sketchImage === "string" && card.sketchImage.startsWith("/illustrations/sketch_"),
+        `${card.themeId}.sketchImage must point to /illustrations/sketch_*.png`
+      );
+      for (const re of bannedJargon) {
+        assert.equal(re.test(card.shortThesis), false, `Jargon in ${card.themeId}.shortThesis`);
+      }
+
+      for (const m of [...card.activeMembers, ...(card.exitedOrDivested ?? [])]) {
+        assert.ok(
+          typeof m.economicRole === "string" && m.economicRole.length <= 70,
+          `${card.themeId}:${m.nseSymbol}.economicRole must be <= 70 chars`
+        );
+        assert.ok(
+          typeof m.plainShareSummary === "string" && m.plainShareSummary.length > 0,
+          `${card.themeId}:${m.nseSymbol}.plainShareSummary is required`
+        );
+        for (const re of bannedJargon) {
+          assert.equal(re.test(m.economicRole), false, `Jargon in ${card.themeId}:${m.nseSymbol}.economicRole`);
+          assert.equal(re.test(m.contextThesis), false, `Jargon in ${card.themeId}:${m.nseSymbol}.contextThesis`);
+        }
+        for (const cit of m.citations) {
+          assert.ok(
+            typeof cit.sourceUrl === "string" && cit.sourceUrl.startsWith("https://"),
+            `Citation ${cit.citationId} must have a verified https:// primary document sourceUrl`
+          );
+          assert.ok(
+            ["DIRECT_PDF", "DIRECT_FILING_PAGE", "IR_DOCUMENTS_ARCHIVE"].includes(
+              cit.sourceLinkKind
+            ),
+            `Citation ${cit.citationId} must have a valid sourceLinkKind`
+          );
+          assert.equal(
+            /\/get-quote\/equity\/|get-quotes|stock-share-price|vertexaisearch|nseindia\.in\//i.test(
+              cit.sourceUrl
+            ),
+            false,
+            `Citation ${cit.citationId} must NEVER link to a generic ticker quote page: ${cit.sourceUrl}`
+          );
+        }
+      }
+    }
+
+    // Seed dataset citations must also carry verified primary URLs with zero generic quote pages
+    for (const card of ROBOTICS_VERIFIED_SEED.themeCards) {
+      for (const m of [...card.activeMembers, ...(card.exitedOrDivested ?? [])]) {
+        for (const cit of m.citations) {
+          assert.ok(
+            typeof cit.sourceUrl === "string" && cit.sourceUrl.startsWith("https://"),
+            `Seed citation ${cit.citationId} missing verified sourceUrl`
+          );
+          assert.equal(
+            /\/get-quote\/equity\/|get-quotes|stock-share-price|vertexaisearch|nseindia\.in\//i.test(
+              cit.sourceUrl
+            ),
+            false,
+            `Seed citation ${cit.citationId} must NEVER link to a generic ticker quote page`
+          );
+        }
+      }
+    }
+
+    // Concise 1-line Homepage juxtapositions ("Across Industries" + homeJuxtapositions)
+    assert.deepEqual(
+      LAUNCH_DATASET.acrossIndustries.map((x) => x.nseSymbol),
+      ["MTARTECH", "AMBER", "SONACOMS", "CGPOWER"]
+    );
+    assert.deepEqual(
+      LAUNCH_DATASET.homeJuxtapositions.map((x) => x.nseSymbol),
+      ["MTARTECH", "AMBER", "SONACOMS", "CGPOWER"]
+    );
+    for (const item of LAUNCH_DATASET.acrossIndustries) {
+      assert.ok(typeof item.headline === "string" && item.headline.length >= 30);
+      for (const re of bannedJargon) {
+        assert.equal(re.test(item.headline), false);
+      }
+    }
+
+    // Hard repo-level sweep inside launch-dataset.json & robotics-verified-seed.json: ZERO generic NSE quote URLs anywhere
+    assert.equal(/\/get-quote\/equity\//i.test(JSON.stringify(LAUNCH_DATASET)), false);
+    assert.equal(/\/get-quote\/equity\//i.test(JSON.stringify(ROBOTICS_VERIFIED_SEED)), false);
+  });
 });
