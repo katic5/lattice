@@ -6,7 +6,6 @@ import {
   Check,
   GitBranch,
   Info,
-  Sparkles,
 } from "lucide-react";
 import {
   VALUE_CHAIN_EDGE_META,
@@ -420,7 +419,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
         }
       />
 
-      {/* The "Aha!" Moment — Unexpected Cross-Sector Economic Relationship */}
+      {/* Across Industries — Cross-Sector Economic Relationship */}
       {activeSpotlight && (
         <section
           aria-labelledby="cross-sector-section-heading"
@@ -438,10 +437,8 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
             <h2
               id="cross-sector-section-heading"
               className="eyebrow eyebrow--accent"
-              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
             >
-              <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
-              <span>Unexpected Cross-Sector Discovery</span>
+              Across Industries
             </h2>
 
             {matchingSpotlights.length > 1 && (

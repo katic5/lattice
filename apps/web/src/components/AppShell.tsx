@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Bookmark,
+  BookOpen,
   Compass,
   EyeOff,
   Info,
   Route,
   Search,
-  Sparkles,
 } from "lucide-react";
 import { CAP_TIER_LABELS, type CapTier, type PrimaryTab } from "../data/types";
 import { formatShortDate, useLattice } from "../data/store";
@@ -424,7 +424,7 @@ export function AppShell({ children }: AppShellProps) {
                 style={{ fontSize: "0.79rem", marginTop: 4 }}
                 onClick={openMethodology}
               >
-                <Sparkles size={13} strokeWidth={1.8} aria-hidden="true" />
+                <BookOpen size={13} strokeWidth={1.8} aria-hidden="true" />
                 <span>Read methodology &amp; disclosures</span>
               </button>
             </div>

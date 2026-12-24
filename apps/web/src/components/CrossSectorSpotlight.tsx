@@ -5,7 +5,6 @@ import {
   BookmarkCheck,
   Building2,
   FileText,
-  Sparkles,
 } from "lucide-react";
 import {
   COMMERCIAL_MATURITY_META,
@@ -110,12 +109,8 @@ export function CrossSectorSpotlight({
           flexWrap: "wrap",
         }}
       >
-        <p
-          className="eyebrow eyebrow--accent"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-        >
-          <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
-          <span>{connection.eyebrow || "CROSS-SECTOR CONNECTION"}</span>
+        <p className="eyebrow eyebrow--accent">
+          {connection.eyebrow || "Cross-Sector Link"}
         </p>
 
         <span

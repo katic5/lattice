@@ -8,7 +8,6 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -965,12 +964,9 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           {/* 1. Six Real-Economy Curiosity Prompts */}
           <section aria-labelledby="curiosity-prompts-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <Sparkles size={14} strokeWidth={1.9} color="var(--accent-primary)" aria-hidden="true" />
-              <h2 id="curiosity-prompts-heading" className="eyebrow eyebrow--accent">
-                Questions About India&apos;s Economy
-              </h2>
-            </div>
+            <h2 id="curiosity-prompts-heading" className="eyebrow eyebrow--accent">
+              Questions About India&apos;s Economy
+            </h2>
 
             <div className="roster-sheet">
               {CURIOSITY_PROMPTS.map((prompt, idx) => (
