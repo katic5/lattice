@@ -24,6 +24,11 @@ import {
   parseUdiffBhavcopyCsv,
   resolveDeploymentMode,
 } from "../src/index.mjs";
+import {
+  DEFAULT_LAUNCH_DATASET_PATH,
+  extractLaunchInstruments,
+  syncLaunchEodQuotes,
+} from "../scripts/sync-eod.mjs";
 
 const SAMPLE_NIFTY500_MASTER_CSV = [
   "Company Name,Industry,Symbol,Series,ISIN Code",
@@ -880,7 +885,7 @@ describe("4. Official NSE MCP Streamable HTTP JSON-RPC Adapter (Mocked)", () => 
     assert.ok(result.warnings.some((w) => w.includes("get_ltp_by_date")));
   });
 
-  it("checks get_corporate_actions when |dayChangePct| > 15% and suppresses misleading demerger drop", async () => {
+  it("checks get_corporate_actions when |dayChangePct| > 15%, compounds same-day split+bonus, and suppresses demerger drop", async () => {
     const { fetchImpl } = createMockMcpFetch({
       quoteDate: "2026-12-23",
       quotesBySymbol: {
@@ -889,6 +894,13 @@ describe("4. Official NSE MCP Streamable HTTP JSON-RPC Adapter (Mocked)", () => 
           close: 505.0,
           prev_close: 1000.0,
           pct_change: -49.5,
+          date: "2026-12-23",
+        },
+        BOSCHLTD: {
+          symbol: "BOSCHLTD",
+          close: 3270.0,
+          prev_close: 54735.0,
+          pct_change: -94.03,
           date: "2026-12-23",
         },
         SIEMENS: {
@@ -906,6 +918,20 @@ describe("4. Official NSE MCP Streamable HTTP JSON-RPC Adapter (Mocked)", () => 
             actionType: "SPLIT",
             purpose: "Face Value Split (Sub-Division) - From Rs 10/- to Rs 5/-",
             adjustmentFactor: 0.5,
+          },
+        ],
+        BOSCHLTD: [
+          {
+            exDate: "2026-12-23",
+            actionType: "BONUS",
+            purpose: "Bonus 3:1",
+            adjustmentFactor: 0.25,
+          },
+          {
+            exDate: "2026-12-23",
+            actionType: "SPLIT",
+            purpose: "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
+            adjustmentFactor: 0.2,
           },
         ],
         SIEMENS: [
@@ -926,14 +952,24 @@ describe("4. Official NSE MCP Streamable HTTP JSON-RPC Adapter (Mocked)", () => 
       enableCorporateActionCheck: true,
     });
 
-    const batch = await adapter.fetchEodQuotes(["SPLITCO", "SIEMENS"]);
+    const batch = await adapter.fetchEodQuotes(["SPLITCO", "BOSCHLTD", "SIEMENS"]);
     const splitCo = batch.quotes.find((q) => q.symbol === "SPLITCO");
+    const bosch = batch.quotes.find((q) => q.symbol === "BOSCHLTD");
     const siemens = batch.quotes.find((q) => q.symbol === "SIEMENS");
 
+    // Single 2:1 split: adjustedPrevClose = 500 -> (505 - 500)/500 = +1.0%
     assert.equal(splitCo.corporateActionNotice.actionType, "SPLIT");
     assert.equal(splitCo.corporateActionNotice.adjustmentFactor, 0.5);
-    assert.equal(splitCo.dayChangePct, -49.5);
-    assert.ok(batch.warnings.some((w) => w.includes("Unadjusted SPLIT detected")));
+    assert.equal(splitCo.dayChangePct, 1);
+    assert.ok(batch.warnings.some((w) => w.includes("Adjusted dayChangePct for SPLITCO")));
+
+    // Compound same-day 3:1 Bonus (0.25) + 5:1 Split (0.20) = 0.05 combined factor -> +19.48%
+    assert.equal(bosch.corporateActionNotice.actionType, "SPLIT_AND_BONUS");
+    assert.equal(bosch.corporateActionNotice.adjustmentFactor, 0.05);
+    assert.equal(bosch.dayChangePct, 19.48);
+    assert.equal(bosch.closeInr, 3270);
+    assert.equal(bosch.prevCloseInr, 54735);
+    assert.ok(batch.warnings.some((w) => w.includes("SPLIT_AND_BONUS factor 0.05")));
 
     // Demerger suppresses raw unadjusted daily % drop to avoid misleading readers
     assert.equal(siemens.corporateActionNotice.actionType, "DEMERGER");
@@ -1074,7 +1110,129 @@ describe("5. Local SQLite (node:sqlite) & JSON EOD Cache (1 Fetch / Day)", () =>
   });
 });
 
-describe("6. Optional Live Non-Destructive NSE MCP Health Check", () => {
+describe("6. Launch Dataset Sync Script (sync-eod.mjs)", () => {
+  it("extracts all unique NSE symbols from launch-dataset.json and writes SQLite + quotes-latest.json", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "lattice-sync-eod-"));
+    try {
+      const miniDatasetPath = path.join(tmpDir, "launch-dataset.json");
+      const sqlitePath = path.join(tmpDir, "eod.sqlite");
+      const outputPath = path.join(tmpDir, "quotes-latest.json");
+
+      const miniDataset = {
+        companies: [
+          { isin: "INE117A01022", nseSymbol: "ABB", companyName: "ABB India" },
+          { isin: "INE073K01018", nseSymbol: "SONACOMS", companyName: "Sona Comstar" },
+        ],
+        themes: [
+          {
+            themeId: "thm_robotics",
+            activeMembers: [
+              { isin: "INE073K01018", nseSymbol: "SONACOMS", companyName: "Sona Comstar" },
+            ],
+            exitedOrDivested: [
+              { isin: "INE117A01022", nseSymbol: "ABB", companyName: "ABB India" },
+            ],
+          },
+        ],
+      };
+      fs.writeFileSync(miniDatasetPath, JSON.stringify(miniDataset), "utf8");
+
+      const instruments = extractLaunchInstruments(miniDataset);
+      assert.equal(instruments.length, 2);
+
+      const { fetchImpl } = createMockMcpFetch();
+      const summary = await syncLaunchEodQuotes({
+        datasetPath: miniDatasetPath,
+        sqlitePath,
+        outputPath,
+        deploymentMode: "personal",
+        providerId: "nse-mcp",
+        fetchImpl,
+        requestDelayMs: 0,
+      });
+
+      assert.equal(summary.syncedCount, 2);
+      assert.equal(summary.usedFallback, false);
+      assert.equal(fs.existsSync(sqlitePath), true);
+      assert.equal(fs.existsSync(outputPath), true);
+
+      const exported = JSON.parse(fs.readFileSync(outputPath, "utf8"));
+      assert.equal(exported.source, "Official NSE Bhavcopy MCP (Non-Commercial Personal Use)");
+      assert.equal(exported.providerId, "nse-mcp");
+      assert.equal(exported.commercialPermitted, false);
+      assert.equal(exported.quotesBySymbol.ABB.closeInr, 7573);
+      assert.equal(exported.quotesByIsin.INE073K01018.closeInr, 978.8);
+
+      // Verify offline fallback to local SQLite when NSE MCP becomes unreachable
+      const cachedFallback = await syncLaunchEodQuotes({
+        datasetPath: miniDatasetPath,
+        sqlitePath,
+        outputPath,
+        deploymentMode: "personal",
+        providerId: "nse-mcp",
+        fetchImpl: async () => {
+          throw new Error("Simulated offline network");
+        },
+        requestDelayMs: 0,
+      });
+      assert.equal(cachedFallback.usedFallback, true);
+      assert.equal(cachedFallback.syncedCount, 2);
+
+      // Verify offline cold fallback to FixtureMarketDataAdapter when SQLite is empty
+      const coldSqlitePath = path.join(tmpDir, "cold.sqlite");
+      const coldFallback = await syncLaunchEodQuotes({
+        datasetPath: miniDatasetPath,
+        sqlitePath: coldSqlitePath,
+        outputPath,
+        deploymentMode: "personal",
+        providerId: "nse-mcp",
+        fetchImpl: async () => {
+          throw new Error("Simulated offline network");
+        },
+        requestDelayMs: 0,
+      });
+      assert.equal(coldFallback.usedFallback, true);
+      assert.equal(coldFallback.payload.providerId, "fixture");
+      assert.equal(coldFallback.syncedCount, 2);
+
+      // Verify launch-dataset.json in repo parses cleanly if present
+      if (fs.existsSync(DEFAULT_LAUNCH_DATASET_PATH)) {
+        const realDataset = JSON.parse(fs.readFileSync(DEFAULT_LAUNCH_DATASET_PATH, "utf8"));
+        const realInstruments = extractLaunchInstruments(realDataset);
+        assert.ok(realInstruments.length >= 40, "Expected launch dataset instruments >= 40");
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses to run sync-eod.mjs with nse-mcp under commercial deployment mode (no fallback)", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "lattice-sync-comm-"));
+    try {
+      const miniDatasetPath = path.join(tmpDir, "launch-dataset.json");
+      fs.writeFileSync(
+        miniDatasetPath,
+        JSON.stringify({ companies: [{ isin: "INE117A01022", nseSymbol: "ABB" }], themes: [] }),
+        "utf8"
+      );
+
+      await assert.rejects(
+        () =>
+          syncLaunchEodQuotes({
+            datasetPath: miniDatasetPath,
+            sqlitePath: path.join(tmpDir, "comm.sqlite"),
+            outputPath: path.join(tmpDir, "quotes.json"),
+            env: { LATTICE_DEPLOYMENT_MODE: "commercial", LATTICE_MARKET_DATA_PROVIDER: "nse-mcp" },
+          }),
+        CommercialLicenseRequiredError
+      );
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("7. Optional Live Non-Destructive NSE MCP Health Check", () => {
   it("connects read-only to live NSE Bhavcopy MCP when LATTICE_RUN_LIVE_MCP_TEST=1", async (t) => {
     if (process.env.LATTICE_RUN_LIVE_MCP_TEST !== "1") {
       t.skip("Set LATTICE_RUN_LIVE_MCP_TEST=1 to run the live read-only NSE MCP health check.");

@@ -1,22 +1,34 @@
-# `@lattice/web` — Stage 1 Mobile-First PWA (Milestone M3 Stub)
+# Lattice Web — Stage 1 Light-First Mobile-First Editorial PWA
 
-> **Status:** Deliberate workspace stub — no website or UI bundle has been built yet. Implementation begins in **Milestone M3** after the light-first editorial wireframes and design tokens are reviewed and signed off.
+A calm, offline-capable Progressive Web App for exploring India's **NSE 500** economy through primary corporate disclosures, **3 orthogonal classification dimensions** (*Evidence Certainty*, *Financial Materiality*, and *Commercial Maturity*), variable evidence-driven theme membership, and physical value-chain connections.
 
-## Stage 1 Scope
+## Visual & Editorial System
 
-`@lattice/web` will deliver the Stage 1 **Mobile-First Progressive Web App (PWA)** for Lattice with zero mandatory paid hosting infrastructure (runnable locally and deployable to static/free-tier hosting such as Vercel Hobby or Cloudflare Pages).
+- **Palette:** `@lattice/tokens` (*Alabaster & Mineral Atelier* — Warm Alabaster `#F7F4EE`, Soft Ivory `#FDFCF9`, Soft Linen `#F0EBE1`, Deep Sumi `#1C1F24`, Deep Prussian Indigo `#1E4466`, and 6 mineral/botanical pastel families across all 16 Theme Archetypes).
+- **Typography:** `Newsreader` (optical editorial serif) + `Inter` (`tabular-nums`, `13px` readable body floor).
+- **Secondary Market Quotes:** End-of-day INR closing prices and muted botanical sage / terracotta moves sourced from a replaceable local `MarketDataProvider` snapshot (`/data/quotes-latest.json`), plus a 1-tap **Quiet Prices** monochrome switch. Zero price charts or intraday alerts anywhere.
+- **Responsive Shell:** Native thumb-ergonomic `Atlas · Search · Trails` frosted bottom capsule dock on mobile (`< 1080px`) and an airy two-column Editorial Reading Desk with sticky live Exploration Trail rail on desktop (`>= 1080px`).
 
-### Planned UX & Editorial Foundations
+## Local Development (`$0/mo`, Zero Paid Infrastructure)
 
-- **Light-First Editorial Surface (*Alabaster & Mineral Atelier*):** Warm Alabaster (`#F7F4EE`) stage, Soft Ivory (`#FDFCF9`) Split-Frame Folio Cards, Soft Linen (`#F0EBE1`) citation wells, Deep Sumi Ink (`#1C1F24`) typography, Deep Prussian Indigo (`#1E4466`) accent, and 6 mineral pastel families (`F1`–`F6`) across all 16 archetypes.
-- **Curiosity & Comprehension First:** Interactive thematic exploration, vertical causal value-chain trails, and verifiable max-2 primary disclosure citations take center stage; daily `₹` EOD price metadata stays quiet and secondary (`#5A606A`) with zero candlestick charts.
-- **Three-Axis Assessment Display:** Distinct, unblended presentation of **Evidence Certainty**, **Financial Materiality**, and **Commercial Maturity**—never a single composite score.
-- **Variable Evidence-Driven Membership:** Themes list only the NSE 500 companies supported by verified primary disclosures, grouped naturally by commercial maturity and materiality, with collapsed archival disclosure footers for recent exits and divestitures.
-- **Calm Editorial Navigation:** Focused 3-tab mobile-first bottom dock (**`Atlas · Search · Trails`**) without advisory or promotional tabs.
+Run from the repository root (`/Users/katic/Documents/Projects/Lattice`):
 
-## Reference Materials (Added in M0 Bootstrap)
+```bash
+# 1. Start the local dev server (http://localhost:5173)
+npm run dev --workspace=apps/web
 
-- Light-first mobile wireframes: `docs/wireframes/`
-- Light-first visual theme studies: `assets/themes/`
-- UX & design-system specifications: `docs/ux/`
-- Local-first architecture specifications: `docs/architecture/`
+# 2. Typecheck & build production static PWA bundle
+npm run build --workspace=apps/web
+
+# 3. Preview production build locally (http://localhost:4173)
+npm run preview --workspace=apps/web
+```
+
+## Static Data Inputs (`apps/web/public/data/`)
+
+- `atlas-snapshot.json` — Generated locally by `services/classifier/scripts/build_pwa_snapshot.py` from verified NSE 500 primary disclosure datasets.
+- `quotes-latest.json` — Synced locally by `services/market-data/scripts/sync-eod.mjs` via the replaceable Official NSE Bhavcopy MCP adapter in personal non-commercial mode (`LATTICE_DEPLOYMENT_MODE=personal`).
+
+## Non-Advisory Notice
+
+Lattice is an independent, non-commercial personal research atlas compiled from public BSE/NSE corporate filings. It is not SEBI-registered investment advice or a research recommendation.

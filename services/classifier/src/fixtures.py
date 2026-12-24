@@ -172,7 +172,7 @@ def get_core_companies() -> Dict[str, CompanyRecord]:
             fiscal_calendar="OCT_SEP",
         ),
         "ENRIN": CompanyRecord(
-            isin="INE100Z01016",
+            isin="INE1NPP01017",
             nse_symbol="ENRIN",
             company_name="Siemens Energy India",
             legal_name="Siemens Energy India Limited",
@@ -261,11 +261,11 @@ def get_core_companies() -> Dict[str, CompanyRecord]:
             nse_industry="Aerospace & Defense",
             cap_tier="Large",
         ),
-        "TATAMOTORS": CompanyRecord(
+        "TMPV": CompanyRecord(
             isin="INE155A01022",
-            nse_symbol="TATAMOTORS",
-            company_name="Tata Motors",
-            legal_name="Tata Motors Limited",
+            nse_symbol="TMPV",
+            company_name="Tata Motors Passenger Vehicles",
+            legal_name="Tata Motors Passenger Vehicles Limited",
             nse_industry="Passenger Cars & Utility Vehicles",
             cap_tier="Large",
         ),
@@ -703,32 +703,32 @@ def get_verified_robotics_universe_spans() -> Tuple[PrimaryEvidenceSpan, ...]:
             ),
             verified_in_source=True,
         ),
-        # 3. ZENTEC — Scaling / Order Book (Combat Robotics, UGV Zen Vrishab)
+        # 3. ZENTEC — Scaling / Order Book (Combat Robotics, UGV Zen Vrishab; Q2 FY27 updated)
         PrimaryEvidenceSpan(
             span_id="zentec_fy26_robotics_ppt",
-            doc_id="doc_zentec_fy26_ppt",
+            doc_id="doc_zentec_q2fy27_ppt",
             company_isin="INE251B01027",
             theme_id="thm_robotics",
             doc_type="INVESTOR_PPT",
-            fiscal_period="FY26",
-            fiscal_period_end_date=date(2026, 3, 31),
-            publish_date=date(2026, 5, 19),
+            fiscal_period="Q2FY27",
+            fiscal_period_end_date=date(2026, 9, 30),
+            publish_date=date(2026, 11, 2),
             section_type=SectionType.INVESTOR_PPT_SLIDE,
             entity_scope=EntityScope.CONSOLIDATED,
             ownership_pct=100.0,
             commercial_role=CommercialRole.SUPPLIER_BUILDER,
             claim_facet=ClaimFacet.ORDER_BOOK_WIN,
-            fact_event_key="zentec_fy26_ugv_ob",
+            fact_event_key="zentec_q2fy27_ugv_ob",
             maturity_signal=CommercialMaturity.SCALING_ORDER_BOOK,
             materiality_explicitly_undisclosed=True,
             role_scope_label="Combat Robotics, UGV (Zen Vrishab) & Autonomous Interceptors",
-            materiality_scope_note="Combat robotics is reported across consolidated FY26 revenue (Rs. 687.69 Cr) and Rs. 1,336.04 Cr order book without separate segment breakout.",
+            materiality_scope_note="Combat robotics is reported across consolidated revenue (Q2 FY27 Rs. 345.13 Cr +98.8% YoY) and Rs. 1,375.70 Cr order book without separate segment breakout.",
             page_number=14,
-            source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/zentec-fy26-ppt.pdf#page=14",
+            source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/zentec-q2fy27-ppt.pdf#page=14",
             verbatim_quote=(
                 "Zen Technologies operates five formal defence pillars including Combat Robotics, "
                 "Unmanned Ground Vehicles (Zen Vrishab), and autonomous interceptor drones alongside "
-                "a consolidated FY26 order book of Rs. 1,336.04 crore."
+                "a Q2 FY27 consolidated order book of Rs. 1,375.70 crore (Q2 revenue Rs. 345.13 crore, +98.8% YoY)."
             ),
             verified_in_source=True,
         ),
@@ -790,7 +790,9 @@ def get_verified_robotics_universe_spans() -> Tuple[PrimaryEvidenceSpan, ...]:
             ),
             verified_in_source=True,
         ),
-        # 6. SONACOMS — Pilot / MoU / R&D (Oct 10, 2025 NEURA MoU + Jun 16, 2026 Rs. 62.6 Cr Capex)
+        # 6. SONACOMS — Upgraded from Pilot/MoU (Jun 2026) -> Scaling / Order Book (Q2 FY27 Oct 26, 2026!)
+        #    Q2 FY27 net order book Rs. 25,100 Cr; Robotics & Physical AI = ~4% (~Rs. 1,000 Cr; some analyst
+        #    summaries cite up to 5% / Rs. 1,300 Cr across 5 contracted programs); realized Q2 revenue <5%.
         PrimaryEvidenceSpan(
             span_id="sonacoms_neura_mou_reg30",
             doc_id="doc_sonacoms_reg30_oct2025",
@@ -808,7 +810,7 @@ def get_verified_robotics_universe_spans() -> Tuple[PrimaryEvidenceSpan, ...]:
             fact_event_key="sonacoms_neura_mou",
             maturity_signal=CommercialMaturity.PILOT_MOU_RD,
             dedicated_strategic_vertical=True,
-            role_scope_label="Cognitive/Humanoid Robotics Actuators, Sub-Assemblies & Perception Radar",
+            role_scope_label="Cognitive/Humanoid Robotics Actuators, Frameless Motors & Perception Radar",
             page_number=1,
             source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/sonacoms-neura-mou-20251010.pdf#page=1",
             verbatim_quote=(
@@ -836,12 +838,73 @@ def get_verified_robotics_universe_spans() -> Tuple[PrimaryEvidenceSpan, ...]:
             disclosed_order_or_capex_inr_cr=62.6,
             consolidated_revenue_inr_cr=4475.0,
             dedicated_strategic_vertical=True,
-            role_scope_label="Cognitive/Humanoid Robotics Actuators, Sub-Assemblies & Perception Radar",
+            role_scope_label="Cognitive/Humanoid Robotics Actuators, Frameless Motors & Perception Radar",
             page_number=1,
             source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/sonacoms-robotics-capex-20260616.pdf#page=1",
             verbatim_quote=(
-                "On June 16, 2026, the Board approved Rs. 62.6 crore dedicated capex (~1.4% of "
-                "Rs. 4,475 crore FY26 consolidated revenue) for advanced robotics components manufacturing."
+                "On June 16, 2026, the Board approved Rs. 62.6 crore dedicated capex "
+                "for advanced robotics components manufacturing."
+            ),
+            verified_in_source=True,
+        ),
+        PrimaryEvidenceSpan(
+            span_id="sonacoms_q1_fy27_order_book",
+            doc_id="doc_sonacoms_q1fy27_ppt",
+            company_isin="INE073K01018",
+            theme_id="thm_robotics",
+            doc_type="INVESTOR_PPT",
+            fiscal_period="Q1FY27",
+            fiscal_period_end_date=date(2026, 6, 30),
+            publish_date=date(2026, 7, 28),
+            section_type=SectionType.INVESTOR_PPT_SLIDE,
+            entity_scope=EntityScope.CONSOLIDATED,
+            ownership_pct=100.0,
+            commercial_role=CommercialRole.SUPPLIER_BUILDER,
+            claim_facet=ClaimFacet.ORDER_BOOK_WIN,
+            fact_event_key="sonacoms_q1fy27_robotics_ob_800cr",
+            maturity_signal=CommercialMaturity.SCALING_ORDER_BOOK,
+            disclosed_order_or_capex_inr_cr=800.0,
+            consolidated_revenue_inr_cr=4475.0,
+            dedicated_strategic_vertical=True,
+            role_scope_label="Robotics & Physical AI Actuators, Frameless Motors & AMR Radar (5 Contracted Programs)",
+            page_number=16,
+            source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/sonacoms-q1fy27-ppt.pdf#page=16",
+            verbatim_quote=(
+                "Advanced robotics and physical AI order book reached Rs. 800 crore backed by "
+                "contracted actuator, drivetrain, and NOVELIC AMR radar perception wins."
+            ),
+            verified_in_source=True,
+        ),
+        PrimaryEvidenceSpan(
+            span_id="sonacoms_q2_fy27_order_book",
+            doc_id="doc_sonacoms_q2fy27_ppt",
+            company_isin="INE073K01018",
+            theme_id="thm_robotics",
+            doc_type="INVESTOR_PPT",
+            fiscal_period="Q2FY27",
+            fiscal_period_end_date=date(2026, 9, 30),
+            publish_date=date(2026, 10, 26),
+            section_type=SectionType.INVESTOR_PPT_SLIDE,
+            entity_scope=EntityScope.CONSOLIDATED,
+            ownership_pct=100.0,
+            commercial_role=CommercialRole.SUPPLIER_BUILDER,
+            claim_facet=ClaimFacet.ORDER_BOOK_WIN,
+            fact_event_key="sonacoms_q2fy27_robotics_ob_1004cr",
+            maturity_signal=CommercialMaturity.SCALING_ORDER_BOOK,
+            disclosed_order_or_capex_inr_cr=1004.0,
+            consolidated_revenue_inr_cr=4475.0,
+            dedicated_strategic_vertical=True,
+            role_scope_label="Robotics & Physical AI Actuators, Frameless Motors & AMR Radar (5 Contracted Programs)",
+            materiality_scope_note=(
+                "~4% (~Rs. 1,000 Cr; some analyst summaries cite up to 5% / Rs. 1,300 Cr across 5 contracted programs) "
+                "of Rs. 25,100 Cr Q2 FY27 net order book; current realized revenue remains <5% of Rs. 1,547 Cr Q2 revenue."
+            ),
+            page_number=18,
+            source_url="https://www.bseindia.com/xml-data/corpfiling/AttachHis/sonacoms-q2fy27-ppt.pdf#page=18",
+            verbatim_quote=(
+                "Q2 FY27 total net order book stood at Rs. 25,100 crore, of which Robotics and "
+                "Physical AI accounted for approximately 4% (Rs. 1,004 crore) across 5 contracted "
+                "programs as manufacturing under the Rs. 62.6 crore capex ramped."
             ),
             verified_in_source=True,
         ),

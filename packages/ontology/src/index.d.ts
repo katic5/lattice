@@ -61,8 +61,18 @@ export interface SeedCompanyRecord {
   readonly companyName: string;
   readonly legalName: string;
   readonly niftySubindex: string;
+  readonly capTier?: "LARGE" | "MID" | "SMALL";
   readonly legacyNseIndustry: string;
+  readonly businessEssence?: string;
+  readonly geographyCorridor?: string;
+  readonly valueChainLayers?: readonly string[];
   readonly financialCharacteristics: readonly string[];
+  readonly macroSensitivities?: readonly string[];
+  readonly supplyChainNeighbors?: {
+    readonly upstream?: readonly string[];
+    readonly peers?: readonly string[];
+    readonly downstream?: readonly string[];
+  };
   readonly activeThemeIds: readonly string[];
   readonly exitedThemeIds: readonly string[];
 }
@@ -76,6 +86,9 @@ export interface OntologyIntegrityReport {
     readonly totalValueChainEdges: number;
     readonly seedCompaniesCount: number;
     readonly seedThemeCardsCount: number;
+    readonly launchCompaniesCount: number;
+    readonly launchThemeCardsCount: number;
+    readonly launchActiveMembershipsCount: number;
     readonly roboticsActiveCount: number;
     readonly roboticsExitedCount: number;
     readonly tokensPaletteVersion: string;
@@ -104,6 +117,7 @@ export declare const ROBOTICS_VERIFIED_SEED: {
   readonly asOfDate: string;
   readonly auditSource: string;
   readonly abbMarch2026CanonicalEvent: Record<string, unknown>;
+  readonly sonacomsQ2Fy27CanonicalEvent: Record<string, unknown>;
   readonly companies: readonly SeedCompanyRecord[];
   readonly themeCards: readonly ThemeCard[];
   readonly sonaComstarMultiThemeShift: {
@@ -124,16 +138,35 @@ export declare const ROBOTICS_VERIFIED_SEED: {
   };
 };
 
+export declare const LAUNCH_DATASET: {
+  readonly schemaVersion: string;
+  readonly universe: string;
+  readonly asOfDate: string;
+  readonly auditSource: string;
+  readonly abbMarch2026CanonicalEvent: Record<string, unknown>;
+  readonly sonacomsQ2Fy27CanonicalEvent: Record<string, unknown>;
+  readonly companies: readonly SeedCompanyRecord[];
+  readonly themeCards: readonly ThemeCard[];
+  readonly crossSectorConnections: readonly Record<string, unknown>[];
+  readonly curatedInquiries: readonly Record<string, unknown>[];
+  readonly financialCharacteristicsCatalog: Readonly<Record<string, Record<string, unknown>>>;
+  readonly threeHopDiscoveryTrail: typeof ROBOTICS_VERIFIED_SEED.threeHopDiscoveryTrail;
+};
+
 export declare function loadOntology(): {
   readonly archetypes: readonly ArchetypeRecord[];
   readonly themes: readonly LaunchThemeRecord[];
   readonly seed: typeof ROBOTICS_VERIFIED_SEED;
+  readonly launchDataset: typeof LAUNCH_DATASET;
 };
 
 export declare function getArchetypeById(archetypeId: string): ArchetypeRecord | null;
 export declare function getThemeById(themeId: string): LaunchThemeRecord | null;
 export declare function getSeedThemeCardById(themeId: string): ThemeCard | null;
 export declare function getSeedCompanyBySymbol(nseSymbol: string): SeedCompanyRecord | null;
+export declare function getLaunchThemeCardById(themeId: string): ThemeCard | null;
+export declare function getLaunchCompanyBySymbol(nseSymbol: string): SeedCompanyRecord | null;
+export declare function getLaunchUniqueSymbols(): string[];
 export declare function getCompanySeedMemberships(nseSymbol: string): {
   readonly active: readonly {
     readonly themeId: string;
@@ -146,8 +179,33 @@ export declare function getCompanySeedMemberships(nseSymbol: string): {
     readonly member: CompanyThemeMembership;
   }[];
 };
+export declare function getCompanyLaunchMemberships(nseSymbol: string): {
+  readonly active: readonly {
+    readonly themeId: string;
+    readonly themeName: string;
+    readonly member: CompanyThemeMembership;
+  }[];
+  readonly exited: readonly {
+    readonly themeId: string;
+    readonly themeName: string;
+    readonly member: CompanyThemeMembership;
+  }[];
+};
 export declare function isCompanyActiveInSeedTheme(nseSymbol: string, themeId: string): boolean;
+export declare function isCompanyActiveInLaunchTheme(nseSymbol: string, themeId: string): boolean;
 export declare function getGroupedSeedThemeRoster(themeId: string): {
+  readonly themeId: string;
+  readonly name: string;
+  readonly activeCount: number;
+  readonly exitedCount: number;
+  readonly groups: {
+    readonly AT_SCALE: CompanyThemeMembership[];
+    readonly SCALING_ORDER_BOOK: CompanyThemeMembership[];
+    readonly PILOT_MOU_RD: CompanyThemeMembership[];
+  };
+  readonly exitedOrDivested: readonly CompanyThemeMembership[];
+} | null;
+export declare function getGroupedLaunchThemeRoster(themeId: string): {
   readonly themeId: string;
   readonly name: string;
   readonly activeCount: number;

@@ -2,30 +2,84 @@
 
 **A personal, light-first, mobile-first PWA atlas for exploring Indian NSE 500 businesses across 16 real-economy theme archetypes, causal value chains, and verifiable primary corporate disclosures.**
 
-> **Stage 1 Status (Milestone M0 Foundation):** Core zero-dependency packages (`@lattice/tokens`, `@lattice/contracts`, `@lattice/ontology`), the local Python 3-axis classification engine + SQLite 3.54 store (`services/classifier`), the replaceable Official NSE MCP EOD adapter (`services/market-data`), light-first editorial wireframes (`docs/wireframes/`), and daylight theme artwork (`assets/themes/`) are live and test-verified. `apps/web/` is intentionally held as a documented Milestone M3 stub pending wireframe review.
+> **Stage 1 Live Local PWA Ready:** Lattice now runs locally (`npm run dev` or `npm run build && npm run preview`) with **12 deeply verified, variable-membership NSE 500 Launch Theme Cards** (**50 live-verified NSE 500 issuers, 71 active memberships, 2 archived corporate exits**), **12 cohesive daylight editorial plates**, **50/50 live Official NSE Bhavcopy MCP EOD quotes** (strictly secondary & personal non-commercial), an independent economic-reality filing audit (`docs/research/independent-reality-audit.md`), and a 2-round live mobile/desktop browser QA pass (`docs/ux/ui-critic.md`).
 
 ---
 
-## Core Design Principles
+## Run Lattice Locally (`$0/mo` — Zero External Paid Services)
+
+**Requirements:** Node.js `>= 22` (`npm >= 10`), Python `>= 3.9`, SQLite `>= 3.35` (verified on macOS Apple Silicon with Node `v26.15.1`, Python `3.9.6`, SQLite `3.54.0`).
+
+```bash
+# 1. Install workspace dependencies (Vite + React 19 + lucide-react for apps/web)
+npm install
+
+# 2. Launch the Stage 1 Light-First PWA locally (http://localhost:5173/)
+npm run dev
+
+# Or build & preview the production bundle (http://localhost:4173/)
+npm run build && npm run preview
+```
+
+### Verification & Local Data Pipeline Commands
+
+```bash
+# Run the full verification suite (all JS workspaces + Python classifier + lexicon guard)
+npm test
+
+# Typecheck & build Stage 1 PWA
+npm run typecheck && npm run build
+
+# Rebuild local SQLite 3.54 (FTS5 + Recursive CTEs) & apps/web/public/data/atlas-snapshot.json
+npm run build:snapshot
+
+# Refresh secondary EOD quotes live via Official NSE Bhavcopy MCP (personal mode only)
+npm run sync:eod
+
+# Optional live read-only Official NSE Bhavcopy MCP test
+LATTICE_RUN_LIVE_MCP_TEST=1 node --test services/market-data/test/market-data.test.mjs
+```
+
+---
+
+## Core Design & Editorial Principles
 
 1. **Curiosity & Comprehension First — Prices Visually Secondary**
-   Lattice is built to help readers discover unexpected, economically meaningful relationships between businesses and verify them directly in primary BSE/NSE disclosures. Daily EOD `₹` prices sit quietly in muted stone ink (`#5A606A`) as secondary context—with zero candlestick charts, zero advisory ratings, and a calm 3-tab mobile dock (**`Atlas · Search · Trails`**).
+   Lattice is built for discovering unexpected, economically meaningful relationships between businesses and verifying them directly in primary BSE/NSE disclosures. Daily EOD `₹` prices sit quietly in muted stone ink (`#5A606A`) with a 1-tap **Quiet Prices (Monochrome)** toggle—zero candlestick charts, zero advisory ratings, and a calm 3-tab mobile dock (**`Atlas · Search · Trails`**).
 2. **Light-First Editorial System (*Alabaster & Mineral Atelier*)**
-   Warm Alabaster (`#F7F4EE`) stage canvas, Soft Ivory (`#FDFCF9`) cards, Soft Linen (`#F0EBE1`) citation wells, Deep Sumi Ink (`#1C1F24`, 16.11:1 WCAG AAA), Deep Prussian Indigo (`#1E4466`) accent, and 6 mineral/botanical pastel families (`F1`–`F6`, all `>= 8.10:1 AAA`) spanning all 16 theme archetypes—including dedicated Warm Stone-Amber (`#F7E8D0` / `#623B0C`) for Archetype #13 (**Transition Watch**). Natural daylight photography uses Split-Frame Folio Cards and Inset Daylight Plates with zero text over photography.
+   Warm Alabaster (`#F7F4EE`) stage canvas, Soft Ivory (`#FDFCF9`) Split-Frame Folio Cards, Soft Linen (`#F0EBE1`) citation wells, Deep Sumi Ink (`#1C1F24`, 16.11:1 WCAG AAA), Deep Prussian Indigo (`#1E4466`) signature accent, `Newsreader` + `Inter` (`tabular-nums`), and 6 mineral/botanical pastel families (`F1`–`F6`, all `>= 8.10:1 AAA`) spanning all 16 theme archetypes—including dedicated Warm Stone-Amber (`#F7E8D0` / `#623B0C`) for Archetype #13 (**Transition Watch**). Natural daylight photography uses Split-Frame Folio Cards and Inset Daylight Plates with zero text overlaid on photography.
 3. **Three Separate Transparent Dimensions (No Opaque Composite Score)**
-   Every `(company, theme)` classification is surfaced across three distinct, unblended axes:
+   Every `(company, theme)` classification is displayed across three distinct, unblended axes:
    - **Evidence Certainty:** `Audited / Statutory` · `Filing Disclosed` · `Early Disclosure` · `Exited / Divested` · `Insufficient / Excluded`
    - **Financial Materiality:** `Primary (>25%)` · `Meaningful (5–25%)` · `Minor (<5%)` · `Undisclosed (<10% Ind-AS)` · `None / Exited`
    - **Commercial Maturity:** `At Scale` · `Scaling / Order Book` · `Pilot / MoU / R&D` · `Divested / Winding Down`
-   All initial numeric rules and thresholds are explicitly tagged `HYPOTHESIS_UNVALIDATED` until empirically tested against real primary filings and independent human review.
+   All initial numeric rules and thresholds are explicitly tagged `HYPOTHESIS_UNVALIDATED` until empirically tested against real primary filings and independent human review. Realized materiality never divides multi-year order books or capex by 1-year revenue (stock-vs-flow invariant enforced in `services/classifier`).
 4. **Variable Evidence-Driven Theme Membership**
-   Underlying disclosure evidence—never an arbitrary fixed stock count—determines roster size. Active companies are grouped transparently by Commercial Maturity and Financial Materiality, alongside a collapsed archival disclosure footer for recent exits and divestitures.
-5. **Canonical Credibility Gate — ABB India March 1, 2026 Robotics Divestiture (`test_abb_march_2026.py`)**
-   Effective **March 1, 2026**, ABB India executed a Business Transfer Agreement transferring its Robotics division via slump sale for ₹1,568.20 Cr (booked under Ind AS 105 Discontinued Operations in Q1 CY26). Even when ABB India circulated its CY25 Integrated Annual Report (`fiscal_period_end_date = 2025-12-31`) on **April 9, 2026 (39 days post-exit)**, Lattice's epoch gate (`fiscal_period_end_date <= exit_effective_date`) prevents resurrection into active Robotics, excludes unlisted fellow subsidiary `B&R India`, preserves ABB India's retained Electrification/Motion/Process Automation/MV-LV Grid themes, and leaves **6 verified active NIFTY 500 businesses** in `thm_robotics` (`SIEMENS`, `CRAFTSMAN`, `ZENTEC`, `BHARATFORG`, `TATAELXSI`, `SONACOMS`) plus **1 archived exit (`ABB`)**.
-6. **In-Context Max-2 Verifiable Citations**
-   Every active membership surfaces strictly **1 or 2** non-padded verbatim citations anchored to primary filings (Annual Reports, Quarterly Presentations, SEBI Reg-30 disclosures, XBRL notes). Multi-theme businesses (e.g., Sona Comstar across Robotics, EV Components, and Railway Modernisation) display distinct, context-specific theses and 3-axis labels under each theme.
+   Underlying primary disclosure evidence—never an arbitrary fixed stock count—determines roster size (currently ranging from 4 to 7 active issuers across the 12 launch themes), grouped cleanly by Commercial Maturity alongside collapsible archival disclosure footers for recent exits and demergers.
+5. **Forensic Credibility Gates (`test_abb_march_2026.py`)**
+   - **Canonical Test Case #0 — ABB India March 1, 2026 Robotics Divestiture:** Effective March 1, 2026, ABB India transferred its Robotics division via slump sale for ₹1,568.20 Cr (Ind AS 105 Discontinued Operations). Even when ABB India circulated its CY25 Integrated Annual Report (`fiscal_period_end_date = 2025-12-31`) on April 9, 2026 (39 days post-exit), Lattice's epoch gate (`fiscal_period_end_date <= exit_effective_date`) blocks resurrection into active Robotics, excludes unlisted fellow subsidiary `B&R India`, preserves ABB India's retained Electrification, Motion, Process Automation, MV/LV Grid, and Bengaluru IE5 magnet-free motor themes, and leaves **6 verified active NIFTY 500 businesses** in `thm_robotics` (`SIEMENS`, `CRAFTSMAN`, `SONACOMS`, `ZENTEC`, `BHARATFORG`, `TATAELXSI`) plus **1 archived exit (`ABB`)**.
+   - **Canonical Test Case #1 — Sona Comstar Q2 FY27 Order-Book Upgrade (`SONACOMS`):** Independently audited Q2 FY27 disclosures (Oct 26, 2026; ₹25,100 Cr net order book, ~4% / ~₹1,004 Cr Robotics & Physical AI across 5 contracted programs; early-ramp quarterly revenue `<5%`) upgrade Sona Comstar from `Pilot / MoU / R&D` to **`Scaling / Order Book`** while honestly keeping `Financial Materiality = Minor (<5%)`.
+6. **In-Context Max-2 Verifiable Citations & Independent Economic Reality Audit**
+   Every active membership surfaces strictly **1 or 2** non-padded primary-source citations (paired `Legacy Exposure` + `Disclosed Pivot` citations for Archetype #13 *Transition Watch*), opening a native `<dialog>` Citation Reader with warm `#F5ECD6` quote highlighting. Every company-theme claim across all 12 launch themes was independently challenged against live public filings in [independent-reality-audit.md](docs/research/independent-reality-audit.md).
 7. **`$0/mo` Personal Local-First Stack & Replaceable NSE MCP Data Port**
-   Built for local execution on standard personal hardware (Node.js native `npm` workspaces, Python 3.9+ stdlib, local SQLite 3.54 `FTS5` + `JSON` + Recursive CTEs, static/free-tier Stage 1 PWA hosting). Free EOD quotes sit behind a swappable `MarketDataProvider` port (`services/market-data`) supporting the official NSE Bhavcopy MCP server (`https://mcp.nseindia.in/bhavcopy/cm/mcp`) and NSE/BSE UDiFF CSV fallbacks, with fail-closed `CommercialLicenseRequiredError` guards and a strict Zero-AI-Training air-gap isolating market quotes from `services/classifier/`.
+   Built for local execution on personal hardware (native `npm` workspaces, Python 3.9+ stdlib, local SQLite 3.54 `FTS5` + Recursive CTEs, Vite static PWA bundle). Free EOD quotes sit behind a swappable `MarketDataProvider` port (`services/market-data`) supporting the official NSE Bhavcopy MCP server (`https://mcp.nseindia.in/bhavcopy/cm/mcp`) with compound corporate-action adjustment (verified live on `BOSCHLTD` simultaneous 3:1 bonus + 5:1 split) and UDiFF CSV fallbacks, fail-closed `CommercialLicenseRequiredError` guards, and a hard Zero-AI-Training air-gap isolating market quotes from `services/classifier/`.
+
+---
+
+## 12 Launch Theme Cards (`apps/web`)
+
+1. **Robotics & Autonomous Systems** (`6 active · 1 exited`) — `SIEMENS`, `CRAFTSMAN`, `SONACOMS`, `ZENTEC`, `BHARATFORG`, `TATAELXSI` (+ archived `ABB`)
+2. **Precision Engineering & Components** (`6 active`) — `MTARTECH`, `SCHAEFFLER`, `BHARATFORG`, `CRAFTSMAN`, `ELECON`, `SONACOMS`
+3. **EV Components & Powertrain** (`6 active`) — `SONACOMS`, `UNOMINDA`, `ENDURANCE`, `MOTHERSON`, `EXIDEIND`, `KAYNES`
+4. **Semiconductor OSAT & ESDM** (`6 active`) — `KAYNES`, `CGPOWER`, `AMBER`, `DIXON`, `SYRMA`, `DATAPATTNS`
+5. **Transformer & Power Grid Bottlenecks** (`7 active · 1 demerged`) — `POWERINDIA`, `ENRIN`, `GVT&D`, `APARINDS`, `CGPOWER`, `TARIL`, `ABB` (+ archived `SIEMENS` HV Grid)
+6. **Data-Centre Power & Cooling** (`7 active`) — `MTARTECH`, `CUMMINSIND`, `BLUESTARCO`, `ABB`, `HONAUT`, `POWERINDIA`, `SIEMENS`
+7. **Rare-Earth-Free Motors & Critical De-Risking** (`5 active`) — `SONACOMS`, `UNOMINDA`, `ABB`, `CGPOWER`, `GMDCLTD`
+8. **China+1 Manufacturing Shift** (`7 active`) — `DIVISLAB`, `NAVINFLUOR`, `SRF`, `PIIND`, `DIXON`, `SONACOMS`, `SYRMA`
+9. **Falling Crude Oil Beneficiaries** (`5 active · inverse ONGC excluded`) — `INDIGO`, `BERGEPAINT`, `ASIANPAINT`, `PIDILITIND`, `MRF`
+10. **Transition Watch — Structural Tech & Energy Shifts** (`5 active · Archetype #13 dual citations`) — `EXIDEIND`, `BOSCHLTD`, `CASTROLIND`, `TCS`, `INFY`
+11. **Negative Working Capital & Pricing Power** (`5 active · TRENT/INDIGO excluded`) — `CDSL`, `COLPAL`, `BRITANNIA`, `NESTLEIND`, `HINDUNILVR`
+12. **Railway Modernisation & Rolling Stock** (`6 active`) — `TITAGARH`, `RVNL`, `JWL`, `SIEMENS`, `SONACOMS`, `ABB`
 
 ---
 
@@ -33,81 +87,41 @@
 
 ```text
 lattice/
-├── packages/
-│   ├── tokens/               # Light-first Alabaster & Mineral Atelier CSS/JS tokens + WCAG AAA/AA contrast tests
-│   ├── contracts/            # Strict 3-axis contracts, variable ThemeCard, max-2 Citation, MarketDataProvider port & lexicon guard
-│   └── ontology/             # 16 Theme Archetypes, 30 NIFTY 500 themes, value-chain edges & post-ABB March 2026 verified seed
-├── services/
-│   ├── classifier/           # Python 3.9+ stdlib 3-axis engine, ABB Mar 2026 epoch tests, adversarial invariants & SQLite 3.54 FTS5/CTE store
-│   └── market-data/          # Replaceable MarketDataProvider port + Official NSE MCP Bhavcopy + UDiFF CSV + commercial guard + SQLite EOD cache
 ├── apps/
-│   └── web/                  # Stage 1 Light-First Mobile PWA stub (implementation scheduled for M3 after wireframe review)
+│   └── web/                  # Stage 1 Light-First Mobile-First Editorial PWA (Vite + React 19 + TS)
+│       ├── public/data/      # Compiled atlas-snapshot.json & live 50-symbol quotes-latest.json
+│       ├── public/themes/    # 12 verified daylight editorial theme plates (1152x864, 4:3)
+│       └── src/              # AppShell, HomeAtlas, ThemeDetail, ValueChain, Search, Trails, CompanyProfile
+├── packages/
+│   ├── tokens/               # Light-first Alabaster & Mineral Atelier CSS/JS tokens + WCAG AAA/AA tests
+│   ├── contracts/            # Strict 3-axis contracts, variable ThemeCard, max-2 Citation, MarketDataProvider port & lexicon guard
+│   └── ontology/             # 16 Archetypes, 30 NIFTY 500 themes, launch-dataset.json (12 themes / 50 issuers) & integrity tests
+├── services/
+│   ├── classifier/           # Python 3.9+ stdlib 3-axis engine, ABB Mar 2026 & SONACOMS Q2 FY27 tests, SQLite 3.54 snapshot builder
+│   └── market-data/          # Replaceable MarketDataProvider port + Official NSE MCP Bhavcopy + live sync-eod.mjs + commercial guard
+├── assets/themes/            # 12 canonical daylight editorial concept plates
 ├── docs/
-│   ├── architecture/         # System architecture, local data pipeline, LCE v3.1 engine, critic audit, ontology & GitHub program
-│   ├── research/             # ABB Mar 2026 forensic audit, Official NSE MCP live probe & Light-First palette contrast study
-│   ├── ux/                   # Light-first UX architecture, wireframe specs & visual asset pipeline spec
+│   ├── architecture/         # System architecture, local data pipeline, LCE v3.1 engine, ontology & GitHub program
+│   ├── research/             # Independent Reality Audit, ABB/Q2 FY27 forensics, Official NSE MCP probe, palette study & critic audit
+│   ├── ux/                   # Light-first UX architecture, wireframe specs, visual asset guide & live UI QA critique
 │   └── wireframes/           # 5 verified light-first mobile storyboard wireframes (wireframe_01..05.png)
-├── assets/
-│   └── themes/               # 4 verified daylight editorial concept artworks (4:3, L in [0.32, 0.78])
 ├── scripts/
 │   ├── check-lexicon.mjs     # Zero-dependency Neutral Editorial Lexicon guard (CI + local)
 │   ├── seed-github.sh        # Idempotent Phase A seeder for labels, M0–M4 milestones & 25 scoped issues
-│   └── setup-project-v2.sh   # Optional Phase B GitHub Projects v2 board & custom field sync
+│   └── setup-project-v2.sh   # Idempotent Phase B GitHub Projects v2 board & custom field sync
 ├── DISCLAIMER.md             # SEBI non-advisory notice + Official NSE MCP Dec 2026 personal-use & no-AI-training terms
 └── CONTRIBUTING.md           # Editorial neutrality, 3-axis integrity & zero-paid-infra contribution guidelines
 ```
 
 ---
 
-## Wireframes & Light-First Visual Direction
+## Execution Roadmap (`M0` – `M4` · Project v2 Board Live)
 
-### Mobile Wireframe Storyboards (`docs/wireframes/`)
-1. [01 — Home ("Economy Atlas · NSE 500")](docs/wireframes/wireframe_01_home.png)
-2. [02 — Robotics Theme View (6 Active + Archived ABB Exit)](docs/wireframes/wireframe_02_robotics_card.png)
-3. [03 — Inline 3-Axis & Max-2 Citation Drawer (Sona Comstar)](docs/wireframes/wireframe_03_stock_citation_drawer.png)
-4. [04 — Causal Value-Chain Trail & Cross-Sector Connection (MTAR)](docs/wireframes/wireframe_04_value_chain_rabbit_hole.png)
-5. [05 — Smart Search & Multi-Lens Explorer](docs/wireframes/wireframe_05_search_explorer.png)
-
-### Daylight Editorial Theme Artworks (`assets/themes/`)
-- [Industrial Robotics & Autonomous Systems](assets/themes/theme_robotics.png) (`F1 Dusty Periwinkle`)
-- [Precision Engineering & Components](assets/themes/theme_precision_engineering.png) (`F2 Olive-Sand Linen`)
-- [China+1 Manufacturing Shift](assets/themes/theme_china_plus_one.png) (`F3 Botanical Sage`)
-- [Transformer & Power Grid Bottlenecks](assets/themes/theme_clean_energy_grid.png) (`F1 Dusty Periwinkle`)
-
----
-
-## Local Quickstart (`$0/mo` — Zero External Paid Services)
-
-**Requirements:** Node.js `>= 22` (`npm >= 10`), Python `>= 3.9`, SQLite `>= 3.35` (verified on macOS Apple Silicon with Node `v26.15.1`, Python `3.9.6`, SQLite `3.54.0`).
-
-```bash
-# Run the full verification suite (all JS workspaces + Python classifier + lexicon guard)
-npm test
-
-# Individual checks
-npm run test:js        # @lattice/tokens, @lattice/contracts, @lattice/ontology, @lattice/market-data
-npm run test:py        # Python 3-axis engine, Canonical ABB Mar 2026 Test #0 & SQLite FTS5/CTE invariants
-npm run lint:lexicon   # Neutral editorial vocabulary check across all repository text files
-
-# Optional live read-only Official NSE Bhavcopy MCP health & bulk-quote check (personal mode only)
-LATTICE_RUN_LIVE_MCP_TEST=1 node --test services/market-data/test/market-data.test.mjs
-```
-
----
-
-## Execution Roadmap (`M0` – `M4`)
-
-- **M0 (Current):** Private repo `katic5/lattice`, native `npm` workspaces, light-first palette tokens, 3-axis contracts & ontology, Python classifier + Canonical ABB March 2026 Divestiture Test, replaceable Official NSE MCP adapter, specs, and wireframes.
-- **M1:** Local `$0/mo` BSE/NSE Single Filing System + CRISIL/ICRA fetchers, `pypdfium2`/`Docling`/`Arelle` parsers, 100% verbatim quote anchoring, and a 50-stock independent human-reviewed disclosure set.
-- **M2:** Empirical validation of all `HYPOTHESIS_UNVALIDATED` 3-axis rules on real disclosures, non-padding max-2 atomic faithfulness verification, Transition Watch dual citations, Ind-AS 107 Macro/Commodity, and Negative Working Capital anti-distress guards.
-- **M3:** Stage 1 Light-First Mobile PWA (`apps/web`) covering 15 variable-membership NSE 500 themes, quiet secondary `₹` EOD quotes, inline citation drawers, vertical value-chain trails, and smart search on `$0/mo` static hosting.
+- **M0 (Done — `7/7` issues closed):** Private repo `katic5/lattice`, native `npm` workspaces, light-first palette tokens, 3-axis contracts & ontology, Python classifier + Canonical ABB March 2026 Divestiture Test, replaceable Official NSE MCP adapter, specs, and wireframes.
+- **M1 (In Progress):** Independent economic reality audit (`#11`, initial 12-theme/50-issuer audit completed in `docs/research/independent-reality-audit.md`) + local `$0/mo` BSE/NSE Single Filing System fetchers & `pypdfium2`/`Docling`/`Arelle` byte-exact PDF anchoring.
+- **M2:** Empirical validation of all `HYPOTHESIS_UNVALIDATED` 3-axis rules on automated full-filing parses and independent human review across all 16 archetypes.
+- **M3 (MVP Live Locally):** Stage 1 Light-First Mobile-First PWA (`apps/web`) shipped locally with 12 verified themes, 12 daylight plates, live NSE MCP EOD quotes, inline max-2 citation reader, vertical causal value-chain explorer, smart multi-lens search, Transition Watch, Full Business Maps, and local Trails notebook; expandable to 15 themes & free static deployment.
 - **M4:** Scale to all 500 NIFTY 500 businesses × 30 themes (16 archetypes), automated post-close NSE MCP EOD & Reg-30 corporate-action delta sync, stratified empirical audit, Personal Beta, and Commercial License Swap Gate.
-
-To create and sync the optional GitHub Projects v2 board once `project` OAuth scope is granted:
-
-```bash
-gh auth refresh -h github.com -s project && bash scripts/setup-project-v2.sh
-```
 
 ---
 

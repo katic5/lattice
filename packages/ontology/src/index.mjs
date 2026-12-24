@@ -1,9 +1,10 @@
 /**
- * Lattice Versioned NSE 500 16-Archetype Ontology & Post-ABB March 2026 Seed Loader
+ * Lattice Versioned NSE 500 16-Archetype Ontology, Post-ABB March 2026 Seed &
+ * 12-Theme Live PWA Launch Dataset Loader
  *
- * Loads archetypes.json, themes.json, and robotics-verified-seed.json and provides
- * deterministic referential integrity, WCAG token parity, neutrality lexicon linting,
- * and forensic corporate-action verification.
+ * Loads archetypes.json, themes.json, robotics-verified-seed.json, and launch-dataset.json,
+ * providing deterministic referential integrity, WCAG token parity, neutrality lexicon
+ * linting, and Q2 FY27 forensic corporate-action verification.
  */
 
 import fs from "node:fs";
@@ -47,17 +48,21 @@ function loadJson(filename) {
 export const ARCHETYPES_DATA = loadJson("archetypes.json");
 export const THEMES_DATA = loadJson("themes.json");
 export const ROBOTICS_VERIFIED_SEED = loadJson("robotics-verified-seed.json");
+export const LAUNCH_DATASET = loadJson("launch-dataset.json");
 
 const archetypeMap = new Map(ARCHETYPES_DATA.archetypes.map((a) => [a.archetypeId, a]));
 const themeMap = new Map(THEMES_DATA.themes.map((t) => [t.themeId, t]));
 const seedThemeCardMap = new Map(ROBOTICS_VERIFIED_SEED.themeCards.map((c) => [c.themeId, c]));
 const seedCompanyMap = new Map(ROBOTICS_VERIFIED_SEED.companies.map((c) => [c.nseSymbol, c]));
+const launchThemeCardMap = new Map(LAUNCH_DATASET.themeCards.map((c) => [c.themeId, c]));
+const launchCompanyMap = new Map(LAUNCH_DATASET.companies.map((c) => [c.nseSymbol, c]));
 
 export function loadOntology() {
   return {
     archetypes: ARCHETYPES_DATA.archetypes,
     themes: THEMES_DATA.themes,
     seed: ROBOTICS_VERIFIED_SEED,
+    launchDataset: LAUNCH_DATASET,
   };
 }
 
@@ -75,6 +80,18 @@ export function getSeedThemeCardById(themeId) {
 
 export function getSeedCompanyBySymbol(nseSymbol) {
   return seedCompanyMap.get(String(nseSymbol).toUpperCase()) ?? null;
+}
+
+export function getLaunchThemeCardById(themeId) {
+  return launchThemeCardMap.get(themeId) ?? null;
+}
+
+export function getLaunchCompanyBySymbol(nseSymbol) {
+  return launchCompanyMap.get(String(nseSymbol).toUpperCase()) ?? null;
+}
+
+export function getLaunchUniqueSymbols() {
+  return LAUNCH_DATASET.companies.map((c) => c.nseSymbol);
 }
 
 /**
@@ -103,12 +120,49 @@ export function getCompanySeedMemberships(nseSymbol) {
 }
 
 /**
+ * Return all active and exited theme memberships for an NSE symbol across the 12-theme launch dataset.
+ * @param {string} nseSymbol
+ */
+export function getCompanyLaunchMemberships(nseSymbol) {
+  const sym = String(nseSymbol).toUpperCase();
+  const active = [];
+  const exited = [];
+
+  for (const card of LAUNCH_DATASET.themeCards) {
+    for (const member of card.activeMembers) {
+      if (member.nseSymbol === sym) {
+        active.push({ themeId: card.themeId, themeName: card.name, member });
+      }
+    }
+    for (const member of card.exitedOrDivested ?? []) {
+      if (member.nseSymbol === sym) {
+        exited.push({ themeId: card.themeId, themeName: card.name, member });
+      }
+    }
+  }
+
+  return { active, exited };
+}
+
+/**
  * Check whether an NSE symbol is currently an active member of a seeded theme card.
  * @param {string} nseSymbol
  * @param {string} themeId
  */
 export function isCompanyActiveInSeedTheme(nseSymbol, themeId) {
   const card = getSeedThemeCardById(themeId);
+  if (!card) return false;
+  const sym = String(nseSymbol).toUpperCase();
+  return card.activeMembers.some((m) => m.nseSymbol === sym);
+}
+
+/**
+ * Check whether an NSE symbol is currently an active member of a 12-theme launch card.
+ * @param {string} nseSymbol
+ * @param {string} themeId
+ */
+export function isCompanyActiveInLaunchTheme(nseSymbol, themeId) {
+  const card = getLaunchThemeCardById(themeId);
   if (!card) return false;
   const sym = String(nseSymbol).toUpperCase();
   return card.activeMembers.some((m) => m.nseSymbol === sym);
@@ -132,8 +186,25 @@ export function getGroupedSeedThemeRoster(themeId) {
 }
 
 /**
+ * Group a 12-theme launch card's active members deterministically by Commercial Maturity.
+ * @param {string} themeId
+ */
+export function getGroupedLaunchThemeRoster(themeId) {
+  const card = getLaunchThemeCardById(themeId);
+  if (!card) return null;
+  return {
+    themeId: card.themeId,
+    name: card.name,
+    activeCount: card.activeMembers.length,
+    exitedCount: (card.exitedOrDivested ?? []).length,
+    groups: groupActiveMembersByMaturity(card.activeMembers),
+    exitedOrDivested: card.exitedOrDivested ?? [],
+  };
+}
+
+/**
  * Run complete ontology referential integrity, token parity, contract validation,
- * neutrality lexicon lint, and ABB March 2026 forensic checks.
+ * neutrality lexicon lint, and ABB March 2026 + Sona Comstar Q2 FY27 forensic checks.
  */
 export function validateOntologyIntegrity() {
   const errors = [];
@@ -224,14 +295,12 @@ export function validateOntologyIntegrity() {
     }
   }
 
-  // Ensure every one of the 16 archetypes has at least 1 launch theme
   for (const archId of THEME_ARCHETYPE_IDS) {
     if (!coveredArchetypes.has(archId)) {
       errors.push(`Archetype "${archId}" has zero launch themes in themes.json`);
     }
   }
 
-  // Validate value-chain edges referential integrity
   for (const theme of THEMES_DATA.themes) {
     if (!Array.isArray(theme.valueChainEdges) || theme.valueChainEdges.length === 0) {
       errors.push(`Theme "${theme.themeId}" must define at least one valueChainEdge`);
@@ -263,8 +332,55 @@ export function validateOntologyIntegrity() {
     errors.push(...cardValidation.errors);
   }
 
+  // 4. Validate 12-theme launch-dataset.json against @lattice/contracts & company registry
+  if (LAUNCH_DATASET.themeCards.length !== 12) {
+    errors.push(`Expected 12 launch themeCards, found ${LAUNCH_DATASET.themeCards.length}`);
+  }
+  const seenLaunchIsins = new Set();
+  for (const comp of LAUNCH_DATASET.companies) {
+    if (seenLaunchIsins.has(comp.isin)) {
+      errors.push(`Duplicate ISIN in launch-dataset.json companies: ${comp.isin}`);
+    }
+    seenLaunchIsins.add(comp.isin);
+  }
+  for (const card of LAUNCH_DATASET.themeCards) {
+    if (!seenThemeIds.has(card.themeId)) {
+      errors.push(`Launch ThemeCard "${card.themeId}" does not exist in themes.json`);
+    }
+    const cardValidation = validateThemeCard(card, `launch.themeCards[${card.themeId}]`);
+    errors.push(...cardValidation.errors);
+
+    for (const m of [...card.activeMembers, ...(card.exitedOrDivested ?? [])]) {
+      const comp = launchCompanyMap.get(m.nseSymbol);
+      if (!comp) {
+        errors.push(`Launch ThemeCard "${card.themeId}" member "${m.nseSymbol}" missing from launch companies`);
+      } else if (comp.isin !== m.isin) {
+        errors.push(`Launch ThemeCard "${card.themeId}" member "${m.nseSymbol}" ISIN mismatch`);
+      }
+    }
+  }
+
+  // Validate Transition Watch mandatory dual-citation balance (LEGACY_EXPOSURE + ADAPTATION_PIVOT)
+  const twCard = launchThemeCardMap.get("thm_disruption_ai_ev_digital");
+  if (!twCard) {
+    errors.push("Launch dataset is missing Transition Watch (thm_disruption_ai_ev_digital)");
+  } else {
+    for (const m of twCard.activeMembers) {
+      if (m.citations.length !== 2) {
+        errors.push(`Transition Watch member "${m.nseSymbol}" must carry exactly 2 balanced citations`);
+      } else {
+        const roles = new Set(m.citations.map((c) => c.citationRole));
+        if (!roles.has("LEGACY_EXPOSURE") || !roles.has("ADAPTATION_PIVOT")) {
+          errors.push(
+            `Transition Watch member "${m.nseSymbol}" must pair LEGACY_EXPOSURE and ADAPTATION_PIVOT citations`
+          );
+        }
+      }
+    }
+  }
+
   // Validate 3-hop discovery trail edges & discovered symbols
-  const trail = ROBOTICS_VERIFIED_SEED.threeHopDiscoveryTrail;
+  const trail = LAUNCH_DATASET.threeHopDiscoveryTrail;
   if (!seenThemeIds.has(trail.originThemeId)) {
     errors.push(`Trail originThemeId "${trail.originThemeId}" not in themes.json`);
   }
@@ -276,22 +392,22 @@ export function validateOntologyIntegrity() {
       errors.push(`Trail hop ${hop.hop} uses unknown edgeType "${hop.edgeType}"`);
     }
     for (const sym of hop.discoveredSymbols) {
-      if (!seedCompanyMap.has(sym)) {
-        errors.push(`Trail hop ${hop.hop} references unknown seed symbol "${sym}"`);
+      if (!launchCompanyMap.has(sym)) {
+        errors.push(`Trail hop ${hop.hop} references unknown launch symbol "${sym}"`);
       }
     }
   }
 
-  // 4. Hard forensic invariant: ABB India MUST NOT be active in thm_robotics (post-Mar 1, 2026)
+  // 5. Hard forensic invariants: ABB India Robotics exit & Sona Comstar Q2 FY27 upgrade
   const roboticsTheme = themeMap.get("thm_robotics");
   if (roboticsTheme?.representativeActiveSymbols?.includes("ABB")) {
     errors.push("FORENSIC VIOLATION: ABB must NOT appear in themes.json thm_robotics active symbols");
   }
-  if (isCompanyActiveInSeedTheme("ABB", "thm_robotics")) {
-    errors.push("FORENSIC VIOLATION: ABB must NOT be an active member of seed thm_robotics");
+  if (isCompanyActiveInSeedTheme("ABB", "thm_robotics") || isCompanyActiveInLaunchTheme("ABB", "thm_robotics")) {
+    errors.push("FORENSIC VIOLATION: ABB must NOT be an active member of thm_robotics");
   }
-  const roboticsSeedCard = seedThemeCardMap.get("thm_robotics");
-  const abbExitRecord = (roboticsSeedCard?.exitedOrDivested ?? []).find(
+  const roboticsLaunchCard = launchThemeCardMap.get("thm_robotics");
+  const abbExitRecord = (roboticsLaunchCard?.exitedOrDivested ?? []).find(
     (m) => m.nseSymbol === "ABB"
   );
   if (!abbExitRecord) {
@@ -309,11 +425,17 @@ export function validateOntologyIntegrity() {
     }
   }
 
-  // 5. Run lexicon-guard across EVERY string in all 3 ontology JSON files
+  const sonaLaunch = roboticsLaunchCard?.activeMembers?.find((m) => m.nseSymbol === "SONACOMS");
+  if (!sonaLaunch || sonaLaunch.classification.commercialMaturity !== COMMERCIAL_MATURITY.SCALING_ORDER_BOOK) {
+    errors.push("FORENSIC VIOLATION: SONACOMS in thm_robotics must be SCALING_ORDER_BOOK per Q2 FY27 (~4% order book)");
+  }
+
+  // 6. Run lexicon-guard across EVERY string in all 4 ontology JSON files
   for (const [label, payload] of [
     ["archetypes.json", ARCHETYPES_DATA],
     ["themes.json", THEMES_DATA],
     ["robotics-verified-seed.json", ROBOTICS_VERIFIED_SEED],
+    ["launch-dataset.json", LAUNCH_DATASET],
   ]) {
     const lint = lintObjectNeutrality(payload, label);
     if (!lint.ok) {
@@ -335,8 +457,14 @@ export function validateOntologyIntegrity() {
       ),
       seedCompaniesCount: ROBOTICS_VERIFIED_SEED.companies.length,
       seedThemeCardsCount: ROBOTICS_VERIFIED_SEED.themeCards.length,
-      roboticsActiveCount: roboticsSeedCard?.activeMembers?.length ?? 0,
-      roboticsExitedCount: roboticsSeedCard?.exitedOrDivested?.length ?? 0,
+      launchCompaniesCount: LAUNCH_DATASET.companies.length,
+      launchThemeCardsCount: LAUNCH_DATASET.themeCards.length,
+      launchActiveMembershipsCount: LAUNCH_DATASET.themeCards.reduce(
+        (acc, c) => acc + c.activeMembers.length,
+        0
+      ),
+      roboticsActiveCount: roboticsLaunchCard?.activeMembers?.length ?? 0,
+      roboticsExitedCount: roboticsLaunchCard?.exitedOrDivested?.length ?? 0,
       tokensPaletteVersion: LATTICE_TOKENS.meta.version,
     },
   };

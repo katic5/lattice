@@ -1,8 +1,26 @@
 {
-  "schemaVersion": "3.0.0",
+  "schemaVersion": "3.1.0",
   "universe": "NIFTY_500_INDIA",
   "asOfDate": "2026-12-24",
-  "auditSource": "abb-forensics + taxonomy-architect v3.0 + scoring-scientist v3.0",
+  "auditSource": "abb-forensics v2.0 (Q2 FY27) + taxonomy-architect v3.0 + scoring-scientist v3.1",
+  "sonacomsQ2Fy27CanonicalEvent": {
+    "eventId": "sonacoms_q2_fy27_order_book_upgrade",
+    "isin": "INE073K01018",
+    "nseSymbol": "SONACOMS",
+    "legalName": "Sona BLW Precision Forgings Limited",
+    "themeId": "thm_robotics",
+    "fiscalPeriod": "Q2 FY27",
+    "fiscalPeriodEndDate": "2026-09-30",
+    "filingDate": "2026-10-26",
+    "totalNetOrderBookInrCr": 25100,
+    "roboticsPhysicalAiOrderBookPct": 4,
+    "roboticsPhysicalAiOrderBookApproxInrCr": 1004,
+    "contractedProgramsCount": 5,
+    "priorCommercialMaturity": "PILOT_MOU_RD",
+    "upgradedCommercialMaturity": "SCALING_ORDER_BOOK",
+    "financialMateriality": "MINOR",
+    "materialityRationale": "Robotics & Physical AI accounts for ~4% (~Rs 1,000 Cr; some analyst summaries cite up to 5% / Rs 1,300 Cr across 5 contracted programs) of Q2 FY27 net order book (Rs 25,100 Cr), while current realized quarterly revenue remains below 5% of Rs 1,547 Cr Q2 revenue."
+  },
   "abbMarch2026CanonicalEvent": {
     "eventId": "abb_march_2026_divestiture",
     "isin": "INE117A01022",
@@ -422,36 +440,36 @@
           "nseSymbol": "SONACOMS",
           "companyName": "Sona Comstar",
           "status": "ACTIVE",
-          "roleSummary": "Cognitive and humanoid robotics actuators, sub-assemblies, and mmWave perception radar",
-          "contextThesis": "Signed a strategic MoU with Germany's NEURA Robotics (Oct 10, 2025) and approved Rs 62.6 crore dedicated robotics capex (Jun 16, 2026); commercial robotics revenue remains pre-scale relative to Rs 4,475 crore FY26 revenue.",
+          "roleSummary": "Contracted robotics & physical AI actuators, frameless motors, drivetrains, and NOVELIC AMR radar (~4% of Q2 FY27 order book)",
+          "contextThesis": "Q2 FY27 disclosures (Oct 26, 2026) show Robotics and Physical AI at ~4% (~Rs 1,000 crore; some summaries cite up to 5% / Rs 1,300 crore across 5 programs) of its Rs 25,100 crore net order book, upgrading maturity to Scaling / Order Book while current realized revenue stays <5%.",
           "classification": {
             "evidenceCertainty": "FILING_DISCLOSED",
             "financialMateriality": "MINOR",
-            "commercialMaturity": "PILOT_MOU_RD",
-            "materialityScopeNote": "Dedicated robotics board capex of Rs 62.6 crore equals ~1.4% of FY26 revenue (Rs 4,475 crore); commercial shipments remain in pilot qualification."
+            "commercialMaturity": "SCALING_ORDER_BOOK",
+            "materialityScopeNote": "~4% (~Rs 1,000 crore; some analyst summaries cite up to 5% / Rs 1,300 crore across 5 programs) of Rs 25,100 crore Q2 FY27 net order book; current realized quarterly revenue remains <5% of Rs 1,547 crore Q2 revenue."
           },
           "citations": [
+            {
+              "citationId": "cit_sonacoms_q2_fy27_ob",
+              "sourceType": "INVESTOR_PPT_SLIDE",
+              "documentTitle": "Sona Comstar Q2 FY27 Earnings Presentation & Concall (Period Ended Sep 30, 2026)",
+              "filingDate": "2026-10-26",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "verbatimQuote": "Total net order book reached Rs 25,100 crore in Q2 FY27, of which Robotics and Physical AI accounted for ~4% (~Rs 1,000 crore) across 5 contracted programs as component production began ramping.",
+              "verifiedInSource": true,
+              "pageRef": "Order Book Slide",
+              "claimFacet": "ORDER_BOOK_WIN"
+            },
             {
               "citationId": "cit_sonacoms_neura_capex",
               "sourceType": "REG30_MATERIAL_EVENT",
               "documentTitle": "Sona Comstar BSE/NSE Reg 30 — NEURA Robotics MoU & Rs 62.6 Cr Capex",
               "filingDate": "2026-06-16",
               "fiscalPeriodEndDate": null,
-              "verbatimQuote": "Following the October 10, 2025 strategic MoU with NEURA Robotics GmbH, the Board approved Rs 62.6 crore capital expenditure for advanced robotics components.",
+              "verbatimQuote": "Following the October 10, 2025 strategic MoU with NEURA Robotics GmbH, the Board approved Rs 62.6 crore capital expenditure for advanced robotics actuators, frameless motors, and sub-assemblies.",
               "verifiedInSource": true,
               "pageRef": "p. 1",
               "claimFacet": "CAPEX_RD_COMMITMENT"
-            },
-            {
-              "citationId": "cit_sonacoms_novelic_ar25",
-              "sourceType": "MDA",
-              "documentTitle": "Sona Comstar Annual Report FY25 — Sensors & Actuation",
-              "filingDate": "2025-06-25",
-              "fiscalPeriodEndDate": "2025-03-31",
-              "verbatimQuote": "Integrated NOVELIC millimeter-wave radar perception alongside USD 4.0 million investment and BLDC motor-controller actuator supply for ClearMotion.",
-              "verifiedInSource": true,
-              "pageRef": "p. 42",
-              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
             }
           ]
         }
@@ -526,9 +544,9 @@
           "note": "FY26 revenue is ~70% Bloom Energy SOFC fuel cells and ~15-17% ball/roller screws qualified for Space, Defence, and Nuclear rather than commercial robotics; exposed via SHARED_CAPABILITY_BRIDGE."
         },
         {
-          "nseSymbol": "TATAMOTORS",
+          "nseSymbol": "TMPV",
           "reasonCode": "WINDING_DOWN",
-          "note": "Subsidiary Brabo Robotics and Automation posted nominal revenue and moved to wind down operations."
+          "note": "Former Tata Motors PV/EV entity (demerged Oct 1, 2025 into TMPV and TMCV); subsidiary Brabo Robotics and Automation moved to wind down operations."
         },
         {
           "nseSymbol": "HAL",
@@ -642,7 +660,7 @@
           "companyName": "Sona Comstar",
           "status": "ACTIVE",
           "roleSummary": "BEV differential assemblies, traction motors, and e-drive inverters",
-          "contextThesis": "Battery EV programs contribute roughly 35% of automotive revenue and anchor approximately 70% of Sona Comstar's Rs 23,700-25,100 crore multi-year net order book.",
+          "contextThesis": "Q2 FY27 consolidated revenue reached an all-time high of Rs 1,547 crore (+35% YoY) with battery EV revenue surging +129% YoY to 51% of total automotive revenue; EV and Physical AI together represent 65% of the Rs 25,100 crore order book.",
           "classification": {
             "evidenceCertainty": "AUDITED_STATUTORY",
             "financialMateriality": "PRIMARY",
@@ -650,25 +668,25 @@
           },
           "citations": [
             {
-              "citationId": "cit_sonacoms_ev_fy26_rev",
-              "sourceType": "AUDITED_SEGMENT_NOTE",
-              "documentTitle": "Sona Comstar FY26 Results & Revenue Mix Disclosure",
-              "filingDate": "2026-05-06",
-              "fiscalPeriodEndDate": "2026-03-31",
-              "verbatimQuote": "Consolidated FY26 revenue stood at Rs 4,475 crore with battery electric vehicle programs accounting for roughly 35% of automotive sales.",
+              "citationId": "cit_sonacoms_ev_q2_fy27_rev",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "documentTitle": "Sona Comstar Q2 FY27 Financial Results (Period Ended Sep 30, 2026)",
+              "filingDate": "2026-10-26",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "verbatimQuote": "Q2 FY27 consolidated revenue rose 35% YoY to a record Rs 1,547 crore, with battery electric vehicle revenue jumping 129% YoY to 51% of automotive sales.",
               "verifiedInSource": true,
-              "pageRef": "Investor Release",
+              "pageRef": "Results Release",
               "claimFacet": "QUANT_REVENUE_SEGMENT"
             },
             {
               "citationId": "cit_sonacoms_ev_orderbook",
               "sourceType": "INVESTOR_PPT_SLIDE",
-              "documentTitle": "Sona Comstar FY26 Investor Deck — Net Order Book",
-              "filingDate": "2026-05-07",
-              "fiscalPeriodEndDate": "2026-03-31",
-              "verbatimQuote": "Net order book stands at Rs 23,700-25,100 crore (~5.3x annual revenue), approximately 70% anchored in global electric vehicle platforms.",
+              "documentTitle": "Sona Comstar Q2 FY27 Investor Deck — Net Order Book",
+              "filingDate": "2026-10-26",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "verbatimQuote": "Total net order book reached Rs 25,100 crore after Rs 3,600 crore of Q2 wins, with EV and Physical AI programs comprising 65% of booked business.",
               "verifiedInSource": true,
-              "pageRef": "Slide 11",
+              "pageRef": "Order Book Slide",
               "claimFacet": "ORDER_BOOK_WIN"
             }
           ]
@@ -776,10 +794,10 @@
             {
               "citationId": "cit_cgpower_cgsemi_jul26",
               "sourceType": "REG30_MATERIAL_EVENT",
-              "documentTitle": "CG Power Reg 30 Disclosure — CG Semi Sanand G1 Commercial Production",
-              "filingDate": "2026-07-18",
+              "documentTitle": "CG Power Reg 30 Disclosure — CG Semi Sanand G1 Commercial Production (Jul 4, 2026)",
+              "filingDate": "2026-07-04",
               "fiscalPeriodEndDate": null,
-              "verbatimQuote": "CG Semi inaugurated commercial G1 semiconductor packaging operations in Sanand alongside JV partners Renesas Electronics and Stars Microelectronics.",
+              "verbatimQuote": "CG Semi commenced commercial G1 semiconductor packaging operations in Sanand on July 4, 2026 alongside JV partners Renesas Electronics and Stars Microelectronics.",
               "verifiedInSource": true,
               "pageRef": "p. 1",
               "claimFacet": "CAPEX_RD_COMMITMENT"

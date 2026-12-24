@@ -1,0 +1,1337 @@
+/* ==========================================================================
+   Lattice Editorial Design System — Stage 1 Light-First Mobile-First PWA
+   Built on @lattice/tokens ("Alabaster & Mineral Atelier") + Modern Baseline CSS
+   - Warm Alabaster Washi (#F7F4EE) · Soft Ivory (#FDFCF9) · Deep Sumi (#1C1F24)
+   - Newsreader optical serif + Inter tabular sans (13px readable body floor)
+   - Native <dialog> top-layer motion, interpolate-size disclosure, reduced-motion opt-in
+   ========================================================================== */
+
+@import "@lattice/tokens/colors.css";
+
+:root {
+  interpolate-size: allow-keywords;
+
+  /* Editorial layout rhythm & geometry */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --header-height: 56px;
+  --dock-height: 58px;
+  --content-max-mobile: 620px;
+  --desk-max-width: 1120px;
+  --desk-rail-width: 304px;
+
+  /* Calibrated subtle paper shadows */
+  --shadow-card-hover: 0 2px 6px rgba(28, 31, 36, 0.05), 0 14px 32px -18px rgba(28, 31, 36, 0.14);
+  --shadow-modal: 0 20px 56px -16px rgba(28, 31, 36, 0.22), 0 2px 6px rgba(28, 31, 36, 0.08);
+  --backdrop-warm: color-mix(in oklab, var(--ink-primary) 34%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   1. Base Reset, Typography & Accessibility Foundations
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-ui-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: clip;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+a {
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--surface-quote-highlight);
+  color: var(--ink-primary);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Editorial Typography Helpers */
+.font-editorial {
+  font-family: var(--font-editorial-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+
+.editorial-h1 {
+  margin: 0;
+  font-family: var(--font-editorial-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(1.45rem, 1.3rem + 0.8vw, 1.95rem);
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  color: var(--ink-primary);
+  text-wrap: balance;
+}
+
+.editorial-h2 {
+  margin: 0;
+  font-family: var(--font-editorial-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(1.2rem, 1.12rem + 0.45vw, 1.45rem);
+  line-height: 1.24;
+  letter-spacing: -0.018em;
+  color: var(--ink-primary);
+  text-wrap: balance;
+}
+
+.editorial-h3 {
+  margin: 0;
+  font-family: var(--font-editorial-display);
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--ink-primary);
+}
+
+.editorial-prose {
+  margin: 0;
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.72rem; /* 11.5px floor */
+  font-weight: 600;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+
+.eyebrow--accent {
+  color: var(--accent-primary);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   2. App Shell — Responsive Editorial Reading Desk + Mobile PWA Framing
+   -------------------------------------------------------------------------- */
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-canvas);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-height);
+  background-color: color-mix(in oklab, var(--surface-canvas) 88%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-header__inner {
+  height: 100%;
+  max-width: var(--desk-max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 2px;
+  border-radius: var(--radius-xs);
+}
+
+.app-brand__wordmark {
+  font-family: var(--font-editorial-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: 1.32rem;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  line-height: 1;
+}
+
+.universe-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-pill-neutral);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Desktop Center Quiet Nav (hidden on mobile where bottom capsule dock lives) */
+.desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.desktop-nav__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.desktop-nav__btn:hover {
+  color: var(--ink-primary);
+}
+
+.desktop-nav__btn[aria-current="page"] {
+  background-color: var(--surface-card);
+  color: var(--accent-primary);
+  box-shadow: 0 1px 2px rgba(28, 31, 36, 0.06);
+}
+
+.app-header__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-cap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Segmented Cap-Tier Control [ All | Large | Mid | Small ] */
+.segmented-control {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.segmented-control.header-cap-desktop {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .segmented-control.header-cap-desktop {
+    display: inline-flex;
+  }
+
+  .mobile-cap-bar {
+    display: none;
+  }
+}
+
+/* Hide inline mobile-only trail blocks once sticky desktop right rail is visible */
+.hide-on-desktop-rail {
+  display: block;
+}
+
+@media (min-width: 1080px) {
+  .hide-on-desktop-rail {
+    display: none;
+  }
+}
+
+.segmented-control__btn {
+  min-height: 30px;
+  min-width: 34px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.segmented-control__btn:hover {
+  color: var(--ink-primary);
+}
+
+.segmented-control__btn[aria-pressed="true"] {
+  background-color: var(--surface-card);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 2px rgba(28, 31, 36, 0.07);
+}
+
+.icon-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-card);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.icon-action-btn:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.icon-action-btn[aria-pressed="true"] {
+  background-color: var(--accent-wash);
+  border-color: var(--accent-border);
+  color: var(--accent-primary);
+}
+
+.quiet-toggle-label {
+  display: none;
+}
+
+/* Workspace Stage Layout */
+.app-workspace {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--content-max-mobile);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) calc(var(--dock-height) + 44px + env(safe-area-inset-bottom, 0px));
+}
+
+.app-main {
+  min-width: 0;
+}
+
+.desk-rail {
+  display: none;
+}
+
+/* Desktop Reading Desk Upgrade (>= 1080px) */
+@media (min-width: 1080px) {
+  :root {
+    --header-height: 62px;
+  }
+
+  .app-header__inner {
+    padding: 0 var(--space-8);
+  }
+
+  .desktop-nav {
+    display: inline-flex;
+  }
+
+  .quiet-toggle-label {
+    display: inline;
+  }
+
+  .app-workspace {
+    max-width: var(--desk-max-width);
+    padding: var(--space-6) var(--space-8) var(--space-10);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--desk-rail-width);
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  .app-main {
+    max-width: 744px;
+    width: 100%;
+  }
+
+  .desk-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+  }
+}
+
+/* Mobile Frosted Warm-Paper Bottom Capsule Dock (< 1080px) */
+.mobile-dock-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-4) calc(12px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  transition: transform 220ms ease, opacity 220ms ease;
+}
+
+.mobile-dock-wrap.is-yielded {
+  transform: translateY(115%);
+  opacity: 0;
+}
+
+.mobile-dock {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  width: min(358px, 100%);
+  height: var(--dock-height);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-dock);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-dock);
+}
+
+.mobile-dock__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mobile-dock__item[aria-current="page"] {
+  background-color: var(--accent-wash);
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.dock-count-dot {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 19px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-primary);
+  color: var(--ink-on-accent);
+  font-size: 0.65rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 1080px) {
+  .mobile-dock-wrap {
+    display: none;
+  }
+}
+
+/* Desktop Reading Desk Rail Cards */
+.rail-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+
+.rail-card--inset {
+  background-color: var(--surface-inset);
+  box-shadow: none;
+}
+
+.rail-trail-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rail-trail-item {
+  position: relative;
+  padding-left: 16px;
+}
+
+.rail-trail-item::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: -6px;
+  width: 1px;
+  background-color: var(--border-strong);
+}
+
+.rail-trail-item:last-child::before {
+  display: none;
+}
+
+.rail-trail-item::after {
+  content: "";
+  position: absolute;
+  left: 2.5px;
+  top: 11px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--border-strong);
+}
+
+.rail-trail-item--active::after {
+  background-color: var(--accent-primary);
+}
+
+.rail-trail-btn {
+  width: 100%;
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: var(--radius-xs);
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.rail-trail-btn:hover {
+  background-color: var(--surface-hover);
+  color: var(--ink-primary);
+}
+
+.rail-trail-item--active .rail-trail-btn {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+/* Quiet Editorial Footer */
+.app-footer {
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-tertiary);
+}
+
+.app-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.text-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent-primary);
+  font-weight: 500;
+  font-size: inherit;
+  min-height: 32px;
+}
+
+.text-link-btn:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Shared Editorial Surface Primitives & Micro-Interactions
+   -------------------------------------------------------------------------- */
+
+.folio-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.folio-card--interactive {
+  cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 220ms ease;
+}
+
+.folio-card--interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-card--interactive {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .folio-card--interactive:hover {
+    transform: translateY(-2px);
+  }
+
+  .folio-card--interactive:active {
+    transform: translateY(0) scale(0.994);
+  }
+}
+
+.inset-well {
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.roster-sheet {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.transition-watch-card {
+  background-color: var(--pastel-transition-subtle);
+  border: 1px solid var(--pastel-transition-border);
+  border-radius: var(--radius-lg);
+}
+
+/* Buttons */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-primary);
+  color: var(--ink-on-accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 150ms ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+  text-decoration: none;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--surface-hover);
+  text-decoration: none;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.btn-ghost:hover {
+  background-color: var(--surface-hover);
+  color: var(--ink-primary);
+}
+
+/* --------------------------------------------------------------------------
+   4. Six Mineral & Botanical Pastel Families (Covering All 16 Archetypes)
+   -------------------------------------------------------------------------- */
+
+.pastel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.pastel-periwinkle {
+  background-color: var(--pastel-periwinkle-bg);
+  border-color: var(--pastel-periwinkle-border);
+  color: var(--pastel-periwinkle-ink);
+}
+.pastel-surface-periwinkle {
+  background-color: var(--pastel-periwinkle-subtle);
+  border-color: var(--pastel-periwinkle-border);
+}
+
+.pastel-sand {
+  background-color: var(--pastel-sand-bg);
+  border-color: var(--pastel-sand-border);
+  color: var(--pastel-sand-ink);
+}
+.pastel-surface-sand {
+  background-color: var(--pastel-sand-subtle);
+  border-color: var(--pastel-sand-border);
+}
+
+.pastel-sage {
+  background-color: var(--pastel-sage-bg);
+  border-color: var(--pastel-sage-border);
+  color: var(--pastel-sage-ink);
+}
+.pastel-surface-sage {
+  background-color: var(--pastel-sage-subtle);
+  border-color: var(--pastel-sage-border);
+}
+
+.pastel-clay {
+  background-color: var(--pastel-clay-bg);
+  border-color: var(--pastel-clay-border);
+  color: var(--pastel-clay-ink);
+}
+.pastel-surface-clay {
+  background-color: var(--pastel-clay-subtle);
+  border-color: var(--pastel-clay-border);
+}
+
+.pastel-lavender {
+  background-color: var(--pastel-lavender-bg);
+  border-color: var(--pastel-lavender-border);
+  color: var(--pastel-lavender-ink);
+}
+.pastel-surface-lavender {
+  background-color: var(--pastel-lavender-subtle);
+  border-color: var(--pastel-lavender-border);
+}
+
+.pastel-transition {
+  background-color: var(--pastel-transition-bg);
+  border-color: var(--pastel-transition-border);
+  color: var(--pastel-transition-ink);
+}
+.pastel-surface-transition {
+  background-color: var(--pastel-transition-subtle);
+  border-color: var(--pastel-transition-border);
+}
+
+/* --------------------------------------------------------------------------
+   5. Three-Axis Transparent Classification Pills (WCAG AAA/AA Verified)
+   -------------------------------------------------------------------------- */
+
+.axis-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.axis-pill--compact {
+  padding: 2px 8px;
+  font-size: 0.73rem;
+}
+
+/* Axis 1: Evidence Certainty */
+.axis-certainty-direct {
+  background-color: var(--axis-certainty-direct-bg);
+  color: var(--axis-certainty-direct-ink);
+  border-color: var(--axis-certainty-direct-border);
+}
+.axis-certainty-documented {
+  background-color: var(--axis-certainty-documented-bg);
+  color: var(--axis-certainty-documented-ink);
+  border-color: var(--axis-certainty-documented-border);
+}
+.axis-certainty-provisional {
+  background-color: var(--axis-certainty-provisional-bg);
+  color: var(--axis-certainty-provisional-ink);
+  border-color: var(--axis-certainty-provisional-border);
+}
+.axis-certainty-unverified {
+  background-color: var(--axis-certainty-unverified-bg);
+  color: var(--axis-certainty-unverified-ink);
+  border-color: var(--axis-certainty-unverified-border);
+  border-style: dashed;
+}
+.axis-certainty-exited {
+  background-color: var(--axis-maturity-divested-bg);
+  color: var(--axis-maturity-divested-ink);
+  border-color: var(--axis-maturity-divested-border);
+}
+
+/* Axis 2: Financial Materiality */
+.axis-materiality-core {
+  background-color: var(--axis-materiality-core-bg);
+  color: var(--axis-materiality-core-ink);
+  border-color: var(--axis-materiality-core-border);
+}
+.axis-materiality-meaningful {
+  background-color: var(--axis-materiality-meaningful-bg);
+  color: var(--axis-materiality-meaningful-ink);
+  border-color: var(--axis-materiality-meaningful-border);
+}
+.axis-materiality-secondary {
+  background-color: var(--axis-materiality-secondary-bg);
+  color: var(--axis-materiality-secondary-ink);
+  border-color: var(--axis-materiality-secondary-border);
+}
+.axis-materiality-undisclosed {
+  background-color: var(--axis-materiality-undisclosed-bg);
+  color: var(--axis-materiality-undisclosed-ink);
+  border-color: var(--axis-materiality-undisclosed-border);
+  border-style: dashed;
+}
+.axis-materiality-exited {
+  background-color: var(--axis-maturity-divested-bg);
+  color: var(--axis-maturity-divested-ink);
+  border-color: var(--axis-maturity-divested-border);
+}
+
+/* Axis 3: Commercial Maturity */
+.axis-maturity-scale {
+  background-color: var(--axis-maturity-scale-bg);
+  color: var(--axis-maturity-scale-ink);
+  border-color: var(--axis-maturity-scale-border);
+}
+.axis-maturity-scaling {
+  background-color: var(--axis-maturity-scaling-bg);
+  color: var(--axis-maturity-scaling-ink);
+  border-color: var(--axis-maturity-scaling-border);
+}
+.axis-maturity-pilot {
+  background-color: var(--axis-maturity-pilot-bg);
+  color: var(--axis-maturity-pilot-ink);
+  border-color: var(--axis-maturity-pilot-border);
+}
+.axis-maturity-exploratory {
+  background-color: var(--axis-maturity-exploratory-bg);
+  color: var(--axis-maturity-exploratory-ink);
+  border-color: var(--axis-maturity-exploratory-border);
+}
+.axis-maturity-divested {
+  background-color: var(--axis-maturity-divested-bg);
+  color: var(--axis-maturity-divested-ink);
+  border-color: var(--axis-maturity-divested-border);
+}
+
+/* --------------------------------------------------------------------------
+   6. Monograms, Secondary EOD Quotes & Quiet Monochrome Mode
+   -------------------------------------------------------------------------- */
+
+.monogram-badge {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-pill-neutral);
+  color: var(--ink-secondary);
+}
+
+.monogram-badge--lg {
+  width: 46px;
+  height: 46px;
+  font-size: 0.9rem;
+}
+
+/* Secondary EOD Quote Block — Intentionally Quiet Stone Ink, NEVER Bold! */
+.quote-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.quote-price {
+  font-size: 0.84rem; /* 13.5px */
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.quote-delta {
+  font-size: 0.76rem; /* 12.2px */
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.quote-delta--positive {
+  color: var(--delta-positive);
+}
+
+.quote-delta--negative {
+  color: var(--delta-negative);
+}
+
+.quote-delta--flat {
+  color: var(--ink-muted);
+}
+
+/* 1-Tap Quiet Prices / Monochrome Mode — Zero Color on Daily Moves */
+[data-monochrome-quotes="true"] .quote-delta--positive,
+[data-monochrome-quotes="true"] .quote-delta--negative,
+[data-monochrome-quotes="true"] .quote-delta--flat {
+  color: var(--delta-monochrome);
+}
+
+/* --------------------------------------------------------------------------
+   7. Smooth Inline Drawer & Native <details> Disclosure Animations
+   -------------------------------------------------------------------------- */
+
+.drawer-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.drawer-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-collapse {
+    transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  }
+}
+
+.drawer-collapse__inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.inline-drawer-surface {
+  background-color: var(--surface-inset);
+  border-top: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-primary);
+  padding: var(--space-4);
+}
+
+/* Native <details> smooth intrinsic animation (Baseline ::details-content + interpolate-size) */
+.editorial-details {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.editorial-details > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+}
+
+.editorial-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.editorial-details > summary:hover {
+  background-color: var(--surface-hover);
+}
+
+.editorial-details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.editorial-details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 240ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Primary-Source Citation Card & Verbatim Excerpt Well */
+.citation-card {
+  width: 100%;
+  text-align: left;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 52px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.citation-card:hover {
+  background-color: var(--surface-modal);
+  border-color: var(--accent-border);
+}
+
+.citation-card svg {
+  flex-shrink: 0;
+}
+
+.verbatim-quote-box {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-quote-highlight);
+  border-left: 3px solid var(--accent-primary);
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: var(--ink-primary);
+}
+
+/* Horizontal Quiet Scroll Rail */
+.scroll-rail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.scroll-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Editorial Plate Fallback Pattern (when an image is loading or unavailable) */
+.editorial-plate-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--surface-inset);
+}
+
+.editorial-plate-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   8. Native <dialog> Reader & Methodology Sheets (Light-Dismiss + Top-Layer)
+   -------------------------------------------------------------------------- */
+
+dialog.editorial-dialog {
+  width: min(540px, calc(100vw - 24px));
+  max-height: min(86dvh, 760px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface-modal);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+}
+
+dialog.editorial-dialog::backdrop {
+  background-color: var(--backdrop-warm);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.editorial-dialog {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    transition:
+      opacity 200ms ease,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  dialog.editorial-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.editorial-dialog[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+    }
+  }
+
+  dialog.editorial-dialog::backdrop {
+    opacity: 0;
+    transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+
+  dialog.editorial-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.editorial-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+.editorial-dialog__inner {
+  display: flex;
+  flex-direction: column;
+  max-height: min(86dvh, 760px);
+}
+
+.editorial-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--surface-modal);
+}
+
+.editorial-dialog__body {
+  padding: 18px 20px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.editorial-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.editorial-dialog__close:hover {
+  background-color: var(--surface-hover);
+  color: var(--ink-primary);
+}
+
+/* Loading & Empty States */
+.editorial-loading-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.skeleton-shimmer {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--surface-inset) 0%,
+    var(--surface-card) 50%,
+    var(--surface-inset) 100%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-shimmer {
+    animation: lattice-shimmer 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes lattice-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. Forced Colors Mode (Windows High Contrast Accessibility)
+   -------------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .folio-card,
+  .roster-sheet,
+  .inset-well,
+  .pastel-pill,
+  .axis-pill,
+  .citation-card,
+  .mobile-dock,
+  dialog.editorial-dialog {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .mobile-dock__item[aria-current="page"],
+  .desktop-nav__btn[aria-current="page"],
+  .segmented-control__btn[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}

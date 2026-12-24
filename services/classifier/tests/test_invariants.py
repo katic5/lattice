@@ -160,14 +160,15 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
             ),
         )
 
-        # Card 1: Robotics -> (FILING_DISCLOSED, MINOR, PILOT_MOU_RD)
+        # Card 1: Robotics (Post Q2 FY27 4% / ~Rs. 900 Cr order book across 5 programs)
+        # -> (FILING_DISCLOSED, MINOR, SCALING_ORDER_BOOK)
         m_rob, _ = self.engine.classify_company_theme(
             sona, self.themes["thm_robotics"], spans, self.as_of
         )
         assert m_rob is not None
         self.assertEqual(m_rob.evidence_certainty, EvidenceCertainty.FILING_DISCLOSED)
         self.assertEqual(m_rob.financial_materiality, FinancialMateriality.MINOR)
-        self.assertEqual(m_rob.commercial_maturity, CommercialMaturity.PILOT_MOU_RD)
+        self.assertEqual(m_rob.commercial_maturity, CommercialMaturity.SCALING_ORDER_BOOK)
         self.assertEqual(len(m_rob.citations), 2)
 
         # Card 2: EV Components -> (AUDITED_STATUTORY, PRIMARY, AT_SCALE)
@@ -325,9 +326,9 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
         assert a_rpa2 is not None
         self.assertEqual(a_rpa2.primary_reason, ExclusionReason.ONTOLOGY_CONFUSER_RPA)
 
-        # TATAMOTORS Brabo Robotics winding down is NEVER an active Robotics member
+        # TMPV (post-Oct 1, 2025 Tata Motors demerger) Brabo Robotics winding down is NEVER active
         m_tm, _ = self.engine.classify_company_theme(
-            self.companies["TATAMOTORS"], rob, all_spans, self.as_of
+            self.companies["TMPV"], rob, all_spans, self.as_of
         )
         assert m_tm is not None
         self.assertFalse(m_tm.is_active)
@@ -1040,10 +1041,11 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
                 self.assertEqual(exited_rows[0]["citation_count"], 2)
 
                 # FTS5 Full-Text Search tests across verified primary-source quotes
-                neura_hits = store.search_fts("NEURA", active_only=True)
-                self.assertGreaterEqual(len(neura_hits), 1)
-                self.assertEqual(neura_hits[0]["nse_symbol"], "SONACOMS")
-                self.assertEqual(neura_hits[0]["commercial_maturity"], "PILOT_MOU_RD")
+                # Sona Comstar Q2 FY27 Robotics & Physical AI order book (4% / ~Rs. 900 Cr of Rs. 25,100 Cr)
+                ob_hits = store.search_fts('"Physical AI"', active_only=True)
+                self.assertGreaterEqual(len(ob_hits), 1)
+                self.assertEqual(ob_hits[0]["nse_symbol"], "SONACOMS")
+                self.assertEqual(ob_hits[0]["commercial_maturity"], "SCALING_ORDER_BOOK")
 
                 asrs_hits = store.search_fts("ASRS", active_only=True)
                 self.assertEqual(asrs_hits[0]["nse_symbol"], "CRAFTSMAN")
@@ -1571,6 +1573,83 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
         assert m_c4 is not None
         self.assertEqual(len(m_c4.citations), 1)
         self.assertEqual(m_c4.citations[0].span_id, "c4_reg30")
+
+    # ------------------------------------------------------------------
+    # 12. Economic Stock-vs-Flow Guard (Reality Auditor Catch #100)
+    # ------------------------------------------------------------------
+    def test_stock_flow_guard_never_divides_multiyear_order_book_or_capex_by_annual_revenue(self) -> None:
+        """Multi-year capex (e.g. Kaynes Rs. 3,307 Cr OSAT vs Rs. 3,626 Cr annual rev)
+        or multi-year order book (Sona Comstar Rs. 1,004 Cr vs Rs. 4,475 Cr annual rev)
+        MUST NEVER be divided by 1-year revenue to falsely yield MEANINGFUL or PRIMARY!
+        """
+        osat_theme = self.themes["thm_semiconductor_packaging_esdm"]
+        kaynes = self.companies["KAYNES"]
+        osat_capex_span = (
+            PrimaryEvidenceSpan(
+                span_id="kaynes_osat_capex_stock_flow",
+                doc_id="doc_kaynes_osat_2026",
+                company_isin=kaynes.isin,
+                theme_id=osat_theme.theme_id,
+                doc_type="REG30_MATERIAL_EVENT",
+                fiscal_period="Q2FY27",
+                event_effective_date=date(2026, 3, 31),
+                publish_date=date(2026, 10, 28),
+                section_type=SectionType.REG30_MATERIAL_EVENT,
+                entity_scope=EntityScope.PARTIAL_SUBSIDIARY_OR_JV,
+                ownership_pct=51.0,  # Post-Vishay 49% term sheet dilution
+                commercial_role=CommercialRole.SUPPLIER_BUILDER,
+                claim_facet=ClaimFacet.CAPEX_RD_COMMITMENT,
+                maturity_signal=CommercialMaturity.SCALING_ORDER_BOOK,
+                disclosed_order_or_capex_inr_cr=3307.0,  # Multi-year ISM capex!
+                consolidated_revenue_inr_cr=3626.4,       # 1-year revenue -> naive ratio 91%!
+                dedicated_strategic_vertical=True,
+                role_scope_label="Kaynes Semicon Sanand OSAT (Commercial Ramp; Vishay 49% Term Sheet)",
+                verbatim_quote=(
+                    "Kaynes Semicon Sanand OSAT (Rs. 3,307 crore multi-year ISM project) began "
+                    "initial commercial billing in Q2 FY27 alongside a Vishay 49% equity term sheet."
+                ),
+                verified_in_source=True,
+            ),
+        )
+        m_kay, audit = self.engine.classify_company_theme(
+            kaynes, osat_theme, osat_capex_span, self.as_of
+        )
+        self.assertIsNone(audit)
+        assert m_kay is not None
+        self.assertEqual(m_kay.evidence_certainty, EvidenceCertainty.FILING_DISCLOSED)
+        # MUST NOT inflate to PRIMARY (91%) or MEANINGFUL! Capped cleanly at MINOR (<5%)!
+        self.assertEqual(m_kay.financial_materiality, FinancialMateriality.MINOR)
+        self.assertEqual(m_kay.commercial_maturity, CommercialMaturity.SCALING_ORDER_BOOK)
+        self.assertIn("stock-vs-flow", (m_kay.materiality_scope_note or "").lower())
+
+    # ------------------------------------------------------------------
+    # 13. End-to-End PWA Snapshot Compiler & Local SQLite 3.54 Pipeline
+    # ------------------------------------------------------------------
+    def test_pwa_snapshot_builder_end_to_end(self) -> None:
+        from scripts.build_pwa_snapshot import build_pwa_snapshot
+
+        repo_root = Path(__file__).resolve().parents[3]
+        launch_json = repo_root / "packages" / "ontology" / "data" / "launch-dataset.json"
+        if not launch_json.exists():
+            self.skipTest("launch-dataset.json not present in workspace")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            sqlite_out = tmp / "lattice_test.sqlite"
+            json_out = tmp / "atlas-snapshot.json"
+            summary = build_pwa_snapshot(
+                repo_root=repo_root,
+                sqlite_out=sqlite_out,
+                json_out=json_out,
+            )
+            self.assertEqual(summary["theme_count"], 12)
+            self.assertGreaterEqual(summary["company_count"], 45)
+            self.assertGreaterEqual(summary["active_memberships"], 65)
+            self.assertGreaterEqual(summary["exited_memberships"], 2)
+            self.assertGreaterEqual(summary["fts_sona_hits"], 1)
+            self.assertGreaterEqual(summary["cte_robotics_hops"], 5)
+            self.assertTrue(sqlite_out.exists())
+            self.assertTrue(json_out.exists())
 
 
 if __name__ == "__main__":

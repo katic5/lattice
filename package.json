@@ -14,6 +14,12 @@
     "apps/web"
   ],
   "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "preview": "npm run preview --workspace=apps/web",
+    "build": "npm run build --workspace=apps/web",
+    "typecheck": "npm run typecheck --workspace=apps/web",
+    "sync:eod": "npm run sync:eod --workspace=@lattice/market-data",
+    "build:snapshot": "python3 services/classifier/scripts/build_pwa_snapshot.py",
     "test": "npm run test:js && npm run test:py && npm run lint:lexicon",
     "test:js": "npm test --workspaces --if-present",
     "test:py": "python3 -m unittest discover -s services/classifier/tests -v",

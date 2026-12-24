@@ -455,25 +455,49 @@ export class NseMcpBhavcopyAdapter {
         };
       }
       const actions = Array.isArray(parsed.actions) ? parsed.actions : [];
-      const matching = actions.find((action) => action && action.exDate === tradeDate);
-      if (!matching) {
+      const matching = actions.filter((action) => action && action.exDate === tradeDate);
+      if (matching.length === 0) {
         return { notice: null, warning: null };
       }
 
-      const rawType = String(matching.actionType || "OTHER").toUpperCase();
-      const purpose = String(matching.purpose || "");
-      const isDemerger =
-        rawType === "DEMERGER" ||
-        (rawType === "OTHER" && /\b(demerger|spin[\s-]?off|scheme of arrangement)\b/i.test(purpose));
+      const normalizedTypes = matching.map((action) => {
+        const rawType = String(action.actionType || "OTHER").toUpperCase();
+        const purpose = String(action.purpose || "");
+        const isDemerger =
+          rawType === "DEMERGER" ||
+          (rawType === "OTHER" &&
+            /\b(demerger|spin[\s-]?off|scheme of arrangement)\b/i.test(purpose));
+        return isDemerger ? "DEMERGER" : rawType;
+      });
+
+      const typeSet = new Set(normalizedTypes);
+      let actionType = normalizedTypes[0];
+      if (typeSet.has("DEMERGER")) {
+        actionType = "DEMERGER";
+      } else if (typeSet.has("SPLIT") && typeSet.has("BONUS")) {
+        actionType = "SPLIT_AND_BONUS";
+      } else if (typeSet.has("SPLIT")) {
+        actionType = "SPLIT";
+      } else if (typeSet.has("BONUS")) {
+        actionType = "BONUS";
+      }
+
+      const combinedFactor = matching.reduce((acc, action) => {
+        const f = Number(action.adjustmentFactor);
+        return Number.isFinite(f) && f > 0 ? acc * f : acc;
+      }, 1);
+
+      const combinedPurpose = matching
+        .map((action) => String(action.purpose || "").trim())
+        .filter(Boolean)
+        .join(" + ");
 
       return {
         notice: {
-          exDate: matching.exDate,
-          actionType: isDemerger ? "DEMERGER" : rawType,
-          purpose,
-          adjustmentFactor: Number.isFinite(Number(matching.adjustmentFactor))
-            ? Number(matching.adjustmentFactor)
-            : 1,
+          exDate: tradeDate,
+          actionType,
+          purpose: combinedPurpose,
+          adjustmentFactor: Number(combinedFactor.toFixed(6)),
         },
         warning: null,
       };
@@ -674,11 +698,25 @@ export class NseMcpBhavcopyAdapter {
                 );
               } else if (
                 caResult.notice.actionType === "SPLIT" ||
-                caResult.notice.actionType === "BONUS"
+                caResult.notice.actionType === "BONUS" ||
+                caResult.notice.actionType === "SPLIT_AND_BONUS"
               ) {
-                warnings.push(
-                  `Unadjusted ${caResult.notice.actionType} detected for ${symbol} on ${quoteDate} (adjustmentFactor=${caResult.notice.adjustmentFactor}; raw Bhavcopy prices retained).`
-                );
+                if (
+                  prevCloseInr !== null &&
+                  prevCloseInr > 0 &&
+                  caResult.notice.adjustmentFactor > 0 &&
+                  caResult.notice.adjustmentFactor !== 1
+                ) {
+                  const adjustedPrevClose = prevCloseInr * caResult.notice.adjustmentFactor;
+                  dayChangePct = computeDayChangePct(closeInr, adjustedPrevClose);
+                  warnings.push(
+                    `Adjusted dayChangePct for ${symbol} on ${quoteDate} using NSE ${caResult.notice.actionType} factor ${caResult.notice.adjustmentFactor} (${caResult.notice.purpose}); raw Bhavcopy prices retained.`
+                  );
+                } else {
+                  warnings.push(
+                    `Unadjusted ${caResult.notice.actionType} detected for ${symbol} on ${quoteDate} (adjustmentFactor=${caResult.notice.adjustmentFactor}; raw Bhavcopy prices retained).`
+                  );
+                }
               }
             }
           }

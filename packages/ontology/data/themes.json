@@ -426,7 +426,7 @@
         "CRAFTSMAN",
         "ELECON",
         "TIMKEN",
-        "SKFINDIA"
+        "SKFINDUS"
       ],
       "valueChainEdges": [
         {
@@ -489,7 +489,7 @@
         "BAJAJ-AUTO",
         "EICHERMOT",
         "TVSMOTOR",
-        "TATAMOTORS",
+        "TMPV",
         "SONACOMS",
         "UNOMINDA",
         "MOTHERSON",
@@ -1059,6 +1059,7 @@
         "SONACOMS",
         "UNOMINDA",
         "CGPOWER",
+        "GMDCLTD",
         "BOSCHLTD",
         "BHEL",
         "CUMMINSIND",
@@ -1471,12 +1472,11 @@
       "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
       "oneLineThesis": "Calm, balanced primary-source map of incumbents navigating structural shifts from GenAI, ICE-to-EV electrification, or digital distribution.",
       "representativeActiveSymbols": [
+        "EXIDEIND",
         "BOSCHLTD",
         "CASTROLIND",
-        "EXIDEIND",
-        "WIPRO",
-        "TECHM",
-        "ZEEL"
+        "TCS",
+        "INFY"
       ],
       "valueChainEdges": [
         {
@@ -1632,15 +1632,13 @@
       "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
       "oneLineThesis": "Businesses collecting customer cash upfront (negative cash conversion cycle) or defending gross margins across inflation cycles, screened with anti-distress guards.",
       "representativeActiveSymbols": [
-        "HINDUNILVR",
-        "NESTLEIND",
+        "CDSL",
         "BRITANNIA",
+        "NESTLEIND",
+        "HINDUNILVR",
         "COLPAL",
         "MARICO",
         "PIDILITIND",
-        "INDIGO",
-        "TRENT",
-        "CDSL",
         "BSE"
       ],
       "valueChainEdges": [

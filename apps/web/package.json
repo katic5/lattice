@@ -3,8 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Stage 1 Mobile-First PWA workspace stub for Lattice (implementation scheduled for M3 after wireframe sign-off).",
+  "description": "Stage 1 Light-First Mobile-First Editorial PWA for Lattice — NSE 500 corporate-disclosure thematic atlas.",
   "scripts": {
-    "info": "node -e \"console.log('@lattice/web: Stage 1 Mobile-First PWA stub (M3 milestone)')\""
+    "dev": "vite --port 5173",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "info": "node -e \"console.log('@lattice/web: Stage 1 Light-First Editorial PWA (Vite + React 19 + TS)')\""
+  },
+  "dependencies": {
+    "@lattice/tokens": "*",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   }
 }

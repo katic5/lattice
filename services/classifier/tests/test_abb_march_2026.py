@@ -327,19 +327,16 @@ class TestAbbMarch2026Divestiture(unittest.TestCase):
             {"SIEMENS", "CRAFTSMAN", "ZENTEC", "BHARATFORG", "TATAELXSI", "SONACOMS"},
         )
 
-        # Transparent maturity grouping
+        # Transparent maturity grouping (post Q2 FY27 Sona Comstar order-book upgrade!)
         self.assertEqual(
             [m.nse_symbol for m in roster.grouped_by_maturity["AT_SCALE"]],
             ["SIEMENS", "CRAFTSMAN"],
         )
         self.assertEqual(
             set(m.nse_symbol for m in roster.grouped_by_maturity["SCALING_ORDER_BOOK"]),
-            {"ZENTEC", "BHARATFORG", "TATAELXSI"},
+            {"SONACOMS", "ZENTEC", "BHARATFORG", "TATAELXSI"},
         )
-        self.assertEqual(
-            [m.nse_symbol for m in roster.grouped_by_maturity["PILOT_MOU_RD"]],
-            ["SONACOMS"],
-        )
+        self.assertNotIn("PILOT_MOU_RD", roster.grouped_by_maturity)
 
         # Archived exit audit trail contains ABB India
         self.assertEqual(roster.exited_count, 1)
@@ -434,7 +431,7 @@ class TestAbbMarch2026Divestiture(unittest.TestCase):
             PrimaryEvidenceSpan(
                 span_id="enrin_hv_grid_seg",
                 doc_id="doc_enrin_fy26_ar",
-                company_isin="INE100Z01016",
+                company_isin="INE1NPP01017",
                 theme_id="thm_transformer_grid_bottlenecks",
                 doc_type="ANNUAL_REPORT",
                 fiscal_period="FY26",
@@ -464,6 +461,48 @@ class TestAbbMarch2026Divestiture(unittest.TestCase):
         self.assertEqual([m.nse_symbol for m in grid_roster.active_members], ["ENRIN"])
         self.assertEqual(grid_roster.active_members[0].financial_materiality, FinancialMateriality.PRIMARY)
         self.assertEqual([m.nse_symbol for m in grid_roster.exited_or_divested], ["SIEMENS"])
+
+    def test_09_canonical_sonacoms_q2_fy27_order_book_maturity_upgrade(self) -> None:
+        """Canonical Test Case #1 (`sonacoms_q2_fy27_order_book_upgrade`):
+        Verifies forward commercial-maturity upgrade from PILOT_MOU_RD (Jun 2026)
+        to SCALING_ORDER_BOOK (post Oct 26, 2026 Q2 FY27 4% / ~Rs. 900 Cr order
+        book across 5 programs) without inflating FinancialMateriality past Minor.
+        """
+        sona = self.companies["SONACOMS"]
+        all_spans = get_verified_robotics_universe_spans()
+
+        # Pre-Q2 FY27 (2026-06-20): NEURA MoU + Rs. 62.6 Cr board capex -> PILOT_MOU_RD
+        pre_q2, audit_pre = self.engine.classify_company_theme(
+            company=sona,
+            theme=self.robotics_theme,
+            spans=all_spans,
+            as_of_date=date(2026, 6, 20),
+        )
+        self.assertIsNone(audit_pre)
+        assert pre_q2 is not None
+        self.assertTrue(pre_q2.is_active)
+        self.assertEqual(pre_q2.evidence_certainty, EvidenceCertainty.FILING_DISCLOSED)
+        self.assertEqual(pre_q2.financial_materiality, FinancialMateriality.MINOR)
+        self.assertEqual(pre_q2.commercial_maturity, CommercialMaturity.PILOT_MOU_RD)
+
+        # Post-Q2 FY27 (2026-12-24): ~4% (~Rs. 1,000 Cr) of Rs. 25,100 Cr net order book
+        # across 5 contracted programs -> SCALING_ORDER_BOOK (still MINOR <5% — never stock/flow inflated!)
+        post_q2, audit_post = self.engine.classify_company_theme(
+            company=sona,
+            theme=self.robotics_theme,
+            spans=all_spans,
+            as_of_date=date(2026, 12, 24),
+        )
+        self.assertIsNone(audit_post)
+        assert post_q2 is not None
+        self.assertTrue(post_q2.is_active)
+        self.assertEqual(post_q2.evidence_certainty, EvidenceCertainty.FILING_DISCLOSED)
+        self.assertEqual(post_q2.financial_materiality, FinancialMateriality.MINOR)
+        self.assertEqual(post_q2.commercial_maturity, CommercialMaturity.SCALING_ORDER_BOOK)
+        self.assertIn("25,100", post_q2.materiality_scope_note or "")
+        self.assertIn("1,000", post_q2.materiality_scope_note or "")
+        self.assertEqual(len(post_q2.citations), 2)
+        self.assertIn("sonacoms_q2_fy27_order_book", [c.span_id for c in post_q2.citations])
 
 
 if __name__ == "__main__":

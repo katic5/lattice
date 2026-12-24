@@ -9,32 +9,40 @@ import {
 } from "../../contracts/src/index.mjs";
 import {
   ARCHETYPES_DATA,
+  LAUNCH_DATASET,
   ROBOTICS_VERIFIED_SEED,
   THEMES_DATA,
+  getCompanyLaunchMemberships,
   getCompanySeedMemberships,
+  getGroupedLaunchThemeRoster,
   getGroupedSeedThemeRoster,
+  getLaunchThemeCardById,
   getSeedThemeCardById,
   getThemeById,
+  isCompanyActiveInLaunchTheme,
   isCompanyActiveInSeedTheme,
   validateOntologyIntegrity,
 } from "../src/index.mjs";
 
-describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Post-ABB March 2026 Seed", () => {
-  it("passes full referential integrity across all 16 archetypes, 30 themes, value-chain edges, and token parity", () => {
+describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Q2 FY27 Launch Dataset", () => {
+  it("passes full referential integrity across all 16 archetypes, 30 themes, 12 launch cards, value-chain edges, and token parity", () => {
     const report = validateOntologyIntegrity();
     assert.equal(report.ok, true, `Ontology integrity failed:\n${report.errors.join("\n")}`);
     assert.equal(report.stats.archetypesCount, 16);
     assert.equal(report.stats.themesCount, 30);
+    assert.equal(report.stats.launchThemeCardsCount, 12);
+    assert.ok(report.stats.launchCompaniesCount >= 45);
     assert.ok(report.stats.totalValueChainEdges >= 90);
     assert.equal(report.stats.roboticsActiveCount, 6);
     assert.equal(report.stats.roboticsExitedCount, 1);
   });
 
-  it("contains ZERO banned recommendation, hype, or artificial-cap words across EVERY string in the ontology", () => {
+  it("contains ZERO banned recommendation, hype, or artificial-cap words across EVERY string in all 4 ontology JSON files", () => {
     for (const [name, dataset] of [
       ["archetypes.json", ARCHETYPES_DATA],
       ["themes.json", THEMES_DATA],
       ["robotics-verified-seed.json", ROBOTICS_VERIFIED_SEED],
+      ["launch-dataset.json", LAUNCH_DATASET],
     ]) {
       const lint = lintObjectNeutrality(dataset, name);
       assert.equal(
@@ -46,14 +54,13 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Post-ABB Ma
   });
 
   it("enforces post-March 1, 2026 ABB India Robotics exit while accurately placing ABB in its retained continuing themes", () => {
-    // ABB India MUST NOT be active in Robotics
     assert.equal(isCompanyActiveInSeedTheme("ABB", "thm_robotics"), false);
+    assert.equal(isCompanyActiveInLaunchTheme("ABB", "thm_robotics"), false);
     const roboticsTheme = getThemeById("thm_robotics");
     assert.equal(roboticsTheme.representativeActiveSymbols.includes("ABB"), false);
     assert.ok(roboticsTheme.archivedExitedSymbols.includes("ABB"));
 
-    // ABB India MUST be explicitly archived in thm_robotics exitedOrDivested
-    const roboticsCard = getSeedThemeCardById("thm_robotics");
+    const roboticsCard = getLaunchThemeCardById("thm_robotics");
     const abbArchived = roboticsCard.exitedOrDivested.find((m) => m.nseSymbol === "ABB");
     assert.ok(abbArchived, "Expected ABB in thm_robotics exitedOrDivested archive");
     assert.equal(abbArchived.isin, "INE117A01022");
@@ -65,21 +72,31 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Post-ABB Ma
       COMMERCIAL_MATURITY.DIVESTED_WINDING_DOWN
     );
 
-    // ABB India MUST be active in its retained themes
-    const abbMemberships = getCompanySeedMemberships("ABB");
-    const retainedIds = abbMemberships.active.map((x) => x.themeId).sort();
-    assert.deepEqual(retainedIds, [
-      "thm_datacentre_cooling_power",
-      "thm_private_manufacturing_capex",
-      "thm_railway_modernisation",
-      "thm_transformer_grid_bottlenecks",
-    ]);
+    const abbSeed = getCompanySeedMemberships("ABB");
     assert.deepEqual(
-      abbMemberships.exited.map((x) => x.themeId),
+      abbSeed.active.map((x) => x.themeId).sort(),
+      [
+        "thm_datacentre_cooling_power",
+        "thm_private_manufacturing_capex",
+        "thm_railway_modernisation",
+        "thm_transformer_grid_bottlenecks",
+      ]
+    );
+    const abbLaunch = getCompanyLaunchMemberships("ABB");
+    assert.deepEqual(
+      abbLaunch.active.map((x) => x.themeId).sort(),
+      [
+        "thm_datacentre_cooling_power",
+        "thm_railway_modernisation",
+        "thm_rare_earth_critical_derisking",
+        "thm_transformer_grid_bottlenecks",
+      ]
+    );
+    assert.deepEqual(
+      abbLaunch.exited.map((x) => x.themeId),
       ["thm_robotics"]
     );
 
-    // Canonical event records the April 9, 2026 CY25 AR lag trap date
     const canon = ROBOTICS_VERIFIED_SEED.abbMarch2026CanonicalEvent;
     assert.equal(canon.exitEffectiveDate, "2026-03-01");
     assert.equal(canon.cy25FiscalPeriodEndDate, "2025-12-31");
@@ -88,62 +105,63 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Post-ABB Ma
     assert.equal(canon.indAs105DiscontinuedOpsProfitInrCr, 1658.48);
   });
 
-  it("verifies variable-membership thm_robotics roster has 6 active NIFTY 500 companies grouped by Commercial Maturity", () => {
-    const roster = getGroupedSeedThemeRoster("thm_robotics");
-    assert.equal(roster.activeCount, 6);
-    assert.equal(roster.exitedCount, 1);
+  it("verifies variable-membership thm_robotics roster has 6 active NIFTY 500 companies with SONACOMS upgraded to SCALING_ORDER_BOOK (Q2 FY27 ~4% / ~Rs 1,000 Cr OB)", () => {
+    const seedRoster = getGroupedSeedThemeRoster("thm_robotics");
+    const launchRoster = getGroupedLaunchThemeRoster("thm_robotics");
+    for (const roster of [seedRoster, launchRoster]) {
+      assert.equal(roster.activeCount, 6);
+      assert.equal(roster.exitedCount, 1);
 
-    assert.deepEqual(
-      roster.groups.AT_SCALE.map((m) => m.nseSymbol),
-      ["SIEMENS", "CRAFTSMAN"]
+      assert.deepEqual(
+        roster.groups.AT_SCALE.map((m) => m.nseSymbol),
+        ["SIEMENS", "CRAFTSMAN"]
+      );
+      assert.deepEqual(
+        roster.groups.SCALING_ORDER_BOOK.map((m) => m.nseSymbol).sort(),
+        ["BHARATFORG", "SONACOMS", "TATAELXSI", "ZENTEC"]
+      );
+      assert.deepEqual(roster.groups.PILOT_MOU_RD, []);
+    }
+
+    const sonaInRobotics = getLaunchThemeCardById("thm_robotics").activeMembers.find(
+      (m) => m.nseSymbol === "SONACOMS"
     );
-    assert.deepEqual(
-      roster.groups.SCALING_ORDER_BOOK.map((m) => m.nseSymbol).sort(),
-      ["BHARATFORG", "TATAELXSI", "ZENTEC"]
-    );
-    assert.deepEqual(
-      roster.groups.PILOT_MOU_RD.map((m) => m.nseSymbol),
-      ["SONACOMS"]
+    assert.equal(sonaInRobotics.classification.evidenceCertainty, EVIDENCE_CERTAINTY.FILING_DISCLOSED);
+    assert.equal(sonaInRobotics.classification.financialMateriality, FINANCIAL_MATERIALITY.MINOR);
+    assert.equal(
+      sonaInRobotics.classification.commercialMaturity,
+      COMMERCIAL_MATURITY.SCALING_ORDER_BOOK
     );
 
-    // Excluded candidates must NOT appear in active Robotics
     for (const excluded of ["ABB", "HONAUT", "KAYNES", "SCHAEFFLER", "MTARTECH", "UNOMINDA", "CGPOWER"]) {
       assert.equal(
-        isCompanyActiveInSeedTheme(excluded, "thm_robotics"),
+        isCompanyActiveInLaunchTheme(excluded, "thm_robotics"),
         false,
         `${excluded} must not be active in thm_robotics`
       );
     }
   });
 
-  it("proves Sona Comstar's honest 3-axis classification shifts across 4 themes with distinct theses and max-2 citations", () => {
-    const sona = getCompanySeedMemberships("SONACOMS");
+  it("proves Sona Comstar's honest 3-axis classification shifts across 4+ themes with distinct theses and max-2 citations", () => {
+    const sona = getCompanyLaunchMemberships("SONACOMS");
     const byTheme = new Map(sona.active.map((x) => [x.themeId, x.member]));
 
-    // 1. Robotics: Filing Disclosed / Minor (<5%) / Pilot-MoU
     const robotics = byTheme.get("thm_robotics");
-    assert.ok(robotics);
     assert.equal(robotics.classification.evidenceCertainty, EVIDENCE_CERTAINTY.FILING_DISCLOSED);
     assert.equal(robotics.classification.financialMateriality, FINANCIAL_MATERIALITY.MINOR);
-    assert.equal(robotics.classification.commercialMaturity, COMMERCIAL_MATURITY.PILOT_MOU_RD);
+    assert.equal(robotics.classification.commercialMaturity, COMMERCIAL_MATURITY.SCALING_ORDER_BOOK);
 
-    // 2. EV Components: Audited / Primary (>25%) / At Scale
     const ev = byTheme.get("thm_ev_components");
-    assert.ok(ev);
     assert.equal(ev.classification.evidenceCertainty, EVIDENCE_CERTAINTY.AUDITED_STATUTORY);
     assert.equal(ev.classification.financialMateriality, FINANCIAL_MATERIALITY.PRIMARY);
     assert.equal(ev.classification.commercialMaturity, COMMERCIAL_MATURITY.AT_SCALE);
 
-    // 3. Railway Modernisation (Escorts RED Jun 2025): Audited / Meaningful / At Scale
     const rail = byTheme.get("thm_railway_modernisation");
-    assert.ok(rail);
     assert.equal(rail.classification.evidenceCertainty, EVIDENCE_CERTAINTY.AUDITED_STATUTORY);
     assert.equal(rail.classification.financialMateriality, FINANCIAL_MATERIALITY.MEANINGFUL);
     assert.equal(rail.classification.commercialMaturity, COMMERCIAL_MATURITY.AT_SCALE);
 
-    // 4. Rare-Earth De-Risking (FeSynRM): Filing Disclosed / Undisclosed / Scaling
     const re = byTheme.get("thm_rare_earth_critical_derisking");
-    assert.ok(re);
     assert.equal(re.classification.evidenceCertainty, EVIDENCE_CERTAINTY.FILING_DISCLOSED);
     assert.equal(
       re.classification.financialMateriality,
@@ -151,7 +169,6 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Post-ABB Ma
     );
     assert.equal(re.classification.commercialMaturity, COMMERCIAL_MATURITY.SCALING_ORDER_BOOK);
 
-    // Theses and citations must be theme-specific (never recycled identically)
     const theses = new Set([
       robotics.contextThesis,
       ev.contextThesis,
@@ -161,27 +178,69 @@ describe("@lattice/ontology — 16 Archetypes, 30 NIFTY 500 Themes & Post-ABB Ma
     assert.equal(theses.size, 4);
   });
 
-  it("verifies forensic placements for MTARTECH, UNOMINDA, CGPOWER, KAYNES, and ENRIN (Siemens Energy India)", () => {
-    // MTARTECH: Primary At Scale in Data-Centre Power (~70% Bloom SOFC) & Meaningful in Precision Eng
-    assert.equal(isCompanyActiveInSeedTheme("MTARTECH", "thm_datacentre_cooling_power"), true);
-    assert.equal(isCompanyActiveInSeedTheme("MTARTECH", "thm_precision_engineering"), true);
+  it("verifies independent economic-reality fixes across all 12 launch themes (variable counts, entity boundaries, Transition Watch, zero stale tickers)", () => {
+    // Variable membership counts across the 12 launch themes (zero fixed 10-stock cap!)
+    const activeCounts = new Set(LAUNCH_DATASET.themeCards.map((c) => c.activeMembers.length));
+    assert.ok(activeCounts.size >= 3, "Launch themes must reflect genuine variable membership counts");
+    for (const c of LAUNCH_DATASET.themeCards) {
+      assert.ok(c.activeMembers.length >= 4 && c.activeMembers.length <= 12);
+    }
 
-    // UNOMINDA: EV Components (Buehler buyout) & Rare-Earth De-Risking
-    assert.equal(isCompanyActiveInSeedTheme("UNOMINDA", "thm_ev_components"), true);
-    assert.equal(isCompanyActiveInSeedTheme("UNOMINDA", "thm_rare_earth_critical_derisking"), true);
+    // MTARTECH: Primary At Scale in Data-Centre Power (~67-70% Bloom SOFC) & Meaningful in Precision Eng
+    assert.equal(isCompanyActiveInLaunchTheme("MTARTECH", "thm_datacentre_cooling_power"), true);
+    assert.equal(isCompanyActiveInLaunchTheme("MTARTECH", "thm_precision_engineering"), true);
 
-    // CGPOWER: Grid Bottlenecks, Private Mfg Capex, & Sanand CG Semi OSAT
-    assert.equal(isCompanyActiveInSeedTheme("CGPOWER", "thm_transformer_grid_bottlenecks"), true);
-    assert.equal(isCompanyActiveInSeedTheme("CGPOWER", "thm_private_manufacturing_capex"), true);
-    assert.equal(isCompanyActiveInSeedTheme("CGPOWER", "thm_semiconductor_packaging_esdm"), true);
+    // Foreign-parent boundary: CASTROLIND excluded from India Data-Centre Power; SIEMENS Smart Infra included
+    assert.equal(isCompanyActiveInLaunchTheme("CASTROLIND", "thm_datacentre_cooling_power"), false);
+    assert.equal(isCompanyActiveInLaunchTheme("SIEMENS", "thm_datacentre_cooling_power"), true);
 
-    // KAYNES: Sanand Kaynes Semicon OSAT (not Robotics)
-    assert.equal(isCompanyActiveInSeedTheme("KAYNES", "thm_semiconductor_packaging_esdm"), true);
+    // Rare-earth scoping: CGPOWER downgraded from Primary to UNDISCLOSED_BELOW_THRESHOLD; ABB IE5 SynRM added
+    const cgRare = getLaunchThemeCardById("thm_rare_earth_critical_derisking").activeMembers.find(
+      (m) => m.nseSymbol === "CGPOWER"
+    );
+    assert.equal(cgRare.classification.financialMateriality, FINANCIAL_MATERIALITY.UNDISCLOSED_BELOW_THRESHOLD);
+    assert.equal(isCompanyActiveInLaunchTheme("ABB", "thm_rare_earth_critical_derisking"), true);
 
-    // ENRIN: Demerged HV Transformers active in Grid Bottlenecks while SIEMENS is archived exited there
-    assert.equal(isCompanyActiveInSeedTheme("ENRIN", "thm_transformer_grid_bottlenecks"), true);
-    assert.equal(isCompanyActiveInSeedTheme("SIEMENS", "thm_transformer_grid_bottlenecks"), false);
-    const gridCard = getSeedThemeCardById("thm_transformer_grid_bottlenecks");
-    assert.ok(gridCard.exitedOrDivested.some((m) => m.nseSymbol === "SIEMENS"));
+    // China+1 accuracy: DIXON scoped to MEANINGFUL (~12-16% exports); DIVISLAB added as PRIMARY
+    const dixonC1 = getLaunchThemeCardById("thm_china_plus_one").activeMembers.find(
+      (m) => m.nseSymbol === "DIXON"
+    );
+    const divisC1 = getLaunchThemeCardById("thm_china_plus_one").activeMembers.find(
+      (m) => m.nseSymbol === "DIVISLAB"
+    );
+    assert.equal(dixonC1.classification.financialMateriality, FINANCIAL_MATERIALITY.MEANINGFUL);
+    assert.equal(divisC1.classification.financialMateriality, FINANCIAL_MATERIALITY.PRIMARY);
+
+    // Negative WC accuracy: TRENT removed (+33d CCC), COLPAL included
+    assert.equal(isCompanyActiveInLaunchTheme("TRENT", "thm_negative_wc_pricing_power"), false);
+    assert.equal(isCompanyActiveInLaunchTheme("COLPAL", "thm_negative_wc_pricing_power"), true);
+
+    // ENRIN active in Grid Bottlenecks while SIEMENS is archived exited HV
+    assert.equal(isCompanyActiveInLaunchTheme("ENRIN", "thm_transformer_grid_bottlenecks"), true);
+    assert.equal(isCompanyActiveInLaunchTheme("SIEMENS", "thm_transformer_grid_bottlenecks"), false);
+    assert.ok(
+      getSeedThemeCardById("thm_transformer_grid_bottlenecks").exitedOrDivested.some(
+        (m) => m.nseSymbol === "SIEMENS"
+      )
+    );
+
+    // Transition Watch balanced dual citations
+    const twCard = getLaunchThemeCardById("thm_disruption_ai_ev_digital");
+    assert.equal(twCard.activeMembers.length, 5);
+    for (const m of twCard.activeMembers) {
+      assert.equal(m.citations.length, 2);
+      assert.deepEqual(m.citations.map((c) => c.citationRole).sort(), [
+        "ADAPTATION_PIVOT",
+        "LEGACY_EXPOSURE",
+      ]);
+    }
+
+    // Zero stale demerged tickers (TATAMOTORS / SKFINDIA) in active/archived ontology datasets
+    const rawThemes = JSON.stringify(THEMES_DATA);
+    const rawLaunch = JSON.stringify(LAUNCH_DATASET);
+    assert.equal(rawThemes.includes('"TATAMOTORS"'), false);
+    assert.equal(rawThemes.includes('"SKFINDIA"'), false);
+    assert.equal(rawLaunch.includes('"TATAMOTORS"'), false);
+    assert.equal(rawLaunch.includes('"SKFINDIA"'), false);
   });
 });

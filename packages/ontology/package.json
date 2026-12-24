@@ -13,7 +13,8 @@
     },
     "./data/archetypes.json": "./data/archetypes.json",
     "./data/themes.json": "./data/themes.json",
-    "./data/robotics-verified-seed.json": "./data/robotics-verified-seed.json"
+    "./data/robotics-verified-seed.json": "./data/robotics-verified-seed.json",
+    "./data/launch-dataset.json": "./data/launch-dataset.json"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs"

@@ -80,7 +80,16 @@ class HypothesisCatalog:
                 rule_id="H-MAT-03",
                 parameter_name="conglomerate_dilution_min_pct",
                 assumed_value=1.0,
-                rationale="Disclosed exposure below 1% without a dedicated strategic vertical routes to peripheral mentions.",
+                rationale="Disclosed realized revenue share below 1% without a dedicated strategic vertical routes to peripheral mentions.",
+            ),
+            "order_book_capex_materiality_cap": HypothesisMetadata(
+                rule_id="H-MAT-04",
+                parameter_name="order_book_capex_materiality_cap",
+                assumed_value="MINOR_OR_UNDISCLOSED_UNTIL_REALIZED_REVENUE",
+                rationale=(
+                    "Multi-year order books or capex commitments (stocks) are NEVER divided by "
+                    "1-year revenue (flow); without realized revenue share, materiality is capped at MINOR/UNDISCLOSED."
+                ),
             ),
             "unit_scale_consol_cap_multiplier": HypothesisMetadata(
                 rule_id="H-SAN-01",
@@ -874,7 +883,17 @@ class ClassificationEngine:
         self,
         eligible_spans: Sequence[PrimaryEvidenceSpan],
     ) -> Tuple[FinancialMateriality, bool, Optional[str]]:
-        """Derive Axis 2 (`FinancialMateriality`) without inventing fake imputed decimals.
+        """Derive Axis 2 (`FinancialMateriality`) without stock/flow distortion or fake imputed decimals.
+
+        Economically strict flow-over-flow rule:
+        - Realized materiality (`PRIMARY` / `MEANINGFUL` / `MINOR`) uses ONLY
+          realized revenue/segment share (`disclosed_share_pct` or
+          `disclosed_revenue_inr_cr / consolidated_revenue_inr_cr`).
+        - Multi-year order books or capex (`disclosed_order_or_capex_inr_cr`)
+          are NEVER divided by 1-year consolidated revenue (preventing stock/flow
+          inflation such as a Rs. 3,307 Cr OSAT capex vs Rs. 3,626 Cr annual rev
+          falsely claiming `PRIMARY >25%`). Pure order-book/capex spans cap at
+          `MINOR` (when dedicated/pre-scale) or `UNDISCLOSED_BELOW_THRESHOLD`.
 
         Returns `(materiality_enum, is_conglomerate_below_1pct, scope_note)`.
         """
@@ -884,8 +903,9 @@ class ClassificationEngine:
                 scope_note = span.materiality_scope_note
                 break
 
-        effective_shares: List[float] = []
+        realized_shares: List[float] = []
         any_explicit_undisclosed = False
+        any_order_or_capex_only = False
         any_dedicated_vertical = any(s.dedicated_strategic_vertical for s in eligible_spans)
 
         for span in eligible_spans:
@@ -893,34 +913,31 @@ class ClassificationEngine:
             if span.materiality_explicitly_undisclosed:
                 any_explicit_undisclosed = True
 
-            raw_share: Optional[float] = None
+            raw_realized_share: Optional[float] = None
             if span.disclosed_share_pct is not None:
-                raw_share = span.disclosed_share_pct
+                raw_realized_share = span.disclosed_share_pct
             elif (
                 span.disclosed_revenue_inr_cr is not None
                 and span.consolidated_revenue_inr_cr
                 and span.consolidated_revenue_inr_cr > 0.0
             ):
-                raw_share = (
+                raw_realized_share = (
                     span.disclosed_revenue_inr_cr / span.consolidated_revenue_inr_cr
                 ) * 100.0
             elif (
                 span.disclosed_order_or_capex_inr_cr is not None
-                and span.consolidated_revenue_inr_cr
-                and span.consolidated_revenue_inr_cr > 0.0
+                and span.disclosed_order_or_capex_inr_cr > 0.0
             ):
-                raw_share = (
-                    span.disclosed_order_or_capex_inr_cr / span.consolidated_revenue_inr_cr
-                ) * 100.0
+                any_order_or_capex_only = True
 
-            if raw_share is not None:
-                effective_shares.append(raw_share * eta_own)
+            if raw_realized_share is not None:
+                realized_shares.append(raw_realized_share * eta_own)
 
-        if any_explicit_undisclosed and not effective_shares:
+        if any_explicit_undisclosed and not realized_shares:
             return (FinancialMateriality.UNDISCLOSED_BELOW_THRESHOLD, False, scope_note)
 
-        if effective_shares:
-            max_share = max(effective_shares)
+        if realized_shares:
+            max_share = max(realized_shares)
             if max_share > float(self.catalog.value("materiality_primary_min_pct")):
                 return (FinancialMateriality.PRIMARY, False, scope_note)
             if max_share >= float(self.catalog.value("materiality_meaningful_min_pct")):
@@ -931,6 +948,19 @@ class ClassificationEngine:
             ):
                 return (FinancialMateriality.MINOR, True, scope_note)
             return (FinancialMateriality.MINOR, False, scope_note)
+
+        if any_order_or_capex_only:
+            default_note = (
+                scope_note
+                or "Disclosed multi-year order book or capex commitment without realized revenue breakout; capped at Minor (<5%) to prevent stock-vs-flow distortion."
+            )
+            return (
+                FinancialMateriality.MINOR
+                if any_dedicated_vertical
+                else FinancialMateriality.UNDISCLOSED_BELOW_THRESHOLD,
+                False,
+                default_note,
+            )
 
         return (FinancialMateriality.UNDISCLOSED_BELOW_THRESHOLD, False, scope_note)
 
@@ -1218,6 +1248,7 @@ class ClassificationEngine:
                 "materiality_primary_min_pct",
                 "materiality_meaningful_min_pct",
                 "conglomerate_dilution_min_pct",
+                "order_book_capex_materiality_cap",
                 "unit_scale_consol_cap_multiplier",
                 "citation_same_facet_jaccard_dedup",
                 "citation_cross_facet_verbatim_jaccard",

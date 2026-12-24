@@ -45,9 +45,12 @@ console.log(health.latestAvailableDate, batch.quotes);
 cache.close();
 ```
 
-## Running Tests
+## Running Tests & Daily EOD Sync
 
 ```bash
+# Sync latest EOD quotes for all launch-dataset NSE symbols -> SQLite + apps/web/public/data/quotes-latest.json
+LATTICE_DEPLOYMENT_MODE=personal npm run sync:eod --workspace=@lattice/market-data
+
 # Offline deterministic test suite (CI default)
 npm test --workspace=@lattice/market-data
 

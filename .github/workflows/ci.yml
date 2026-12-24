@@ -41,5 +41,8 @@ jobs:
       - name: Run Python classifier unit tests
         run: npm run test:py
 
+      - name: Typecheck & build Stage 1 PWA (apps/web)
+        run: npm run typecheck && npm run build
+
       - name: Verify neutral editorial lexicon
         run: npm run lint:lexicon
