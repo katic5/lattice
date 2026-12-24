@@ -1,0 +1,10 @@
+{
+  "name": "@lattice/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Stage 1 Mobile-First PWA workspace stub for Lattice (implementation scheduled for M3 after wireframe sign-off).",
+  "scripts": {
+    "info": "node -e \"console.log('@lattice/web: Stage 1 Mobile-First PWA stub (M3 milestone)')\""
+  }
+}

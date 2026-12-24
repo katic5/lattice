@@ -1,0 +1,19 @@
+{
+  "name": "@lattice/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Light-first editorial color tokens ('Alabaster & Mineral Atelier') for Lattice with executable WCAG 2.1 AAA/AA contrast verification.",
+  "main": "./src/tokens.mjs",
+  "types": "./src/tokens.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/tokens.d.ts",
+      "import": "./src/tokens.mjs"
+    },
+    "./colors.css": "./src/colors.css"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

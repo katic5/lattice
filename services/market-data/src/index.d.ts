@@ -1,0 +1,190 @@
+export * from "./port.d.ts";
+
+import type {
+  DeploymentMode,
+  EodQuoteBatchResult,
+  InstrumentRef,
+  MarketDataProvider,
+  NormalizedInstrumentRef,
+  ProviderHealthStatus,
+  ProviderId,
+  SecondaryEodQuote,
+  SymbolResolver,
+} from "./port.d.ts";
+
+export declare class SqliteEodCache {
+  readonly dbPath: string;
+  constructor(options?: { dbPath?: string });
+  upsertQuotes(quotes: readonly SecondaryEodQuote[]): number;
+  getQuotesForDate(
+    identifiers: readonly string[],
+    tradeDate: string
+  ): Map<string, SecondaryEodQuote>;
+  getLatestTradeDate(sourceName?: string): string | null;
+  getLatestQuotes(identifiers?: readonly string[]): SecondaryEodQuote[];
+  recordSyncRun(run: {
+    runId?: string;
+    startedAtIso?: string;
+    finishedAtIso?: string;
+    providerId: string;
+    deploymentMode: string;
+    tradeDate?: string | null;
+    quotesSynced: number;
+    missingCount: number;
+    status: "OK" | "PARTIAL" | "FAILED";
+    notes?: string | null;
+  }): string;
+  listSyncRuns(limit?: number): Record<string, unknown>[];
+  exportLatestSnapshot(options?: {
+    outputPath?: string;
+    attributionText?: string;
+  }): {
+    schemaVersion: string;
+    generatedAtIso: string;
+    tradeDate: string | null;
+    quoteCount: number;
+    attributionText: string;
+    quotesByIsin: Record<string, SecondaryEodQuote>;
+    quotesBySymbol: Record<string, SecondaryEodQuote>;
+  };
+  close(): void;
+}
+
+export declare class JsonEodCache {
+  readonly filePath: string;
+  constructor(options: { filePath: string });
+  upsertQuotes(quotes: readonly SecondaryEodQuote[]): number;
+  getQuotesForDate(
+    identifiers: readonly string[],
+    tradeDate: string
+  ): Map<string, SecondaryEodQuote>;
+  getLatestTradeDate(): string | null;
+  close(): void;
+}
+
+export declare const DEFAULT_NSE_MCP_ENDPOINT: string;
+export declare const MCP_PROTOCOL_VERSION: string;
+export declare const MAX_BULK_QUOTE_BATCH_SIZE: number;
+
+export declare class NseMcpBhavcopyAdapter implements MarketDataProvider {
+  readonly metadata: ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  constructor(options?: {
+    endpointUrl?: string;
+    deploymentMode?: DeploymentMode;
+    env?: Record<string, string | undefined>;
+    fetchImpl?: typeof fetch;
+    sleepImpl?: (ms: number) => Promise<void>;
+    symbolResolver?: SymbolResolver;
+    cache?: Pick<SqliteEodCache, "getQuotesForDate" | "upsertQuotes"> | null;
+    requestDelayMs?: number;
+    maxRetries?: number;
+    retryBaseDelayMs?: number;
+    timeoutMs?: number;
+    enableCorporateActionCheck?: boolean;
+    corporateActionThresholdPct?: number;
+    allowSpotDateFallback?: boolean;
+    clientName?: string;
+    clientVersion?: string;
+  });
+  getProviderMetadata(): ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  initialize(): Promise<Record<string, unknown>>;
+  listTools(): Promise<Record<string, unknown>[]>;
+  callTool(toolName: string, args?: Record<string, unknown>): Promise<string>;
+  fetchEodQuotes(
+    symbolsOrIsins: readonly (string | InstrumentRef)[],
+    tradeDate?: string
+  ): Promise<EodQuoteBatchResult>;
+  healthCheck(): Promise<ProviderHealthStatus>;
+}
+
+export declare function parseUdiffBhavcopyCsv(
+  csvText: string,
+  options?: {
+    allowedSeries?: readonly string[];
+    fallbackSeries?: readonly string[];
+    sourceName?: string;
+  }
+): {
+  readonly tradeDate: string | null;
+  readonly primaryQuotes: readonly SecondaryEodQuote[];
+  readonly fallbackQuotes: readonly { quote: SecondaryEodQuote; series: string }[];
+};
+
+export declare class NsePublicBhavcopyCsvAdapter implements MarketDataProvider {
+  readonly metadata: ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  constructor(options?: {
+    csvContent?: string;
+    csvFilePath?: string;
+    csvDir?: string;
+    fallbackSeries?: readonly string[];
+    cache?: Pick<SqliteEodCache, "upsertQuotes"> | null;
+    deploymentMode?: DeploymentMode;
+    env?: Record<string, string | undefined>;
+  });
+  getProviderMetadata(): ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  fetchEodQuotes(
+    symbolsOrIsins: readonly (string | InstrumentRef)[],
+    tradeDate?: string
+  ): Promise<EodQuoteBatchResult>;
+  healthCheck(): Promise<ProviderHealthStatus>;
+}
+
+export declare const DEFAULT_FIXTURE_TRADE_DATE: string;
+export declare const DEFAULT_FIXTURE_QUOTES: readonly Record<string, unknown>[];
+
+export declare class FixtureMarketDataAdapter implements MarketDataProvider {
+  readonly metadata: ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  constructor(options?: {
+    fixtures?: readonly Record<string, unknown>[];
+    defaultTradeDate?: string;
+    deploymentMode?: DeploymentMode;
+    env?: Record<string, string | undefined>;
+  });
+  getProviderMetadata(): ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  fetchEodQuotes(
+    symbolsOrIsins: readonly (string | InstrumentRef)[],
+    tradeDate?: string
+  ): Promise<EodQuoteBatchResult>;
+  healthCheck(): Promise<ProviderHealthStatus>;
+}
+
+export declare class LicensedCommercialProviderAdapter implements MarketDataProvider {
+  readonly metadata: ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  constructor(options?: {
+    licenseKey?: string;
+    endpointUrl?: string;
+    vendorName?: string;
+    vendorFetcher?: (
+      refs: readonly NormalizedInstrumentRef[],
+      tradeDate: string | undefined,
+      config: { licenseKey: string; endpointUrl: string; vendorName: string }
+    ) => Promise<{
+      quotes: readonly Record<string, unknown>[];
+      missing?: readonly string[];
+      warnings?: readonly string[];
+    }>;
+    env?: Record<string, string | undefined>;
+  });
+  getProviderMetadata(): ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  fetchEodQuotes(
+    symbolsOrIsins: readonly (string | InstrumentRef)[],
+    tradeDate?: string
+  ): Promise<EodQuoteBatchResult>;
+  healthCheck(): Promise<ProviderHealthStatus>;
+}
+
+export declare const SUPPORTED_PROVIDER_IDS: readonly ProviderId[];
+export declare function listSupportedProviders(): readonly ProviderId[];
+export declare function resolveProviderId(options?: {
+  providerId?: string;
+  env?: Record<string, string | undefined>;
+}): ProviderId;
+export declare function createMarketDataProvider(
+  options?: Record<string, unknown>
+): MarketDataProvider;
+export declare function createFallbackMarketDataProvider(options: {
+  primary: MarketDataProvider;
+  fallback: MarketDataProvider;
+  deploymentMode?: DeploymentMode;
+  env?: Record<string, string | undefined>;
+}): MarketDataProvider;

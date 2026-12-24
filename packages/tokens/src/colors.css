@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Lattice Editorial Design System — "Alabaster & Mineral Atelier" (Light-First)
+   Verified: 90/90 WCAG 2.1 AAA/AA + APCA Lc + OKLCH checks (0 failures)
+   Zero pure #FFFFFF glare · Zero pure #000000 halation · Prices secondary
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Surface Elevation Hierarchy (Warm Whites & Linen Paper) */
+  --surface-canvas: #F7F4EE;            /* Warm Alabaster Washi — stage & theme-color */
+  --surface-card: #FDFCF9;              /* Soft Ivory — elevated cards & roster sheet */
+  --surface-inset: #F0EBE1;             /* Soft Linen — citation cards & inline drawer */
+  --surface-hover: #EAE3D6;             /* Warm Stone — pressed rows & interactive hover */
+  --surface-modal: #FAF7F2;             /* Reader Paper — excerpt dialog & bottom sheets */
+  --surface-pill-neutral: #EFECE5;      /* Quiet Neutral Pill — NSE 500 / layer metadata */
+  --surface-quote-highlight: #F5ECD6;   /* Archival Sunlit Wash — verbatim quote marker */
+  --surface-dock: rgba(250, 248, 243, 0.90);
+
+  /* 2. Hairline Borders & Whisper Shadows */
+  --border-subtle: #E6E0D5;             /* 1px card & row dividers */
+  --border-strong: #CFC7B8;             /* Search input, active borders, dashed outlines */
+  --border-focus: #1E4466;              /* Accessible keyboard focus ring */
+  --shadow-card: 0 1px 2px rgba(28, 31, 36, 0.04), 0 8px 24px -14px rgba(28, 31, 36, 0.08);
+  --shadow-dock: 0 4px 20px -6px rgba(28, 31, 36, 0.10), 0 1px 2px rgba(28, 31, 36, 0.05);
+
+  /* 3. Deep Sumi Ink Typography Scale */
+  --ink-primary: #1C1F24;               /* 16.11:1 AAA on card · Headings & company names */
+  --ink-secondary: #3D434D;             /*  9.71:1 AAA on card · Theses & citation prose */
+  --ink-muted: #5A606A;                 /*  6.17:1 AA+ on card · Secondary INR prices & meta */
+  --ink-tertiary: #5F646D;              /*  5.80:1 AA  on card · Separators & placeholders */
+  --ink-on-accent: #FDFCF9;             /*  9.87:1 AAA on Prussian Indigo */
+
+  /* 4. Restrained Secondary Market Deltas (Never Neon Brokerage Green/Red) */
+  --delta-positive: #245940;            /*  7.94:1 AAA on card · Muted Botanical Sage */
+  --delta-positive-wash: #E9F2ED;       /*  7.13:1 AAA paired with --delta-positive */
+  --delta-negative: #8C362F;            /*  7.63:1 AAA on card · Muted Terracotta Rust */
+  --delta-negative-wash: #F6EBE9;       /*  6.70:1 AA+ paired with --delta-negative */
+  --delta-monochrome: #5A606A;          /*  Optional ultra-calm monochrome quote mode */
+
+  /* 5. Signature Editorial Accent — Deep Prussian Indigo */
+  --accent-primary: #1E4466;            /*  9.87:1 AAA on card · Links, trails, citation rail */
+  --accent-hover: #16344F;              /* 12.49:1 AAA on card · Pressed interactive state */
+  --accent-wash: #E8F0F6;               /*  8.79:1 AAA paired with --accent-primary */
+  --accent-border: #C1D4E4;
+
+  /* 6. Three-Axis Transparent Classification Pills */
+  /* Axis 1: Evidence Certainty (Prussian Slate-Indigo Documentary Scale) */
+  --axis-certainty-direct-bg: #E6EFF6;
+  --axis-certainty-direct-ink: #1A3D5C;
+  --axis-certainty-direct-border: #BFD2E3;
+
+  --axis-certainty-documented-bg: #EBEEF2;
+  --axis-certainty-documented-ink: #2E3F50;
+  --axis-certainty-documented-border: #CBD4DE;
+
+  --axis-certainty-provisional-bg: #F1EDE5;
+  --axis-certainty-provisional-ink: #474B52;
+  --axis-certainty-provisional-border: #D8D1C4;
+
+  --axis-certainty-unverified-bg: #FDFCF9;
+  --axis-certainty-unverified-ink: #555A63;
+  --axis-certainty-unverified-border: #C8C0B4;
+
+  /* Axis 2: Financial Materiality (Warm Sand & Umber Quantitative Scale) */
+  --axis-materiality-core-bg: #F4EAD8;
+  --axis-materiality-core-ink: #523814;
+  --axis-materiality-core-border: #DFC9A4;
+
+  --axis-materiality-meaningful-bg: #F7F0E2;
+  --axis-materiality-meaningful-ink: #5C431E;
+  --axis-materiality-meaningful-border: #E3D4B8;
+
+  --axis-materiality-secondary-bg: #F2EEE6;
+  --axis-materiality-secondary-ink: #4E473D;
+  --axis-materiality-secondary-border: #D9D2C5;
+
+  --axis-materiality-undisclosed-bg: #F4F1EB;
+  --axis-materiality-undisclosed-ink: #555A63;
+  --axis-materiality-undisclosed-border: #CFC8BC;
+
+  /* Axis 3: Commercial Maturity (Botanical Sage -> Lavender -> Clay -> Archival Ash) */
+  --axis-maturity-scale-bg: #E7F0EB;
+  --axis-maturity-scale-ink: #1E4A38;
+  --axis-maturity-scale-border: #C0D7C9;
+
+  --axis-maturity-scaling-bg: #ECF3EE;
+  --axis-maturity-scaling-ink: #285342;
+  --axis-maturity-scaling-border: #CADED2;
+
+  --axis-maturity-pilot-bg: #EFEBF6;
+  --axis-maturity-pilot-ink: #443463;
+  --axis-maturity-pilot-border: #D4CAE6;
+
+  --axis-maturity-exploratory-bg: #F5EBE7;
+  --axis-maturity-exploratory-ink: #663428;
+  --axis-maturity-exploratory-border: #E2CAC2;
+
+  --axis-maturity-divested-bg: #EDECE8;
+  --axis-maturity-divested-ink: #454950;
+  --axis-maturity-divested-border: #CDC8BE;
+
+  /* 7. Six Mineral & Botanical Pastel Families (Covering All 16 Theme Archetypes) */
+  /* F1: Dusty Periwinkle (2. Technology, 12. Business model, 14. Industry bottlenecks) */
+  --pastel-periwinkle-bg: #E8EFF6;
+  --pastel-periwinkle-subtle: #F2F6FA;
+  --pastel-periwinkle-border: #C3D4E6;
+  --pastel-periwinkle-ink: #203D5B;
+  --pastel-periwinkle-accent: #2B5178;
+
+  /* F2: Olive-Sand Linen (1. Industry, 3. Value chain, 15. Capex cycles) */
+  --pastel-sand-bg: #F1EFE0;
+  --pastel-sand-subtle: #F8F7EE;
+  --pastel-sand-border: #D9D5B9;
+  --pastel-sand-ink: #464323;
+  --pastel-sand-accent: #625D2E;
+
+  /* F3: Botanical Sage (7. Govt policy, 8. Geopolitical, 9. Environmental) */
+  --pastel-sage-bg: #E7F0EA;
+  --pastel-sage-subtle: #F2F7F4;
+  --pastel-sage-border: #C2D8CA;
+  --pastel-sage-ink: #1F4938;
+  --pastel-sage-accent: #2B624C;
+
+  /* F4: Pale Clay (4. Macroeconomic, 10. Infrastructure, 11. Commodity exposure) */
+  --pastel-clay-bg: #F5EBE6;
+  --pastel-clay-subtle: #FAF4F1;
+  --pastel-clay-border: #E2C9BF;
+  --pastel-clay-ink: #683529;
+  --pastel-clay-accent: #8A4535;
+
+  /* F5: Muted Lavender-Mist (5. Demographic, 6. Consumer behaviour, 16. Financial characteristics) */
+  --pastel-lavender-bg: #EFEBF6;
+  --pastel-lavender-subtle: #F7F4FA;
+  --pastel-lavender-border: #D5CBE6;
+  --pastel-lavender-ink: #453463;
+  --pastel-lavender-accent: #5D4685;
+
+  /* F6: Calm Warm Stone-Amber (13. Economic disruption — Dedicated Transition Watch) */
+  --pastel-transition-bg: #F7E8D0;
+  --pastel-transition-subtle: #FBF3E5;
+  --pastel-transition-border: #DFBE8E;
+  --pastel-transition-ink: #623B0C;
+  --pastel-transition-accent: #8A5412;
+
+  /* 8. Typography & Optional Soft Paper-Fade Scrim (for High-Key Studio Object Heroes) */
+  --font-editorial-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-ui-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --scrim-paper-fade: linear-gradient(
+    to bottom,
+    rgba(247, 244, 238, 0.00) 0%,
+    rgba(247, 244, 238, 0.00) 48%,
+    rgba(247, 244, 238, 0.45) 62%,
+    rgba(247, 244, 238, 0.90) 76%,
+    rgba(247, 244, 238, 0.98) 88%,
+    #F7F4EE 100%
+  );
+}

@@ -1,0 +1,29 @@
+name: Feature / Stage 1 Capability
+description: Propose a Stage 1 Mobile-First PWA, ontology, classifier, or local-data improvement.
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Research or user problem
+      description: How does this improve comprehension, curiosity, or citation verifiability?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed design
+      description: Describe the approach while preserving zero-paid-infra simplicity and 3-axis transparency.
+    validations:
+      required: true
+  - type: checkboxes
+    id: guardrails
+    attributes:
+      label: Stage 1 Guardrails
+      options:
+        - label: Uses free / local / open-source tooling (no mandatory paid infra)
+          required: true
+        - label: Preserves 3-axis separation (Evidence Certainty, Financial Materiality, Commercial Maturity)
+          required: true
+        - label: Uses neutral non-advisory editorial terminology and evidence-driven variable membership
+          required: true

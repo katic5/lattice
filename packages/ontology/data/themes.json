@@ -1,0 +1,1674 @@
+{
+  "schemaVersion": "3.0.0",
+  "universe": "NIFTY_500_INDIA",
+  "asOfDate": "2026-12-24",
+  "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+  "themes": [
+    {
+      "order": 1,
+      "themeId": "thm_robotics",
+      "slug": "robotics-autonomous-systems",
+      "name": "Robotics & Autonomous Systems",
+      "archetypeId": "ARCH_TECHNOLOGY",
+      "pastelFamilyId": "periwinkle",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Factory control systems, automated warehousing (ASRS), combat and underwater robotics, and emerging humanoid actuation in India.",
+      "representativeActiveSymbols": [
+        "SIEMENS",
+        "CRAFTSMAN",
+        "ZENTEC",
+        "BHARATFORG",
+        "TATAELXSI",
+        "SONACOMS"
+      ],
+      "archivedExitedSymbols": ["ABB"],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_precision_engineering",
+          "edgeType": "SHARED_CAPABILITY_BRIDGE",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "shares precision ball/roller screws, gears, and actuator machining"
+        },
+        {
+          "targetThemeId": "thm_drones_unmanned",
+          "edgeType": "SHARED_CAPABILITY_BRIDGE",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "shares autonomous navigation, unmanned combat platforms, and sensors"
+        },
+        {
+          "targetThemeId": "thm_ai_embedded_rd",
+          "edgeType": "ENABLES_TECH",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "depends on embedded perception, ADAS/SDV, and autonomy software"
+        },
+        {
+          "targetThemeId": "thm_semiconductor_packaging_esdm",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "sources power-control IC packaging and industrial electronics"
+        },
+        {
+          "targetThemeId": "thm_private_manufacturing_capex",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "serves automated factory capital spending across Indian manufacturing"
+        },
+        {
+          "targetThemeId": "thm_rare_earth_critical_derisking",
+          "edgeType": "SUBSTITUTES",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "mitigates rare-earth magnet bottlenecks in servo and traction actuators"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": [
+          "industrial robot",
+          "cobot",
+          "humanoid robot",
+          "ASRS automated storage",
+          "combat robotics",
+          "unmanned ground vehicle",
+          "autonomous underwater vehicle",
+          "robotic actuator"
+        ],
+        "technicalSubterms": [
+          "planetary roller screw",
+          "harmonic reducer",
+          "SIMATIC motion control",
+          "V-Store ASRS",
+          "Zen Vrishab",
+          "mmWave radar perception"
+        ],
+        "negativeDisambiguators": [
+          "installed robots on internal SMT or assembly factory lines",
+          "deployed RPA software bots in finance or back office",
+          "unlisted foreign fellow subsidiary B&R or Intelligrated",
+          "foreign parent Schaeffler AG global order book",
+          "slump sale or Discontinued Operations under Ind AS 105"
+        ],
+        "roleAndEntityGate": "Listed NSE entity or Form AOC-1 consolidated subsidiary (ownership_pct > 0) builds, integrates, or supplies robotics/autonomy systems externally with fiscal_period_end_date strictly after any exit_effective_date."
+      }
+    },
+    {
+      "order": 2,
+      "themeId": "thm_drones_unmanned",
+      "slug": "drones-unmanned-platforms",
+      "name": "Drones, Counter-Drones & Autonomous Platforms",
+      "archetypeId": "ARCH_TECHNOLOGY",
+      "pastelFamilyId": "periwinkle",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Indigenous counter-UAS, loitering munitions, autonomous interceptors, and unmanned naval and aerial platforms.",
+      "representativeActiveSymbols": [
+        "ZENTEC",
+        "SOLARINDS",
+        "PARAS",
+        "BHARATFORG",
+        "BEL",
+        "DATAPATTNS",
+        "HAL"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_defence_indigenisation",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "scales through Indian defence Positive Indigenisation procurement"
+        },
+        {
+          "targetThemeId": "thm_robotics",
+          "edgeType": "SHARED_CAPABILITY_BRIDGE",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "shares autonomous guidance, UGVs, and marine AUV engineering"
+        },
+        {
+          "targetThemeId": "thm_precision_engineering",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "sources aerospace-grade actuators, structures, and optronics"
+        },
+        {
+          "targetThemeId": "thm_semiconductor_packaging_esdm",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "sources tactical avionics PCBs and embedded radar electronics"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": [
+          "counter-drone C-UAS",
+          "loitering munition",
+          "unmanned aerial vehicle",
+          "autonomous interceptor drone",
+          "unmanned underwater vehicle"
+        ],
+        "technicalSubterms": ["Nagastra-1", "VYOMRAK", "HyperStrike", "Bharat 150 VTOL", "RF jammer"],
+        "negativeDisambiguators": ["agricultural drone rental user", "internal warehouse drone inventory scan"],
+        "roleAndEntityGate": "Supplier or developer of unmanned aerial, naval, or counter-UAS hardware and subsystems."
+      }
+    },
+    {
+      "order": 3,
+      "themeId": "thm_ai_embedded_rd",
+      "slug": "ai-embedded-vision-rd",
+      "name": "AI, Embedded Vision & Engineering R&D",
+      "archetypeId": "ARCH_TECHNOLOGY",
+      "pastelFamilyId": "periwinkle",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Indian ER&D teams building ADAS and software-defined vehicle autonomy, embedded product software, and AI compute servers for global OEMs.",
+      "representativeActiveSymbols": [
+        "TATAELXSI",
+        "KPITTECH",
+        "LTTS",
+        "PERSISTENT",
+        "TATATECH",
+        "CYIENT",
+        "NETWEB",
+        "COFORGE"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_robotics",
+          "edgeType": "ENABLES_TECH",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "builds embedded autonomy and perception stacks"
+        },
+        {
+          "targetThemeId": "thm_ev_components",
+          "edgeType": "ENABLES_TECH",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "delivers software-defined vehicle and BMS firmware"
+        },
+        {
+          "targetThemeId": "thm_datacentre_cooling_power",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "requires AI compute racks and high-density data-centre power"
+        },
+        {
+          "targetThemeId": "thm_rupee_depreciation_exporters",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "earns majority net foreign exchange from US and EU engineering contracts"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": [
+          "engineering research and development ER&D",
+          "software-defined vehicle SDV",
+          "ADAS embedded software",
+          "AI GPU server manufacturing"
+        ],
+        "technicalSubterms": ["TETHER", "NEURON", "AUTOSAR", "digital twin simulation"],
+        "negativeDisambiguators": ["generic internal chatbot adoption", "enterprise RPA deployment"],
+        "roleAndEntityGate": "Revenue-generating ER&D, embedded autonomy software, or AI server hardware supplier."
+      }
+    },
+    {
+      "order": 4,
+      "themeId": "thm_ev_components",
+      "slug": "ev-components-drivetrains",
+      "name": "EV Components, Drivetrains & Traction Motors",
+      "archetypeId": "ARCH_VALUE_CHAIN",
+      "pastelFamilyId": "sand",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Differential assemblies, traction motors, e-axles, and controllers powering Indian and global electric mobility.",
+      "representativeActiveSymbols": [
+        "SONACOMS",
+        "UNOMINDA",
+        "BOSCHLTD",
+        "MOTHERSON",
+        "KAYNES",
+        "SCHAEFFLER",
+        "EXIDEIND",
+        "ARE&M",
+        "ENDURANCE",
+        "SANSERA"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_precision_engineering",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "sources precision gears, forgings, and e-mobility bearings"
+        },
+        {
+          "targetThemeId": "thm_semiconductor_packaging_esdm",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "sources packaged power modules and automotive PCBA"
+        },
+        {
+          "targetThemeId": "thm_rare_earth_critical_derisking",
+          "edgeType": "SUBSTITUTES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "adopts ferrite-assisted and localized traction motor architectures"
+        },
+        {
+          "targetThemeId": "thm_auto_ancillaries_mobility",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "integrates into passenger, 2W, and commercial EV OEM platforms"
+        },
+        {
+          "targetThemeId": "thm_disruption_ai_ev_digital",
+          "edgeType": "DISRUPTS_LEGACY",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "displaces legacy ICE-only drivetrain and exhaust components"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": [
+          "BEV differential assembly",
+          "EV traction motor",
+          "e-axle",
+          "motor controller inverter",
+          "lithium-ion cell or BMS"
+        ],
+        "technicalSubterms": ["final drive gear", "BLDC hub motor", "on-board charger", "CCU"],
+        "negativeDisambiguators": ["fleet electric vehicle buyer", "ICE-only exhaust supplier"],
+        "roleAndEntityGate": "Supplies dedicated electric powertrain, battery, or EV electronics components to OEMs."
+      }
+    },
+    {
+      "order": 5,
+      "themeId": "thm_semiconductor_packaging_esdm",
+      "slug": "semiconductor-packaging-osat-esdm",
+      "name": "Semiconductor Packaging (OSAT) & ESDM",
+      "archetypeId": "ARCH_VALUE_CHAIN",
+      "pastelFamilyId": "sand",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "India's newly commissioned Sanand OSAT chip-packaging plants (Kaynes Semicon and CG Semi) alongside complex industrial electronics manufacturing.",
+      "representativeActiveSymbols": [
+        "KAYNES",
+        "CGPOWER",
+        "SYRMA",
+        "DIXON",
+        "AMBER",
+        "BEL",
+        "DATAPATTNS"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_pli_domestic_manufacturing",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "supported by India Semiconductor Mission (ISM) and electronics PLI grants"
+        },
+        {
+          "targetThemeId": "thm_china_plus_one",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "captures electronics supply-chain diversification into India"
+        },
+        {
+          "targetThemeId": "thm_ev_components",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "packages intelligent power modules and automotive controllers"
+        },
+        {
+          "targetThemeId": "thm_robotics",
+          "edgeType": "ENABLES_TECH",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "supplies packaged power ICs and industrial control assemblies"
+        },
+        {
+          "targetThemeId": "thm_datacentre_cooling_power",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "supplies power electronics and server/networking ESDM"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": [
+          "OSAT semiconductor assembly and testing",
+          "intelligent power module IPM",
+          "multi-chip module",
+          "high-reliability PCBA and box-build ESDM"
+        ],
+        "technicalSubterms": ["Kaynes Semicon", "CG Semi", "QFN", "FC-BGA", "ISM subsidy"],
+        "negativeDisambiguators": ["consumer electronics retailer", "chip consumer without assembly capacity"],
+        "roleAndEntityGate": "Operates domestic OSAT chip-packaging lines or complex industrial/automotive ESDM factories."
+      }
+    },
+    {
+      "order": 6,
+      "themeId": "thm_datacentre_cooling_power",
+      "slug": "datacentre-power-fuel-cells-cooling",
+      "name": "Data-Centre Power, Fuel Cells & Cooling",
+      "archetypeId": "ARCH_VALUE_CHAIN",
+      "pastelFamilyId": "sand",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "SOFC fuel cells, backup gensets, MV/LV switchgear and UPS, precision chillers, and building management systems powering AI data centres.",
+      "representativeActiveSymbols": [
+        "MTARTECH",
+        "ABB",
+        "CUMMINSIND",
+        "SIEMENS",
+        "ENRIN",
+        "HONAUT",
+        "BLUESTARCO",
+        "VOLTAS",
+        "KIRLOSENG",
+        "SCHNEIDER",
+        "ANANTRAJ",
+        "NETWEB"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_transformer_grid_bottlenecks",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "requires substation transformers and grid interconnects for hyperscale campuses"
+        },
+        {
+          "targetThemeId": "thm_precision_engineering",
+          "edgeType": "SHARED_CAPABILITY_BRIDGE",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "links precision manufacturing specialists supplying Bloom Energy SOFC fuel-cell assemblies"
+        },
+        {
+          "targetThemeId": "thm_extreme_heat_cooling",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "shares commercial HVAC chiller and thermal management engineering"
+        },
+        {
+          "targetThemeId": "thm_ai_embedded_rd",
+          "edgeType": "ENABLES_TECH",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "provides reliable electrical and thermal infrastructure for AI compute"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": [
+          "solid oxide fuel cell SOFC hot box",
+          "data centre MV/LV switchgear and UPS",
+          "hyperscale backup diesel or gas genset",
+          "data centre building management system BMS",
+          "precision cooling chiller"
+        ],
+        "technicalSubterms": ["Bloom Energy ASP", "Infinitus DC distribution", "PDU", "colocation capacity"],
+        "negativeDisambiguators": ["routine IT enterprise cloud tenant"],
+        "roleAndEntityGate": "Supplies power generation, fuel cells, electrical distribution, thermal cooling, or BMS infrastructure to data centres."
+      }
+    },
+    {
+      "order": 7,
+      "themeId": "thm_precision_engineering",
+      "slug": "precision-engineering-gears-actuators",
+      "name": "Precision Engineering, Gears & Actuators",
+      "archetypeId": "ARCH_VALUE_CHAIN",
+      "pastelFamilyId": "sand",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Micron-tolerance forgings, bevel gears, industrial bearings, and import-substitute roller screws powering mobility, space, and industry.",
+      "representativeActiveSymbols": [
+        "SONACOMS",
+        "SCHAEFFLER",
+        "MTARTECH",
+        "BHARATFORG",
+        "AZAD",
+        "SANSERA",
+        "CRAFTSMAN",
+        "ELECON",
+        "TIMKEN",
+        "SKFINDIA"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_robotics",
+          "edgeType": "SHARED_CAPABILITY_BRIDGE",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "provides precision screws, bearings, and drivetrain metallurgy adjacent to robotics"
+        },
+        {
+          "targetThemeId": "thm_datacentre_cooling_power",
+          "edgeType": "SHARED_CAPABILITY_BRIDGE",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "bridges clean-energy SOFC fuel-cell assemblies built by precision manufacturers"
+        },
+        {
+          "targetThemeId": "thm_defence_indigenisation",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "supplies aerospace, missile, and nuclear qualified electromechanical actuators"
+        },
+        {
+          "targetThemeId": "thm_ev_components",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "manufactures precision differential gears and e-axle forgings"
+        },
+        {
+          "targetThemeId": "thm_private_manufacturing_capex",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "supplies industrial gearboxes, bearings, and heavy machined components"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": [
+          "ball screws and planetary roller screws",
+          "precision bevel and helical gears",
+          "industrial bearings and linear guides",
+          "micron-tolerance aerospace and industrial forgings"
+        ],
+        "technicalSubterms": ["Rollvis import substitute", "CNC machining", "differential bevel gear"],
+        "negativeDisambiguators": ["commodity structural steel fabrication"],
+        "roleAndEntityGate": "Manufactures high-precision machined mechanical components, bearings, or motion sub-assemblies."
+      }
+    },
+    {
+      "order": 8,
+      "themeId": "thm_auto_ancillaries_mobility",
+      "slug": "automobiles-mobility-ecosystem",
+      "name": "Automobiles & Next-Gen Auto Ecosystem",
+      "archetypeId": "ARCH_INDUSTRY",
+      "pastelFamilyId": "sand",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Passenger, two-wheeler, and tractor OEMs plus Tier-1 mechatronics riding SUV mix shifts and global export scale.",
+      "representativeActiveSymbols": [
+        "M&M",
+        "MARUTI",
+        "BAJAJ-AUTO",
+        "EICHERMOT",
+        "TVSMOTOR",
+        "TATAMOTORS",
+        "SONACOMS",
+        "UNOMINDA",
+        "MOTHERSON",
+        "BHARATFORG",
+        "CRAFTSMAN",
+        "BOSCHLTD"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_ev_components",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "sources EV drivetrains, motors, and electronics from Tier-1 specialists"
+        },
+        {
+          "targetThemeId": "thm_precision_engineering",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "sources forged axles, gears, and bearings"
+        },
+        {
+          "targetThemeId": "thm_premiumisation_lifestyle",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "reflects household upgrades toward SUVs and mid-weight motorcycles"
+        },
+        {
+          "targetThemeId": "thm_rate_cycle_credit_spreads",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "sensitive to vehicle financing rates and retail credit availability"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["passenger vehicle OEM", "two-wheeler OEM", "Tier-1 automotive ancillary", "tractor mobility"],
+        "technicalSubterms": ["SUV mix", "content per vehicle", "powertrain machining"],
+        "negativeDisambiguators": ["general logistics fleet operator"],
+        "roleAndEntityGate": "Automotive OEM or Tier-1/Tier-2 automotive component supplier."
+      }
+    },
+    {
+      "order": 9,
+      "themeId": "thm_pharma_cdmo_specialty",
+      "slug": "pharma-complex-apis-cdmo",
+      "name": "Pharmaceuticals, Complex APIs & CDMO",
+      "archetypeId": "ARCH_INDUSTRY",
+      "pastelFamilyId": "sand",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Outsourced global drug synthesis, peptides, and specialty formulations capturing Western pharmaceutical outsourcing.",
+      "representativeActiveSymbols": [
+        "DIVISLAB",
+        "SYNGENE",
+        "LAURUSLABS",
+        "SUNPHARMA",
+        "CIPLA",
+        "DRREDDY",
+        "LUPIN",
+        "AUROPHARMA",
+        "GLAND",
+        "JBCHEPHARM"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_china_plus_one",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "wins Western innovator API and CDMO diversification outside China"
+        },
+        {
+          "targetThemeId": "thm_rupee_depreciation_exporters",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "earns substantial net dollar and euro pharmaceutical export revenues"
+        },
+        {
+          "targetThemeId": "thm_ageing_chronic_healthcare",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "supplies chronic-therapy molecules to hospitals and pharmacies"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["custom synthesis CDMO", "active pharmaceutical ingredient API", "complex specialty formulation", "peptide synthesis"],
+        "technicalSubterms": ["USFDA inspected plant", "GLP-1 intermediates", "ANDA pipeline"],
+        "negativeDisambiguators": ["hospital bed operator without drug manufacturing"],
+        "roleAndEntityGate": "Pharmaceutical manufacturer, API producer, or contract research/development organization."
+      }
+    },
+    {
+      "order": 10,
+      "themeId": "thm_rupee_depreciation_exporters",
+      "slug": "rupee-depreciation-exporters",
+      "name": "Rupee Depreciation & Net Dollar Earners",
+      "archetypeId": "ARCH_MACROECONOMIC",
+      "pastelFamilyId": "clay",
+      "polarity": "INPUT_OR_MACRO_BENEFICIARY",
+      "requiredRoleDirection": "INPUT_OR_MACRO_BENEFICIARY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Net foreign-exchange earning Indian exporters whose INR realizations expand when the rupee depreciates, verified via Ind-AS 107 notes.",
+      "representativeActiveSymbols": [
+        "TCS",
+        "INFY",
+        "HCLTECH",
+        "SONACOMS",
+        "DIVISLAB",
+        "KPITTECH",
+        "TATAELXSI",
+        "SRF",
+        "DRREDDY",
+        "BHARATFORG"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_china_plus_one",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "overlaps with export-led global supply-chain winners"
+        },
+        {
+          "targetThemeId": "thm_ai_embedded_rd",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "shares high net-FX ER&D and software export economics"
+        },
+        {
+          "targetThemeId": "thm_pharma_cdmo_specialty",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "shares high export-margin pharmaceutical realizations"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["Ind-AS 107 foreign currency sensitivity positive PBT", "Section 134(3)(m) net foreign exchange earned"],
+        "technicalSubterms": ["USD/INR +5% PBT impact", "net forex ratio"],
+        "negativeDisambiguators": ["net importer hurt by weaker rupee", "unhedged foreign-currency debt borrower"],
+        "roleAndEntityGate": "Positive statutory PBT sensitivity to USD/INR depreciation verified in Ind-AS 107 Para 40 and Section 134(3)(m)."
+      }
+    },
+    {
+      "order": 11,
+      "themeId": "thm_rate_cycle_credit_spreads",
+      "slug": "rate-cycle-credit-spreads",
+      "name": "Interest-Rate & Credit-Cycle Sensitive",
+      "archetypeId": "ARCH_MACROECONOMIC",
+      "pastelFamilyId": "clay",
+      "polarity": "DUAL_SENSITIVITY",
+      "requiredRoleDirection": "INPUT_OR_MACRO_BENEFICIARY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Deposit-franchise banks, retail NBFCs, and real estate developers with audited sensitivity to RBI repo and credit liquidity cycles.",
+      "representativeActiveSymbols": [
+        "HDFCBANK",
+        "ICICIBANK",
+        "SBIN",
+        "KOTAKBANK",
+        "BAJFINANCE",
+        "CHOLAFIN",
+        "SHRIRAMFIN",
+        "DLF",
+        "GODREJPROP",
+        "OBEROIRLTY"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_urbanisation_smart_infra",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "finances residential mortgages and urban real estate absorption"
+        },
+        {
+          "targetThemeId": "thm_auto_ancillaries_mobility",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "drives retail vehicle financing affordability"
+        },
+        {
+          "targetThemeId": "thm_asset_light_platforms",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "shares domestic financialisation and capital-market liquidity cycles"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["net interest margin sensitivity", "Ind-AS 107 interest rate risk", "CASA franchise", "housing mortgage demand"],
+        "technicalSubterms": ["EBLR repricing", "cost of funds", "credit-deposit ratio"],
+        "negativeDisambiguators": ["net-cash industrial with immaterial interest income"],
+        "roleAndEntityGate": "Audited material sensitivity to RBI policy rate and domestic credit spreads."
+      }
+    },
+    {
+      "order": 12,
+      "themeId": "thm_urbanisation_smart_infra",
+      "slug": "urbanisation-housing-smart-living",
+      "name": "India Urbanisation, Housing & Smart Living",
+      "archetypeId": "ARCH_DEMOGRAPHIC",
+      "pastelFamilyId": "lavender",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Cables, pipes, switchgear, cooling, adhesives, and organised housing formalising India's urban expansion.",
+      "representativeActiveSymbols": [
+        "POLYCAB",
+        "KEI",
+        "HAVELLS",
+        "ASTRAL",
+        "SUPREMEIND",
+        "PIDILITIND",
+        "DLF",
+        "PRESTIGE",
+        "LODHA",
+        "HONAUT"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_transformer_grid_bottlenecks",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "requires expanded urban substation and last-mile power distribution"
+        },
+        {
+          "targetThemeId": "thm_rate_cycle_credit_spreads",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "tracks mortgage rates and household credit access"
+        },
+        {
+          "targetThemeId": "thm_extreme_heat_cooling",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "lifts urban residential air-conditioning and electrical load density"
+        },
+        {
+          "targetThemeId": "thm_railway_modernisation",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "links urban metro rail expansion with city housing corridors"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["building wires and cables", "CPVC plumbing pipes", "organised residential developer", "smart building controls"],
+        "technicalSubterms": ["FMEG", "RERA formalisation", "pre-sales bookings"],
+        "negativeDisambiguators": ["generic macro overview paragraph mentioning Indian urbanisation"],
+        "roleAndEntityGate": "Company-specific domestic urban housing, building materials, or electrical infrastructure revenue."
+      }
+    },
+    {
+      "order": 13,
+      "themeId": "thm_ageing_chronic_healthcare",
+      "slug": "ageing-chronic-healthcare",
+      "name": "Ageing Population & Chronic Healthcare",
+      "archetypeId": "ARCH_DEMOGRAPHIC",
+      "pastelFamilyId": "lavender",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Quaternary hospital chains, diagnostic networks, and chronic-care leaders serving rising lifestyle and geriatric morbidity.",
+      "representativeActiveSymbols": [
+        "APOLLOHOSP",
+        "MAXHEALTH",
+        "FORTIS",
+        "LALPATHLAB",
+        "NH",
+        "MEDANTA",
+        "KIMS",
+        "SUNPHARMA",
+        "ALKEM",
+        "ABBOTINDIA"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_pharma_cdmo_specialty",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "sources specialty chronic formulations and oncology/cardiac therapies"
+        },
+        {
+          "targetThemeId": "thm_urbanisation_smart_infra",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "expands specialty hospital beds across Tier-1 and Tier-2 cities"
+        },
+        {
+          "targetThemeId": "thm_negative_wc_pricing_power",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "shares branded chronic therapy and diagnostic cash-conversion characteristics"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["quaternary care hospital network", "diagnostic pathology chain", "chronic cardiac diabetes oncology therapies"],
+        "technicalSubterms": ["ARPOB", "bed occupancy", "chronic therapy mix"],
+        "negativeDisambiguators": ["generic employee wellness CSR note"],
+        "roleAndEntityGate": "Healthcare delivery network, diagnostic provider, or chronic-therapy pharmaceutical franchise."
+      }
+    },
+    {
+      "order": 14,
+      "themeId": "thm_premiumisation_lifestyle",
+      "slug": "premiumisation-hospitality-lifestyle",
+      "name": "Premiumisation, Hospitality & Fitness",
+      "archetypeId": "ARCH_CONSUMER_BEHAVIOUR",
+      "pastelFamilyId": "lavender",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Rising affluent household spending shifting toward branded apparel, jewellery, hotels, leisure motorcycles, and wellness.",
+      "representativeActiveSymbols": [
+        "TRENT",
+        "TITAN",
+        "INDHOTELS",
+        "EICHERMOT",
+        "KALYANKJIL",
+        "METROBRAND",
+        "UBL",
+        "RADICO",
+        "PAGEIND",
+        "JUBLFOOD"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_urbanisation_smart_infra",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "tracks formal retail mall and urban income growth"
+        },
+        {
+          "targetThemeId": "thm_convenience_quick_commerce",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "reaches affluent urban households via organised retail and omnichannel"
+        },
+        {
+          "targetThemeId": "thm_negative_wc_pricing_power",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "captures brand-driven gross margin resilience"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["organised jewellery and apparel retail", "luxury hospitality RevPAR", "prestige spirits and leisure mobility"],
+        "technicalSubterms": ["same-store sales growth", "RevPAR", "premium portfolio share"],
+        "negativeDisambiguators": ["commodity mass-market discounting"],
+        "roleAndEntityGate": "Branded discretionary consumer, retail, or hospitality business disclosing premium mix expansion."
+      }
+    },
+    {
+      "order": 15,
+      "themeId": "thm_convenience_quick_commerce",
+      "slug": "convenience-quick-commerce-retail",
+      "name": "Convenience, Quick-Commerce & Digital Retail",
+      "archetypeId": "ARCH_CONSUMER_BEHAVIOUR",
+      "pastelFamilyId": "lavender",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "BUSINESS_MODEL_OR_FINANCIAL_RULE",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Rapid delivery, hyperlocal food-tech, and digital retail platforms reshaping how urban Indian households purchase everyday essentials.",
+      "representativeActiveSymbols": [
+        "ETERNAL",
+        "NYKAA",
+        "DMART",
+        "DELHIVERY",
+        "NAUKRI",
+        "POLICYBZR",
+        "TRENT",
+        "JUBLFOOD",
+        "VBL",
+        "PAYTM"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_asset_light_platforms",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "shares digital marketplace and network-effect unit economics"
+        },
+        {
+          "targetThemeId": "thm_urbanisation_smart_infra",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "depends on dense urban residential clusters for dark-store economics"
+        },
+        {
+          "targetThemeId": "thm_disruption_ai_ev_digital",
+          "edgeType": "DISRUPTS_LEGACY",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "challenges traditional kirana and legacy offline distribution channels"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["quick commerce dark stores", "food delivery marketplace", "digital commerce fulfillment"],
+        "technicalSubterms": ["GOV", "take rate", "Blinkit dark stores", "express parcel logistics"],
+        "negativeDisambiguators": ["traditional brand merely listing products on third-party apps"],
+        "roleAndEntityGate": "Operates digital commerce, quick-commerce, modern retail, or express fulfillment networks."
+      }
+    },
+    {
+      "order": 16,
+      "themeId": "thm_defence_indigenisation",
+      "slug": "defence-indigenisation-ew",
+      "name": "Defence Indigenisation & Electronic Warfare",
+      "archetypeId": "ARCH_GOVERNMENT_POLICY",
+      "pastelFamilyId": "sage",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Radars, missiles, warships, artillery, and avionics localized under India's Positive Indigenisation Lists and MoD procurement.",
+      "representativeActiveSymbols": [
+        "BEL",
+        "HAL",
+        "MAZDOCK",
+        "BDL",
+        "SOLARINDS",
+        "BHARATFORG",
+        "DATAPATTNS",
+        "ZENTEC",
+        "PARAS",
+        "MTARTECH",
+        "COCHINSHIP",
+        "GRSE"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_precision_engineering",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "sources aerospace forgings, roller screws, and tactical actuators"
+        },
+        {
+          "targetThemeId": "thm_semiconductor_packaging_esdm",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "sources defence-grade electronic assemblies and radar modules"
+        },
+        {
+          "targetThemeId": "thm_drones_unmanned",
+          "edgeType": "SHARED_CAPABILITY_BRIDGE",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "overlaps directly in counter-UAS, loitering munitions, and AUV systems"
+        },
+        {
+          "targetThemeId": "thm_private_manufacturing_capex",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "drives long-cycle defence tooling and domestic factory capex"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["Ministry of Defence contract", "DRDO production partner", "electronic warfare radar", "naval shipbuilding"],
+        "technicalSubterms": ["ATAGS artillery", "Positive Indigenisation List", "KSSL", "avionics seeker"],
+        "negativeDisambiguators": ["general corporate cybersecurity vendor"],
+        "roleAndEntityGate": "Verified defence systems, ammunition, naval, avionics, or tactical electronics supplier."
+      }
+    },
+    {
+      "order": 17,
+      "themeId": "thm_pli_domestic_manufacturing",
+      "slug": "pli-domestic-manufacturing",
+      "name": "Domestic Manufacturing & PLI Incentives",
+      "archetypeId": "ARCH_GOVERNMENT_POLICY",
+      "pastelFamilyId": "sage",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Electronics, OSAT packaging, solar modules, AC components, and EV sub-assemblies scaling under PLI and ISM policy incentives.",
+      "representativeActiveSymbols": [
+        "DIXON",
+        "KAYNES",
+        "CGPOWER",
+        "AMBER",
+        "SYRMA",
+        "WAAREEENER",
+        "PREMIERENE",
+        "SONACOMS",
+        "MOTHERSON",
+        "VOLTAS"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_china_plus_one",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "pairs domestic policy incentives with global OEM China+1 relocation"
+        },
+        {
+          "targetThemeId": "thm_semiconductor_packaging_esdm",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "funds India's domestic OSAT and electronics manufacturing ramp"
+        },
+        {
+          "targetThemeId": "thm_private_manufacturing_capex",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "triggers industrial plant automation and electrical capex"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["Ind-AS 20 Government Grant PLI", "Production Linked Incentive scheme", "India Semiconductor Mission ISM approval"],
+        "technicalSubterms": ["PLI disbursement", "domestic value addition DVA", "white-goods PLI"],
+        "negativeDisambiguators": ["generic MD&A macro praise of Make in India without company PLI qualification"],
+        "roleAndEntityGate": "Approved PLI/ISM beneficiary disclosing Ind-AS 20 grants or qualifying domestic plant capex."
+      }
+    },
+    {
+      "order": 18,
+      "themeId": "thm_china_plus_one",
+      "slug": "china-plus-one-diversification",
+      "name": "China+1 & Supply-Chain Diversification",
+      "archetypeId": "ARCH_GEOPOLITICAL",
+      "pastelFamilyId": "sage",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Indian precision, specialty chemical, CDMO, and ESDM specialists winning global OEM dual-sourcing wallet share outside China.",
+      "representativeActiveSymbols": [
+        "SONACOMS",
+        "SRF",
+        "NAVINFLUOR",
+        "FLUOROCHEM",
+        "PIIND",
+        "DIVISLAB",
+        "KAYNES",
+        "SYRMA",
+        "BHARATFORG",
+        "SANSERA"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_pli_domestic_manufacturing",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "reinforced by domestic PLI manufacturing cost offsets"
+        },
+        {
+          "targetThemeId": "thm_rupee_depreciation_exporters",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "earns diversified North American and European export revenues"
+        },
+        {
+          "targetThemeId": "thm_rare_earth_critical_derisking",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "extends supply-chain resilience into critical magnet and mineral substitutes"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["global OEM dual-sourcing qualification", "export revenue >= 15% Ind-AS 108", "fluorochemical and CDMO supply-chain diversification"],
+        "technicalSubterms": ["tariff-resilient localized plant", "innovator molecules", "Europe/US export qualification"],
+        "negativeDisambiguators": ["domestic-only company citing China+1 in generic industry overview boilerplate"],
+        "roleAndEntityGate": "Non-boilerplate export disclosure (>=15% overseas revenue or verified global OEM dual-sourcing qualification)."
+      }
+    },
+    {
+      "order": 19,
+      "themeId": "thm_rare_earth_critical_derisking",
+      "slug": "rare-earth-free-motors-resilience",
+      "name": "Rare-Earth-Free Motors & Supply-Chain Resilience",
+      "archetypeId": "ARCH_GEOPOLITICAL",
+      "pastelFamilyId": "sage",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Ferrite-assisted reluctance, induction, and localized traction-motor ecosystems reducing dependence on Chinese heavy rare-earth magnets.",
+      "representativeActiveSymbols": [
+        "SONACOMS",
+        "UNOMINDA",
+        "CGPOWER",
+        "BOSCHLTD",
+        "BHEL",
+        "CUMMINSIND",
+        "ABB"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_ev_components",
+          "edgeType": "SUBSTITUTES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "substitutes Chinese NdFeB permanent magnets inside EV traction motors"
+        },
+        {
+          "targetThemeId": "thm_robotics",
+          "edgeType": "SUBSTITUTES",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "de-risks servo and actuator magnet supply chains"
+        },
+        {
+          "targetThemeId": "thm_water_scarcity_decarbonisation",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "supports rare-earth-resilient wind and industrial electrification drives"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": [
+          "rare-earth-free motor",
+          "magnet-free motor",
+          "ferrite-assisted synchronous reluctance FeSynRM",
+          "heavy rare-earth substitution",
+          "domestic magnet localization"
+        ],
+        "technicalSubterms": ["NdFeB de-risking", "dysprosium-free", "wound-rotor traction", "industrial induction motor"],
+        "negativeDisambiguators": ["risk-only mention of China rare-earth curbs without active motor re-engineering or localization"],
+        "roleAndEntityGate": "Actively develops, validates, manufactures, or localizes rare-earth-free or magnet-resilient motor architectures."
+      }
+    },
+    {
+      "order": 20,
+      "themeId": "thm_extreme_heat_cooling",
+      "slug": "extreme-heat-india-cooling",
+      "name": "Extreme Heat & India Cooling Demand",
+      "archetypeId": "ARCH_ENVIRONMENTAL",
+      "pastelFamilyId": "sage",
+      "polarity": "INPUT_OR_MACRO_BENEFICIARY",
+      "requiredRoleDirection": "INPUT_OR_MACRO_BENEFICIARY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Rising Indian heatwaves driving structural room-AC penetration, commercial chillers, and peak summer electricity demand.",
+      "representativeActiveSymbols": [
+        "BLUESTARCO",
+        "VOLTAS",
+        "AMBER",
+        "HAVELLS",
+        "WHIRLPOOL",
+        "CROMPTON",
+        "NTPC",
+        "TATAPOWER",
+        "IEX",
+        "POLYCAB"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_urbanisation_smart_infra",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "tracks rising urban household cooling adoption"
+        },
+        {
+          "targetThemeId": "thm_datacentre_cooling_power",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "shares commercial chiller and precision thermal engineering"
+        },
+        {
+          "targetThemeId": "thm_transformer_grid_bottlenecks",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "pushes summer peak grid loads requiring substation and transformer upgrades"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["room air conditioner RAC", "commercial HVAC chiller", "peak summer power demand", "cooling compressor"],
+        "technicalSubterms": ["inverter AC", "IDU/ODU contract manufacturing", "summer peak GW"],
+        "negativeDisambiguators": ["weather risk remark on heat disrupting outdoor construction"],
+        "roleAndEntityGate": "HVAC manufacturer, cooling component supplier, or peak-load power utility/exchange."
+      }
+    },
+    {
+      "order": 21,
+      "themeId": "thm_water_scarcity_decarbonisation",
+      "slug": "water-scarcity-decarbonisation",
+      "name": "Water Scarcity, Treatment & Decarbonisation",
+      "archetypeId": "ARCH_ENVIRONMENTAL",
+      "pastelFamilyId": "sage",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Desalination, industrial zero-liquid-discharge treatment, solar and wind equipment, and clean-energy transition backed by BRSR XBRL filings.",
+      "representativeActiveSymbols": [
+        "WABAG",
+        "THERMAX",
+        "PRAJIND",
+        "WAAREEENER",
+        "PREMIERENE",
+        "SUZLON",
+        "INOXWIND",
+        "TATAPOWER",
+        "NTPC",
+        "MTARTECH"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_transformer_grid_bottlenecks",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "requires HV transmission evacuation for utility-scale solar and wind"
+        },
+        {
+          "targetThemeId": "thm_pli_domestic_manufacturing",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "scales domestic solar cell and module manufacturing under PLI"
+        },
+        {
+          "targetThemeId": "thm_urbanisation_smart_infra",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "addresses municipal sewage, desalination, and industrial water reuse"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["desalination and zero liquid discharge ZLD", "solar PV module and cell", "wind turbine generator", "BRSR renewable capacity"],
+        "technicalSubterms": ["effluent treatment plant", "TOPCOn cell", "SOFC clean power"],
+        "negativeDisambiguators": ["generic CSR tree-planting disclosure"],
+        "roleAndEntityGate": "Commercial water-treatment EPC, renewable equipment OEM, or decarbonisation utility."
+      }
+    },
+    {
+      "order": 22,
+      "themeId": "thm_railway_modernisation",
+      "slug": "railway-modernisation-metros",
+      "name": "Railway Modernisation, Metros & Freight",
+      "archetypeId": "ARCH_INFRASTRUCTURE",
+      "pastelFamilyId": "clay",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Vande Bharat trainsets, freight wagons, braking and HVAC systems, traction propulsion, and signaling upgrading Indian Railways.",
+      "representativeActiveSymbols": [
+        "SIEMENS",
+        "SONACOMS",
+        "ABB",
+        "TITAGARH",
+        "JWL",
+        "CGPOWER",
+        "CONCOR",
+        "RVNL",
+        "IRCON",
+        "BEML"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_precision_engineering",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "sources rail braking, couplers, bearings, and suspension components"
+        },
+        {
+          "targetThemeId": "thm_transformer_grid_bottlenecks",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "requires railway electrification traction transformers and substations"
+        },
+        {
+          "targetThemeId": "thm_airports_ports_multimodal",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "connects dedicated freight corridors with coastal container ports"
+        },
+        {
+          "targetThemeId": "thm_urbanisation_smart_infra",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "expands urban metro transit rolling stock and signaling"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["Indian Railways propulsion and traction motors", "Escorts Railway Equipment Division RED", "Siemens Mobility", "Vande Bharat trainsets and wagons"],
+        "technicalSubterms": ["Kavach signaling", "railway braking and HVAC", "rolling stock bogie"],
+        "negativeDisambiguators": ["general freight shipper using railways"],
+        "roleAndEntityGate": "Rolling stock, rail subsystems, traction propulsion, signaling, or rail freight infrastructure operator."
+      }
+    },
+    {
+      "order": 23,
+      "themeId": "thm_airports_ports_multimodal",
+      "slug": "airports-ports-multimodal-logistics",
+      "name": "Airports, Ports & Multimodal Logistics",
+      "archetypeId": "ARCH_INFRASTRUCTURE",
+      "pastelFamilyId": "clay",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Private airports, deep-water container ports, and aviation and rail freight terminals moving India's domestic and export trade.",
+      "representativeActiveSymbols": [
+        "ADANIPORTS",
+        "GMRAIRPORT",
+        "INDIGO",
+        "JSWINFRA",
+        "CONCOR",
+        "DELHIVERY",
+        "BLUEDART",
+        "GPPL",
+        "COCHINSHIP",
+        "MAZDOCK"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_china_plus_one",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "handles rising Indian export container volumes"
+        },
+        {
+          "targetThemeId": "thm_falling_crude_oil",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "reduces aviation turbine fuel and marine bunker costs"
+        },
+        {
+          "targetThemeId": "thm_railway_modernisation",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "links port terminals with inland container rail corridors"
+        },
+        {
+          "targetThemeId": "thm_premiumisation_lifestyle",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "reflects rising air travel and hospitality mobility"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["container port cargo throughput", "airport passenger concession", "multimodal logistics park", "scheduled airline"],
+        "technicalSubterms": ["TEU volume", "aero and non-aero airport revenue", "ICD rail terminal"],
+        "negativeDisambiguators": ["general manufacturer mentioning port congestion"],
+        "roleAndEntityGate": "Operates ports, airports, airlines, shipbuilding yards, or multimodal freight networks."
+      }
+    },
+    {
+      "order": 24,
+      "themeId": "thm_falling_crude_oil",
+      "slug": "falling-crude-oil-beneficiaries",
+      "name": "Falling Crude Oil Beneficiaries",
+      "archetypeId": "ARCH_COMMODITY_EXPOSURE",
+      "pastelFamilyId": "clay",
+      "polarity": "INPUT_OR_MACRO_BENEFICIARY",
+      "requiredRoleDirection": "INPUT_OR_MACRO_BENEFICIARY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Aviation, paints, adhesives, tyres, and refining marketers experiencing direct raw-material cost relief when Brent crude declines.",
+      "representativeActiveSymbols": [
+        "INDIGO",
+        "ASIANPAINT",
+        "BERGEPAINT",
+        "PIDILITIND",
+        "MRF",
+        "APOLLOTYRE",
+        "CEATLTD",
+        "BPCL",
+        "HINDPETRO",
+        "IOC"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_airports_ports_multimodal",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "lowers aviation ATF cost share for scheduled carriers"
+        },
+        {
+          "targetThemeId": "thm_urbanisation_smart_infra",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "improves gross margins for decorative paints and building adhesives"
+        },
+        {
+          "targetThemeId": "thm_negative_wc_pricing_power",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "pairs input-cost deflation with branded consumer margin retention"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["ATF fuel share of expenses", "crude-derivative monomers and titanium dioxide", "synthetic rubber raw material relief"],
+        "technicalSubterms": ["negative gross-margin Brent beta", "Schedule III Cost of Materials Consumed"],
+        "negativeDisambiguators": ["upstream crude exploration realization declines with lower Brent (e.g. ONGC)"],
+        "roleAndEntityGate": "Downstream industrial, paint, tyre, or aviation consumer with sign-verified margin benefit when Brent declines."
+      }
+    },
+    {
+      "order": 25,
+      "themeId": "thm_copper_metals_gas",
+      "slug": "copper-metals-natural-gas",
+      "name": "Rising Copper, Industrial Metals & Natural Gas",
+      "archetypeId": "ARCH_COMMODITY_EXPOSURE",
+      "pastelFamilyId": "clay",
+      "polarity": "DUAL_SENSITIVITY",
+      "requiredRoleDirection": "INPUT_OR_MACRO_BENEFICIARY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Electrification-linked copper and aluminium producers alongside city-gas distributors sensitive to global commodity and LNG cycles.",
+      "representativeActiveSymbols": [
+        "HINDCOPPER",
+        "HINDALCO",
+        "VEDL",
+        "HINDZINC",
+        "IGL",
+        "MGL",
+        "GUJGASLTD",
+        "GAIL",
+        "ATGL",
+        "NATIONALUM"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_transformer_grid_bottlenecks",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "supplies copper windings and aluminium conductors for grid expansion"
+        },
+        {
+          "targetThemeId": "thm_ev_components",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "supplies high-conductivity copper and lightweight aluminium castings"
+        },
+        {
+          "targetThemeId": "thm_urbanisation_smart_infra",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "supplies piped city gas and wiring conductors to urban housing"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["LME copper or aluminium realization", "city gas distribution APM and spot LNG cost", "integrated metal smelter"],
+        "technicalSubterms": ["copper cathode", "alumina smelting", "CGD CNG/PNG volume"],
+        "negativeDisambiguators": ["downstream cable maker passing metal cost through without mining exposure"],
+        "roleAndEntityGate": "Integrated non-ferrous metal producer or gas transmission/CGD distributor with direct commodity margin linkage."
+      }
+    },
+    {
+      "order": 26,
+      "themeId": "thm_asset_light_platforms",
+      "slug": "asset-light-platforms-exchanges",
+      "name": "Asset-Light Platforms, Exchanges & Marketplaces",
+      "archetypeId": "ARCH_BUSINESS_MODEL",
+      "pastelFamilyId": "periwinkle",
+      "polarity": "STRUCTURAL_CHARACTERISTIC",
+      "requiredRoleDirection": "BUSINESS_MODEL_OR_FINANCIAL_RULE",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Exchanges, depositories, registrars, and digital marketplaces scaling recurring fee revenues without heavy factory capital intensity.",
+      "representativeActiveSymbols": [
+        "BSE",
+        "CDSL",
+        "CAMS",
+        "KFINTECH",
+        "MCX",
+        "IEX",
+        "NAUKRI",
+        "INDIAMART",
+        "POLICYBZR",
+        "AFFLE"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_negative_wc_pricing_power",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "shares upfront subscription float and high operating cash conversion"
+        },
+        {
+          "targetThemeId": "thm_convenience_quick_commerce",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "shares multi-sided digital network effects"
+        },
+        {
+          "targetThemeId": "thm_rate_cycle_credit_spreads",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "tracks domestic financial savings and capital-market participation"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["stock exchange transaction fees", "central securities depository", "mutual fund RTA", "classifieds subscription platform"],
+        "technicalSubterms": ["Ind-AS 115 recurring fee disaggregation", "fixed asset turnover", "deferred subscription revenue"],
+        "negativeDisambiguators": ["low-margin physical wholesale trading distributor"],
+        "roleAndEntityGate": "Verified exchange, depository, registrar, or multi-sided marketplace meeting asset-light accounting rules."
+      }
+    },
+    {
+      "order": 27,
+      "themeId": "thm_disruption_ai_ev_digital",
+      "slug": "transition-watch-ai-ev-digital",
+      "name": "Transition Watch: Exposed to AI, EVs & Digital",
+      "archetypeId": "ARCH_ECONOMIC_DISRUPTION",
+      "pastelFamilyId": "transition",
+      "polarity": "DISRUPTION_HEADWIND",
+      "requiredRoleDirection": "DISRUPTION_EXPOSURE_AUDIT",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Calm, balanced primary-source map of incumbents navigating structural shifts from GenAI, ICE-to-EV electrification, or digital distribution.",
+      "representativeActiveSymbols": [
+        "BOSCHLTD",
+        "CASTROLIND",
+        "EXIDEIND",
+        "WIPRO",
+        "TECHM",
+        "ZEEL"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_ev_components",
+          "edgeType": "SUBSTITUTES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "electrification shifts legacy ICE powertrain and lubricant demand"
+        },
+        {
+          "targetThemeId": "thm_ai_embedded_rd",
+          "edgeType": "SUBSTITUTES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "generative AI alters legacy headcount-billed IT and BPO workflows"
+        },
+        {
+          "targetThemeId": "thm_convenience_quick_commerce",
+          "edgeType": "SUBSTITUTES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "digital retail and streaming reshape legacy linear distribution"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["legacy ICE revenue concentration", "fuel-injection or engine-oil electrification shift", "GenAI billing model transition", "linear broadcast ad transition"],
+        "technicalSubterms": ["Corpus-IDF verified Risk Factors", "dual-citation legacy exposure plus disclosed pivot"],
+        "negativeDisambiguators": ["generic industry risk boilerplate repeated across filings", "pure-play AI beneficiary"],
+        "roleAndEntityGate": "Requires concrete company-specific legacy revenue exposure paired with management's disclosed adaptation or pivot."
+      }
+    },
+    {
+      "order": 28,
+      "themeId": "thm_transformer_grid_bottlenecks",
+      "slug": "transformer-grid-bottlenecks",
+      "name": "Transformer Supply Constraints & Power Grid Bottlenecks",
+      "archetypeId": "ARCH_INDUSTRY_BOTTLENECKS",
+      "pastelFamilyId": "periwinkle",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Multi-year order backlogs in HV power transformers, GIS switchgear, and HVDC links gating renewables and AI data-centre power.",
+      "representativeActiveSymbols": [
+        "ENRIN",
+        "POWERINDIA",
+        "GVT&D",
+        "TARIL",
+        "CGPOWER",
+        "APARINDS",
+        "ABB",
+        "SCHNEIDER",
+        "KEC",
+        "CUMMINSIND"
+      ],
+      "archivedExitedSymbols": ["SIEMENS"],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_copper_metals_gas",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "consumes electrical-grade copper windings and CRGO silicon steel"
+        },
+        {
+          "targetThemeId": "thm_datacentre_cooling_power",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "delivers substation and distribution capacity to hyperscale AI data centres"
+        },
+        {
+          "targetThemeId": "thm_water_scarcity_decarbonisation",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "evacuates utility-scale solar and wind generation onto the national grid"
+        },
+        {
+          "targetThemeId": "thm_extreme_heat_cooling",
+          "edgeType": "DOWNSTREAM_BUYS",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "expands peak summer grid transformer headroom"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["765kV HV power transformer", "HVDC substation and GIS switchgear", "Siemens Energy India ENRIN", "MV/LV distribution switchgear"],
+        "technicalSubterms": ["STATCOM", "CRGO transformer core", "dry-type distribution transformer"],
+        "negativeDisambiguators": ["Siemens Ltd post-ENRIN HV demerger", "ABB India HV power grids previously transferred to POWERINDIA"],
+        "roleAndEntityGate": "Manufactures HV/MV/LV transformers, switchgear, or grid T&D systems; demerged HV units belong strictly to ENRIN and POWERINDIA."
+      }
+    },
+    {
+      "order": 29,
+      "themeId": "thm_private_manufacturing_capex",
+      "slug": "private-manufacturing-capex",
+      "name": "Private Manufacturing Capex & Industrial Automation",
+      "archetypeId": "ARCH_CAPEX_CYCLES",
+      "pastelFamilyId": "sand",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "requiredRoleDirection": "SUPPLIER_OR_BUILDER_ONLY",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Industrial motors, DCS process controls, boilers, heavy EPC, and factory automation serving India's private manufacturing investment cycle.",
+      "representativeActiveSymbols": [
+        "ABB",
+        "SIEMENS",
+        "HONAUT",
+        "CGPOWER",
+        "LT",
+        "CUMMINSIND",
+        "THERMAX",
+        "ELECON",
+        "CRAFTSMAN",
+        "AIAENG",
+        "CARBORUNIV",
+        "TIMKEN"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_precision_engineering",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "sources precision gears, bearings, and machined housings"
+        },
+        {
+          "targetThemeId": "thm_robotics",
+          "edgeType": "UPSTREAM_SUPPLIES",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "integrates factory control systems and automated warehousing"
+        },
+        {
+          "targetThemeId": "thm_pli_domestic_manufacturing",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "equips new PLI electronics, EV, and industrial greenfield plants"
+        },
+        {
+          "targetThemeId": "thm_defence_indigenisation",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "EMERGING_LINK",
+          "relationshipVerb": "shares heavy industrial capital-goods engineering depth"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["process automation DCS", "industrial drives and motion", "factory electrification switchgear", "industrial boilers and heavy machinery"],
+        "technicalSubterms": ["Smart Infrastructure", "Digital Industries", "continuing operations post-divestiture"],
+        "negativeDisambiguators": ["consumer discretionary retail capex"],
+        "roleAndEntityGate": "Supplies industrial automation, motion, process control, or factory capital goods to manufacturing clients."
+      }
+    },
+    {
+      "order": 30,
+      "themeId": "thm_negative_wc_pricing_power",
+      "slug": "negative-wc-pricing-power",
+      "name": "Negative Working Capital & Pricing Power",
+      "archetypeId": "ARCH_FINANCIAL_CHARACTERISTICS",
+      "pastelFamilyId": "lavender",
+      "polarity": "STRUCTURAL_CHARACTERISTIC",
+      "requiredRoleDirection": "BUSINESS_MODEL_OR_FINANCIAL_RULE",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "oneLineThesis": "Businesses collecting customer cash upfront (negative cash conversion cycle) or defending gross margins across inflation cycles, screened with anti-distress guards.",
+      "representativeActiveSymbols": [
+        "HINDUNILVR",
+        "NESTLEIND",
+        "BRITANNIA",
+        "COLPAL",
+        "MARICO",
+        "PIDILITIND",
+        "INDIGO",
+        "TRENT",
+        "CDSL",
+        "BSE"
+      ],
+      "valueChainEdges": [
+        {
+          "targetThemeId": "thm_asset_light_platforms",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "PRIMARY_DIRECT",
+          "relationshipVerb": "shares upfront customer cash float and high free cash conversion"
+        },
+        {
+          "targetThemeId": "thm_premiumisation_lifestyle",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "pairs brand equity with sustained gross-margin stability"
+        },
+        {
+          "targetThemeId": "thm_falling_crude_oil",
+          "edgeType": "CO_BENEFICIARY_MACRO",
+          "strengthTier": "STRONG_STRUCTURAL",
+          "relationshipVerb": "retains gross margin expansion when petroleum input costs ease"
+        }
+      ],
+      "disambiguationLexicon": {
+        "positiveAnchors": ["negative cash conversion cycle CCC <= 0", "payable-normalized core OCF/EBITDA", "5-year gross margin stability"],
+        "technicalSubterms": ["dna_negative_working_capital", "dna_disciplined_wc alias Positive Working Capital", "MCA Schedule III payables ageing check"],
+        "negativeDisambiguators": ["distressed payable stretching", "Schedule III >180d overdue payables", "CARO 2020 default flag"],
+        "roleAndEntityGate": "Audited Ind-AS cash-conversion and margin discipline passing payable-normalized OCF and anti-distress vetoes."
+      }
+    }
+  ]
+}

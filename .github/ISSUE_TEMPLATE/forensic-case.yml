@@ -1,0 +1,46 @@
+name: Forensic Case / Disclosure Correction
+description: Report a corporate action, divestiture, spin-off, misclassification, or citation correction affecting theme membership.
+labels: ["type:eval", "area:classification"]
+body:
+  - type: input
+    id: entity
+    attributes:
+      label: Company & NSE Symbol
+      placeholder: "e.g., ABB India Limited (ABB)"
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Affected Theme(s)
+      placeholder: "e.g., Industrial Robotics & Factory Automation"
+    validations:
+      required: true
+  - type: dropdown
+    id: change_type
+    attributes:
+      label: Nature of forensic case
+      options:
+        - Divestiture / Sale of Business Unit
+        - Demerger / Spin-off
+        - Acquisition / New Commercial Line
+        - Parent vs Listed Subsidiary Ownership Boundary
+        - Customer vs Supplier Inversion / Boilerplate Error
+        - Materiality or Maturity Axis Correction
+        - Primary Citation Error / Broken Link
+    validations:
+      required: true
+  - type: textarea
+    id: citation
+    attributes:
+      label: Primary source citation & filing / effective dates
+      description: Include exchange filing date, fiscal period end date, effective date, annual report page, or Reg-30 reference.
+    validations:
+      required: true
+  - type: textarea
+    id: expected_state
+    attributes:
+      label: Expected lifecycle status & 3-axis impact
+      description: What should change in membership status, Evidence Certainty, Financial Materiality, or Commercial Maturity?
+    validations:
+      required: true

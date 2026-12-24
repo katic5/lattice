@@ -1,0 +1,36 @@
+name: Data Source / Adapter Task
+description: Propose a primary filing extractor or replaceable MarketDataProvider adapter task.
+labels: ["type:feature", "area:data-pipeline"]
+body:
+  - type: input
+    id: source_name
+    attributes:
+      label: Data source or provider name
+      placeholder: "e.g., BSE Single Filing System Reg-30 or Licensed Commercial EOD Provider"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Source category
+      options:
+        - Primary Corporate Filings (BSE/NSE/XBRL/BRSR)
+        - Credit Rating Rationale (CRISIL/ICRA/CARE)
+        - Replaceable MarketDataProvider Adapter (EOD Quotes)
+        - Corporate Actions / Index Constituent Master
+    validations:
+      required: true
+  - type: textarea
+    id: licensing
+    attributes:
+      label: Licensing, Terms of Use & personal vs commercial boundary
+      description: Confirm whether personal non-commercial only, commercial-permitted, and whether AI/ML training restrictions apply.
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Expected schema, fallback behavior & local storage impact
+      description: Detail fields extracted, SQLite 3.54 schema mapping, rate limits, and zero-paid-infra constraints.
+    validations:
+      required: true

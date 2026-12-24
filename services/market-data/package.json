@@ -1,0 +1,30 @@
+{
+  "name": "@lattice/market-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Replaceable free EOD market-data port and adapters for Lattice (Official NSE Bhavcopy MCP, NSE/BSE UDiFF CSV fallback, local SQLite cache, and fail-closed commercial licensing guards).",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./port": {
+      "types": "./src/port.d.ts",
+      "import": "./src/port.mjs"
+    },
+    "./cache": "./src/cache.mjs",
+    "./registry": "./src/registry.mjs",
+    "./adapters/nse-mcp-bhavcopy": "./src/adapters/nse-mcp-bhavcopy.mjs",
+    "./adapters/nse-bhavcopy-csv": "./src/adapters/nse-bhavcopy-csv.mjs",
+    "./adapters/fixture-provider": "./src/adapters/fixture-provider.mjs",
+    "./adapters/commercial-stub": "./src/adapters/commercial-stub.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:live": "LATTICE_RUN_LIVE_MCP_TEST=1 node --test test/*.test.mjs"
+  }
+}

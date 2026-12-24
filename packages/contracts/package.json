@@ -1,0 +1,26 @@
+{
+  "name": "@lattice/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Core 3-axis classification schemas, variable-membership ThemeCard contracts, max-2 citation rules, MarketDataProvider port validation, and neutrality lexicon guard.",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./classification": {
+      "types": "./src/classification.d.ts",
+      "import": "./src/classification.mjs"
+    },
+    "./lexicon-guard": {
+      "types": "./src/lexicon-guard.d.ts",
+      "import": "./src/lexicon-guard.mjs"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@lattice/ontology",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Versioned India NSE 500 16-Archetype economic ontology, 30 launch themes, and post-ABB March 2026 forensics-verified seed dataset.",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./data/archetypes.json": "./data/archetypes.json",
+    "./data/themes.json": "./data/themes.json",
+    "./data/robotics-verified-seed.json": "./data/robotics-verified-seed.json"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

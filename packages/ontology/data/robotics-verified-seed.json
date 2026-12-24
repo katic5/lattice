@@ -1,0 +1,1305 @@
+{
+  "schemaVersion": "3.0.0",
+  "universe": "NIFTY_500_INDIA",
+  "asOfDate": "2026-12-24",
+  "auditSource": "abb-forensics + taxonomy-architect v3.0 + scoring-scientist v3.0",
+  "abbMarch2026CanonicalEvent": {
+    "eventId": "abb_march_2026_divestiture",
+    "isin": "INE117A01022",
+    "nseSymbol": "ABB",
+    "legalName": "ABB India Limited",
+    "exitedThemeId": "thm_robotics",
+    "boardApprovalDate": "2026-01-26",
+    "shareholderApprovalDate": "2026-02-27",
+    "exitEffectiveDate": "2026-03-01",
+    "cy25FiscalPeriodEndDate": "2025-12-31",
+    "cy25AnnualReportDispatchLagDate": "2026-04-09",
+    "slumpSaleConsiderationInrCr": 1568.2,
+    "indAs105DiscontinuedOpsProfitInrCr": 1658.48,
+    "specialDividendInrPerShare": 90.0,
+    "preExitCy24RoboticsRevInrCr": 444.42,
+    "preExitCy24TotalRevInrCr": 12188.0,
+    "excludedFellowSubsidiary": "B&R Industrial Automation Private Limited",
+    "globalNonReversalNote": "China NDRC's November 2026 review of SoftBank's global ABB Robotics transaction does not reverse listed ABB India's completed March 1, 2026 local transfer to ABB Robotics Schweiz AG.",
+    "retainedThemeIds": [
+      "thm_private_manufacturing_capex",
+      "thm_datacentre_cooling_power",
+      "thm_transformer_grid_bottlenecks",
+      "thm_railway_modernisation"
+    ]
+  },
+  "companies": [
+    {
+      "isin": "INE117A01022",
+      "nseSymbol": "ABB",
+      "companyName": "ABB India",
+      "legalName": "ABB India Limited",
+      "niftySubindex": "NIFTY_NEXT_50",
+      "legacyNseIndustry": "Heavy Electrical Equipment",
+      "financialCharacteristics": ["dna_disciplined_wc", "dna_net_cash_fortress", "dna_high_roce"],
+      "activeThemeIds": [
+        "thm_private_manufacturing_capex",
+        "thm_datacentre_cooling_power",
+        "thm_transformer_grid_bottlenecks",
+        "thm_railway_modernisation"
+      ],
+      "exitedThemeIds": ["thm_robotics"]
+    },
+    {
+      "isin": "INE003A01024",
+      "nseSymbol": "SIEMENS",
+      "companyName": "Siemens Ltd.",
+      "legalName": "Siemens Limited",
+      "niftySubindex": "NIFTY_NEXT_50",
+      "legacyNseIndustry": "Heavy Electrical Equipment",
+      "financialCharacteristics": ["dna_disciplined_wc", "dna_net_cash_fortress"],
+      "activeThemeIds": [
+        "thm_robotics",
+        "thm_private_manufacturing_capex",
+        "thm_railway_modernisation"
+      ],
+      "exitedThemeIds": ["thm_transformer_grid_bottlenecks"]
+    },
+    {
+      "isin": "INE1NPP01017",
+      "nseSymbol": "ENRIN",
+      "companyName": "Siemens Energy India",
+      "legalName": "Siemens Energy India Limited",
+      "niftySubindex": "NIFTY_NEXT_50",
+      "legacyNseIndustry": "Heavy Electrical Equipment",
+      "financialCharacteristics": ["dna_high_switching_costs"],
+      "activeThemeIds": ["thm_transformer_grid_bottlenecks"],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE00LO01017",
+      "nseSymbol": "CRAFTSMAN",
+      "companyName": "Craftsman Automation",
+      "legalName": "Craftsman Automation Limited",
+      "niftySubindex": "NIFTY_SMALLCAP_250",
+      "legacyNseIndustry": "Auto Components & Equipments",
+      "financialCharacteristics": ["dna_operating_leverage", "dna_high_switching_costs"],
+      "activeThemeIds": ["thm_robotics", "thm_precision_engineering"],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE251B01027",
+      "nseSymbol": "ZENTEC",
+      "companyName": "Zen Technologies",
+      "legalName": "Zen Technologies Limited",
+      "niftySubindex": "NIFTY_SMALLCAP_250",
+      "legacyNseIndustry": "Aerospace & Defense",
+      "financialCharacteristics": ["dna_rd_led_moat", "dna_net_cash_fortress"],
+      "activeThemeIds": ["thm_robotics"],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE465A01025",
+      "nseSymbol": "BHARATFORG",
+      "companyName": "Bharat Forge",
+      "legalName": "Bharat Forge Limited",
+      "niftySubindex": "NIFTY_MIDCAP_150",
+      "legacyNseIndustry": "Castings & Forgings",
+      "financialCharacteristics": ["dna_export_champion", "dna_high_switching_costs"],
+      "activeThemeIds": ["thm_robotics", "thm_precision_engineering"],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE670A01012",
+      "nseSymbol": "TATAELXSI",
+      "companyName": "Tata Elxsi",
+      "legalName": "Tata Elxsi Limited",
+      "niftySubindex": "NIFTY_MIDCAP_150",
+      "legacyNseIndustry": "Computers - Software & Consulting",
+      "financialCharacteristics": ["dna_disciplined_wc", "dna_net_cash_fortress", "dna_high_roce"],
+      "activeThemeIds": ["thm_robotics"],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE073K01018",
+      "nseSymbol": "SONACOMS",
+      "companyName": "Sona Comstar",
+      "legalName": "Sona BLW Precision Forgings Limited",
+      "niftySubindex": "NIFTY_MIDCAP_150",
+      "legacyNseIndustry": "Auto Components & Equipments",
+      "financialCharacteristics": [
+        "dna_pricing_power",
+        "dna_disciplined_wc",
+        "dna_rd_led_moat",
+        "dna_net_cash_fortress",
+        "dna_export_champion"
+      ],
+      "activeThemeIds": [
+        "thm_robotics",
+        "thm_precision_engineering",
+        "thm_ev_components",
+        "thm_railway_modernisation",
+        "thm_rare_earth_critical_derisking"
+      ],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE864I01014",
+      "nseSymbol": "MTARTECH",
+      "companyName": "MTAR Technologies",
+      "legalName": "MTAR Technologies Limited",
+      "niftySubindex": "NIFTY_SMALLCAP_250",
+      "legacyNseIndustry": "Aerospace & Defense",
+      "financialCharacteristics": ["dna_high_switching_costs", "dna_export_champion"],
+      "activeThemeIds": ["thm_precision_engineering", "thm_datacentre_cooling_power"],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE513A01022",
+      "nseSymbol": "SCHAEFFLER",
+      "companyName": "Schaeffler India",
+      "legalName": "Schaeffler India Limited",
+      "niftySubindex": "NIFTY_MIDCAP_150",
+      "legacyNseIndustry": "Bearings",
+      "financialCharacteristics": ["dna_net_cash_fortress", "dna_high_roce"],
+      "activeThemeIds": ["thm_precision_engineering"],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE405E01023",
+      "nseSymbol": "UNOMINDA",
+      "companyName": "Uno Minda",
+      "legalName": "Uno Minda Limited",
+      "niftySubindex": "NIFTY_MIDCAP_150",
+      "legacyNseIndustry": "Auto Components & Equipments",
+      "financialCharacteristics": ["dna_capex_self_funded", "dna_high_switching_costs"],
+      "activeThemeIds": ["thm_ev_components", "thm_rare_earth_critical_derisking"],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE067A01029",
+      "nseSymbol": "CGPOWER",
+      "companyName": "CG Power",
+      "legalName": "CG Power and Industrial Solutions Limited",
+      "niftySubindex": "NIFTY_NEXT_50",
+      "legacyNseIndustry": "Heavy Electrical Equipment",
+      "financialCharacteristics": ["dna_high_roce", "dna_net_cash_fortress"],
+      "activeThemeIds": [
+        "thm_transformer_grid_bottlenecks",
+        "thm_private_manufacturing_capex",
+        "thm_semiconductor_packaging_esdm"
+      ],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE918Z01012",
+      "nseSymbol": "KAYNES",
+      "companyName": "Kaynes Technology",
+      "legalName": "Kaynes Technology India Limited",
+      "niftySubindex": "NIFTY_MIDCAP_150",
+      "legacyNseIndustry": "Industrial Electronics",
+      "financialCharacteristics": ["dna_rd_led_moat", "dna_operating_leverage"],
+      "activeThemeIds": ["thm_semiconductor_packaging_esdm", "thm_ev_components"],
+      "exitedThemeIds": []
+    },
+    {
+      "isin": "INE671A01010",
+      "nseSymbol": "HONAUT",
+      "companyName": "Honeywell Automation India",
+      "legalName": "Honeywell Automation India Limited",
+      "niftySubindex": "NIFTY_MIDCAP_150",
+      "legacyNseIndustry": "Industrial Products",
+      "financialCharacteristics": ["dna_net_cash_fortress", "dna_disciplined_wc"],
+      "activeThemeIds": ["thm_private_manufacturing_capex", "thm_datacentre_cooling_power"],
+      "exitedThemeIds": []
+    }
+  ],
+  "themeCards": [
+    {
+      "themeId": "thm_robotics",
+      "slug": "robotics-autonomous-systems",
+      "name": "Robotics & Autonomous Systems",
+      "archetypeId": "ARCH_TECHNOLOGY",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "oneLineThesis": "Factory control systems, automated warehousing (ASRS), combat and underwater robotics, and emerging humanoid actuation across NIFTY 500.",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "hypothesisTags": [
+        {
+          "status": "HYPOTHESIS_UNVALIDATED",
+          "needsEmpiricalValidation": true,
+          "parameterName": "maturity_group_ordering",
+          "rationale": "Grouping active companies by Commercial Maturity then Financial Materiality awaits validation across broader NSE 500 filing reviews."
+        }
+      ],
+      "activeMembers": [
+        {
+          "isin": "INE003A01024",
+          "nseSymbol": "SIEMENS",
+          "companyName": "Siemens Ltd.",
+          "status": "ACTIVE",
+          "roleSummary": "Factory automation PLCs, CNC motion controllers, and robotics-cell control enabler (not a robot-arm OEM)",
+          "contextThesis": "Digital Industries generated Rs 3,796.5 crore in FY25 supplying SIMATIC PLCs, SINUMERIK CNC controllers, and robotics-cell integration software; Siemens does not manufacture industrial robot arms.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "MEANINGFUL",
+            "commercialMaturity": "AT_SCALE",
+            "materialityScopeNote": "Digital Industries is ~23.1% of continuing FY25 revenue post-ENRIN demerger and Jun 2026 Innomotics sale; robotics-only control sub-slice is undisclosed."
+          },
+          "citations": [
+            {
+              "citationId": "cit_siemens_fy25_di_seg",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "Siemens Ltd. FY25 Audited Segment Reporting (Ind AS 108)",
+              "filingDate": "2025-11-28",
+              "fiscalPeriodEndDate": "2025-09-30",
+              "verbatimQuote": "Digital Industries segment recorded revenue of Rs 3,796.5 crore alongside Smart Infrastructure and Mobility following the Energy business demerger.",
+              "verifiedInSource": true,
+              "pageRef": "Segment Note",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            },
+            {
+              "citationId": "cit_siemens_ar_control_enabler",
+              "sourceType": "MDA",
+              "documentTitle": "Siemens Ltd. Annual Report MD&A — Digital Industries",
+              "filingDate": "2026-01-15",
+              "fiscalPeriodEndDate": "2025-09-30",
+              "verbatimQuote": "Supplies SIMATIC programmable controllers, SINUMERIK CNC motion drives, and digital-twin robotics-cell integration software for automated plants.",
+              "verifiedInSource": true,
+              "pageRef": "MD&A",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        },
+        {
+          "isin": "INE00LO01017",
+          "nseSymbol": "CRAFTSMAN",
+          "companyName": "Craftsman Automation",
+          "status": "ACTIVE",
+          "roleSummary": "Automated Storage & Retrieval Systems (ASRS) and V-Store intralogistics integrator",
+          "contextThesis": "Industrial and Engineering posted Rs 1,102 crore in FY26, with Storage Solutions (~9% of consolidated Rs 8,069 crore revenue) delivering ASRS automated warehousing and V-Store systems alongside static racking.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "UNDISCLOSED_BELOW_THRESHOLD",
+            "commercialMaturity": "AT_SCALE",
+            "materialityScopeNote": "Automated ASRS sub-slice is not separately disclosed from static racking inside the ~9% Storage Solutions line."
+          },
+          "citations": [
+            {
+              "citationId": "cit_craftsman_fy26_ie",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "Craftsman Automation FY26 Consolidated Audited Results",
+              "filingDate": "2026-05-12",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Industrial and Engineering segment revenue stood at Rs 1,102 crore within consolidated FY26 operating revenue of Rs 8,069.27 crore.",
+              "verifiedInSource": true,
+              "pageRef": "Segment Results",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            },
+            {
+              "citationId": "cit_craftsman_asrs_mda",
+              "sourceType": "MDA",
+              "documentTitle": "Craftsman Automation Annual Report — Storage Solutions",
+              "filingDate": "2026-06-20",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Storage Solutions encompasses Automated Storage and Retrieval Systems (ASRS), V-Store automated vertical storage, and industrial warehousing.",
+              "verifiedInSource": true,
+              "pageRef": "MD&A Storage",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        },
+        {
+          "isin": "INE251B01027",
+          "nseSymbol": "ZENTEC",
+          "companyName": "Zen Technologies",
+          "status": "ACTIVE",
+          "roleSummary": "Combat robotics, unmanned ground vehicles (Zen Vrishab), and autonomous interceptors",
+          "contextThesis": "Organised across five defence pillars explicitly incorporating combat robotics, UGVs (Zen Vrishab), and autonomous interceptor platforms backed by an FY26 order book of Rs 1,336 crore.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "UNDISCLOSED_BELOW_THRESHOLD",
+            "commercialMaturity": "SCALING_ORDER_BOOK",
+            "materialityScopeNote": "FY26 revenue of Rs 687.69 crore combines simulators, anti-drone systems, and combat robotics without a standalone robotics revenue split."
+          },
+          "citations": [
+            {
+              "citationId": "cit_zentec_fy26_deck",
+              "sourceType": "INVESTOR_PPT_SLIDE",
+              "documentTitle": "Zen Technologies FY26 Annual Results & Investor Presentation",
+              "filingDate": "2026-05-18",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "FY26 revenue reached Rs 687.69 crore with order book of Rs 1,336.04 crore across five core defence pillars including Combat Robotics and Zen Vrishab UGV.",
+              "verifiedInSource": true,
+              "pageRef": "Slide 8",
+              "claimFacet": "ORDER_BOOK_WIN"
+            },
+            {
+              "citationId": "cit_zentec_autonomy_reg30",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "Zen Technologies Exchange Disclosure — Autonomous Interceptors & AI Turing",
+              "filingDate": "2026-04-22",
+              "fiscalPeriodEndDate": null,
+              "verbatimQuote": "Expanded autonomous interceptor drone platforms VYOMRAK and HyperStrike alongside AI Turing combat autonomy systems.",
+              "verifiedInSource": true,
+              "pageRef": "p. 1",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        },
+        {
+          "isin": "INE465A01025",
+          "nseSymbol": "BHARATFORG",
+          "companyName": "Bharat Forge",
+          "status": "ACTIVE",
+          "roleSummary": "Autonomous Underwater Vehicles (AUVs) and unmanned defence systems via KSSL",
+          "contextThesis": "Defence subsidiary Kalyani Strategic Systems (KSSL) executes a Rs 255 crore Indian Navy Fast-Track AUV contract (~1.5% of Rs 16,812 crore FY26 revenue) supported by EdgeLabs underwater robotics IP.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "MINOR",
+            "commercialMaturity": "SCALING_ORDER_BOOK",
+            "materialityScopeNote": "Rs 255 crore Navy AUV contract is roughly 1.5% of Rs 16,812 crore consolidated FY26 revenue."
+          },
+          "citations": [
+            {
+              "citationId": "cit_bharatforg_kssl_auv",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "Bharat Forge Reg 30 Disclosure — KSSL Indian Navy Fast-Track AUV Contract",
+              "filingDate": "2025-11-10",
+              "fiscalPeriodEndDate": null,
+              "verbatimQuote": "Subsidiary Kalyani Strategic Systems Limited received a Rs 255 crore Ministry of Defence Fast-Track order for Autonomous Underwater Vehicles.",
+              "verifiedInSource": true,
+              "pageRef": "p. 1",
+              "claimFacet": "ORDER_BOOK_WIN"
+            },
+            {
+              "citationId": "cit_bharatforg_fy26_def",
+              "sourceType": "MDA",
+              "documentTitle": "Bharat Forge FY26 Annual Results & Defence Portfolio Review",
+              "filingDate": "2026-05-15",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Consolidated defence revenue stood at Rs 1,757.17 crore within Rs 16,812 crore consolidated turnover, supported by EdgeLabs SpA underwater robotics stake.",
+              "verifiedInSource": true,
+              "pageRef": "Defence Review",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        },
+        {
+          "isin": "INE670A01012",
+          "nseSymbol": "TATAELXSI",
+          "companyName": "Tata Elxsi",
+          "status": "ACTIVE",
+          "roleSummary": "Autonomous mobility (ADAS/SDV) and embedded autonomy ER&D software layer (no hardware)",
+          "contextThesis": "Delivers autonomous driving, ADAS, and software-defined vehicle platforms (TETHER, NEURON) within its Transportation software division without manufacturing physical robot hardware.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "UNDISCLOSED_BELOW_THRESHOLD",
+            "commercialMaturity": "SCALING_ORDER_BOOK",
+            "materialityScopeNote": "Autonomy ER&D software is embedded within Transportation SDS (>50% of Rs 3,757.4 crore FY26 revenue) and is not broken out separately."
+          },
+          "citations": [
+            {
+              "citationId": "cit_tataelxsi_fy26_res",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "documentTitle": "Tata Elxsi FY26 Annual Financial Results",
+              "filingDate": "2026-04-24",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Operating revenue stood at Rs 3,757.4 crore led by Transportation Software Development and Services across global mobility OEMs.",
+              "verifiedInSource": true,
+              "pageRef": "Financial Highlights",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            },
+            {
+              "citationId": "cit_tataelxsi_autonomy_ppt",
+              "sourceType": "INVESTOR_PPT_SLIDE",
+              "documentTitle": "Tata Elxsi Investor Presentation — Autonomous Mobility & SDV Platforms",
+              "filingDate": "2026-05-05",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Deploys TETHER and NEURON software platforms for ADAS, autonomous driving validation, and embedded AI partnerships.",
+              "verifiedInSource": true,
+              "pageRef": "Slide 14",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        },
+        {
+          "isin": "INE073K01018",
+          "nseSymbol": "SONACOMS",
+          "companyName": "Sona Comstar",
+          "status": "ACTIVE",
+          "roleSummary": "Cognitive and humanoid robotics actuators, sub-assemblies, and mmWave perception radar",
+          "contextThesis": "Signed a strategic MoU with Germany's NEURA Robotics (Oct 10, 2025) and approved Rs 62.6 crore dedicated robotics capex (Jun 16, 2026); commercial robotics revenue remains pre-scale relative to Rs 4,475 crore FY26 revenue.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "MINOR",
+            "commercialMaturity": "PILOT_MOU_RD",
+            "materialityScopeNote": "Dedicated robotics board capex of Rs 62.6 crore equals ~1.4% of FY26 revenue (Rs 4,475 crore); commercial shipments remain in pilot qualification."
+          },
+          "citations": [
+            {
+              "citationId": "cit_sonacoms_neura_capex",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "Sona Comstar BSE/NSE Reg 30 — NEURA Robotics MoU & Rs 62.6 Cr Capex",
+              "filingDate": "2026-06-16",
+              "fiscalPeriodEndDate": null,
+              "verbatimQuote": "Following the October 10, 2025 strategic MoU with NEURA Robotics GmbH, the Board approved Rs 62.6 crore capital expenditure for advanced robotics components.",
+              "verifiedInSource": true,
+              "pageRef": "p. 1",
+              "claimFacet": "CAPEX_RD_COMMITMENT"
+            },
+            {
+              "citationId": "cit_sonacoms_novelic_ar25",
+              "sourceType": "MDA",
+              "documentTitle": "Sona Comstar Annual Report FY25 — Sensors & Actuation",
+              "filingDate": "2025-06-25",
+              "fiscalPeriodEndDate": "2025-03-31",
+              "verbatimQuote": "Integrated NOVELIC millimeter-wave radar perception alongside USD 4.0 million investment and BLDC motor-controller actuator supply for ClearMotion.",
+              "verifiedInSource": true,
+              "pageRef": "p. 42",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        }
+      ],
+      "exitedOrDivested": [
+        {
+          "isin": "INE117A01022",
+          "nseSymbol": "ABB",
+          "companyName": "ABB India",
+          "status": "EXITED_DIVESTED",
+          "exitEffectiveDate": "2026-03-01",
+          "archiveBadge": "Divested Robotics Business — Effective Mar 1, 2026 (Rs 1,568.20 Cr Slump Sale)",
+          "retainedThemeIds": [
+            "thm_private_manufacturing_capex",
+            "thm_datacentre_cooling_power",
+            "thm_transformer_grid_bottlenecks",
+            "thm_railway_modernisation"
+          ],
+          "roleSummary": "Former industrial robotics division — transferred completely out of listed ABB India on March 1, 2026",
+          "contextThesis": "Completed slump sale of its Robotics division (previously Rs 444.42 crore / 3.6% of CY24 revenue) effective March 1, 2026 for Rs 1,568.20 crore and booked Rs 1,658.48 crore Ind AS 105 Discontinued Operations profit; B&R India is an unlisted fellow subsidiary.",
+          "classification": {
+            "evidenceCertainty": "EXITED_DIVESTED",
+            "financialMateriality": "NONE_OR_EXITED",
+            "commercialMaturity": "DIVESTED_WINDING_DOWN",
+            "materialityScopeNote": "CY25 Annual Report dispatched April 9, 2026 (fiscal_period_end_date 2025-12-31) is superseded by the March 1, 2026 exit effective date."
+          },
+          "citations": [
+            {
+              "citationId": "cit_abb_bta_2026_03_01",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "ABB India Reg 30 Filing — Robotics BTA Completion (Effective Mar 1, 2026)",
+              "filingDate": "2026-03-01",
+              "fiscalPeriodEndDate": null,
+              "verbatimQuote": "Executed the Business Transfer Agreement effective March 1, 2026 transferring the Robotics business via slump sale for Rs 1,568.20 crore and transferring 100% of INRBT to ABB Robotics Schweiz AG.",
+              "verifiedInSource": true,
+              "pageRef": "p. 1",
+              "claimFacet": "CORPORATE_ACTION_EXIT"
+            },
+            {
+              "citationId": "cit_abb_q1_cy26_indas105",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "documentTitle": "ABB India Q1 CY2026 Financial Results — Ind AS 105 Discontinued Operations",
+              "filingDate": "2026-05-08",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Recognised profit of Rs 1,658.48 crore on transfer of the Robotics division under Discontinued Operations (Ind AS 105); continuing operations comprise Electrification, Motion, and Process Automation.",
+              "verifiedInSource": true,
+              "pageRef": "Note 4",
+              "claimFacet": "CORPORATE_ACTION_EXIT"
+            }
+          ]
+        }
+      ],
+      "excludedCandidatesAudit": [
+        {
+          "nseSymbol": "HONAUT",
+          "reasonCode": "FELLOW_SUBSIDIARY_EXCLUDED",
+          "note": "Honeywell Intelligrated was an unlisted foreign fellow subsidiary and was divested globally by Honeywell International to American Industrial Partners on July 27, 2026."
+        },
+        {
+          "nseSymbol": "KAYNES",
+          "reasonCode": "CUSTOMER_USER_ONLY",
+          "note": "Sanand OSAT (inaugurated Mar 31, 2026) and SMT lines deploy automated factory robotics internally; zero disclosed external robotics OEM product line."
+        },
+        {
+          "nseSymbol": "SCHAEFFLER",
+          "reasonCode": "PARENT_GLOBAL_BLEED_EXCLUDED",
+          "note": "Global humanoid robotics order book sits at German parent Schaeffler AG and is undisclosed in Indian statutory filings (ownership_pct = 0)."
+        },
+        {
+          "nseSymbol": "MTARTECH",
+          "reasonCode": "CUSTOMER_USER_ONLY",
+          "note": "FY26 revenue is ~70% Bloom Energy SOFC fuel cells and ~15-17% ball/roller screws qualified for Space, Defence, and Nuclear rather than commercial robotics; exposed via SHARED_CAPABILITY_BRIDGE."
+        },
+        {
+          "nseSymbol": "TATAMOTORS",
+          "reasonCode": "WINDING_DOWN",
+          "note": "Subsidiary Brabo Robotics and Automation posted nominal revenue and moved to wind down operations."
+        },
+        {
+          "nseSymbol": "HAL",
+          "reasonCode": "ONTOLOGY_CONFUSER_RPA",
+          "note": "Internal RPA software mentions excluded; unmanned aerospace R&D sits in thm_drones_unmanned."
+        }
+      ]
+    },
+    {
+      "themeId": "thm_precision_engineering",
+      "slug": "precision-engineering-gears-actuators",
+      "name": "Precision Engineering, Gears & Actuators",
+      "archetypeId": "ARCH_VALUE_CHAIN",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "oneLineThesis": "Micron-tolerance forgings, bevel gears, industrial bearings, and import-substitute ball and roller screws powering mobility, space, and industry.",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "activeMembers": [
+        {
+          "isin": "INE513A01022",
+          "nseSymbol": "SCHAEFFLER",
+          "companyName": "Schaeffler India",
+          "status": "ACTIVE",
+          "roleSummary": "Industrial bearings, linear motion guides, and precision automotive drivetrain components",
+          "contextThesis": "Bearings and Industrial Solutions generated Rs 3,586.5 crore in CY25 with sustained industrial double-digit growth; foreign parent humanoid orders are strictly excluded from Indian statutory scope.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "PRIMARY",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_schaeffler_cy25_seg",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "Schaeffler India CY2025 Audited Segment Results",
+              "filingDate": "2026-02-20",
+              "fiscalPeriodEndDate": "2025-12-31",
+              "verbatimQuote": "Bearings and Industrial Solutions segment delivered Rs 3,586.5 crore in CY2025 alongside Automotive Technologies and Vehicle Lifetime Solutions.",
+              "verifiedInSource": true,
+              "pageRef": "Segment Note",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        },
+        {
+          "isin": "INE073K01018",
+          "nseSymbol": "SONACOMS",
+          "companyName": "Sona Comstar",
+          "status": "ACTIVE",
+          "roleSummary": "Precision forged differential bevel gears, epicyclic assemblies, and drivetrain machining",
+          "contextThesis": "Global precision forging leader in net-shaped differential bevel gears and drivetrain sub-assemblies anchoring Rs 4,475 crore FY26 consolidated revenue.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "PRIMARY",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_sonacoms_fy26_prec",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "documentTitle": "Sona Comstar FY26 Audited Consolidated Financial Results",
+              "filingDate": "2026-05-06",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Consolidated FY26 operating revenue reached Rs 4,475 crore driven by precision forged differential gears, assemblies, and electrified drivetrains.",
+              "verifiedInSource": true,
+              "pageRef": "Results Release",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        },
+        {
+          "isin": "INE864I01014",
+          "nseSymbol": "MTARTECH",
+          "companyName": "MTAR Technologies",
+          "status": "ACTIVE",
+          "roleSummary": "Sole Indian import-substitute manufacturer of ball screws and planetary roller screws",
+          "contextThesis": "Produces import-substitute ball screws, planetary roller screws (replacing Rollvis Sweden), valves, and electromechanical actuators for Space, Defence, Nuclear, and Aerospace (~15-17% of FY26 revenue).",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "MEANINGFUL",
+            "commercialMaturity": "AT_SCALE",
+            "materialityScopeNote": "Products and precision aerospace/nuclear/defence machining account for ~Rs 130-147.5 crore (~15-17%) of Rs 876.2 crore FY26 revenue; remaining ~70% is Bloom Energy SOFC fuel cells."
+          },
+          "citations": [
+            {
+              "citationId": "cit_mtartech_fy26_products",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "documentTitle": "MTAR Technologies FY26 Annual Results & Revenue Disaggregation",
+              "filingDate": "2026-05-20",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Operational revenue increased 29.6% YoY to Rs 876.2 crore with Products and precision aerospace/defence machining supplying import-substitute roller screws and actuators.",
+              "verifiedInSource": true,
+              "pageRef": "Revenue Breakdown",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "themeId": "thm_ev_components",
+      "slug": "ev-components-drivetrains",
+      "name": "EV Components, Drivetrains & Traction Motors",
+      "archetypeId": "ARCH_VALUE_CHAIN",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "oneLineThesis": "Differential assemblies, traction motors, e-axles, and controllers powering Indian and global electric mobility.",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "activeMembers": [
+        {
+          "isin": "INE073K01018",
+          "nseSymbol": "SONACOMS",
+          "companyName": "Sona Comstar",
+          "status": "ACTIVE",
+          "roleSummary": "BEV differential assemblies, traction motors, and e-drive inverters",
+          "contextThesis": "Battery EV programs contribute roughly 35% of automotive revenue and anchor approximately 70% of Sona Comstar's Rs 23,700-25,100 crore multi-year net order book.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "PRIMARY",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_sonacoms_ev_fy26_rev",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "Sona Comstar FY26 Results & Revenue Mix Disclosure",
+              "filingDate": "2026-05-06",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Consolidated FY26 revenue stood at Rs 4,475 crore with battery electric vehicle programs accounting for roughly 35% of automotive sales.",
+              "verifiedInSource": true,
+              "pageRef": "Investor Release",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            },
+            {
+              "citationId": "cit_sonacoms_ev_orderbook",
+              "sourceType": "INVESTOR_PPT_SLIDE",
+              "documentTitle": "Sona Comstar FY26 Investor Deck — Net Order Book",
+              "filingDate": "2026-05-07",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Net order book stands at Rs 23,700-25,100 crore (~5.3x annual revenue), approximately 70% anchored in global electric vehicle platforms.",
+              "verifiedInSource": true,
+              "pageRef": "Slide 11",
+              "claimFacet": "ORDER_BOOK_WIN"
+            }
+          ]
+        },
+        {
+          "isin": "INE405E01023",
+          "nseSymbol": "UNOMINDA",
+          "companyName": "Uno Minda",
+          "status": "ACTIVE",
+          "roleSummary": "EV traction motors, e-axles, and power electronics via 100% Buehler Motor subsidiary and Inovance alliance",
+          "contextThesis": "Approved acquisition of the remaining 49.9% stake in Uno Minda Buehler Motor (Dec 1, 2025, closed Q4 FY26) and partnered with Suzhou Inovance for 4W/CV high-voltage EV powertrains within Rs 19,589 crore FY26 revenue.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "MEANINGFUL",
+            "commercialMaturity": "SCALING_ORDER_BOOK"
+          },
+          "citations": [
+            {
+              "citationId": "cit_unominda_buehler_2025",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "Uno Minda Reg 30 Filing — 100% Buyout of Uno Minda Buehler Motor",
+              "filingDate": "2025-12-01",
+              "fiscalPeriodEndDate": null,
+              "verbatimQuote": "Board approved acquiring the remaining 49.9% equity in Uno Minda Buehler Motor Private Limited to operate it as a wholly-owned EV traction motor subsidiary.",
+              "verifiedInSource": true,
+              "pageRef": "p. 1",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            },
+            {
+              "citationId": "cit_unominda_fy26_ev",
+              "sourceType": "INVESTOR_PPT_SLIDE",
+              "documentTitle": "Uno Minda FY26 Annual Results — EV Powertrain & Inovance Partnership",
+              "filingDate": "2026-05-22",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Consolidated FY26 revenue rose 17% YoY to Rs 19,589 crore while scaling 2W/3W EV traction motors and 4W/CV Suzhou Inovance e-axle programs.",
+              "verifiedInSource": true,
+              "pageRef": "Slide 9",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "themeId": "thm_semiconductor_packaging_esdm",
+      "slug": "semiconductor-packaging-osat-esdm",
+      "name": "Semiconductor Packaging (OSAT) & ESDM",
+      "archetypeId": "ARCH_VALUE_CHAIN",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "oneLineThesis": "India's newly commissioned Sanand OSAT chip-packaging plants (Kaynes Semicon and CG Semi) alongside complex industrial ESDM.",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "activeMembers": [
+        {
+          "isin": "INE918Z01012",
+          "nseSymbol": "KAYNES",
+          "companyName": "Kaynes Technology",
+          "status": "ACTIVE",
+          "roleSummary": "Sanand OSAT chip packaging (Kaynes Semicon) and industrial/EV electronics manufacturing",
+          "contextThesis": "Subsidiary Kaynes Semicon's Rs 3,307 crore Sanand OSAT facility was inaugurated for commercial operations on March 31, 2026 packaging IPMs and multi-chip modules alongside Rs 3,626.4 crore core EMS revenue.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "MINOR",
+            "commercialMaturity": "SCALING_ORDER_BOOK",
+            "materialityScopeNote": "OSAT revenue contribution was nascent in FY26 following the March 31, 2026 inauguration and ramps through FY27."
+          },
+          "citations": [
+            {
+              "citationId": "cit_kaynes_osat_mar26",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "Kaynes Technology Reg 30 Filing — Kaynes Semicon Sanand OSAT Inauguration",
+              "filingDate": "2026-03-31",
+              "fiscalPeriodEndDate": null,
+              "verbatimQuote": "Kaynes Semicon Sanand OSAT facility inaugurated for commercial production of Intelligent Power Modules and multi-chip modules under the ISM framework.",
+              "verifiedInSource": true,
+              "pageRef": "p. 1",
+              "claimFacet": "CAPEX_RD_COMMITMENT"
+            },
+            {
+              "citationId": "cit_kaynes_fy26_ems",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "documentTitle": "Kaynes Technology FY26 Audited Results",
+              "filingDate": "2026-05-19",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Consolidated FY26 revenue grew 33.2% YoY to Rs 3,626.4 crore with 55% Industrial/EV and 25% Automotive ESDM mix.",
+              "verifiedInSource": true,
+              "pageRef": "Financial Summary",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        },
+        {
+          "isin": "INE067A01029",
+          "nseSymbol": "CGPOWER",
+          "companyName": "CG Power",
+          "status": "ACTIVE",
+          "roleSummary": "Sanand CG Semi OSAT chip packaging JV with Renesas and Stars Microelectronics",
+          "contextThesis": "CG Semi inaugurated its Sanand G1 pilot in August 2025 and commercial G1 production in July 2026 (QFN, QFP, FC-BGA packages) under a Rs 7,600+ crore ISM commitment, scaling alongside Rs 11,330.62 crore core revenue.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "MINOR",
+            "commercialMaturity": "SCALING_ORDER_BOOK",
+            "materialityScopeNote": "OSAT revenue was negligible relative to Rs 11,330.62 crore FY26 Power and Industrial core revenue as commercial G1 opened in July 2026."
+          },
+          "citations": [
+            {
+              "citationId": "cit_cgpower_cgsemi_jul26",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "CG Power Reg 30 Disclosure — CG Semi Sanand G1 Commercial Production",
+              "filingDate": "2026-07-18",
+              "fiscalPeriodEndDate": null,
+              "verbatimQuote": "CG Semi inaugurated commercial G1 semiconductor packaging operations in Sanand alongside JV partners Renesas Electronics and Stars Microelectronics.",
+              "verifiedInSource": true,
+              "pageRef": "p. 1",
+              "claimFacet": "CAPEX_RD_COMMITMENT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "themeId": "thm_private_manufacturing_capex",
+      "slug": "private-manufacturing-capex",
+      "name": "Private Manufacturing Capex & Industrial Automation",
+      "archetypeId": "ARCH_CAPEX_CYCLES",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "oneLineThesis": "Industrial motors, DCS process controls, drives, and factory electrification serving India's private manufacturing capex cycle.",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "activeMembers": [
+        {
+          "isin": "INE117A01022",
+          "nseSymbol": "ABB",
+          "companyName": "ABB India",
+          "status": "ACTIVE",
+          "roleSummary": "Retained core Motion, Process Automation DCS, and Industrial Electrification anchor",
+          "contextThesis": "Following the March 2026 Robotics divestiture, ABB India retains three scaled continuing segments (Electrification, Motion, Process Automation) generating Rs 3,738.13 crore (+19.4% YoY) in Q3 CY26.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "PRIMARY",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_abb_q3_cy26_cont",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "ABB India Q3 CY2026 Continuing Operations Financial Results",
+              "filingDate": "2026-11-04",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "verbatimQuote": "Continuing operations revenue rose 19.4% YoY to Rs 3,738.13 crore across Electrification, Motion, and Process Automation with zero robotics revenue.",
+              "verifiedInSource": true,
+              "pageRef": "Segment Results",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        },
+        {
+          "isin": "INE671A01010",
+          "nseSymbol": "HONAUT",
+          "companyName": "Honeywell Automation India",
+          "status": "ACTIVE",
+          "roleSummary": "Process DCS automation and industrial control systems",
+          "contextThesis": "Generates Rs 4,681.9 crore (+12% YoY in FY26) inside its single Ind-AS 108 Automation and Control Systems segment supplying process DCS across Indian refineries, chemicals, and factories.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "PRIMARY",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_honaut_fy26_dcs",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "documentTitle": "Honeywell Automation India FY26 Annual Results",
+              "filingDate": "2026-05-14",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Operating revenue rose 12% YoY to Rs 4,681.9 crore under Automation and Control Systems focused on Process DCS and industrial controls.",
+              "verifiedInSource": true,
+              "pageRef": "Results Release",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        },
+        {
+          "isin": "INE067A01029",
+          "nseSymbol": "CGPOWER",
+          "companyName": "CG Power",
+          "status": "ACTIVE",
+          "roleSummary": "Industrial motors, variable-frequency drives, and factory electrical machinery",
+          "contextThesis": "Industrial Systems delivered Rs 6,196.72 crore (54.7% of FY26 standalone revenue of Rs 11,330.62 crore) supplying industrial motors and drives across Indian manufacturing.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "PRIMARY",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_cgpower_fy26_ind",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "CG Power FY26 Standalone Audited Segment Results",
+              "filingDate": "2026-05-09",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Industrial Systems contributed Rs 6,196.72 crore (54.7%) of FY26 standalone operating revenue of Rs 11,330.62 crore.",
+              "verifiedInSource": true,
+              "pageRef": "Segment Note",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "themeId": "thm_datacentre_cooling_power",
+      "slug": "datacentre-power-fuel-cells-cooling",
+      "name": "Data-Centre Power, Fuel Cells & Cooling",
+      "archetypeId": "ARCH_VALUE_CHAIN",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "oneLineThesis": "SOFC fuel cells, MV/LV switchgear and UPS, and building management systems powering global and Indian AI data centres.",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "activeMembers": [
+        {
+          "isin": "INE864I01014",
+          "nseSymbol": "MTARTECH",
+          "companyName": "MTAR Technologies",
+          "status": "ACTIVE",
+          "roleSummary": "Bloom Energy SOFC fuel-cell hot boxes and assemblies powering AI data centres",
+          "contextThesis": "Roughly 70% (~Rs 615+ crore of Rs 876.2 crore FY26 revenue) comes from manufacturing Bloom Energy Solid Oxide Fuel Cell assemblies deployed for distributed AI data-centre power.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "PRIMARY",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_mtartech_fy26_sofc",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "MTAR Technologies FY26 Annual Results — Clean Energy Fuel Cells",
+              "filingDate": "2026-05-20",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Clean Energy SOFC fuel-cell hot-box and ASP assemblies accounted for approximately 70% (~Rs 615+ crore) of FY26 revenue of Rs 876.2 crore.",
+              "verifiedInSource": true,
+              "pageRef": "Segment Analysis",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        },
+        {
+          "isin": "INE117A01022",
+          "nseSymbol": "ABB",
+          "companyName": "ABB India",
+          "status": "ACTIVE",
+          "roleSummary": "MV/LV data-centre switchgear, UPS, PDUs, and Infinitus DC power distribution (power layer only)",
+          "contextThesis": "Electrification (~41-43% of continuing revenue) identifies hyperscale data centres as a leading order-intake driver across MV/LV switchgear, dry-type transformers, UPS, and PDUs.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "UNDISCLOSED_BELOW_THRESHOLD",
+            "commercialMaturity": "AT_SCALE",
+            "materialityScopeNote": "Data-centre orders sit inside the ~41-43% Electrification segment without a separate Ind-AS 108 line; power distribution only, not cooling chillers."
+          },
+          "citations": [
+            {
+              "citationId": "cit_abb_dc_q3_cy26",
+              "sourceType": "INVESTOR_PPT_SLIDE",
+              "documentTitle": "ABB India Q3 CY2026 Investor Presentation — Electrification Growth Drivers",
+              "filingDate": "2026-11-05",
+              "fiscalPeriodEndDate": "2026-09-30",
+              "verbatimQuote": "Electrification order inflows accelerated on hyperscale data-centre MV/LV switchgear, UPS, PDUs, and Infinitus DC distribution demand.",
+              "verifiedInSource": true,
+              "pageRef": "Slide 7",
+              "claimFacet": "ORDER_BOOK_WIN"
+            }
+          ]
+        },
+        {
+          "isin": "INE671A01010",
+          "nseSymbol": "HONAUT",
+          "companyName": "Honeywell Automation India",
+          "status": "ACTIVE",
+          "roleSummary": "Hyperscale data-centre Building Management Systems (BMS), fire safety, and environmental controls",
+          "contextThesis": "Deploys integrated building management, fire detection, and precision environmental control suites across Indian data centres and airports inside its Rs 4,681.9 crore FY26 base.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "UNDISCLOSED_BELOW_THRESHOLD",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_honaut_bms_mda",
+              "sourceType": "MDA",
+              "documentTitle": "Honeywell Automation India Annual Report — Building Automation",
+              "filingDate": "2026-06-15",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Provides mission-critical Building Management Systems, fire safety, and environmental automation for Indian data centres and infrastructure.",
+              "verifiedInSource": true,
+              "pageRef": "MD&A",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "themeId": "thm_transformer_grid_bottlenecks",
+      "slug": "transformer-grid-bottlenecks",
+      "name": "Transformer Supply Constraints & Power Grid Bottlenecks",
+      "archetypeId": "ARCH_INDUSTRY_BOTTLENECKS",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "oneLineThesis": "Multi-year order backlogs in HV power transformers, GIS switchgear, and HVDC links gating renewables and AI power.",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "activeMembers": [
+        {
+          "isin": "INE1NPP01017",
+          "nseSymbol": "ENRIN",
+          "companyName": "Siemens Energy India",
+          "status": "ACTIVE",
+          "roleSummary": "Demerged pure-play HV power transformers, grid T&D, and transmission equipment OEM",
+          "contextThesis": "Demerged from Siemens Ltd. effective March 25, 2025 and listed June 19, 2025 as a dedicated NIFTY 500 high-voltage power transformer, switchgear, and grid stabilization leader.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "PRIMARY",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_enrin_seg_fy25",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "Siemens Energy India (ENRIN) Audited Segment Reporting — Power Transmission",
+              "filingDate": "2025-11-28",
+              "fiscalPeriodEndDate": "2025-09-30",
+              "verbatimQuote": "Power Transmission and Grid Technologies represent the core continuing operating business covering HV power transformers, switchgear, and HVDC grid equipment.",
+              "verifiedInSource": true,
+              "pageRef": "Segment Note",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            },
+            {
+              "citationId": "cit_enrin_listing_2025",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "Siemens Energy India (ENRIN) Demerger & NSE Listing Filing",
+              "filingDate": "2025-06-19",
+              "fiscalPeriodEndDate": "2025-03-31",
+              "verbatimQuote": "Siemens Energy India Limited listed on NSE on June 19, 2025 following the March 25, 2025 demerger of HV power transformers, grid transmission, and energy systems.",
+              "verifiedInSource": true,
+              "pageRef": "Listing Notice",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        },
+        {
+          "isin": "INE067A01029",
+          "nseSymbol": "CGPOWER",
+          "companyName": "CG Power",
+          "status": "ACTIVE",
+          "roleSummary": "Power transformers, distribution transformers, and high-voltage switchgear",
+          "contextThesis": "Power Systems delivered Rs 5,138.18 crore (45.3% of FY26 standalone revenue) across power transformers and utility switchgear addressing domestic grid bottlenecks.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "PRIMARY",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_cgpower_fy26_pwr",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "CG Power FY26 Standalone Audited Segment Results",
+              "filingDate": "2026-05-09",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Power Systems generated Rs 5,138.18 crore (45.3% of FY26 standalone turnover) across power transformers and grid switchgear.",
+              "verifiedInSource": true,
+              "pageRef": "Segment Note",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        },
+        {
+          "isin": "INE117A01022",
+          "nseSymbol": "ABB",
+          "companyName": "ABB India",
+          "status": "ACTIVE",
+          "roleSummary": "MV/LV distribution switchgear and dry-type transformers (scoped — HV Power Grids previously transferred to POWERINDIA)",
+          "contextThesis": "Retains medium-voltage and low-voltage substation-to-socket switchgear and dry-type distribution transformers inside Electrification; does not manufacture 765kV HV utility power transformers.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "MEANINGFUL",
+            "commercialMaturity": "AT_SCALE",
+            "materialityScopeNote": "Explicitly scoped to MV/LV distribution switchgear and dry-type transformers; HV Power Grids was previously carved out to Hitachi Energy India (POWERINDIA)."
+          },
+          "citations": [
+            {
+              "citationId": "cit_abb_mvlv_grid",
+              "sourceType": "MDA",
+              "documentTitle": "ABB India CY2025-CY2026 Electrification Portfolio Scope",
+              "filingDate": "2026-08-05",
+              "fiscalPeriodEndDate": "2026-06-30",
+              "verbatimQuote": "Electrification supplies medium-voltage and low-voltage distribution switchgear, dry-type transformers, and grid modernisation solutions across India.",
+              "verifiedInSource": true,
+              "pageRef": "Business Overview",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        }
+      ],
+      "exitedOrDivested": [
+        {
+          "isin": "INE003A01024",
+          "nseSymbol": "SIEMENS",
+          "companyName": "Siemens Ltd.",
+          "status": "EXITED_DIVESTED",
+          "exitEffectiveDate": "2025-03-25",
+          "archiveBadge": "Demerged HV Power & Grid Transformers into ENRIN — Effective Mar 25, 2025",
+          "retainedThemeIds": ["thm_robotics", "thm_private_manufacturing_capex", "thm_railway_modernisation"],
+          "roleSummary": "Former HV energy and grid transformer unit — transferred to separately listed Siemens Energy India (ENRIN)",
+          "contextThesis": "NCLT-approved demerger effective March 25, 2025 transferred all heavy power and HV grid transformer operations to newly listed Siemens Energy India (NSE: ENRIN).",
+          "classification": {
+            "evidenceCertainty": "EXITED_DIVESTED",
+            "financialMateriality": "NONE_OR_EXITED",
+            "commercialMaturity": "DIVESTED_WINDING_DOWN"
+          },
+          "citations": [
+            {
+              "citationId": "cit_siemens_enrin_demerger",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "Siemens Ltd. Reg 30 — Energy Business Demerger Effective Mar 25, 2025",
+              "filingDate": "2025-03-25",
+              "fiscalPeriodEndDate": null,
+              "verbatimQuote": "Scheme of Arrangement demerging the Energy and HV Grid Transformer business into Siemens Energy India Limited became effective March 25, 2025.",
+              "verifiedInSource": true,
+              "pageRef": "p. 1",
+              "claimFacet": "CORPORATE_ACTION_EXIT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "themeId": "thm_railway_modernisation",
+      "slug": "railway-modernisation-metros",
+      "name": "Railway Modernisation, Metros & Freight",
+      "archetypeId": "ARCH_INFRASTRUCTURE",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "oneLineThesis": "Rolling stock subsystems, braking and HVAC systems, traction propulsion, and signaling upgrading Indian Railways.",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "activeMembers": [
+        {
+          "isin": "INE073K01018",
+          "nseSymbol": "SONACOMS",
+          "companyName": "Sona Comstar",
+          "status": "ACTIVE",
+          "roleSummary": "Railway braking systems, couplers, suspension, electric panels, and HVAC via acquired Escorts RED",
+          "contextThesis": "Completed the Rs 1,600 crore acquisition of Escorts Kubota's Railway Equipment Division effective June 1, 2025, establishing an immediate scaled Indian rail-mobility vertical.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "MEANINGFUL",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_sonacoms_red_2025",
+              "sourceType": "REG30_MATERIAL_EVENT",
+              "documentTitle": "Sona Comstar Reg 30 — Escorts Kubota Railway Equipment Acquisition Completion",
+              "filingDate": "2025-06-01",
+              "fiscalPeriodEndDate": null,
+              "verbatimQuote": "Completed slump-sale acquisition of Escorts Kubota's Railway Equipment Business Division for Rs 1,600 crore effective June 1, 2025.",
+              "verifiedInSource": true,
+              "pageRef": "p. 1",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            },
+            {
+              "citationId": "cit_sonacoms_rail_fy26",
+              "sourceType": "AUDITED_FINANCIAL_STATEMENT",
+              "documentTitle": "Sona Comstar FY26 Audited Results — Railway Mobility Integration",
+              "filingDate": "2026-05-06",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Railway division integrated braking systems, couplers, electric control panels, and rail HVAC across Indian Railways and metro tenders.",
+              "verifiedInSource": true,
+              "pageRef": "Note 38",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        },
+        {
+          "isin": "INE003A01024",
+          "nseSymbol": "SIEMENS",
+          "companyName": "Siemens Ltd.",
+          "status": "ACTIVE",
+          "roleSummary": "Railway propulsion, signaling, and electric locomotive systems (Mobility segment)",
+          "contextThesis": "Mobility segment delivered Rs 3,329.8 crore (~20.2% of continuing FY25 revenue) across electric locomotives, metro rail signaling, and traction solutions.",
+          "classification": {
+            "evidenceCertainty": "AUDITED_STATUTORY",
+            "financialMateriality": "MEANINGFUL",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_siemens_mobility_fy25",
+              "sourceType": "AUDITED_SEGMENT_NOTE",
+              "documentTitle": "Siemens Ltd. FY25 Audited Segment Note — Mobility",
+              "filingDate": "2025-11-28",
+              "fiscalPeriodEndDate": "2025-09-30",
+              "verbatimQuote": "Mobility segment generated Rs 3,329.8 crore (~20.2% of continuing core segments) spanning locomotive propulsion and signaling.",
+              "verifiedInSource": true,
+              "pageRef": "Segment Note",
+              "claimFacet": "QUANT_REVENUE_SEGMENT"
+            }
+          ]
+        },
+        {
+          "isin": "INE117A01022",
+          "nseSymbol": "ABB",
+          "companyName": "ABB India",
+          "status": "ACTIVE",
+          "roleSummary": "Traction motors, converters, and propulsion equipment for Indian Railways",
+          "contextThesis": "Retained Motion segment supplies traction motors and propulsion converters manufactured at Maneja and Peenya plants for Indian Railways rolling stock.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "UNDISCLOSED_BELOW_THRESHOLD",
+            "commercialMaturity": "AT_SCALE"
+          },
+          "citations": [
+            {
+              "citationId": "cit_abb_rail_motion",
+              "sourceType": "MDA",
+              "documentTitle": "ABB India Motion Segment — Railway Traction Systems",
+              "filingDate": "2026-08-05",
+              "fiscalPeriodEndDate": "2026-06-30",
+              "verbatimQuote": "Motion division supplies traction converters and propulsion motors for Indian Railways from Maneja and Peenya manufacturing facilities.",
+              "verifiedInSource": true,
+              "pageRef": "Motion Overview",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "themeId": "thm_rare_earth_critical_derisking",
+      "slug": "rare-earth-free-motors-resilience",
+      "name": "Rare-Earth-Free Motors & Supply-Chain Resilience",
+      "archetypeId": "ARCH_GEOPOLITICAL",
+      "polarity": "BENEFICIARY_TAILWIND",
+      "oneLineThesis": "Ferrite-assisted reluctance and localized traction-motor ecosystems mitigating Chinese rare-earth magnet constraints.",
+      "membershipModel": "VARIABLE_EVIDENCE_DRIVEN",
+      "activeMembers": [
+        {
+          "isin": "INE073K01018",
+          "nseSymbol": "SONACOMS",
+          "companyName": "Sona Comstar",
+          "status": "ACTIVE",
+          "roleSummary": "Validated ferrite-assisted rare-earth-free synchronous reluctance (FeSynRM) traction motors",
+          "contextThesis": "Developed and validated ferrite-assisted rare-earth-free and light-rare-earth traction motors for e-2W, e-3W, and LCV platforms amid China's 2025 heavy rare-earth export restrictions.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "UNDISCLOSED_BELOW_THRESHOLD",
+            "commercialMaturity": "SCALING_ORDER_BOOK"
+          },
+          "citations": [
+            {
+              "citationId": "cit_sonacoms_fesynrm_2026",
+              "sourceType": "CONCALL_QA",
+              "documentTitle": "Sona Comstar FY26 Earnings Transcript — Rare-Earth-Free Traction Motors",
+              "filingDate": "2026-05-08",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Validated ferrite-assisted synchronous reluctance (FeSynRM) rare-earth-free traction motors to insulate Indian EV customers from heavy rare-earth magnet curbs.",
+              "verifiedInSource": true,
+              "pageRef": "Q&A Transcript",
+              "claimFacet": "STRATEGIC_PARTNERSHIP_PRODUCT"
+            }
+          ]
+        },
+        {
+          "isin": "INE405E01023",
+          "nseSymbol": "UNOMINDA",
+          "companyName": "Uno Minda",
+          "status": "ACTIVE",
+          "roleSummary": "Evaluating domestic rare-earth magnet localization and alternative motor designs",
+          "contextThesis": "Disclosed supply friction from China's rare-earth permanent magnet curbs and initiated evaluation of domestic magnet localization and magnet-free motor options.",
+          "classification": {
+            "evidenceCertainty": "FILING_DISCLOSED",
+            "financialMateriality": "MINOR",
+            "commercialMaturity": "PILOT_MOU_RD"
+          },
+          "citations": [
+            {
+              "citationId": "cit_unominda_rare_earth_2026",
+              "sourceType": "CONCALL_QA",
+              "documentTitle": "Uno Minda FY26 Earnings Call — Rare-Earth Supply Localization",
+              "filingDate": "2026-05-24",
+              "fiscalPeriodEndDate": "2026-03-31",
+              "verbatimQuote": "Actively evaluating domestic rare-earth magnet localization and alternative traction-motor architectures to mitigate Chinese export restrictions.",
+              "verifiedInSource": true,
+              "pageRef": "Q&A Transcript",
+              "claimFacet": "CAPEX_RD_COMMITMENT"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sonaComstarMultiThemeShift": {
+    "isin": "INE073K01018",
+    "nseSymbol": "SONACOMS",
+    "themesCompared": [
+      "thm_robotics",
+      "thm_ev_components",
+      "thm_railway_modernisation",
+      "thm_rare_earth_critical_derisking"
+    ]
+  },
+  "threeHopDiscoveryTrail": {
+    "originThemeId": "thm_robotics",
+    "hops": [
+      {
+        "hop": 1,
+        "fromThemeId": "thm_robotics",
+        "toThemeId": "thm_precision_engineering",
+        "edgeType": "SHARED_CAPABILITY_BRIDGE",
+        "curiosityPrompt": "Which Indian specialists manufacture precision ball screws, roller screws, and bearings adjacent to robotic actuation?",
+        "discoveredSymbols": ["MTARTECH", "SCHAEFFLER"]
+      },
+      {
+        "hop": 2,
+        "fromThemeId": "thm_precision_engineering",
+        "toThemeId": "thm_datacentre_cooling_power",
+        "edgeType": "SHARED_CAPABILITY_BRIDGE",
+        "curiosityPrompt": "Where does ~70% of MTAR Technologies' actual FY26 revenue come from?",
+        "discoveredSymbols": ["MTARTECH", "ABB", "HONAUT"]
+      },
+      {
+        "hop": 3,
+        "fromThemeId": "thm_precision_engineering",
+        "toThemeId": "thm_rare_earth_critical_derisking",
+        "edgeType": "SUBSTITUTES",
+        "curiosityPrompt": "How are Indian motor builders de-risking Chinese heavy rare-earth magnet curbs?",
+        "discoveredSymbols": ["SONACOMS", "UNOMINDA"]
+      }
+    ]
+  }
+}

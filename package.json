@@ -1,0 +1,22 @@
+{
+  "name": "lattice",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal-first, citation-backed corporate-disclosure research and thematic atlas for NSE 500 equities (Stage 1 Mobile-First PWA).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "services/market-data",
+    "apps/web"
+  ],
+  "scripts": {
+    "test": "npm run test:js && npm run test:py && npm run lint:lexicon",
+    "test:js": "npm test --workspaces --if-present",
+    "test:py": "python3 -m unittest discover -s services/classifier/tests -v",
+    "lint:lexicon": "node scripts/check-lexicon.mjs"
+  }
+}

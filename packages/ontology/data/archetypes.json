@@ -1,0 +1,265 @@
+{
+  "schemaVersion": "3.0.0",
+  "universe": "NIFTY_500_INDIA",
+  "asOfDate": "2026-12-24",
+  "paletteSystem": "Alabaster & Mineral Atelier",
+  "archetypes": [
+    {
+      "order": 1,
+      "archetypeId": "ARCH_INDUSTRY",
+      "name": "Industry",
+      "navigationBand": "Real-Economy Structure",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "sand",
+      "palette": {
+        "bg": "#F1EFE0",
+        "bgSubtle": "#F8F7EE",
+        "border": "#D9D5B9",
+        "ink": "#464323",
+        "accent": "#625D2E"
+      },
+      "description": "Core real-economy industrial ecosystems grounded in audited Ind-AS 108 operating segments and capability cohorts."
+    },
+    {
+      "order": 2,
+      "archetypeId": "ARCH_TECHNOLOGY",
+      "name": "Technology",
+      "navigationBand": "Technology & Bottlenecks",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "periwinkle",
+      "palette": {
+        "bg": "#E8EFF6",
+        "bgSubtle": "#F2F6FA",
+        "border": "#C3D4E6",
+        "ink": "#203D5B",
+        "accent": "#2B5178"
+      },
+      "description": "Applied automation, robotics, autonomous systems, embedded engineering, and enabling industrial technologies."
+    },
+    {
+      "order": 3,
+      "archetypeId": "ARCH_VALUE_CHAIN",
+      "name": "Value Chain",
+      "navigationBand": "Real-Economy Structure",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "sand",
+      "palette": {
+        "bg": "#F1EFE0",
+        "bgSubtle": "#F8F7EE",
+        "border": "#D9D5B9",
+        "ink": "#464323",
+        "accent": "#625D2E"
+      },
+      "description": "Upstream sub-systems, precision components, semiconductor OSAT packaging, and enabling power/cooling supply chains."
+    },
+    {
+      "order": 4,
+      "archetypeId": "ARCH_MACROECONOMIC",
+      "name": "Macroeconomic",
+      "navigationBand": "Macro, Infra & Commodities",
+      "defaultPolarity": "INPUT_OR_MACRO_BENEFICIARY",
+      "pastelFamilyId": "clay",
+      "palette": {
+        "bg": "#F5EBE6",
+        "bgSubtle": "#FAF4F1",
+        "border": "#E2C9BF",
+        "ink": "#683529",
+        "accent": "#8A4535"
+      },
+      "description": "Businesses with audited Ind-AS 107 currency or interest-rate sensitivity documented in statutory market-risk footnotes."
+    },
+    {
+      "order": 5,
+      "archetypeId": "ARCH_DEMOGRAPHIC",
+      "name": "Demographic",
+      "navigationBand": "Society, Consumer & Financial DNA",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "lavender",
+      "palette": {
+        "bg": "#EFEBF6",
+        "bgSubtle": "#F7F4FA",
+        "border": "#D5CBE6",
+        "ink": "#453463",
+        "accent": "#5D4685"
+      },
+      "description": "Long-horizon shifts in India's urban population structure, housing formalisation, and chronic healthcare demand."
+    },
+    {
+      "order": 6,
+      "archetypeId": "ARCH_CONSUMER_BEHAVIOUR",
+      "name": "Consumer Behaviour",
+      "navigationBand": "Society, Consumer & Financial DNA",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "lavender",
+      "palette": {
+        "bg": "#EFEBF6",
+        "bgSubtle": "#F7F4FA",
+        "border": "#D5CBE6",
+        "ink": "#453463",
+        "accent": "#5D4685"
+      },
+      "description": "Evolving household spending habits across premium retail, hospitality, convenience, and digital distribution."
+    },
+    {
+      "order": 7,
+      "archetypeId": "ARCH_GOVERNMENT_POLICY",
+      "name": "Government Policy",
+      "navigationBand": "Policy, Geopolitics & Climate",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "sage",
+      "palette": {
+        "bg": "#E7F0EA",
+        "bgSubtle": "#F2F7F4",
+        "border": "#C2D8CA",
+        "ink": "#1F4938",
+        "accent": "#2B624C"
+      },
+      "description": "Domestic manufacturing and defence indigenisation anchored in Ind-AS 20 PLI/ISM grants and statutory procurement lists."
+    },
+    {
+      "order": 8,
+      "archetypeId": "ARCH_GEOPOLITICAL",
+      "name": "Geopolitical",
+      "navigationBand": "Policy, Geopolitics & Climate",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "sage",
+      "palette": {
+        "bg": "#E7F0EA",
+        "bgSubtle": "#F2F7F4",
+        "border": "#C2D8CA",
+        "ink": "#1F4938",
+        "accent": "#2B624C"
+      },
+      "description": "Global trade-corridor diversification, dual-sourcing qualification outside China, and critical-material substitution."
+    },
+    {
+      "order": 9,
+      "archetypeId": "ARCH_ENVIRONMENTAL",
+      "name": "Environmental",
+      "navigationBand": "Policy, Geopolitics & Climate",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "sage",
+      "palette": {
+        "bg": "#E7F0EA",
+        "bgSubtle": "#F2F7F4",
+        "border": "#C2D8CA",
+        "ink": "#1F4938",
+        "accent": "#2B624C"
+      },
+      "description": "Physical climate adaptation, cooling demand, water stewardship, and decarbonisation backed by SEBI BRSR XBRL disclosures."
+    },
+    {
+      "order": 10,
+      "archetypeId": "ARCH_INFRASTRUCTURE",
+      "name": "Infrastructure",
+      "navigationBand": "Macro, Infra & Commodities",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "clay",
+      "palette": {
+        "bg": "#F5EBE6",
+        "bgSubtle": "#FAF4F1",
+        "border": "#E2C9BF",
+        "ink": "#683529",
+        "accent": "#8A4535"
+      },
+      "description": "Railways, metros, airports, deep-water ports, and multimodal freight networks modernising Indian physical logistics."
+    },
+    {
+      "order": 11,
+      "archetypeId": "ARCH_COMMODITY_EXPOSURE",
+      "name": "Commodity Exposure",
+      "navigationBand": "Macro, Infra & Commodities",
+      "defaultPolarity": "INPUT_OR_MACRO_BENEFICIARY",
+      "pastelFamilyId": "clay",
+      "palette": {
+        "bg": "#F5EBE6",
+        "bgSubtle": "#FAF4F1",
+        "border": "#E2C9BF",
+        "ink": "#683529",
+        "accent": "#8A4535"
+      },
+      "description": "Sign-verified exposure to crude oil derivatives, copper, industrial metals, and natural gas cycles in Schedule III notes."
+    },
+    {
+      "order": 12,
+      "archetypeId": "ARCH_BUSINESS_MODEL",
+      "name": "Business Model",
+      "navigationBand": "Technology & Bottlenecks",
+      "defaultPolarity": "STRUCTURAL_CHARACTERISTIC",
+      "pastelFamilyId": "periwinkle",
+      "palette": {
+        "bg": "#E8EFF6",
+        "bgSubtle": "#F2F6FA",
+        "border": "#C3D4E6",
+        "ink": "#203D5B",
+        "accent": "#2B5178"
+      },
+      "description": "Asset-light exchanges, depositories, registrars, and recurring digital platforms verified via Ind-AS 115 revenue notes."
+    },
+    {
+      "order": 13,
+      "archetypeId": "ARCH_ECONOMIC_DISRUPTION",
+      "name": "Economic Disruption (Transition Watch)",
+      "navigationBand": "Transition Watch",
+      "defaultPolarity": "DISRUPTION_HEADWIND",
+      "dualCitationRequired": true,
+      "pastelFamilyId": "transition",
+      "palette": {
+        "bg": "#F7E8D0",
+        "bgSubtle": "#FBF3E5",
+        "border": "#DFBE8E",
+        "ink": "#623B0C",
+        "accent": "#8A5412"
+      },
+      "description": "Calm, non-advisory primary-source audit of incumbents navigating structural shifts, always pairing legacy exposure with disclosed pivots."
+    },
+    {
+      "order": 14,
+      "archetypeId": "ARCH_INDUSTRY_BOTTLENECKS",
+      "name": "Industry Bottlenecks",
+      "navigationBand": "Technology & Bottlenecks",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "periwinkle",
+      "palette": {
+        "bg": "#E8EFF6",
+        "bgSubtle": "#F2F6FA",
+        "border": "#C3D4E6",
+        "ink": "#203D5B",
+        "accent": "#2B5178"
+      },
+      "description": "Multi-year physical capacity constraints such as high-voltage power transformers, HVDC substations, and grid equipment."
+    },
+    {
+      "order": 15,
+      "archetypeId": "ARCH_CAPEX_CYCLES",
+      "name": "Capex Cycles",
+      "navigationBand": "Real-Economy Structure",
+      "defaultPolarity": "BENEFICIARY_TAILWIND",
+      "pastelFamilyId": "sand",
+      "palette": {
+        "bg": "#F1EFE0",
+        "bgSubtle": "#F8F7EE",
+        "border": "#D9D5B9",
+        "ink": "#464323",
+        "accent": "#625D2E"
+      },
+      "description": "Industrial equipment, process DCS controls, drives, and factory capital goods aligned with India's private manufacturing investment cycle."
+    },
+    {
+      "order": 16,
+      "archetypeId": "ARCH_FINANCIAL_CHARACTERISTICS",
+      "name": "Financial Characteristics",
+      "navigationBand": "Society, Consumer & Financial DNA",
+      "defaultPolarity": "STRUCTURAL_CHARACTERISTIC",
+      "pastelFamilyId": "lavender",
+      "palette": {
+        "bg": "#EFEBF6",
+        "bgSubtle": "#F7F4FA",
+        "border": "#D5CBE6",
+        "ink": "#453463",
+        "accent": "#5D4685"
+      },
+      "description": "Historical accounting properties such as negative working capital float, disciplined cash conversion, and margin stability with anti-distress guards."
+    }
+  ]
+}
