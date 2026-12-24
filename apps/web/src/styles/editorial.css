@@ -241,7 +241,7 @@ a:hover {
 .app-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-height: 44px;
   padding: 0 2px;
   border-radius: var(--radius-xs);
@@ -251,9 +251,9 @@ a:hover {
   font-family: var(--font-editorial-display);
   font-optical-sizing: auto;
   font-weight: 600;
-  font-size: 1.32rem;
+  font-size: 1.38rem;
   letter-spacing: -0.025em;
-  color: var(--ink-primary);
+  color: #151515;
   line-height: 1;
 }
 

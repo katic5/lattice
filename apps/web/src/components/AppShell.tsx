@@ -176,23 +176,35 @@ export function AppShell({ children }: AppShellProps) {
               aria-label="Lattice home"
             >
               <svg
-                width="20"
-                height="20"
+                width="21"
+                height="21"
                 viewBox="0 0 64 64"
+                fill="none"
                 aria-hidden="true"
                 style={{ flexShrink: 0 }}
               >
-                <g stroke="#1E4466" strokeWidth="3.4" strokeLinecap="round">
-                  <line x1="14" y1="20" x2="50" y2="20" />
-                  <line x1="14" y1="44" x2="50" y2="44" />
-                  <line x1="20" y1="12" x2="20" y2="52" />
-                  <line x1="44" y1="12" x2="44" y2="52" />
-                  <line x1="20" y1="44" x2="44" y2="20" strokeOpacity="0.4" />
-                </g>
-                <circle cx="20" cy="20" r="4.5" fill="#1E4466" />
-                <circle cx="44" cy="20" r="4.5" fill="#2B624C" />
-                <circle cx="20" cy="44" r="4.5" fill="#8A5412" />
-                <circle cx="44" cy="44" r="4.5" fill="#1E4466" />
+                <rect
+                  x="12"
+                  y="12"
+                  width="40"
+                  height="40"
+                  stroke="#0A3956"
+                  strokeWidth="3.6"
+                  strokeLinejoin="round"
+                />
+                <line
+                  x1="12"
+                  y1="52"
+                  x2="52"
+                  y2="12"
+                  stroke="#0A3956"
+                  strokeWidth="3.6"
+                  strokeLinecap="round"
+                />
+                <circle cx="12" cy="12" r="6.4" fill="#0A3956" />
+                <circle cx="12" cy="52" r="6.4" fill="#0A3956" />
+                <circle cx="52" cy="52" r="6.4" fill="#0A3956" />
+                <circle cx="52" cy="12" r="6.4" fill="#A77C2D" />
               </svg>
               <span className="app-brand__wordmark">Lattice</span>
             </button>
