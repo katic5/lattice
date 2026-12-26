@@ -1,36 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, Check } from "lucide-react";
+import { type TrailStep, type ValueChainViewProps } from "../data/types";
 import {
-  VALUE_CHAIN_EDGE_META,
-  type CrossSectorConnection,
-  type ThemeCard,
-  type TrailStep,
-  type ValueChainEdge,
-  type ValueChainEdgeType,
-  type ValueChainViewProps,
-} from "../data/types";
-import { useLattice } from "../data/store";
+  getFallbackSketchForFamily,
+  isBlender3dAsset,
+  normalizeIndianCurrencyDisplay,
+  useLattice,
+} from "../data/store";
 import { BreadcrumbTrail } from "../components/BreadcrumbTrail";
-import { CausalLadder } from "../components/CausalLadder";
-import { CrossSectorSpotlight } from "../components/CrossSectorSpotlight";
-
-interface ResolvedEdge {
-  readonly edge: ValueChainEdge;
-  readonly targetTheme: ThemeCard;
-}
-
-function invertEdgeType(edgeType: ValueChainEdgeType): ValueChainEdgeType {
-  switch (edgeType) {
-    case "UPSTREAM_SUPPLIES":
-      return "DOWNSTREAM_BUYS";
-    case "DOWNSTREAM_BUYS":
-      return "UPSTREAM_SUPPLIES";
-    case "ENABLES_TECH":
-      return "DOWNSTREAM_BUYS";
-    default:
-      return edgeType;
-  }
-}
+import { InteractiveAssemblyViewer } from "../components/InteractiveAssemblyViewer";
+import { ThemeConnectionsGraph } from "../components/ThemeConnectionsGraph";
+import { VisualStoryEngine } from "../components/VisualStoryEngine";
 
 function shortThemeTitle(name: string): string {
   const trimmed = name.trim();
@@ -39,14 +19,35 @@ function shortThemeTitle(name: string): string {
   return primary && primary.length >= 6 ? primary : trimmed;
 }
 
+function getAdaptiveSubthemeGridClass(count: number): string {
+  if (count <= 1) return "adaptive-grid adaptive-grid--1";
+  if (count === 2) return "adaptive-grid adaptive-grid--2";
+  if (count === 3) return "adaptive-grid adaptive-grid--3";
+  return "adaptive-grid adaptive-grid--4";
+}
+
+/**
+ * Lattice V5 — Purified Supply Chain, Economic Sensitivities & Flow View (#/chain/:themeId).
+ * Strictly separates Upstream -> Current Theme -> Downstream from Economic Sensitivities
+ * and related themes, with technical editorial ink artwork and full ReturnContext preservation.
+ */
 export function ValueChainView({ themeId }: ValueChainViewProps) {
   const {
     atlas,
     trail,
+    rememberPartSelection,
+    rememberStageSelection,
+    rememberViewContext,
+    resolveThemeId,
     getTheme,
-    getCompany,
-    getQuote,
-    getCompanyMemberships,
+    getSubthemes,
+    getSupertheme,
+    getSuperthemesForTheme,
+    getSupplyChainGraph,
+    getAssemblyForTheme,
+    getScenarioIllustration,
+    getThemeSketch,
+    getStoriesForTheme,
     getJourneyForTheme,
     navigate,
     rewindTrailTo,
@@ -54,14 +55,67 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
   } = useLattice();
 
   const [savedFeedback, setSavedFeedback] = useState(false);
-  const [spotlightIndex, setSpotlightIndex] = useState(0);
+
+  const resolvedId = resolveThemeId(themeId);
+  const centerTheme = getTheme(resolvedId) ?? atlas?.themes[0];
+
+  const supplyChain = useMemo(
+    () => (centerTheme ? getSupplyChainGraph(centerTheme.themeId) : null),
+    [centerTheme, getSupplyChainGraph]
+  );
+  const assembly = useMemo(
+    () => (centerTheme ? getAssemblyForTheme(centerTheme.themeId) : undefined),
+    [centerTheme, getAssemblyForTheme]
+  );
+  const visualStories = useMemo(
+    () => (centerTheme ? getStoriesForTheme(centerTheme.themeId) : []),
+    [centerTheme, getStoriesForTheme]
+  );
+  const legacyJourney = useMemo(
+    () => (centerTheme ? getJourneyForTheme(centerTheme.themeId) : undefined),
+    [centerTheme, getJourneyForTheme]
+  );
+  const subthemes = useMemo(
+    () => (centerTheme ? getSubthemes(centerTheme.themeId) : []),
+    [centerTheme, getSubthemes]
+  );
+  const primarySupertheme = useMemo(() => {
+    if (!centerTheme) return undefined;
+    if (centerTheme.primarySuperthemeId) {
+      return getSupertheme(centerTheme.primarySuperthemeId);
+    }
+    return getSuperthemesForTheme(centerTheme.themeId)[0];
+  }, [centerTheme, getSupertheme, getSuperthemesForTheme]);
+
+  const resolvedSketch = useMemo(() => {
+    if (!centerTheme) return null;
+    if (centerTheme.themeKind === "MACRO_SCENARIO") {
+      const scen = getScenarioIllustration(centerTheme.themeId);
+      return { ...scen, mode: "editorial" as const };
+    }
+    return getThemeSketch(centerTheme);
+  }, [centerTheme, getScenarioIllustration, getThemeSketch]);
+
+  const isTypographyMode = Boolean(
+    centerTheme &&
+      centerTheme.themeKind !== "MACRO_SCENARIO" &&
+      (resolvedSketch?.mode === "typography" ||
+        centerTheme.illustrationMode === "typography" ||
+        !resolvedSketch?.src)
+  );
+  const fallbackSketch = getFallbackSketchForFamily(
+    centerTheme?.familyId,
+    centerTheme?.themeKind
+  );
+  const [sketchSrc, setSketchSrc] = useState<string | null>(
+    isTypographyMode ? null : resolvedSketch?.src || fallbackSketch
+  );
+  const [sketchFailed, setSketchFailed] = useState(false);
 
   useEffect(() => {
-    setSpotlightIndex(0);
-  }, [themeId]);
-
-  const centerTheme = getTheme(themeId) ?? atlas?.themes[0];
-  const journey = centerTheme ? getJourneyForTheme(centerTheme.themeId) : undefined;
+    setSketchSrc(isTypographyMode ? null : resolvedSketch?.src || fallbackSketch);
+    setSketchFailed(false);
+  }, [resolvedId, isTypographyMode, resolvedSketch?.src, fallbackSketch]);
 
   const displaySteps: readonly TrailStep[] = useMemo(() => {
     if (!centerTheme) return trail;
@@ -77,160 +131,6 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
       },
     ];
   }, [trail, centerTheme]);
-
-  // Resolve outgoing + related + incoming causal links cleanly
-  const { upstreamEdges, substituteEdges, downstreamEdges, connectedThemeIds } = useMemo(() => {
-    if (!atlas || !centerTheme) {
-      return {
-        upstreamEdges: [] as ResolvedEdge[],
-        substituteEdges: [] as ResolvedEdge[],
-        downstreamEdges: [] as ResolvedEdge[],
-        connectedThemeIds: new Set<string>(),
-      };
-    }
-
-    const seenTargets = new Set<string>([centerTheme.themeId]);
-    const collected: ResolvedEdge[] = [];
-
-    for (const edge of centerTheme.valueChainEdges) {
-      if (seenTargets.has(edge.targetThemeId)) continue;
-      const targetTheme = getTheme(edge.targetThemeId);
-      if (!targetTheme || targetTheme.status === "REJECTED" || targetTheme.status === "PENDING") {
-        continue;
-      }
-      seenTargets.add(targetTheme.themeId);
-      collected.push({ edge, targetTheme });
-    }
-
-    for (const other of atlas.themes) {
-      if (seenTargets.has(other.themeId)) continue;
-      if (other.status === "REJECTED" || other.status === "PENDING") continue;
-      const incoming = other.valueChainEdges.find((e) => e.targetThemeId === centerTheme.themeId);
-      if (!incoming) continue;
-      seenTargets.add(other.themeId);
-      collected.push({
-        edge: {
-          targetThemeId: other.themeId,
-          edgeType: invertEdgeType(incoming.edgeType),
-          strengthTier: incoming.strengthTier,
-          relationshipVerb: incoming.relationshipVerb,
-        },
-        targetTheme: other,
-      });
-    }
-
-    // Backfill from relatedThemeIds if a newly added catalogue theme has no explicit edge rows yet
-    for (const relId of centerTheme.relatedThemeIds ?? []) {
-      if (seenTargets.has(relId)) continue;
-      const targetTheme = getTheme(relId);
-      if (!targetTheme || targetTheme.status === "REJECTED" || targetTheme.status === "PENDING") {
-        continue;
-      }
-      seenTargets.add(targetTheme.themeId);
-      collected.push({
-        edge: {
-          targetThemeId: targetTheme.themeId,
-          edgeType: "SHARED_CAPABILITY_BRIDGE",
-          relationshipVerb: targetTheme.shortThesis || targetTheme.oneLineThesis,
-        },
-        targetTheme,
-      });
-    }
-
-    collected.sort((a, b) => {
-      const aPop = a.targetTheme.activeMembers.length > 0 ? 1 : 0;
-      const bPop = b.targetTheme.activeMembers.length > 0 ? 1 : 0;
-      if (aPop !== bPop) return bPop - aPop;
-      return b.targetTheme.activeMembers.length - a.targetTheme.activeMembers.length;
-    });
-
-    const up: ResolvedEdge[] = [];
-    const sub: ResolvedEdge[] = [];
-    const down: ResolvedEdge[] = [];
-
-    for (const item of collected) {
-      const zone = VALUE_CHAIN_EDGE_META[item.edge.edgeType]?.zone ?? "downstream";
-      if (zone === "upstream") up.push(item);
-      else if (zone === "substitute") sub.push(item);
-      else down.push(item);
-    }
-
-    const ids = new Set<string>();
-    for (const item of [...up.slice(0, 4), ...sub.slice(0, 3), ...down.slice(0, 4)]) {
-      ids.add(item.targetTheme.themeId);
-    }
-
-    return {
-      upstreamEdges: up.slice(0, 4),
-      substituteEdges: sub.slice(0, 3),
-      downstreamEdges: down.slice(0, 4),
-      connectedThemeIds: ids,
-    };
-  }, [atlas, centerTheme, getTheme]);
-
-  // Resolve curated Across-Industries connections (or synthesize from multi-theme companies)
-  const matchingSpotlights: readonly CrossSectorConnection[] = useMemo(() => {
-    if (!atlas || !centerTheme) return [];
-
-    const explicit = atlas.crossSectorConnections.filter(
-      (c) =>
-        c.originThemeId === centerTheme.themeId ||
-        c.targetThemeIds.includes(centerTheme.themeId)
-    );
-
-    if (explicit.length > 0) {
-      return [...explicit].sort((a, b) => {
-        const aOrigin = a.originThemeId === centerTheme.themeId ? 0 : 1;
-        const bOrigin = b.originThemeId === centerTheme.themeId ? 0 : 1;
-        return aOrigin - bOrigin;
-      });
-    }
-
-    const candidateSymbols = new Set<string>();
-    for (const m of centerTheme.activeMembers) candidateSymbols.add(m.nseSymbol);
-    for (const tid of connectedThemeIds) {
-      const adj = getTheme(tid);
-      if (!adj) continue;
-      for (const m of adj.activeMembers.slice(0, 4)) candidateSymbols.add(m.nseSymbol);
-    }
-
-    const synthesized: CrossSectorConnection[] = [];
-    for (const sym of candidateSymbols) {
-      const company = getCompany(sym);
-      const { active } = getCompanyMemberships(sym);
-      if (!company || active.length < 2) continue;
-
-      const distinctFamilies = new Set(active.map((a) => a.theme.familyId || a.theme.archetypeId));
-      if (distinctFamilies.size < 2) continue;
-
-      const primaryEntry =
-        active.find((a) => a.theme.themeId === centerTheme.themeId) ?? active[0];
-      const others = active.filter((a) => a.theme.themeId !== primaryEntry.theme.themeId);
-      if (others.length === 0) continue;
-
-      synthesized.push({
-        id: `synth_${centerTheme.themeId}_${sym}`,
-        isin: company.isin,
-        nseSymbol: company.nseSymbol,
-        companyName: company.companyName,
-        legacyNseIndustry: company.legacyNseIndustry,
-        eyebrow: "Across industries",
-        bridgeNote: primaryEntry.member.contextualThesis || primaryEntry.member.contextThesis,
-        originThemeId: centerTheme.themeId,
-        targetThemeIds: active.slice(0, 2).map((a) => a.theme.themeId),
-        citation: primaryEntry.member.citations[0] ?? null,
-        axisSummary: active.slice(0, 2).map((a) => ({
-          themeId: a.theme.themeId,
-          themeName: a.theme.name,
-          classification: a.member.classification,
-        })),
-      });
-
-      if (synthesized.length >= 2) break;
-    }
-
-    return synthesized;
-  }, [atlas, centerTheme, connectedThemeIds, getCompany, getCompanyMemberships, getTheme]);
 
   if (!atlas || !centerTheme) {
     return (
@@ -249,9 +149,48 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     );
   }
 
-  const safeIdx =
-    matchingSpotlights.length > 0 ? spotlightIndex % matchingSpotlights.length : 0;
-  const activeSpotlight = matchingSpotlights[safeIdx] ?? null;
+  const curatedStories = [...visualStories]
+    .filter((s) => {
+      if (s.storyId.startsWith("story_journey_")) return false;
+      if (
+        assembly &&
+        (s.themeId === centerTheme.themeId || centerTheme.visualStoryId === s.storyId) &&
+        (s.paradigm === "product_decomposition" || s.paradigm === "infrastructure_ecosystem")
+      ) {
+        return false;
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      const rank = (s: typeof a) =>
+        centerTheme.visualStoryId && s.storyId === centerTheme.visualStoryId
+          ? 0
+          : s.themeId === centerTheme.themeId
+            ? 1
+            : 2;
+      return rank(a) - rank(b);
+    });
+  const primaryStory =
+    curatedStories[0] ?? (!assembly && !legacyJourney ? visualStories[0] ?? null : null);
+  const fallbackLegacyJourney = !assembly && !primaryStory ? legacyJourney ?? null : null;
+
+  const singleExplanation = normalizeIndianCurrencyDisplay(
+    centerTheme.shortThesis?.trim() || centerTheme.oneLineThesis?.trim() || ""
+  );
+
+  const hasSupplyGraphContent = Boolean(
+    supplyChain &&
+      (supplyChain.upstream.length > 0 ||
+        supplyChain.downstream.length > 0 ||
+        supplyChain.economicSensitivities.length > 0 ||
+        supplyChain.adjacentThemes.length > 0)
+  );
+  const isHeaderLegacy3d = isBlender3dAsset(sketchSrc);
+  const showHeaderArtwork = !assembly && !isTypographyMode && Boolean(sketchSrc) && !sketchFailed;
+  const headerEyebrow =
+    centerTheme.themeKind === "BUSINESS_ACTIVITY"
+      ? "Supply chain & sensitivities"
+      : "Economic sensitivities & context";
 
   const handleSaveTrail = () => {
     const saved = saveCurrentTrail();
@@ -269,8 +208,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     rewindTrailTo(selectedThemeId);
   };
 
-  const handleStepToTheme = (targetThemeId: string, viaEdgeVerb: string) => {
-    setSpotlightIndex(0);
+  const handleStepToTheme = (targetThemeId: string, viaEdgeVerb?: string) => {
     navigate(
       { view: "value-chain", themeId: targetThemeId },
       { recordTrail: true, viaEdgeVerb }
@@ -278,14 +216,25 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
   };
 
   return (
-    <div className="reading-column" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      {/* Minimal Top Bar */}
+    <div
+      style={{
+        width: "100%",
+        maxWidth: 980,
+        margin: "0 auto",
+        display: "flex",
+        flexDirection: "column",
+        gap: 24,
+      }}
+    >
+      {/* Top Action Bar */}
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           gap: 10,
+          marginTop: -6,
+          marginBottom: -12,
         }}
       >
         <button
@@ -294,7 +243,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
           onClick={() =>
             navigate({ view: "theme", themeId: centerTheme.themeId }, { recordTrail: false })
           }
-          style={{ paddingInline: "2px 10px" }}
+          style={{ paddingInline: "0 10px" }}
         >
           <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
           <span>{shortThemeTitle(centerTheme.name)}</span>
@@ -317,7 +266,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
         </button>
       </div>
 
-      {/* Quiet Breadcrumb Strip (Shown only once user has hopped >= 2 stops) */}
+      {/* Quiet Breadcrumb Trail (Shown once user has hopped >= 2 stops) */}
       {displaySteps.length > 1 && (
         <BreadcrumbTrail
           steps={displaySteps}
@@ -326,183 +275,297 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
         />
       )}
 
-      {/* Scannable Causal Reading List (+ Urbanisation Subthemes / Macro Shift Details) */}
-      <CausalLadder
-        centerTheme={centerTheme}
-        upstreamEdges={upstreamEdges}
-        substituteEdges={substituteEdges}
-        downstreamEdges={downstreamEdges}
-        onNavigateTheme={handleStepToTheme}
-        onOpenCenterTheme={() =>
-          navigate({ view: "theme", themeId: centerTheme.themeId }, { recordTrail: false })
-        }
-      />
-
-      {/* Structured Money-Flow / Urbanisation Walkthrough Journey */}
-      {journey && journey.steps.length > 0 && (
-        <section
-          aria-labelledby="journey-heading"
-          style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}
+      {/* Compact White-First Theme Context Header */}
+      <header
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 18,
+          paddingBottom: 18,
+          borderBottom: "1px solid var(--border-subtle)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 16,
+            flex: "1 1 320px",
+            minWidth: 0,
+          }}
         >
-          <div>
-            <h2 id="journey-heading" className="eyebrow">
-              Step-by-step walkthrough · {journey.title}
-            </h2>
-            <p className="editorial-prose" style={{ marginTop: 4 }}>
-              {journey.summary}
+          {showHeaderArtwork && sketchSrc && (
+            <img
+              src={sketchSrc}
+              alt={resolvedSketch?.alt || centerTheme.sketchAlt || ""}
+              className={
+                isHeaderLegacy3d
+                  ? "theme-hero-sketch illustration-3d"
+                  : "ink-sketch theme-hero-sketch illustration-editorial"
+              }
+              style={{
+                width: 96,
+                height: 72,
+                flexShrink: 0,
+              }}
+              onError={() => {
+                if (resolvedSketch?.fallbackSrc && sketchSrc !== resolvedSketch.fallbackSrc) {
+                  setSketchSrc(resolvedSketch.fallbackSrc);
+                } else if (sketchSrc !== fallbackSketch) {
+                  setSketchSrc(fallbackSketch);
+                } else {
+                  setSketchFailed(true);
+                }
+              }}
+            />
+          )}
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+            <span className="eyebrow eyebrow--accent">{headerEyebrow}</span>
+            <h1 className="editorial-h1">{centerTheme.name}</h1>
+            {singleExplanation && (
+              <p className="editorial-prose no-truncate-prose" style={{ maxWidth: "56ch" }}>
+                {singleExplanation}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() =>
+            navigate({ view: "theme", themeId: centerTheme.themeId }, { recordTrail: false })
+          }
+          style={{ flexShrink: 0 }}
+        >
+          <span>
+            Open companies
+            {centerTheme.activeMembers.length > 0
+              ? ` (${centerTheme.activeMembers.length})`
+              : ""}
+          </span>
+          <ArrowRight size={15} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+      </header>
+
+      {/* Purified Supply Chain Flow + Separate Economic Sensitivities */}
+      {hasSupplyGraphContent ? (
+        <ThemeConnectionsGraph
+          theme={centerTheme}
+          defaultLimit={12}
+          showHeader={true}
+          onNavigateTheme={handleStepToTheme}
+        />
+      ) : (
+        !assembly &&
+        !primaryStory &&
+        !fallbackLegacyJourney &&
+        subthemes.length === 0 && (
+          <section className="folio-card" style={{ padding: "18px 20px" }}>
+            <p className="editorial-prose">
+              No direct upstream or downstream supply-chain transfers are mapped for{" "}
+              {centerTheme.name}. Explore its companies directly from the theme page.
             </p>
+          </section>
+        )
+      )}
+
+      {/* Explorable Technical CAD Assembly if this theme has one */}
+      {assembly && (
+        <InteractiveAssemblyViewer
+          assembly={assembly}
+          onSelectPart={(partId) => {
+            rememberPartSelection(
+              `theme:${centerTheme.themeId}`,
+              partId,
+              typeof window !== "undefined" ? window.scrollY : 0
+            );
+          }}
+          onNavigateTheme={(targetId) =>
+            navigate(
+              { view: "theme", themeId: targetId, fromThemeId: centerTheme.themeId },
+              { recordTrail: true }
+            )
+          }
+          onNavigateCompany={(symbol, ctx) => {
+            const partId = ctx?.fromPartId ?? undefined;
+            const scrollY =
+              ctx?.fromScrollY ?? (typeof window !== "undefined" ? window.scrollY : 0);
+            rememberViewContext(`theme:${centerTheme.themeId}`, {
+              assemblyPartId: partId ?? null,
+              selectedCompanySymbol: symbol,
+              scrollY,
+            });
+            navigate(
+              {
+                view: "company",
+                symbol,
+                fromThemeId: ctx?.fromThemeId ?? centerTheme.themeId,
+                fromPartId: partId,
+                fromScrollY: scrollY,
+              },
+              {
+                recordTrail: false,
+                fromPartId: partId,
+                fromScrollY: scrollY,
+                returnContext: {
+                  assemblyPartId: partId ?? null,
+                  selectedCompanySymbol: symbol,
+                  scrollY,
+                },
+              }
+            );
+          }}
+        />
+      )}
+
+      {/* Interactive Visual Storytelling Diagram */}
+      {(primaryStory || fallbackLegacyJourney) && (
+        <VisualStoryEngine
+          story={primaryStory}
+          legacyJourney={fallbackLegacyJourney}
+          onSelectStage={(stageId: string | null) => {
+            rememberStageSelection(
+              `theme:${centerTheme.themeId}`,
+              stageId,
+              typeof window !== "undefined" ? window.scrollY : 0
+            );
+          }}
+          onNavigateTheme={(targetId: string) =>
+            navigate(
+              { view: "theme", themeId: targetId, fromThemeId: centerTheme.themeId },
+              { recordTrail: true }
+            )
+          }
+          onNavigateCompany={(
+            symbol: string,
+            ctx?: {
+              readonly fromThemeId?: string;
+              readonly fromStageId?: string;
+              readonly fromScrollY?: number;
+            }
+          ) => {
+            const stageId = ctx?.fromStageId ?? undefined;
+            const scrollY =
+              ctx?.fromScrollY ?? (typeof window !== "undefined" ? window.scrollY : 0);
+            if (stageId) {
+              rememberStageSelection(`theme:${centerTheme.themeId}`, stageId, scrollY);
+            }
+            navigate(
+              {
+                view: "company",
+                symbol,
+                fromThemeId: ctx?.fromThemeId ?? centerTheme.themeId,
+                fromStageId: stageId,
+                fromScrollY: scrollY,
+              },
+              {
+                recordTrail: false,
+                fromStageId: stageId,
+                fromScrollY: scrollY,
+                returnContext: {
+                  storyStageId: stageId ?? null,
+                  selectedCompanySymbol: symbol,
+                  scrollY,
+                },
+              }
+            );
+          }}
+        />
+      )}
+
+      {/* Subthemes Grid for Hub Themes (Adaptive Grid Matching Actual Count) */}
+      {subthemes.length > 0 && (
+        <section
+          aria-labelledby="chain-subthemes-heading"
+          style={{ display: "flex", flexDirection: "column", gap: 12 }}
+        >
+          <div className="section-head">
+            <h2 id="chain-subthemes-heading" className="editorial-h2">
+              Inside {centerTheme.shortName || centerTheme.name}
+            </h2>
+            <span className="editorial-meta tabular-nums">{subthemes.length} subthemes</span>
           </div>
 
-          <ol className="journey-steps">
-            {journey.steps.map((step) => {
-              const linked = step.linkedThemeId ? getTheme(step.linkedThemeId) : undefined;
-              return (
-                <li key={`${journey.journeyId}-${step.stepNumber}`} className="journey-step-card">
+          <div className={getAdaptiveSubthemeGridClass(subthemes.length)}>
+            {subthemes.map((sub) => (
+              <button
+                key={sub.themeId}
+                type="button"
+                className="folio-card folio-card--interactive"
+                style={{
+                  textAlign: "left",
+                  padding: "12px 14px",
+                  minHeight: 56,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 10,
+                }}
+                onClick={() =>
+                  navigate({
+                    view: "theme",
+                    themeId: sub.themeId,
+                    fromThemeId: centerTheme.themeId,
+                  })
+                }
+              >
+                <div style={{ minWidth: 0 }}>
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "baseline",
-                      justifyContent: "space-between",
-                      gap: 10,
-                      flexWrap: "wrap",
+                      fontSize: "0.9375rem",
+                      fontWeight: 600,
+                      color: "var(--ink-primary)",
                     }}
                   >
-                    <h3 className="editorial-h3" style={{ fontWeight: 600 }}>
-                      {step.stepNumber}. {step.stage}
-                    </h3>
-                    {step.isOptionalOrParallel && (
-                      <span className="universe-pill" style={{ fontSize: "0.75rem" }}>
-                        Optional / parallel
-                      </span>
-                    )}
+                    {sub.name}
                   </div>
-
-                  {step.description && (
-                    <p className="editorial-prose" style={{ fontSize: "0.9rem" }}>
-                      {step.description}
-                    </p>
-                  )}
-
-                  {(step.payer || step.recipient || step.feeUnit) && (
-                    <p className="editorial-meta">
-                      {step.payer && step.recipient ? `${step.payer} → ${step.recipient}` : ""}
-                      {step.feeUnit ? `${step.payer ? " · " : ""}Fee: ${step.feeUnit}` : ""}
-                      {step.timing ? ` · ${step.timing}` : ""}
-                    </p>
-                  )}
-
-                  {step.risk && (
-                    <p className="editorial-meta">
-                      <strong style={{ color: "var(--ink-secondary)" }}>Risk:</strong> {step.risk}
-                    </p>
-                  )}
-
-                  {linked && (
-                    <div>
-                      <button
-                        type="button"
-                        className="text-link-btn text-link-btn--compact"
-                        style={{ fontSize: "0.84rem" }}
-                        onClick={() =>
-                          navigate({ view: "theme", themeId: linked.themeId }, { recordTrail: true })
-                        }
-                      >
-                        <span>
-                          Open {linked.name}
-                          {linked.activeMembers.length > 0
-                            ? ` (${linked.activeMembers.length})`
-                            : ""}
-                        </span>
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-
-          {journey.caveat && <p className="editorial-meta">{journey.caveat}</p>}
+                  <div className="editorial-meta tabular-nums">
+                    {sub.activeMembers.length}{" "}
+                    {sub.activeMembers.length === 1 ? "company" : "companies"}
+                  </div>
+                </div>
+                <ArrowRight
+                  size={15}
+                  strokeWidth={1.8}
+                  color="var(--accent-primary)"
+                  style={{ flexShrink: 0 }}
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
+          </div>
         </section>
       )}
 
-      {/* Across Industries Spotlight */}
-      {activeSpotlight && (
-        <section
-          aria-labelledby="across-industries-heading"
-          style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}
+      {/* Quiet Supertheme Return Link */}
+      {primarySupertheme && (
+        <div
+          style={{
+            paddingTop: 12,
+            borderTop: "1px solid var(--border-subtle)",
+            display: "flex",
+            justifyContent: "flex-end",
+          }}
         >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 10,
-              flexWrap: "wrap",
-            }}
-          >
-            <h2 id="across-industries-heading" className="eyebrow">
-              Across industries
-            </h2>
-
-            {matchingSpotlights.length > 1 && (
-              <div
-                role="tablist"
-                aria-label="Companies bridging industries"
-                className="filter-wrap-row"
-              >
-                {matchingSpotlights.map((conn, idx) => {
-                  const active = idx === safeIdx;
-                  return (
-                    <button
-                      key={conn.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setSpotlightIndex(idx)}
-                      style={{
-                        minHeight: 38,
-                        padding: "4px 12px",
-                        borderRadius: "var(--radius-pill)",
-                        fontSize: "0.8125rem",
-                        fontWeight: active ? 600 : 500,
-                        backgroundColor: active ? "var(--accent-wash)" : "var(--surface-card)",
-                        border: active
-                          ? "1px solid var(--accent-border)"
-                          : "1px solid var(--border-subtle)",
-                        color: active ? "var(--accent-primary)" : "var(--ink-muted)",
-                      }}
-                    >
-                      {conn.companyName}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <CrossSectorSpotlight
-            connection={activeSpotlight}
-            quote={getQuote(activeSpotlight.nseSymbol, activeSpotlight.isin)}
-            onOpenTheme={(targetId, viaSymbol) =>
+          <button
+            type="button"
+            className="text-link-btn"
+            style={{ fontSize: "0.875rem", color: "var(--ink-secondary)" }}
+            onClick={() =>
               navigate(
-                {
-                  view: "theme",
-                  themeId: targetId,
-                  expandSymbol: viaSymbol,
-                  fromThemeId: centerTheme.themeId,
-                },
-                { recordTrail: true, viaSymbol }
-              )
-            }
-            onOpenCompany={(symbol) =>
-              navigate(
-                { view: "company", symbol, fromThemeId: centerTheme.themeId },
+                { view: "supertheme", superthemeId: primarySupertheme.id },
                 { recordTrail: false }
               )
             }
-          />
-        </section>
+          >
+            <span>Explore {primarySupertheme.title}</span>
+            <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
+          </button>
+        </div>
       )}
     </div>
   );

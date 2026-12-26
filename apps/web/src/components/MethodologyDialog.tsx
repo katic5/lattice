@@ -16,7 +16,7 @@ interface MethodologyDialogProps {
 export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const { quotes, atlas, roster } = useLattice();
+  const { quotes, atlas, roster, marketIndex } = useLattice();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -85,7 +85,7 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
           <div>
             <p className="eyebrow eyebrow--accent">About Lattice</p>
             <h2 id={titleId} className="editorial-h2" style={{ marginTop: 4 }}>
-              How Companies &amp; Sources Are Organised
+              Methodology, Scope &amp; Sources
             </h2>
           </div>
           <button
@@ -100,22 +100,42 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
 
         <div className="editorial-dialog__body">
           {/* 1. Three Separate Facts */}
-          <section aria-labelledby="about-facts-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <section
+            aria-labelledby="about-facts-heading"
+            style={{ display: "flex", flexDirection: "column", gap: 10 }}
+          >
             <h3 id="about-facts-heading" className="editorial-h3">
               Three Separate Facts — Never One Blended Score
             </h3>
             <p className="editorial-prose">
-              A single score hides the difference between a mature operating business and an early pilot. Every company link separates three plain facts:
+              A single score hides the difference between an established business and an early
+              pilot. Every company-theme entry keeps three plain facts separate:
             </p>
 
-            <div className="inset-well" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 14 }}>
+            <div
+              className="inset-well"
+              style={{ display: "flex", flexDirection: "column", gap: 12, padding: 14 }}
+            >
               <div>
-                <p className="editorial-meta" style={{ fontWeight: 600, color: "var(--ink-primary)", marginBottom: 6 }}>
+                <p
+                  className="editorial-meta"
+                  style={{ fontWeight: 600, color: "var(--ink-primary)", marginBottom: 6 }}
+                >
                   1. Source quality — How directly filings confirm participation
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {(["AUDITED_STATUTORY", "FILING_DISCLOSED", "EARLY_DISCLOSURE", "EXITED_DIVESTED"] as const).map((key) => (
-                    <span key={key} className={`axis-pill axis-pill--compact ${EVIDENCE_CERTAINTY_META[key].pillClass}`}>
+                  {(
+                    [
+                      "AUDITED_STATUTORY",
+                      "FILING_DISCLOSED",
+                      "EARLY_DISCLOSURE",
+                      "EXITED_DIVESTED",
+                    ] as const
+                  ).map((key) => (
+                    <span
+                      key={key}
+                      className={`axis-pill axis-pill--compact ${EVIDENCE_CERTAINTY_META[key].pillClass}`}
+                    >
                       {EVIDENCE_CERTAINTY_META[key].label}
                     </span>
                   ))}
@@ -123,12 +143,25 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
               </div>
 
               <div>
-                <p className="editorial-meta" style={{ fontWeight: 600, color: "var(--ink-primary)", marginBottom: 6 }}>
+                <p
+                  className="editorial-meta"
+                  style={{ fontWeight: 600, color: "var(--ink-primary)", marginBottom: 6 }}
+                >
                   2. Share of business — Size relative to the listed company
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {(["PRIMARY", "MEANINGFUL", "MINOR", "UNDISCLOSED_BELOW_THRESHOLD"] as const).map((key) => (
-                    <span key={key} className={`axis-pill axis-pill--compact ${FINANCIAL_MATERIALITY_META[key].pillClass}`}>
+                  {(
+                    [
+                      "PRIMARY",
+                      "MEANINGFUL",
+                      "MINOR",
+                      "UNDISCLOSED_BELOW_THRESHOLD",
+                    ] as const
+                  ).map((key) => (
+                    <span
+                      key={key}
+                      className={`axis-pill axis-pill--compact ${FINANCIAL_MATERIALITY_META[key].pillClass}`}
+                    >
                       {FINANCIAL_MATERIALITY_META[key].label}
                     </span>
                   ))}
@@ -136,12 +169,25 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
               </div>
 
               <div>
-                <p className="editorial-meta" style={{ fontWeight: 600, color: "var(--ink-primary)", marginBottom: 6 }}>
+                <p
+                  className="editorial-meta"
+                  style={{ fontWeight: 600, color: "var(--ink-primary)", marginBottom: 6 }}
+                >
                   3. Operating stage — Commercial maturity today
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {(["AT_SCALE", "SCALING_ORDER_BOOK", "PILOT_MOU_RD", "DIVESTED_WINDING_DOWN"] as const).map((key) => (
-                    <span key={key} className={`axis-pill axis-pill--compact ${COMMERCIAL_MATURITY_META[key].pillClass}`}>
+                  {(
+                    [
+                      "AT_SCALE",
+                      "SCALING_ORDER_BOOK",
+                      "PILOT_MOU_RD",
+                      "DIVESTED_WINDING_DOWN",
+                    ] as const
+                  ).map((key) => (
+                    <span
+                      key={key}
+                      className={`axis-pill axis-pill--compact ${COMMERCIAL_MATURITY_META[key].pillClass}`}
+                    >
                       {COMMERCIAL_MATURITY_META[key].label}
                     </span>
                   ))}
@@ -150,16 +196,28 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
             </div>
           </section>
 
-          {/* 2. Three Distinct Theme Kinds */}
-          <section aria-labelledby="about-kinds-heading" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {/* 2. Economic Hierarchy & Browsing Lenses */}
+          <section
+            aria-labelledby="about-kinds-heading"
+            style={{ display: "flex", flexDirection: "column", gap: 8 }}
+          >
             <h3 id="about-kinds-heading" className="editorial-h3">
-              Three Distinct Ways to Browse
+              How the Atlas Is Structured
             </h3>
+            <p className="editorial-prose">
+              Economic themes are organised from broad superthemes down to themes, subthemes,
+              industry-specific roles, and listed companies. A company or theme can link across
+              multiple ecosystems while keeping one canonical record.
+            </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {(["BUSINESS_ACTIVITY", "FINANCIAL_CHARACTERISTIC", "MACRO_SCENARIO"] as const).map((k) => (
+              {(
+                ["BUSINESS_ACTIVITY", "FINANCIAL_CHARACTERISTIC", "MACRO_SCENARIO"] as const
+              ).map((k) => (
                 <div key={k} style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                   <div>
-                    <span className={THEME_KIND_META[k].badgeClass}>{THEME_KIND_META[k].label}</span>
+                    <span className={THEME_KIND_META[k].badgeClass}>
+                      {THEME_KIND_META[k].label}
+                    </span>
                   </div>
                   <p className="editorial-meta" style={{ color: "var(--ink-secondary)" }}>
                     {THEME_KIND_META[k].description}
@@ -169,27 +227,52 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
             </div>
           </section>
 
-          {/* 3. Excerpt Honesty & Roster */}
-          <section aria-labelledby="about-honesty-heading" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {/* 3. Verification, Entity Scope & Relationships */}
+          <section
+            aria-labelledby="about-honesty-heading"
+            style={{ display: "flex", flexDirection: "column", gap: 8 }}
+          >
             <h3 id="about-honesty-heading" className="editorial-h3">
-              Verified Excerpts vs. Lattice Summaries
+              Source Verification, Entity Scope &amp; Relationships
             </h3>
             <p className="editorial-prose">
-              Quotation marks and the <strong>Verified excerpt</strong> label appear strictly when text has been matched verbatim to the linked filing and page. Synthesised descriptions are clearly marked <strong>Lattice summary</strong> without quotation marks.
+              Quotation marks and the <strong>Verified excerpt</strong> badge appear strictly when
+              text has been programmatically matched verbatim to the linked filing and page.
+              Synthesised descriptions carry a quiet <strong>Summary</strong> label without
+              quotation marks — open the linked source document to inspect original tables and
+              wording.
             </p>
             <p className="editorial-prose">
-              Company search covers all <strong>{rosterCount}</strong> constituents of the official NIFTY 500 snapshot ({formatShortDate(rosterDate)}). Completed divestitures or demergers move cleanly to <em>Recently exited</em> so historical annual reports never overwrite a sale.
+              Every company entry covers only the listed Indian entity (NSE symbol and ISIN) and its
+              consolidated subsidiaries. Foreign parent orders and unlisted sister companies are
+              excluded.
+            </p>
+            <p className="editorial-prose">
+              Related-theme diagrams distinguish filing-verified commercial suppliers and customers
+              from industry-level dependencies, shared technologies, alternatives, and macroeconomic
+              sensitivities. Unexplained weak connections are omitted.
+            </p>
+            <p className="editorial-prose">
+              Coverage spans all <strong>{rosterCount}</strong> constituents of the official NIFTY
+              500 snapshot ({formatShortDate(rosterDate)}). Completed divestitures or demergers move
+              cleanly to <em>Recently exited</em> so older annual reports never overwrite a sale.
             </p>
           </section>
 
           {/* 4. Prices & Non-Advisory Notice */}
-          <section aria-labelledby="about-prices-heading" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <section
+            aria-labelledby="about-prices-heading"
+            style={{ display: "flex", flexDirection: "column", gap: 8 }}
+          >
             <h3 id="about-prices-heading" className="editorial-h3">
-              Prices &amp; Non-Advisory Notice
+              Market Data &amp; Non-Advisory Notice
             </h3>
             <p className="editorial-prose">
-              End-of-day stock prices are secondary reference data sourced via {quotes?.source ?? "NSE India end-of-day feeds (personal non-commercial use)"}
-              {quotes?.tradeDate ? ` (${formatShortDate(quotes.tradeDate)})` : ""} and are never used for model training or ranking.
+              The NIFTY 50 indicator ({marketIndex?.source ?? "Official NSE India index feed"}) and
+              end-of-day stock prices ({quotes?.source ?? "NSE India end-of-day feeds"}
+              {quotes?.tradeDate ? ` · ${formatShortDate(quotes.tradeDate)}` : ""}) are secondary
+              reference figures for personal educational use. Data freshness is always labelled and
+              prices are never simulated or used for ranking.
             </p>
             <p
               className="editorial-meta"
@@ -201,7 +284,10 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
                 color: "var(--pastel-transition-ink)",
               }}
             >
-              Lattice is an independent educational research atlas for reading public BSE/NSE disclosures. Neither Lattice nor its author is SEBI-registered as an Investment Adviser or Research Analyst. Nothing here is investment advice; always inspect the original filings directly.
+              Lattice is an independent educational research atlas for reading public BSE and NSE
+              disclosures. Neither Lattice nor its author is SEBI-registered as an Investment
+              Adviser or Research Analyst. Nothing here is investment advice; always inspect the
+              original filings directly.
             </p>
           </section>
 

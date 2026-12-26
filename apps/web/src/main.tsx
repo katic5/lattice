@@ -14,10 +14,12 @@ createRoot(rootEl).render(
   </StrictMode>
 );
 
-// Register Stage-1 local PWA service worker in production builds
+// Register Stage-1 local PWA service worker in production builds (subpath-safe)
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {
+    const base = import.meta.env.BASE_URL || "./";
+    const swUrl = base.endsWith("/") ? `${base}sw.js` : `${base}/sw.js`;
+    navigator.serviceWorker.register(swUrl).catch(() => {
       // Non-fatal in local preview or restricted contexts
     });
   });

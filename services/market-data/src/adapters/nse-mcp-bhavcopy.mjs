@@ -41,6 +41,9 @@ const ALLOWED_READ_ONLY_TOOLS = Object.freeze(
     "get_cache_status",
     "get_ltp_by_date",
     "get_corporate_actions",
+    "get_index_snapshot",
+    "get_index_history",
+    "get_index_performance",
   ])
 );
 
@@ -776,6 +779,155 @@ export class NseMcpBhavcopyAdapter {
       warnings: Object.freeze(warnings),
       tradeDate: effectiveTradeDate,
       providerMetadata: this.metadata,
+    });
+  }
+
+  /**
+   * Fetches an authoritative EOD index snapshot (e.g. "Nifty 50") via `get_index_snapshot`.
+   *
+   * @param {string} [indexName]
+   * @param {{ tradeDate?: string }} [options]
+   */
+  async fetchIndexSnapshot(indexName = "Nifty 50", options = {}) {
+    this.#assertCompliance();
+
+    const tradeDate = options.tradeDate;
+    if (tradeDate !== undefined && tradeDate !== null && tradeDate !== "today" && !isIsoTradeDate(tradeDate)) {
+      throw new MarketDataProviderError(
+        `Invalid tradeDate "${tradeDate}": expected YYYY-MM-DD or "today".`,
+        { code: "INVALID_TRADE_DATE", providerId: PROVIDER_IDS.NSE_MCP }
+      );
+    }
+
+    const queryName = String(indexName || "Nifty 50").trim();
+    const rawText = await this.callTool("get_index_snapshot", {
+      date: tradeDate || "today",
+      filter: queryName.toLowerCase(),
+    });
+
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (err) {
+      throw new MarketDataProviderError(
+        "NSE MCP get_index_snapshot returned invalid JSON payload.",
+        {
+          code: "INVALID_INDEX_SNAPSHOT_PAYLOAD",
+          providerId: PROVIDER_IDS.NSE_MCP,
+          cause: err,
+        }
+      );
+    }
+
+    const indices = Array.isArray(parsed?.indices) ? parsed.indices : [];
+    const targetLower = queryName.toLowerCase();
+    const matched =
+      indices.find(
+        (item) => typeof item?.indexName === "string" && item.indexName.trim().toLowerCase() === targetLower
+      ) || null;
+
+    if (!matched) {
+      throw new MarketDataProviderError(
+        `NSE MCP get_index_snapshot did not return an exact match for index "${queryName}".`,
+        { code: "INDEX_NOT_FOUND", providerId: PROVIDER_IDS.NSE_MCP }
+      );
+    }
+
+    const close = Number(matched.close);
+    const pointsChange = Number(matched.pointsChange);
+    const pctChange = Number(matched.pctChange);
+    const effectiveDate =
+      typeof matched.date === "string" && isIsoTradeDate(matched.date.trim())
+        ? matched.date.trim()
+        : typeof parsed?.date === "string" && isIsoTradeDate(parsed.date.trim())
+          ? parsed.date.trim()
+          : "";
+
+    if (
+      !Number.isFinite(close) ||
+      close <= 0 ||
+      !Number.isFinite(pointsChange) ||
+      !Number.isFinite(pctChange) ||
+      !isIsoTradeDate(effectiveDate)
+    ) {
+      throw new MarketDataProviderError(
+        `NSE MCP get_index_snapshot returned invalid numeric or date fields for "${queryName}".`,
+        { code: "INVALID_INDEX_SNAPSHOT_FIELDS", providerId: PROVIDER_IDS.NSE_MCP }
+      );
+    }
+
+    const previousClose = Number((close - pointsChange).toFixed(2));
+    const optionalNum = (val) => {
+      if (val === null || val === undefined || val === "") return null;
+      const n = Number(val);
+      return Number.isFinite(n) ? Number(n.toFixed(2)) : null;
+    };
+
+    return Object.freeze({
+      symbol: String(matched.indexName).trim().toUpperCase(),
+      value: Number(close.toFixed(2)),
+      change: Number(pointsChange.toFixed(2)),
+      changePct: Number(pctChange.toFixed(2)),
+      previousClose,
+      open: optionalNum(matched.open),
+      high: optionalNum(matched.high),
+      low: optionalNum(matched.low),
+      pe: optionalNum(matched.pe),
+      pb: optionalNum(matched.pb),
+      divYield: optionalNum(matched.divYield),
+      asOfDate: effectiveDate,
+      asOfTime: "15:30 IST",
+      sourceName: PROVIDER_IDS.NSE_MCP,
+      commercialPermitted: false,
+      aiTrainingPermitted: false,
+    });
+  }
+
+  /**
+   * Fetches daily EOD historical closes for an NSE index via `get_index_history`.
+   *
+   * @param {string} [indexName]
+   * @param {{ months?: number, endDate?: string }} [options]
+   */
+  async fetchIndexHistory(indexName = "Nifty 50", options = {}) {
+    this.#assertCompliance();
+
+    const months = Number.isInteger(options.months) ? Math.max(1, Math.min(12, options.months)) : 1;
+    const endDate = options.endDate || "today";
+    if (endDate !== "today" && !isIsoTradeDate(endDate)) {
+      throw new MarketDataProviderError(
+        `Invalid endDate "${endDate}": expected YYYY-MM-DD or "today".`,
+        { code: "INVALID_TRADE_DATE", providerId: PROVIDER_IDS.NSE_MCP }
+      );
+    }
+
+    const rawText = await this.callTool("get_index_history", {
+      indexName: String(indexName || "Nifty 50").trim(),
+      months,
+      endDate,
+    });
+
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (err) {
+      throw new MarketDataProviderError(
+        "NSE MCP get_index_history returned invalid JSON payload.",
+        {
+          code: "INVALID_INDEX_HISTORY_PAYLOAD",
+          providerId: PROVIDER_IDS.NSE_MCP,
+          cause: err,
+        }
+      );
+    }
+
+    const rows = Array.isArray(parsed?.data) ? parsed.data : [];
+    return Object.freeze({
+      index: String(parsed?.index || indexName),
+      fromDate: typeof parsed?.from_date === "string" ? parsed.from_date : null,
+      toDate: typeof parsed?.to_date === "string" ? parsed.to_date : null,
+      tradingDays: Number(parsed?.trading_days ?? rows.length),
+      data: Object.freeze(rows),
     });
   }
 

@@ -3,9 +3,11 @@ import { AppShell } from "./components/AppShell";
 import { CitationReaderDialog } from "./components/CitationReaderDialog";
 import { MethodologyDialog } from "./components/MethodologyDialog";
 import { LatticeProvider, useLattice } from "./data/store";
+import { CollectionsView } from "./views/CollectionsView";
 import { CompanyProfileView } from "./views/CompanyProfileView";
 import { HomeAtlasView } from "./views/HomeAtlasView";
 import { SearchView } from "./views/SearchView";
+import { SuperthemeView } from "./views/SuperthemeView";
 import { ThemeDetailView } from "./views/ThemeDetailView";
 import { ThemeDirectoryView } from "./views/ThemeDirectoryView";
 import { TrailsView } from "./views/TrailsView";
@@ -21,15 +23,20 @@ function LatticeRouter() {
     closeCitation,
     isMethodologyOpen,
     closeMethodology,
-    navigate,
     openMethodology,
   } = useLattice();
 
   if (loading) {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-busy="true">
-        <div className="skeleton-shimmer" style={{ height: 220, borderRadius: "var(--radius-lg)" }} />
-        <div className="skeleton-shimmer" style={{ height: 180, borderRadius: "var(--radius-md)" }} />
+        <div
+          className="skeleton-shimmer"
+          style={{ height: 220, borderRadius: "var(--radius-lg)" }}
+        />
+        <div
+          className="skeleton-shimmer"
+          style={{ height: 180, borderRadius: "var(--radius-md)" }}
+        />
       </div>
     );
   }
@@ -43,7 +50,15 @@ function LatticeRouter() {
           <p className="editorial-prose" style={{ maxWidth: "46ch" }}>
             {error ?? "Waiting for local snapshot /data/atlas-snapshot.json."}
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 6 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: 10,
+              marginTop: 6,
+            }}
+          >
             <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
               <RefreshCw size={15} aria-hidden="true" />
               <span>Reload Snapshot</span>
@@ -61,12 +76,26 @@ function LatticeRouter() {
   const renderView = () => {
     switch (route.view) {
       case "home":
+        return <HomeAtlasView />;
+      case "supertheme":
         return (
-          <HomeAtlasView
-            archetypeFilter={route.archetypeFilter ?? "ALL"}
-            onSelectArchetype={(archetypeId) =>
-              navigate({ view: "home", archetypeFilter: archetypeId }, { recordTrail: false })
-            }
+          <SuperthemeView
+            superthemeId={route.superthemeId}
+            initialBranchId={route.branchId}
+          />
+        );
+      case "characteristics":
+        return (
+          <CollectionsView
+            mode="characteristics"
+            initialGroupId={route.groupId}
+          />
+        );
+      case "scenarios":
+        return (
+          <CollectionsView
+            mode="scenarios"
+            initialScenarioId={route.scenarioId}
           />
         );
       case "directory":
@@ -82,6 +111,9 @@ function LatticeRouter() {
             themeId={route.themeId}
             initialExpandedSymbol={route.expandSymbol}
             fromThemeId={route.fromThemeId}
+            focusPartId={route.focusPartId}
+            focusStageId={route.focusStageId}
+            initialScenarioDirection={route.scenarioDirection}
           />
         );
       case "value-chain":
@@ -100,6 +132,11 @@ function LatticeRouter() {
           <CompanyProfileView
             symbol={route.symbol}
             fromThemeId={route.fromThemeId}
+            fromPartId={route.fromPartId}
+            fromStageId={route.fromStageId}
+            fromScenarioDir={route.fromScenarioDir}
+            fromExpandedSymbol={route.fromExpandedSymbol}
+            fromScrollY={route.fromScrollY}
           />
         );
     }

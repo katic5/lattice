@@ -33,7 +33,20 @@ export type ThemePolarity =
   | "STRUCTURAL_CHARACTERISTIC"
   | "DUAL_SENSITIVITY";
 
+export type V2ValueChainEdgeType =
+  | "ACTUAL_SUPPLIER"
+  | "ACTUAL_CUSTOMER"
+  | "INDUSTRY_DEPENDENCY"
+  | "ENABLES_DOWNSTREAM"
+  | "SHARED_TECHNOLOGY"
+  | "COMPLEMENTARY_PRODUCT"
+  | "COMPETING_TECHNOLOGY"
+  | "SUBSTITUTE"
+  | "MACRO_EXPOSURE"
+  | "FINANCIAL_INTERMEDIARY";
+
 export type ValueChainEdgeType =
+  | V2ValueChainEdgeType
   | "UPSTREAM_SUPPLIES"
   | "DOWNSTREAM_BUYS"
   | "ENABLES_TECH"
@@ -240,6 +253,7 @@ export declare const COMMERCIAL_MATURITY_META: Readonly<
 export declare const HYPOTHESIS_STATUS: Readonly<Record<HypothesisStatus, HypothesisStatus>>;
 export declare const THEME_POLARITIES: readonly ThemePolarity[];
 export declare const CANONICAL_ARCHETYPE_IDS: readonly ThemeArchetypeId[];
+export declare const V2_VALUE_CHAIN_EDGE_TYPES: readonly V2ValueChainEdgeType[];
 export declare const VALUE_CHAIN_EDGE_TYPES: readonly ValueChainEdgeType[];
 export declare const CANONICAL_SECTION_TYPES: readonly CanonicalSectionType[];
 export declare const AUDITED_STATUTORY_SECTION_TYPES: readonly CanonicalSectionType[];

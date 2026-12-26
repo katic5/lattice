@@ -1,0 +1,2018 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtIso": "2026-12-26T04:33:03.553Z",
+  "rosterEffectiveDate": "2026-12-23",
+  "totalUniverse": 500,
+  "matchedCount": 500,
+  "missingCount": 0,
+  "missingSymbols": [],
+  "sanitizedMappings": {
+    "ARE&M": "ARE_M.webp",
+    "GVT&D": "GVT_D.webp",
+    "J&KBANK": "J_KBANK.webp",
+    "M&M": "M_M.webp",
+    "M&MFIN": "M_MFIN.webp"
+  },
+  "logos": {
+    "360ONE": {
+      "path": "/logos/360ONE.webp",
+      "bytes": 1156
+    },
+    "AADHARHFC": {
+      "path": "/logos/AADHARHFC.webp",
+      "bytes": 1550
+    },
+    "AARTIIND": {
+      "path": "/logos/AARTIIND.webp",
+      "bytes": 1582
+    },
+    "AAVAS": {
+      "path": "/logos/AAVAS.webp",
+      "bytes": 2034
+    },
+    "ABB": {
+      "path": "/logos/ABB.webp",
+      "bytes": 1346
+    },
+    "ABBOTINDIA": {
+      "path": "/logos/ABBOTINDIA.webp",
+      "bytes": 722
+    },
+    "ABCAPITAL": {
+      "path": "/logos/ABCAPITAL.webp",
+      "bytes": 1030
+    },
+    "ABDL": {
+      "path": "/logos/ABDL.webp",
+      "bytes": 1706
+    },
+    "ABREL": {
+      "path": "/logos/ABREL.webp",
+      "bytes": 1026
+    },
+    "ABSLAMC": {
+      "path": "/logos/ABSLAMC.webp",
+      "bytes": 1032
+    },
+    "ACC": {
+      "path": "/logos/ACC.webp",
+      "bytes": 1486
+    },
+    "ACE": {
+      "path": "/logos/ACE.webp",
+      "bytes": 1426
+    },
+    "ACMESOLAR": {
+      "path": "/logos/ACMESOLAR.webp",
+      "bytes": 1546
+    },
+    "ACUTAAS": {
+      "path": "/logos/ACUTAAS.webp",
+      "bytes": 1294
+    },
+    "ADANIENSOL": {
+      "path": "/logos/ADANIENSOL.webp",
+      "bytes": 1594
+    },
+    "ADANIENT": {
+      "path": "/logos/ADANIENT.webp",
+      "bytes": 1592
+    },
+    "ADANIGREEN": {
+      "path": "/logos/ADANIGREEN.webp",
+      "bytes": 1592
+    },
+    "ADANIPORTS": {
+      "path": "/logos/ADANIPORTS.webp",
+      "bytes": 1592
+    },
+    "ADANIPOWER": {
+      "path": "/logos/ADANIPOWER.webp",
+      "bytes": 1592
+    },
+    "AEGISLOG": {
+      "path": "/logos/AEGISLOG.webp",
+      "bytes": 1162
+    },
+    "AEGISVOPAK": {
+      "path": "/logos/AEGISVOPAK.webp",
+      "bytes": 1346
+    },
+    "AETHER": {
+      "path": "/logos/AETHER.webp",
+      "bytes": 676
+    },
+    "AFCONS": {
+      "path": "/logos/AFCONS.webp",
+      "bytes": 1382
+    },
+    "AFFLE": {
+      "path": "/logos/AFFLE.webp",
+      "bytes": 1416
+    },
+    "AIAENG": {
+      "path": "/logos/AIAENG.webp",
+      "bytes": 1598
+    },
+    "AIIL": {
+      "path": "/logos/AIIL.webp",
+      "bytes": 1022
+    },
+    "AJANTPHARM": {
+      "path": "/logos/AJANTPHARM.webp",
+      "bytes": 1430
+    },
+    "ALKEM": {
+      "path": "/logos/ALKEM.webp",
+      "bytes": 1704
+    },
+    "AMBER": {
+      "path": "/logos/AMBER.webp",
+      "bytes": 1116
+    },
+    "AMBUJACEM": {
+      "path": "/logos/AMBUJACEM.webp",
+      "bytes": 1968
+    },
+    "ANANDRATHI": {
+      "path": "/logos/ANANDRATHI.webp",
+      "bytes": 890
+    },
+    "ANANTRAJ": {
+      "path": "/logos/ANANTRAJ.webp",
+      "bytes": 1714
+    },
+    "ANGELONE": {
+      "path": "/logos/ANGELONE.webp",
+      "bytes": 1288
+    },
+    "ANTHEM": {
+      "path": "/logos/ANTHEM.webp",
+      "bytes": 1404
+    },
+    "ANURAS": {
+      "path": "/logos/ANURAS.webp",
+      "bytes": 1378
+    },
+    "APARINDS": {
+      "path": "/logos/APARINDS.webp",
+      "bytes": 1222
+    },
+    "APLAPOLLO": {
+      "path": "/logos/APLAPOLLO.webp",
+      "bytes": 1282
+    },
+    "APOLLOHOSP": {
+      "path": "/logos/APOLLOHOSP.webp",
+      "bytes": 1484
+    },
+    "APOLLOTYRE": {
+      "path": "/logos/APOLLOTYRE.webp",
+      "bytes": 1426
+    },
+    "APTUS": {
+      "path": "/logos/APTUS.webp",
+      "bytes": 770
+    },
+    "ARE&M": {
+      "path": "/logos/ARE_M.webp",
+      "bytes": 1512
+    },
+    "ASAHIINDIA": {
+      "path": "/logos/ASAHIINDIA.webp",
+      "bytes": 1700
+    },
+    "ASHOKLEY": {
+      "path": "/logos/ASHOKLEY.webp",
+      "bytes": 1868
+    },
+    "ASIANPAINT": {
+      "path": "/logos/ASIANPAINT.webp",
+      "bytes": 1504
+    },
+    "ASTERDM": {
+      "path": "/logos/ASTERDM.webp",
+      "bytes": 2132
+    },
+    "ASTRAL": {
+      "path": "/logos/ASTRAL.webp",
+      "bytes": 1218
+    },
+    "ATGL": {
+      "path": "/logos/ATGL.webp",
+      "bytes": 1592
+    },
+    "ATHERENERG": {
+      "path": "/logos/ATHERENERG.webp",
+      "bytes": 832
+    },
+    "ATUL": {
+      "path": "/logos/ATUL.webp",
+      "bytes": 1706
+    },
+    "AUBANK": {
+      "path": "/logos/AUBANK.webp",
+      "bytes": 1232
+    },
+    "AUROPHARMA": {
+      "path": "/logos/AUROPHARMA.webp",
+      "bytes": 1232
+    },
+    "AVANTIFEED": {
+      "path": "/logos/AVANTIFEED.webp",
+      "bytes": 1108
+    },
+    "AWL": {
+      "path": "/logos/AWL.webp",
+      "bytes": 1836
+    },
+    "AXISBANK": {
+      "path": "/logos/AXISBANK.webp",
+      "bytes": 768
+    },
+    "AZAD": {
+      "path": "/logos/AZAD.webp",
+      "bytes": 1436
+    },
+    "BAGMANE": {
+      "path": "/logos/BAGMANE.webp",
+      "bytes": 872
+    },
+    "BAJAJ-AUTO": {
+      "path": "/logos/BAJAJ-AUTO.webp",
+      "bytes": 1326
+    },
+    "BAJAJFINSV": {
+      "path": "/logos/BAJAJFINSV.webp",
+      "bytes": 846
+    },
+    "BAJAJHFL": {
+      "path": "/logos/BAJAJHFL.webp",
+      "bytes": 840
+    },
+    "BAJAJHLDNG": {
+      "path": "/logos/BAJAJHLDNG.webp",
+      "bytes": 1114
+    },
+    "BAJFINANCE": {
+      "path": "/logos/BAJFINANCE.webp",
+      "bytes": 840
+    },
+    "BALKRISIND": {
+      "path": "/logos/BALKRISIND.webp",
+      "bytes": 1520
+    },
+    "BALRAMCHIN": {
+      "path": "/logos/BALRAMCHIN.webp",
+      "bytes": 1368
+    },
+    "BANDHANBNK": {
+      "path": "/logos/BANDHANBNK.webp",
+      "bytes": 1126
+    },
+    "BANKBARODA": {
+      "path": "/logos/BANKBARODA.webp",
+      "bytes": 1684
+    },
+    "BANKINDIA": {
+      "path": "/logos/BANKINDIA.webp",
+      "bytes": 1094
+    },
+    "BATAINDIA": {
+      "path": "/logos/BATAINDIA.webp",
+      "bytes": 1418
+    },
+    "BBOX": {
+      "path": "/logos/BBOX.webp",
+      "bytes": 1310
+    },
+    "BDL": {
+      "path": "/logos/BDL.webp",
+      "bytes": 992
+    },
+    "BEL": {
+      "path": "/logos/BEL.webp",
+      "bytes": 882
+    },
+    "BELRISE": {
+      "path": "/logos/BELRISE.webp",
+      "bytes": 1042
+    },
+    "BEML": {
+      "path": "/logos/BEML.webp",
+      "bytes": 1198
+    },
+    "BERGEPAINT": {
+      "path": "/logos/BERGEPAINT.webp",
+      "bytes": 1608
+    },
+    "BHARATCOAL": {
+      "path": "/logos/BHARATCOAL.webp",
+      "bytes": 2076
+    },
+    "BHARATFORG": {
+      "path": "/logos/BHARATFORG.webp",
+      "bytes": 1342
+    },
+    "BHARTIARTL": {
+      "path": "/logos/BHARTIARTL.webp",
+      "bytes": 1440
+    },
+    "BHARTIHEXA": {
+      "path": "/logos/BHARTIHEXA.webp",
+      "bytes": 1144
+    },
+    "BHEL": {
+      "path": "/logos/BHEL.webp",
+      "bytes": 1682
+    },
+    "BIOCON": {
+      "path": "/logos/BIOCON.webp",
+      "bytes": 1362
+    },
+    "BIRET": {
+      "path": "/logos/BIRET.webp",
+      "bytes": 1264
+    },
+    "BLS": {
+      "path": "/logos/BLS.webp",
+      "bytes": 1196
+    },
+    "BLUESTARCO": {
+      "path": "/logos/BLUESTARCO.webp",
+      "bytes": 1596
+    },
+    "BOSCHLTD": {
+      "path": "/logos/BOSCHLTD.webp",
+      "bytes": 1900
+    },
+    "BPCL": {
+      "path": "/logos/BPCL.webp",
+      "bytes": 1840
+    },
+    "BRIGADE": {
+      "path": "/logos/BRIGADE.webp",
+      "bytes": 1220
+    },
+    "BRITANNIA": {
+      "path": "/logos/BRITANNIA.webp",
+      "bytes": 1566
+    },
+    "BSE": {
+      "path": "/logos/BSE.webp",
+      "bytes": 1260
+    },
+    "BSOFT": {
+      "path": "/logos/BSOFT.webp",
+      "bytes": 1154
+    },
+    "CAMS": {
+      "path": "/logos/CAMS.webp",
+      "bytes": 1446
+    },
+    "CANBK": {
+      "path": "/logos/CANBK.webp",
+      "bytes": 1362
+    },
+    "CANFINHOME": {
+      "path": "/logos/CANFINHOME.webp",
+      "bytes": 1756
+    },
+    "CANHLIFE": {
+      "path": "/logos/CANHLIFE.webp",
+      "bytes": 1268
+    },
+    "CAPLIPOINT": {
+      "path": "/logos/CAPLIPOINT.webp",
+      "bytes": 1438
+    },
+    "CARBORUNIV": {
+      "path": "/logos/CARBORUNIV.webp",
+      "bytes": 1198
+    },
+    "CARTRADE": {
+      "path": "/logos/CARTRADE.webp",
+      "bytes": 1166
+    },
+    "CASTROLIND": {
+      "path": "/logos/CASTROLIND.webp",
+      "bytes": 1418
+    },
+    "CCL": {
+      "path": "/logos/CCL.webp",
+      "bytes": 1372
+    },
+    "CDSL": {
+      "path": "/logos/CDSL.webp",
+      "bytes": 1338
+    },
+    "CEATLTD": {
+      "path": "/logos/CEATLTD.webp",
+      "bytes": 1292
+    },
+    "CEMPRO": {
+      "path": "/logos/CEMPRO.webp",
+      "bytes": 1768
+    },
+    "CENTRALBK": {
+      "path": "/logos/CENTRALBK.webp",
+      "bytes": 1652
+    },
+    "CESC": {
+      "path": "/logos/CESC.webp",
+      "bytes": 1516
+    },
+    "CGCL": {
+      "path": "/logos/CGCL.webp",
+      "bytes": 1136
+    },
+    "CGPOWER": {
+      "path": "/logos/CGPOWER.webp",
+      "bytes": 1188
+    },
+    "CHAMBLFERT": {
+      "path": "/logos/CHAMBLFERT.webp",
+      "bytes": 1450
+    },
+    "CHENNPETRO": {
+      "path": "/logos/CHENNPETRO.webp",
+      "bytes": 1506
+    },
+    "CHOICEIN": {
+      "path": "/logos/CHOICEIN.webp",
+      "bytes": 1150
+    },
+    "CHOLAFIN": {
+      "path": "/logos/CHOLAFIN.webp",
+      "bytes": 1642
+    },
+    "CHOLAHLDNG": {
+      "path": "/logos/CHOLAHLDNG.webp",
+      "bytes": 1640
+    },
+    "CIEINDIA": {
+      "path": "/logos/CIEINDIA.webp",
+      "bytes": 936
+    },
+    "CIPLA": {
+      "path": "/logos/CIPLA.webp",
+      "bytes": 1392
+    },
+    "CLEAN": {
+      "path": "/logos/CLEAN.webp",
+      "bytes": 1124
+    },
+    "CLEANMAX": {
+      "path": "/logos/CLEANMAX.webp",
+      "bytes": 1050
+    },
+    "CMPDI": {
+      "path": "/logos/CMPDI.webp",
+      "bytes": 1064
+    },
+    "COALINDIA": {
+      "path": "/logos/COALINDIA.webp",
+      "bytes": 1626
+    },
+    "COCHINSHIP": {
+      "path": "/logos/COCHINSHIP.webp",
+      "bytes": 2122
+    },
+    "COFORGE": {
+      "path": "/logos/COFORGE.webp",
+      "bytes": 1200
+    },
+    "COHANCE": {
+      "path": "/logos/COHANCE.webp",
+      "bytes": 1106
+    },
+    "COLPAL": {
+      "path": "/logos/COLPAL.webp",
+      "bytes": 1140
+    },
+    "CONCOR": {
+      "path": "/logos/CONCOR.webp",
+      "bytes": 1386
+    },
+    "CONCORDBIO": {
+      "path": "/logos/CONCORDBIO.webp",
+      "bytes": 1928
+    },
+    "COROMANDEL": {
+      "path": "/logos/COROMANDEL.webp",
+      "bytes": 1352
+    },
+    "CPPLUS": {
+      "path": "/logos/CPPLUS.webp",
+      "bytes": 1374
+    },
+    "CRAFTSMAN": {
+      "path": "/logos/CRAFTSMAN.webp",
+      "bytes": 1318
+    },
+    "CREDITACC": {
+      "path": "/logos/CREDITACC.webp",
+      "bytes": 1482
+    },
+    "CRISIL": {
+      "path": "/logos/CRISIL.webp",
+      "bytes": 1334
+    },
+    "CROMPTON": {
+      "path": "/logos/CROMPTON.webp",
+      "bytes": 1210
+    },
+    "CUB": {
+      "path": "/logos/CUB.webp",
+      "bytes": 1730
+    },
+    "CUMMINSIND": {
+      "path": "/logos/CUMMINSIND.webp",
+      "bytes": 1410
+    },
+    "CUPID": {
+      "path": "/logos/CUPID.webp",
+      "bytes": 1982
+    },
+    "CYIENT": {
+      "path": "/logos/CYIENT.webp",
+      "bytes": 784
+    },
+    "DABUR": {
+      "path": "/logos/DABUR.webp",
+      "bytes": 2108
+    },
+    "DALBHARAT": {
+      "path": "/logos/DALBHARAT.webp",
+      "bytes": 1268
+    },
+    "DATAPATTNS": {
+      "path": "/logos/DATAPATTNS.webp",
+      "bytes": 1608
+    },
+    "DEEPAKFERT": {
+      "path": "/logos/DEEPAKFERT.webp",
+      "bytes": 1564
+    },
+    "DEEPAKNTR": {
+      "path": "/logos/DEEPAKNTR.webp",
+      "bytes": 1850
+    },
+    "DELHIVERY": {
+      "path": "/logos/DELHIVERY.webp",
+      "bytes": 1130
+    },
+    "DEVYANI": {
+      "path": "/logos/DEVYANI.webp",
+      "bytes": 1578
+    },
+    "DIVISLAB": {
+      "path": "/logos/DIVISLAB.webp",
+      "bytes": 1986
+    },
+    "DIXON": {
+      "path": "/logos/DIXON.webp",
+      "bytes": 964
+    },
+    "DLF": {
+      "path": "/logos/DLF.webp",
+      "bytes": 1042
+    },
+    "DMART": {
+      "path": "/logos/DMART.webp",
+      "bytes": 1246
+    },
+    "DOMS": {
+      "path": "/logos/DOMS.webp",
+      "bytes": 1254
+    },
+    "DRREDDY": {
+      "path": "/logos/DRREDDY.webp",
+      "bytes": 1440
+    },
+    "ECLERX": {
+      "path": "/logos/ECLERX.webp",
+      "bytes": 1354
+    },
+    "EICHERMOT": {
+      "path": "/logos/EICHERMOT.webp",
+      "bytes": 1210
+    },
+    "EIDPARRY": {
+      "path": "/logos/EIDPARRY.webp",
+      "bytes": 1528
+    },
+    "EIHOTEL": {
+      "path": "/logos/EIHOTEL.webp",
+      "bytes": 1450
+    },
+    "ELECON": {
+      "path": "/logos/ELECON.webp",
+      "bytes": 2184
+    },
+    "ELGIEQUIP": {
+      "path": "/logos/ELGIEQUIP.webp",
+      "bytes": 870
+    },
+    "EMAMILTD": {
+      "path": "/logos/EMAMILTD.webp",
+      "bytes": 1664
+    },
+    "EMBASSY": {
+      "path": "/logos/EMBASSY.webp",
+      "bytes": 642
+    },
+    "EMCURE": {
+      "path": "/logos/EMCURE.webp",
+      "bytes": 1808
+    },
+    "EMMVEE": {
+      "path": "/logos/EMMVEE.webp",
+      "bytes": 1708
+    },
+    "ENDURANCE": {
+      "path": "/logos/ENDURANCE.webp",
+      "bytes": 1222
+    },
+    "ENGINERSIN": {
+      "path": "/logos/ENGINERSIN.webp",
+      "bytes": 1824
+    },
+    "ENRIN": {
+      "path": "/logos/ENRIN.webp",
+      "bytes": 2002
+    },
+    "ESCORTS": {
+      "path": "/logos/ESCORTS.webp",
+      "bytes": 1172
+    },
+    "ETERNAL": {
+      "path": "/logos/ETERNAL.webp",
+      "bytes": 1338
+    },
+    "EXIDEIND": {
+      "path": "/logos/EXIDEIND.webp",
+      "bytes": 1590
+    },
+    "FACT": {
+      "path": "/logos/FACT.webp",
+      "bytes": 1470
+    },
+    "FEDERALBNK": {
+      "path": "/logos/FEDERALBNK.webp",
+      "bytes": 1184
+    },
+    "FINCABLES": {
+      "path": "/logos/FINCABLES.webp",
+      "bytes": 1290
+    },
+    "FIRSTCRY": {
+      "path": "/logos/FIRSTCRY.webp",
+      "bytes": 1340
+    },
+    "FIVESTAR": {
+      "path": "/logos/FIVESTAR.webp",
+      "bytes": 1242
+    },
+    "FLUOROCHEM": {
+      "path": "/logos/FLUOROCHEM.webp",
+      "bytes": 1554
+    },
+    "FORCEMOT": {
+      "path": "/logos/FORCEMOT.webp",
+      "bytes": 1646
+    },
+    "FORTIS": {
+      "path": "/logos/FORTIS.webp",
+      "bytes": 1048
+    },
+    "FRACTAL": {
+      "path": "/logos/FRACTAL.webp",
+      "bytes": 1150
+    },
+    "FSL": {
+      "path": "/logos/FSL.webp",
+      "bytes": 1372
+    },
+    "GABRIEL": {
+      "path": "/logos/GABRIEL.webp",
+      "bytes": 1192
+    },
+    "GAIL": {
+      "path": "/logos/GAIL.webp",
+      "bytes": 2302
+    },
+    "GALLANTT": {
+      "path": "/logos/GALLANTT.webp",
+      "bytes": 1170
+    },
+    "GESHIP": {
+      "path": "/logos/GESHIP.webp",
+      "bytes": 1142
+    },
+    "GICRE": {
+      "path": "/logos/GICRE.webp",
+      "bytes": 1462
+    },
+    "GILLETTE": {
+      "path": "/logos/GILLETTE.webp",
+      "bytes": 1434
+    },
+    "GLAND": {
+      "path": "/logos/GLAND.webp",
+      "bytes": 1076
+    },
+    "GLAXO": {
+      "path": "/logos/GLAXO.webp",
+      "bytes": 1376
+    },
+    "GLENMARK": {
+      "path": "/logos/GLENMARK.webp",
+      "bytes": 1368
+    },
+    "GMDCLTD": {
+      "path": "/logos/GMDCLTD.webp",
+      "bytes": 1998
+    },
+    "GMRAIRPORT": {
+      "path": "/logos/GMRAIRPORT.webp",
+      "bytes": 1494
+    },
+    "GODFRYPHLP": {
+      "path": "/logos/GODFRYPHLP.webp",
+      "bytes": 2166
+    },
+    "GODREJCP": {
+      "path": "/logos/GODREJCP.webp",
+      "bytes": 1434
+    },
+    "GODREJIND": {
+      "path": "/logos/GODREJIND.webp",
+      "bytes": 1432
+    },
+    "GODREJPROP": {
+      "path": "/logos/GODREJPROP.webp",
+      "bytes": 1432
+    },
+    "GPIL": {
+      "path": "/logos/GPIL.webp",
+      "bytes": 918
+    },
+    "GRANULES": {
+      "path": "/logos/GRANULES.webp",
+      "bytes": 1964
+    },
+    "GRAPHITE": {
+      "path": "/logos/GRAPHITE.webp",
+      "bytes": 1878
+    },
+    "GRASIM": {
+      "path": "/logos/GRASIM.webp",
+      "bytes": 1560
+    },
+    "GRAVITA": {
+      "path": "/logos/GRAVITA.webp",
+      "bytes": 990
+    },
+    "GROWW": {
+      "path": "/logos/GROWW.webp",
+      "bytes": 1050
+    },
+    "GRSE": {
+      "path": "/logos/GRSE.webp",
+      "bytes": 1958
+    },
+    "GVT&D": {
+      "path": "/logos/GVT_D.webp",
+      "bytes": 2132
+    },
+    "HAL": {
+      "path": "/logos/HAL.webp",
+      "bytes": 1894
+    },
+    "HAVELLS": {
+      "path": "/logos/HAVELLS.webp",
+      "bytes": 1194
+    },
+    "HBLENGINE": {
+      "path": "/logos/HBLENGINE.webp",
+      "bytes": 972
+    },
+    "HCLTECH": {
+      "path": "/logos/HCLTECH.webp",
+      "bytes": 1034
+    },
+    "HDBFS": {
+      "path": "/logos/HDBFS.webp",
+      "bytes": 1050
+    },
+    "HDFCAMC": {
+      "path": "/logos/HDFCAMC.webp",
+      "bytes": 644
+    },
+    "HDFCBANK": {
+      "path": "/logos/HDFCBANK.webp",
+      "bytes": 1118
+    },
+    "HDFCLIFE": {
+      "path": "/logos/HDFCLIFE.webp",
+      "bytes": 470
+    },
+    "HEGAM": {
+      "path": "/logos/HEGAM.webp",
+      "bytes": 1164
+    },
+    "HEROMOTOCO": {
+      "path": "/logos/HEROMOTOCO.webp",
+      "bytes": 922
+    },
+    "HEXT": {
+      "path": "/logos/HEXT.webp",
+      "bytes": 1240
+    },
+    "HFCL": {
+      "path": "/logos/HFCL.webp",
+      "bytes": 1394
+    },
+    "HINDALCO": {
+      "path": "/logos/HINDALCO.webp",
+      "bytes": 1670
+    },
+    "HINDCOPPER": {
+      "path": "/logos/HINDCOPPER.webp",
+      "bytes": 1888
+    },
+    "HINDPETRO": {
+      "path": "/logos/HINDPETRO.webp",
+      "bytes": 2052
+    },
+    "HINDUNILVR": {
+      "path": "/logos/HINDUNILVR.webp",
+      "bytes": 2758
+    },
+    "HINDZINC": {
+      "path": "/logos/HINDZINC.webp",
+      "bytes": 2084
+    },
+    "HOMEFIRST": {
+      "path": "/logos/HOMEFIRST.webp",
+      "bytes": 1300
+    },
+    "HONASA": {
+      "path": "/logos/HONASA.webp",
+      "bytes": 1902
+    },
+    "HONAUT": {
+      "path": "/logos/HONAUT.webp",
+      "bytes": 632
+    },
+    "HSCL": {
+      "path": "/logos/HSCL.webp",
+      "bytes": 1298
+    },
+    "HUDCO": {
+      "path": "/logos/HUDCO.webp",
+      "bytes": 1830
+    },
+    "HYUNDAI": {
+      "path": "/logos/HYUNDAI.webp",
+      "bytes": 1656
+    },
+    "ICICIAMC": {
+      "path": "/logos/ICICIAMC.webp",
+      "bytes": 1880
+    },
+    "ICICIBANK": {
+      "path": "/logos/ICICIBANK.webp",
+      "bytes": 1242
+    },
+    "ICICIGI": {
+      "path": "/logos/ICICIGI.webp",
+      "bytes": 1264
+    },
+    "ICICILIFE": {
+      "path": "/logos/ICICILIFE.webp",
+      "bytes": 1562
+    },
+    "IDBI": {
+      "path": "/logos/IDBI.webp",
+      "bytes": 1576
+    },
+    "IDEA": {
+      "path": "/logos/IDEA.webp",
+      "bytes": 960
+    },
+    "IDFCFIRSTB": {
+      "path": "/logos/IDFCFIRSTB.webp",
+      "bytes": 636
+    },
+    "IEX": {
+      "path": "/logos/IEX.webp",
+      "bytes": 1814
+    },
+    "IFCI": {
+      "path": "/logos/IFCI.webp",
+      "bytes": 1330
+    },
+    "IGIL": {
+      "path": "/logos/IGIL.webp",
+      "bytes": 1952
+    },
+    "IGL": {
+      "path": "/logos/IGL.webp",
+      "bytes": 1904
+    },
+    "IIFL": {
+      "path": "/logos/IIFL.webp",
+      "bytes": 1932
+    },
+    "IKS": {
+      "path": "/logos/IKS.webp",
+      "bytes": 1122
+    },
+    "INDHOTEL": {
+      "path": "/logos/INDHOTEL.webp",
+      "bytes": 918
+    },
+    "INDIACEM": {
+      "path": "/logos/INDIACEM.webp",
+      "bytes": 2404
+    },
+    "INDIAMART": {
+      "path": "/logos/INDIAMART.webp",
+      "bytes": 1636
+    },
+    "INDIANB": {
+      "path": "/logos/INDIANB.webp",
+      "bytes": 1420
+    },
+    "INDIGO": {
+      "path": "/logos/INDIGO.webp",
+      "bytes": 902
+    },
+    "INDUSINDBK": {
+      "path": "/logos/INDUSINDBK.webp",
+      "bytes": 1790
+    },
+    "INDUSTOWER": {
+      "path": "/logos/INDUSTOWER.webp",
+      "bytes": 808
+    },
+    "INFY": {
+      "path": "/logos/INFY.webp",
+      "bytes": 1522
+    },
+    "INOXINDIA": {
+      "path": "/logos/INOXINDIA.webp",
+      "bytes": 1238
+    },
+    "INOXWIND": {
+      "path": "/logos/INOXWIND.webp",
+      "bytes": 1486
+    },
+    "INTELLECT": {
+      "path": "/logos/INTELLECT.webp",
+      "bytes": 1390
+    },
+    "IOB": {
+      "path": "/logos/IOB.webp",
+      "bytes": 2494
+    },
+    "IOC": {
+      "path": "/logos/IOC.webp",
+      "bytes": 1586
+    },
+    "IPCALAB": {
+      "path": "/logos/IPCALAB.webp",
+      "bytes": 1400
+    },
+    "IRB": {
+      "path": "/logos/IRB.webp",
+      "bytes": 1068
+    },
+    "IRCON": {
+      "path": "/logos/IRCON.webp",
+      "bytes": 1518
+    },
+    "IRCTC": {
+      "path": "/logos/IRCTC.webp",
+      "bytes": 1426
+    },
+    "IREDA": {
+      "path": "/logos/IREDA.webp",
+      "bytes": 1484
+    },
+    "IRFC": {
+      "path": "/logos/IRFC.webp",
+      "bytes": 1112
+    },
+    "ITC": {
+      "path": "/logos/ITC.webp",
+      "bytes": 1276
+    },
+    "ITCHOTELS": {
+      "path": "/logos/ITCHOTELS.webp",
+      "bytes": 684
+    },
+    "ITI": {
+      "path": "/logos/ITI.webp",
+      "bytes": 1516
+    },
+    "J&KBANK": {
+      "path": "/logos/J_KBANK.webp",
+      "bytes": 1182
+    },
+    "JAINREC": {
+      "path": "/logos/JAINREC.webp",
+      "bytes": 1150
+    },
+    "JBMA": {
+      "path": "/logos/JBMA.webp",
+      "bytes": 1562
+    },
+    "JINDALSAW": {
+      "path": "/logos/JINDALSAW.webp",
+      "bytes": 1362
+    },
+    "JINDALSTEL": {
+      "path": "/logos/JINDALSTEL.webp",
+      "bytes": 934
+    },
+    "JIOFIN": {
+      "path": "/logos/JIOFIN.webp",
+      "bytes": 1148
+    },
+    "JKCEMENT": {
+      "path": "/logos/JKCEMENT.webp",
+      "bytes": 1154
+    },
+    "JKTYRE": {
+      "path": "/logos/JKTYRE.webp",
+      "bytes": 1634
+    },
+    "JMFINANCIL": {
+      "path": "/logos/JMFINANCIL.webp",
+      "bytes": 1214
+    },
+    "JPPOWER": {
+      "path": "/logos/JPPOWER.webp",
+      "bytes": 1166
+    },
+    "JSL": {
+      "path": "/logos/JSL.webp",
+      "bytes": 700
+    },
+    "JSWCEMENT": {
+      "path": "/logos/JSWCEMENT.webp",
+      "bytes": 1218
+    },
+    "JSWENERGY": {
+      "path": "/logos/JSWENERGY.webp",
+      "bytes": 1218
+    },
+    "JSWINFRA": {
+      "path": "/logos/JSWINFRA.webp",
+      "bytes": 1218
+    },
+    "JSWSTEEL": {
+      "path": "/logos/JSWSTEEL.webp",
+      "bytes": 1218
+    },
+    "JUBLFOOD": {
+      "path": "/logos/JUBLFOOD.webp",
+      "bytes": 1360
+    },
+    "JUBLINGREA": {
+      "path": "/logos/JUBLINGREA.webp",
+      "bytes": 1372
+    },
+    "JWL": {
+      "path": "/logos/JWL.webp",
+      "bytes": 2154
+    },
+    "JYOTICNC": {
+      "path": "/logos/JYOTICNC.webp",
+      "bytes": 1474
+    },
+    "KAJARIACER": {
+      "path": "/logos/KAJARIACER.webp",
+      "bytes": 1460
+    },
+    "KALYANKJIL": {
+      "path": "/logos/KALYANKJIL.webp",
+      "bytes": 880
+    },
+    "KARURVYSYA": {
+      "path": "/logos/KARURVYSYA.webp",
+      "bytes": 1986
+    },
+    "KAYNES": {
+      "path": "/logos/KAYNES.webp",
+      "bytes": 1044
+    },
+    "KEC": {
+      "path": "/logos/KEC.webp",
+      "bytes": 1336
+    },
+    "KEI": {
+      "path": "/logos/KEI.webp",
+      "bytes": 1156
+    },
+    "KFINTECH": {
+      "path": "/logos/KFINTECH.webp",
+      "bytes": 1024
+    },
+    "KIMS": {
+      "path": "/logos/KIMS.webp",
+      "bytes": 1358
+    },
+    "KIRLOSBROS": {
+      "path": "/logos/KIRLOSBROS.webp",
+      "bytes": 1488
+    },
+    "KIRLOSENG": {
+      "path": "/logos/KIRLOSENG.webp",
+      "bytes": 844
+    },
+    "KOTAKBANK": {
+      "path": "/logos/KOTAKBANK.webp",
+      "bytes": 1772
+    },
+    "KPIL": {
+      "path": "/logos/KPIL.webp",
+      "bytes": 1836
+    },
+    "KPITTECH": {
+      "path": "/logos/KPITTECH.webp",
+      "bytes": 1128
+    },
+    "KPRMILL": {
+      "path": "/logos/KPRMILL.webp",
+      "bytes": 1102
+    },
+    "KSB": {
+      "path": "/logos/KSB.webp",
+      "bytes": 792
+    },
+    "LALPATHLAB": {
+      "path": "/logos/LALPATHLAB.webp",
+      "bytes": 1170
+    },
+    "LAURUSLABS": {
+      "path": "/logos/LAURUSLABS.webp",
+      "bytes": 1158
+    },
+    "LEMONTREE": {
+      "path": "/logos/LEMONTREE.webp",
+      "bytes": 1406
+    },
+    "LENSKART": {
+      "path": "/logos/LENSKART.webp",
+      "bytes": 1508
+    },
+    "LGEINDIA": {
+      "path": "/logos/LGEINDIA.webp",
+      "bytes": 1806
+    },
+    "LICHSGFIN": {
+      "path": "/logos/LICHSGFIN.webp",
+      "bytes": 1674
+    },
+    "LICI": {
+      "path": "/logos/LICI.webp",
+      "bytes": 1452
+    },
+    "LINDEINDIA": {
+      "path": "/logos/LINDEINDIA.webp",
+      "bytes": 1270
+    },
+    "LLOYDSME": {
+      "path": "/logos/LLOYDSME.webp",
+      "bytes": 956
+    },
+    "LODHA": {
+      "path": "/logos/LODHA.webp",
+      "bytes": 930
+    },
+    "LT": {
+      "path": "/logos/LT.webp",
+      "bytes": 1790
+    },
+    "LTF": {
+      "path": "/logos/LTF.webp",
+      "bytes": 2086
+    },
+    "LTFOODS": {
+      "path": "/logos/LTFOODS.webp",
+      "bytes": 1776
+    },
+    "LTM": {
+      "path": "/logos/LTM.webp",
+      "bytes": 1790
+    },
+    "LTTS": {
+      "path": "/logos/LTTS.webp",
+      "bytes": 1744
+    },
+    "LUPIN": {
+      "path": "/logos/LUPIN.webp",
+      "bytes": 1434
+    },
+    "M&M": {
+      "path": "/logos/M_M.webp",
+      "bytes": 1528
+    },
+    "M&MFIN": {
+      "path": "/logos/M_MFIN.webp",
+      "bytes": 1592
+    },
+    "MAHABANK": {
+      "path": "/logos/MAHABANK.webp",
+      "bytes": 2574
+    },
+    "MANAPPURAM": {
+      "path": "/logos/MANAPPURAM.webp",
+      "bytes": 2230
+    },
+    "MANKIND": {
+      "path": "/logos/MANKIND.webp",
+      "bytes": 1840
+    },
+    "MARICO": {
+      "path": "/logos/MARICO.webp",
+      "bytes": 956
+    },
+    "MARUTI": {
+      "path": "/logos/MARUTI.webp",
+      "bytes": 1582
+    },
+    "MAXHEALTH": {
+      "path": "/logos/MAXHEALTH.webp",
+      "bytes": 1170
+    },
+    "MAZDOCK": {
+      "path": "/logos/MAZDOCK.webp",
+      "bytes": 2194
+    },
+    "MCX": {
+      "path": "/logos/MCX.webp",
+      "bytes": 1424
+    },
+    "MEDANTA": {
+      "path": "/logos/MEDANTA.webp",
+      "bytes": 918
+    },
+    "MEESHO": {
+      "path": "/logos/MEESHO.webp",
+      "bytes": 892
+    },
+    "MFSL": {
+      "path": "/logos/MFSL.webp",
+      "bytes": 1070
+    },
+    "MGL": {
+      "path": "/logos/MGL.webp",
+      "bytes": 1390
+    },
+    "MINDACORP": {
+      "path": "/logos/MINDACORP.webp",
+      "bytes": 1294
+    },
+    "MMTC": {
+      "path": "/logos/MMTC.webp",
+      "bytes": 1066
+    },
+    "MOTHERSON": {
+      "path": "/logos/MOTHERSON.webp",
+      "bytes": 732
+    },
+    "MOTILALOFS": {
+      "path": "/logos/MOTILALOFS.webp",
+      "bytes": 1154
+    },
+    "MPHASIS": {
+      "path": "/logos/MPHASIS.webp",
+      "bytes": 992
+    },
+    "MRF": {
+      "path": "/logos/MRF.webp",
+      "bytes": 1934
+    },
+    "MRPL": {
+      "path": "/logos/MRPL.webp",
+      "bytes": 1666
+    },
+    "MSUMI": {
+      "path": "/logos/MSUMI.webp",
+      "bytes": 680
+    },
+    "MTARTECH": {
+      "path": "/logos/MTARTECH.webp",
+      "bytes": 1304
+    },
+    "MUTHOOTFIN": {
+      "path": "/logos/MUTHOOTFIN.webp",
+      "bytes": 1542
+    },
+    "NAM-INDIA": {
+      "path": "/logos/NAM-INDIA.webp",
+      "bytes": 1128
+    },
+    "NATCOPHARM": {
+      "path": "/logos/NATCOPHARM.webp",
+      "bytes": 1614
+    },
+    "NATIONALUM": {
+      "path": "/logos/NATIONALUM.webp",
+      "bytes": 1916
+    },
+    "NAUKRI": {
+      "path": "/logos/NAUKRI.webp",
+      "bytes": 1146
+    },
+    "NAVA": {
+      "path": "/logos/NAVA.webp",
+      "bytes": 1372
+    },
+    "NAVINFLUOR": {
+      "path": "/logos/NAVINFLUOR.webp",
+      "bytes": 1322
+    },
+    "NBCC": {
+      "path": "/logos/NBCC.webp",
+      "bytes": 1392
+    },
+    "NCC": {
+      "path": "/logos/NCC.webp",
+      "bytes": 1366
+    },
+    "NESTLEIND": {
+      "path": "/logos/NESTLEIND.webp",
+      "bytes": 1652
+    },
+    "NETWEB": {
+      "path": "/logos/NETWEB.webp",
+      "bytes": 1258
+    },
+    "NEULANDLAB": {
+      "path": "/logos/NEULANDLAB.webp",
+      "bytes": 1180
+    },
+    "NH": {
+      "path": "/logos/NH.webp",
+      "bytes": 1394
+    },
+    "NHPC": {
+      "path": "/logos/NHPC.webp",
+      "bytes": 2218
+    },
+    "NIACL": {
+      "path": "/logos/NIACL.webp",
+      "bytes": 2324
+    },
+    "NLCINDIA": {
+      "path": "/logos/NLCINDIA.webp",
+      "bytes": 2574
+    },
+    "NMDC": {
+      "path": "/logos/NMDC.webp",
+      "bytes": 1982
+    },
+    "NSLNISP": {
+      "path": "/logos/NSLNISP.webp",
+      "bytes": 2238
+    },
+    "NTPC": {
+      "path": "/logos/NTPC.webp",
+      "bytes": 1796
+    },
+    "NTPCGREEN": {
+      "path": "/logos/NTPCGREEN.webp",
+      "bytes": 1446
+    },
+    "NUVAMA": {
+      "path": "/logos/NUVAMA.webp",
+      "bytes": 988
+    },
+    "NUVOCO": {
+      "path": "/logos/NUVOCO.webp",
+      "bytes": 1888
+    },
+    "NYKAA": {
+      "path": "/logos/NYKAA.webp",
+      "bytes": 1634
+    },
+    "OBEROIRLTY": {
+      "path": "/logos/OBEROIRLTY.webp",
+      "bytes": 1366
+    },
+    "OFSS": {
+      "path": "/logos/OFSS.webp",
+      "bytes": 1162
+    },
+    "OIL": {
+      "path": "/logos/OIL.webp",
+      "bytes": 716
+    },
+    "OLAELEC": {
+      "path": "/logos/OLAELEC.webp",
+      "bytes": 1026
+    },
+    "OLECTRA": {
+      "path": "/logos/OLECTRA.webp",
+      "bytes": 1336
+    },
+    "ONESOURCE": {
+      "path": "/logos/ONESOURCE.webp",
+      "bytes": 1394
+    },
+    "ONGC": {
+      "path": "/logos/ONGC.webp",
+      "bytes": 1652
+    },
+    "PAGEIND": {
+      "path": "/logos/PAGEIND.webp",
+      "bytes": 596
+    },
+    "PARADEEP": {
+      "path": "/logos/PARADEEP.webp",
+      "bytes": 1566
+    },
+    "PATANJALI": {
+      "path": "/logos/PATANJALI.webp",
+      "bytes": 1156
+    },
+    "PAYTM": {
+      "path": "/logos/PAYTM.webp",
+      "bytes": 1324
+    },
+    "PCBL": {
+      "path": "/logos/PCBL.webp",
+      "bytes": 1054
+    },
+    "PERSISTENT": {
+      "path": "/logos/PERSISTENT.webp",
+      "bytes": 904
+    },
+    "PETRONET": {
+      "path": "/logos/PETRONET.webp",
+      "bytes": 1676
+    },
+    "PFC": {
+      "path": "/logos/PFC.webp",
+      "bytes": 1760
+    },
+    "PFOCUS": {
+      "path": "/logos/PFOCUS.webp",
+      "bytes": 2118
+    },
+    "PGEL": {
+      "path": "/logos/PGEL.webp",
+      "bytes": 1888
+    },
+    "PHOENIXLTD": {
+      "path": "/logos/PHOENIXLTD.webp",
+      "bytes": 1568
+    },
+    "PIDILITIND": {
+      "path": "/logos/PIDILITIND.webp",
+      "bytes": 1374
+    },
+    "PIIND": {
+      "path": "/logos/PIIND.webp",
+      "bytes": 1432
+    },
+    "PINELABS": {
+      "path": "/logos/PINELABS.webp",
+      "bytes": 460
+    },
+    "PIRAMALFIN": {
+      "path": "/logos/PIRAMALFIN.webp",
+      "bytes": 1544
+    },
+    "PNB": {
+      "path": "/logos/PNB.webp",
+      "bytes": 850
+    },
+    "PNBHOUSING": {
+      "path": "/logos/PNBHOUSING.webp",
+      "bytes": 1230
+    },
+    "POLICYBZR": {
+      "path": "/logos/POLICYBZR.webp",
+      "bytes": 1666
+    },
+    "POLYCAB": {
+      "path": "/logos/POLYCAB.webp",
+      "bytes": 1956
+    },
+    "POLYMED": {
+      "path": "/logos/POLYMED.webp",
+      "bytes": 1168
+    },
+    "POONAWALLA": {
+      "path": "/logos/POONAWALLA.webp",
+      "bytes": 1280
+    },
+    "POWERGRID": {
+      "path": "/logos/POWERGRID.webp",
+      "bytes": 1808
+    },
+    "POWERINDIA": {
+      "path": "/logos/POWERINDIA.webp",
+      "bytes": 1728
+    },
+    "PPLPHARMA": {
+      "path": "/logos/PPLPHARMA.webp",
+      "bytes": 1076
+    },
+    "PREMIERENE": {
+      "path": "/logos/PREMIERENE.webp",
+      "bytes": 982
+    },
+    "PRESTIGE": {
+      "path": "/logos/PRESTIGE.webp",
+      "bytes": 1150
+    },
+    "PRIVISCL": {
+      "path": "/logos/PRIVISCL.webp",
+      "bytes": 1406
+    },
+    "PTCIL": {
+      "path": "/logos/PTCIL.webp",
+      "bytes": 1182
+    },
+    "PVRINOX": {
+      "path": "/logos/PVRINOX.webp",
+      "bytes": 1554
+    },
+    "PWL": {
+      "path": "/logos/PWL.webp",
+      "bytes": 1596
+    },
+    "RADICO": {
+      "path": "/logos/RADICO.webp",
+      "bytes": 2010
+    },
+    "RAILTEL": {
+      "path": "/logos/RAILTEL.webp",
+      "bytes": 1518
+    },
+    "RAINBOW": {
+      "path": "/logos/RAINBOW.webp",
+      "bytes": 1614
+    },
+    "RAMCOCEM": {
+      "path": "/logos/RAMCOCEM.webp",
+      "bytes": 2226
+    },
+    "RBLBANK": {
+      "path": "/logos/RBLBANK.webp",
+      "bytes": 1044
+    },
+    "RECLTD": {
+      "path": "/logos/RECLTD.webp",
+      "bytes": 1478
+    },
+    "REDINGTON": {
+      "path": "/logos/REDINGTON.webp",
+      "bytes": 1038
+    },
+    "RELIANCE": {
+      "path": "/logos/RELIANCE.webp",
+      "bytes": 1216
+    },
+    "RHIM": {
+      "path": "/logos/RHIM.webp",
+      "bytes": 1958
+    },
+    "RITES": {
+      "path": "/logos/RITES.webp",
+      "bytes": 1128
+    },
+    "RKFORGE": {
+      "path": "/logos/RKFORGE.webp",
+      "bytes": 1956
+    },
+    "RPOWER": {
+      "path": "/logos/RPOWER.webp",
+      "bytes": 1156
+    },
+    "RRKABEL": {
+      "path": "/logos/RRKABEL.webp",
+      "bytes": 1260
+    },
+    "RUBICON": {
+      "path": "/logos/RUBICON.webp",
+      "bytes": 1430
+    },
+    "RVNL": {
+      "path": "/logos/RVNL.webp",
+      "bytes": 1128
+    },
+    "SAGILITY": {
+      "path": "/logos/SAGILITY.webp",
+      "bytes": 904
+    },
+    "SAIL": {
+      "path": "/logos/SAIL.webp",
+      "bytes": 1082
+    },
+    "SAILIFE": {
+      "path": "/logos/SAILIFE.webp",
+      "bytes": 1230
+    },
+    "SAMMAANCAP": {
+      "path": "/logos/SAMMAANCAP.webp",
+      "bytes": 630
+    },
+    "SANSERA": {
+      "path": "/logos/SANSERA.webp",
+      "bytes": 1002
+    },
+    "SARDAEN": {
+      "path": "/logos/SARDAEN.webp",
+      "bytes": 854
+    },
+    "SBICARD": {
+      "path": "/logos/SBICARD.webp",
+      "bytes": 1004
+    },
+    "SBILIFE": {
+      "path": "/logos/SBILIFE.webp",
+      "bytes": 1130
+    },
+    "SBIN": {
+      "path": "/logos/SBIN.webp",
+      "bytes": 974
+    },
+    "SCHAEFFLER": {
+      "path": "/logos/SCHAEFFLER.webp",
+      "bytes": 1262
+    },
+    "SCHNEIDER": {
+      "path": "/logos/SCHNEIDER.webp",
+      "bytes": 1614
+    },
+    "SCI": {
+      "path": "/logos/SCI.webp",
+      "bytes": 2336
+    },
+    "SHREECEM": {
+      "path": "/logos/SHREECEM.webp",
+      "bytes": 1164
+    },
+    "SHRIPISTON": {
+      "path": "/logos/SHRIPISTON.webp",
+      "bytes": 1788
+    },
+    "SHRIRAMFIN": {
+      "path": "/logos/SHRIRAMFIN.webp",
+      "bytes": 1490
+    },
+    "SHYAMMETL": {
+      "path": "/logos/SHYAMMETL.webp",
+      "bytes": 1688
+    },
+    "SIEMENS": {
+      "path": "/logos/SIEMENS.webp",
+      "bytes": 1232
+    },
+    "SIGNATURE": {
+      "path": "/logos/SIGNATURE.webp",
+      "bytes": 1360
+    },
+    "SJVN": {
+      "path": "/logos/SJVN.webp",
+      "bytes": 1448
+    },
+    "SOBHA": {
+      "path": "/logos/SOBHA.webp",
+      "bytes": 2102
+    },
+    "SOLARINDS": {
+      "path": "/logos/SOLARINDS.webp",
+      "bytes": 1266
+    },
+    "SONACOMS": {
+      "path": "/logos/SONACOMS.webp",
+      "bytes": 2164
+    },
+    "SRF": {
+      "path": "/logos/SRF.webp",
+      "bytes": 1210
+    },
+    "STARHEALTH": {
+      "path": "/logos/STARHEALTH.webp",
+      "bytes": 1436
+    },
+    "STLTECH": {
+      "path": "/logos/STLTECH.webp",
+      "bytes": 1240
+    },
+    "SUMICHEM": {
+      "path": "/logos/SUMICHEM.webp",
+      "bytes": 1304
+    },
+    "SUNDARMFIN": {
+      "path": "/logos/SUNDARMFIN.webp",
+      "bytes": 1042
+    },
+    "SUNPHARMA": {
+      "path": "/logos/SUNPHARMA.webp",
+      "bytes": 1526
+    },
+    "SUNTV": {
+      "path": "/logos/SUNTV.webp",
+      "bytes": 2128
+    },
+    "SUPREMEIND": {
+      "path": "/logos/SUPREMEIND.webp",
+      "bytes": 1310
+    },
+    "SUZLON": {
+      "path": "/logos/SUZLON.webp",
+      "bytes": 968
+    },
+    "SWANCORP": {
+      "path": "/logos/SWANCORP.webp",
+      "bytes": 1716
+    },
+    "SWIGGY": {
+      "path": "/logos/SWIGGY.webp",
+      "bytes": 996
+    },
+    "SYNGENE": {
+      "path": "/logos/SYNGENE.webp",
+      "bytes": 1510
+    },
+    "SYRMA": {
+      "path": "/logos/SYRMA.webp",
+      "bytes": 806
+    },
+    "TARIL": {
+      "path": "/logos/TARIL.webp",
+      "bytes": 810
+    },
+    "TATACAP": {
+      "path": "/logos/TATACAP.webp",
+      "bytes": 1236
+    },
+    "TATACHEM": {
+      "path": "/logos/TATACHEM.webp",
+      "bytes": 1236
+    },
+    "TATACOMM": {
+      "path": "/logos/TATACOMM.webp",
+      "bytes": 1236
+    },
+    "TATACONSUM": {
+      "path": "/logos/TATACONSUM.webp",
+      "bytes": 1236
+    },
+    "TATAELXSI": {
+      "path": "/logos/TATAELXSI.webp",
+      "bytes": 1236
+    },
+    "TATAINVEST": {
+      "path": "/logos/TATAINVEST.webp",
+      "bytes": 1236
+    },
+    "TATAPOWER": {
+      "path": "/logos/TATAPOWER.webp",
+      "bytes": 1236
+    },
+    "TATASTEEL": {
+      "path": "/logos/TATASTEEL.webp",
+      "bytes": 1236
+    },
+    "TATATECH": {
+      "path": "/logos/TATATECH.webp",
+      "bytes": 1236
+    },
+    "TBOTEK": {
+      "path": "/logos/TBOTEK.webp",
+      "bytes": 1054
+    },
+    "TCS": {
+      "path": "/logos/TCS.webp",
+      "bytes": 1236
+    },
+    "TDPOWERSYS": {
+      "path": "/logos/TDPOWERSYS.webp",
+      "bytes": 1316
+    },
+    "TECHM": {
+      "path": "/logos/TECHM.webp",
+      "bytes": 1354
+    },
+    "TECHNOE": {
+      "path": "/logos/TECHNOE.webp",
+      "bytes": 1590
+    },
+    "TEGA": {
+      "path": "/logos/TEGA.webp",
+      "bytes": 1776
+    },
+    "TEJASNET": {
+      "path": "/logos/TEJASNET.webp",
+      "bytes": 1410
+    },
+    "TENNIND": {
+      "path": "/logos/TENNIND.webp",
+      "bytes": 1290
+    },
+    "THANGAMAYL": {
+      "path": "/logos/THANGAMAYL.webp",
+      "bytes": 1666
+    },
+    "THERMAX": {
+      "path": "/logos/THERMAX.webp",
+      "bytes": 648
+    },
+    "TIINDIA": {
+      "path": "/logos/TIINDIA.webp",
+      "bytes": 2044
+    },
+    "TIMKEN": {
+      "path": "/logos/TIMKEN.webp",
+      "bytes": 1396
+    },
+    "TITAGARH": {
+      "path": "/logos/TITAGARH.webp",
+      "bytes": 1322
+    },
+    "TITAN": {
+      "path": "/logos/TITAN.webp",
+      "bytes": 1210
+    },
+    "TMCV": {
+      "path": "/logos/TMCV.webp",
+      "bytes": 1236
+    },
+    "TMPV": {
+      "path": "/logos/TMPV.webp",
+      "bytes": 1236
+    },
+    "TORNTPHARM": {
+      "path": "/logos/TORNTPHARM.webp",
+      "bytes": 836
+    },
+    "TORNTPOWER": {
+      "path": "/logos/TORNTPOWER.webp",
+      "bytes": 848
+    },
+    "TRENT": {
+      "path": "/logos/TRENT.webp",
+      "bytes": 1142
+    },
+    "TRIDENT": {
+      "path": "/logos/TRIDENT.webp",
+      "bytes": 932
+    },
+    "TRITURBINE": {
+      "path": "/logos/TRITURBINE.webp",
+      "bytes": 1646
+    },
+    "TTML": {
+      "path": "/logos/TTML.webp",
+      "bytes": 1194
+    },
+    "TVSMOTOR": {
+      "path": "/logos/TVSMOTOR.webp",
+      "bytes": 1112
+    },
+    "UBL": {
+      "path": "/logos/UBL.webp",
+      "bytes": 1798
+    },
+    "UCOBANK": {
+      "path": "/logos/UCOBANK.webp",
+      "bytes": 1840
+    },
+    "ULTRACEMCO": {
+      "path": "/logos/ULTRACEMCO.webp",
+      "bytes": 1816
+    },
+    "UNIONBANK": {
+      "path": "/logos/UNIONBANK.webp",
+      "bytes": 1602
+    },
+    "UNITDSPR": {
+      "path": "/logos/UNITDSPR.webp",
+      "bytes": 1848
+    },
+    "UNOMINDA": {
+      "path": "/logos/UNOMINDA.webp",
+      "bytes": 1492
+    },
+    "UPL": {
+      "path": "/logos/UPL.webp",
+      "bytes": 924
+    },
+    "URBANCO": {
+      "path": "/logos/URBANCO.webp",
+      "bytes": 904
+    },
+    "USHAMART": {
+      "path": "/logos/USHAMART.webp",
+      "bytes": 1348
+    },
+    "UTIAMC": {
+      "path": "/logos/UTIAMC.webp",
+      "bytes": 1300
+    },
+    "VAML": {
+      "path": "/logos/VAML.webp",
+      "bytes": 2672
+    },
+    "VBL": {
+      "path": "/logos/VBL.webp",
+      "bytes": 1318
+    },
+    "VEDL": {
+      "path": "/logos/VEDL.webp",
+      "bytes": 1804
+    },
+    "VEDPOWER": {
+      "path": "/logos/VEDPOWER.webp",
+      "bytes": 2880
+    },
+    "VIJAYA": {
+      "path": "/logos/VIJAYA.webp",
+      "bytes": 1446
+    },
+    "VISL": {
+      "path": "/logos/VISL.webp",
+      "bytes": 2646
+    },
+    "VMM": {
+      "path": "/logos/VMM.webp",
+      "bytes": 976
+    },
+    "VOGL": {
+      "path": "/logos/VOGL.webp",
+      "bytes": 1804
+    },
+    "VOLTAS": {
+      "path": "/logos/VOLTAS.webp",
+      "bytes": 1430
+    },
+    "VTL": {
+      "path": "/logos/VTL.webp",
+      "bytes": 1348
+    },
+    "WAAREEENER": {
+      "path": "/logos/WAAREEENER.webp",
+      "bytes": 1298
+    },
+    "WELCORP": {
+      "path": "/logos/WELCORP.webp",
+      "bytes": 1072
+    },
+    "WELSPUNLIV": {
+      "path": "/logos/WELSPUNLIV.webp",
+      "bytes": 1072
+    },
+    "WHIRLPOOL": {
+      "path": "/logos/WHIRLPOOL.webp",
+      "bytes": 1504
+    },
+    "WIPRO": {
+      "path": "/logos/WIPRO.webp",
+      "bytes": 2334
+    },
+    "WOCKPHARMA": {
+      "path": "/logos/WOCKPHARMA.webp",
+      "bytes": 1106
+    },
+    "YESBANK": {
+      "path": "/logos/YESBANK.webp",
+      "bytes": 1372
+    },
+    "ZEEL": {
+      "path": "/logos/ZEEL.webp",
+      "bytes": 1364
+    },
+    "ZENSARTECH": {
+      "path": "/logos/ZENSARTECH.webp",
+      "bytes": 1290
+    },
+    "ZENTEC": {
+      "path": "/logos/ZENTEC.webp",
+      "bytes": 1724
+    },
+    "ZFCVINDIA": {
+      "path": "/logos/ZFCVINDIA.webp",
+      "bytes": 1328
+    },
+    "ZYDUSLIFE": {
+      "path": "/logos/ZYDUSLIFE.webp",
+      "bytes": 1458
+    },
+    "ZYDUSWELL": {
+      "path": "/logos/ZYDUSWELL.webp",
+      "bytes": 1590
+    }
+  }
+}

@@ -79,6 +79,18 @@ _POLARITY_MAP = {
 }
 
 _EDGE_TYPE_MAP = {
+    # v2 typed relationships (§9)
+    "ACTUAL_SUPPLIER": ValueChainEdgeType.ACTUAL_SUPPLIER,
+    "ACTUAL_CUSTOMER": ValueChainEdgeType.ACTUAL_CUSTOMER,
+    "INDUSTRY_DEPENDENCY": ValueChainEdgeType.INDUSTRY_DEPENDENCY,
+    "ENABLES_DOWNSTREAM": ValueChainEdgeType.ENABLES_DOWNSTREAM,
+    "SHARED_TECHNOLOGY": ValueChainEdgeType.SHARED_TECHNOLOGY,
+    "COMPLEMENTARY_PRODUCT": ValueChainEdgeType.COMPLEMENTARY_PRODUCT,
+    "COMPETING_TECHNOLOGY": ValueChainEdgeType.COMPETING_TECHNOLOGY,
+    "SUBSTITUTE": ValueChainEdgeType.SUBSTITUTE,
+    "MACRO_EXPOSURE": ValueChainEdgeType.MACRO_EXPOSURE,
+    "FINANCIAL_INTERMEDIARY": ValueChainEdgeType.FINANCIAL_INTERMEDIARY,
+    # Legacy v1 edge types
     "UPSTREAM_SUPPLIES": ValueChainEdgeType.UPSTREAM_SUPPLIES,
     "DOWNSTREAM_BUYS": ValueChainEdgeType.DOWNSTREAM_BUYS,
     "ENABLES_TECH": ValueChainEdgeType.ENABLES_TECH,
@@ -142,6 +154,14 @@ INDUSTRIAL_ONLY_FINANCIAL_THEMES = frozenset(
         "thm_customers_pay_first",
         "thm_negative_operating_wc",
         "thm_net_cash_businesses",
+    }
+)
+
+UMBRELLA_TREND_THEMES = frozenset(
+    {
+        "thm_urbanisation",
+        "thm_china_plus_one",
+        "thm_holding_companies_investment_groups",
     }
 )
 
@@ -780,7 +800,7 @@ def build_pwa_snapshot(
 
         # Also index explicit parent -> subtheme hierarchy edges into SQLite Recursive CTE graph
         for sidx, sub_id in enumerate(raw_theme.get("subthemeIds") or []):
-            edge_key = (theme_id, str(sub_id), "DOWNSTREAM_BUYS")
+            edge_key = (theme_id, str(sub_id), "ENABLES_DOWNSTREAM")
             if edge_key not in seen_edges:
                 seen_edges.add(edge_key)
                 vc_links.append(
@@ -788,15 +808,19 @@ def build_pwa_snapshot(
                         edge_id=f"vc_sub_{theme_id}_{sub_id}_{sidx}",
                         source_theme_id=theme_id,
                         target_theme_id=str(sub_id),
-                        edge_type=ValueChainEdgeType.DOWNSTREAM_BUYS,
-                        economic_verb="includes city-building subtheme",
+                        edge_type=ValueChainEdgeType.ENABLES_DOWNSTREAM,
+                        economic_verb="encompasses urban subtheme",
                     )
                 )
 
         compiled_theme = dict(raw_theme)
         compiled_theme["activeMembers"] = sorted_active_raw
         compiled_theme["exitedOrDivested"] = exited_raw
-        if not compiled_theme.get("sketchImage") and theme_id in DEFAULT_THEME_SKETCH_MAP:
+        if (
+            compiled_theme.get("illustrationMode") != "typography"
+            and not compiled_theme.get("sketchImage")
+            and theme_id in DEFAULT_THEME_SKETCH_MAP
+        ):
             compiled_theme["sketchImage"] = DEFAULT_THEME_SKETCH_MAP[theme_id]
         compiled_themes_json.append(compiled_theme)
 
@@ -929,10 +953,230 @@ def build_pwa_snapshot(
         if sidecar.exists():
             sidecar.unlink()
 
-    # 6. Export Complete Static Phase-5 PWA Snapshot (`apps/web/public/data/atlas-snapshot.json`)
+    # 5b. Validate v2/v3 Knowledge Graph & Page 4/5/6 Supply-Chain Purity invariants
+    raw_superthemes = atlas_doc.get("superthemes") or []
+    raw_visual_stories = atlas_doc.get("visualStories") or []
+    raw_interactive_assemblies = atlas_doc.get("interactiveAssemblies") or []
+    raw_char_groups = atlas_doc.get("characteristicGroups") or []
+    raw_collection_illustrations = atlas_doc.get("collectionIllustrations") or {}
+    raw_legacy_collection_illustrations = atlas_doc.get("legacyCollectionIllustrations") or {}
+
+    generic_edge_verb_count = 0
+    role_grouped_theme_count = 0
+    purified_supply_chain_edge_count = 0
+    economic_sensitivity_count = 0
+    adjacent_theme_link_count = 0
+    editorial_theme_count = 0
+    three_d_theme_count = 0
+    typography_theme_count = 0
+    single_card_branch_count = 0
+
+    valid_theme_ids = {str(t["themeId"]) for t in compiled_themes_json}
+    theme_kind_by_id = {
+        str(t["themeId"]): str(t.get("themeKind") or "BUSINESS_ACTIVITY")
+        for t in compiled_themes_json
+    }
+    valid_symbols = {str(c["nseSymbol"]).upper() for c in raw_companies}
+
+    for theme in compiled_themes_json:
+        tid = str(theme["themeId"])
+        tkind = theme_kind_by_id[tid]
+        imode = theme.get("illustrationMode")
+        if imode == "editorial":
+            editorial_theme_count += 1
+        elif imode == "3d":
+            three_d_theme_count += 1
+        elif imode == "typography":
+            typography_theme_count += 1
+            if theme.get("sketchImage") is not None:
+                raise ValueError(f"Typography theme {tid} must have sketchImage=None")
+
+        if theme.get("roleGroups"):
+            role_grouped_theme_count += 1
+            valid_rg_ids = {str(rg["id"]) for rg in theme["roleGroups"]}
+            for m in theme.get("activeMembers") or []:
+                rg_id = m.get("roleGroupId")
+                if rg_id is not None and str(rg_id) not in valid_rg_ids:
+                    raise ValueError(
+                        f"Theme {tid} member {m['nseSymbol']} references unknown roleGroupId '{rg_id}'"
+                    )
+
+        for edge in theme.get("valueChainEdges") or []:
+            purified_supply_chain_edge_count += 1
+            target_id = str(edge.get("targetThemeId") or "")
+            verb = str(edge.get("relationshipVerb") or "")
+            desc = str(edge.get("description") or "")
+            if "connects operationally" in verb.lower() or "connects operationally" in desc.lower():
+                generic_edge_verb_count += 1
+            et = str(edge.get("edgeType") or "")
+            if et in ("ACTUAL_SUPPLIER", "ACTUAL_CUSTOMER") and edge.get("verifiedByFiling") is not True:
+                raise ValueError(
+                    f"Theme {tid} -> {target_id}: {et} requires verifiedByFiling=True"
+                )
+            if expect_full_500:
+                if tkind != "BUSINESS_ACTIVITY" or theme_kind_by_id.get(target_id) != "BUSINESS_ACTIVITY":
+                    raise ValueError(
+                        f"Page 4 Supply-Chain Purity Violation: non-BUSINESS_ACTIVITY edge {tid} -> {target_id}"
+                    )
+                if tid in UMBRELLA_TREND_THEMES or target_id in UMBRELLA_TREND_THEMES:
+                    raise ValueError(
+                        f"Page 4 Supply-Chain Purity Violation: umbrella trend edge {tid} -> {target_id}"
+                    )
+                if et not in ("INDUSTRY_DEPENDENCY", "ENABLES_DOWNSTREAM", "ACTUAL_SUPPLIER", "ACTUAL_CUSTOMER"):
+                    raise ValueError(
+                        f"Page 4 Supply-Chain Purity Violation: non-supply edgeType '{et}' on {tid} -> {target_id}"
+                    )
+
+        for sens in theme.get("economicSensitivities") or []:
+            economic_sensitivity_count += 1
+            st_id = sens.get("themeId")
+            if st_id and st_id not in valid_theme_ids:
+                raise ValueError(f"Theme {tid} economicSensitivity references unknown theme '{st_id}'")
+
+        for adj in theme.get("adjacentThemes") or []:
+            adjacent_theme_link_count += 1
+            at_id = adj.get("targetThemeId")
+            if at_id not in valid_theme_ids:
+                raise ValueError(f"Theme {tid} adjacentThemes references unknown theme '{at_id}'")
+
+    if expect_full_500 and generic_edge_verb_count > 0:
+        raise ValueError(
+            f"CRITICAL: Found {generic_edge_verb_count} generic 'Connects operationally with...' edges in atlas!"
+        )
+
+    if expect_full_500 and raw_superthemes:
+        if len(raw_superthemes) != 12:
+            raise ValueError(f"Expected 12 superthemes, found {len(raw_superthemes)}")
+        seen_primary_themes: Set[str] = set()
+        for sup in raw_superthemes:
+            if sup.get("presentationMode") not in ("spatial_scene", "independent_collection"):
+                raise ValueError(f"Supertheme {sup['id']} missing valid presentationMode")
+            for br in sup.get("branches") or []:
+                if len(br.get("themeIds") or []) < 2:
+                    single_card_branch_count += 1
+                    raise ValueError(
+                        f"Single-card redundant branch disallowed: {sup['id']}.{br['id']}"
+                    )
+                for tid in br.get("primaryThemeIds") or []:
+                    if tid not in valid_theme_ids:
+                        raise ValueError(f"Supertheme {sup['id']} references unknown primary theme '{tid}'")
+                    if tid in seen_primary_themes:
+                        raise ValueError(f"Duplicate primary supertheme assignment for '{tid}'")
+                    seen_primary_themes.add(tid)
+                for tid in br.get("themeIds") or []:
+                    if tid not in valid_theme_ids:
+                        raise ValueError(f"Supertheme {sup['id']} branch references unknown theme '{tid}'")
+            for hs in sup.get("hotspots") or []:
+                if hs.get("targetThemeId") and hs["targetThemeId"] not in valid_theme_ids:
+                    raise ValueError(f"Supertheme {sup['id']} hotspot references unknown theme '{hs['targetThemeId']}'")
+                for sym in hs.get("companySymbols") or []:
+                    if str(sym).upper() not in valid_symbols:
+                        raise ValueError(f"Supertheme {sup['id']} hotspot references unknown symbol '{sym}'")
+        business_ids = {
+            str(t["themeId"])
+            for t in compiled_themes_json
+            if str(t.get("themeKind")) == "BUSINESS_ACTIVITY"
+        }
+        if seen_primary_themes != business_ids:
+            missing_b = sorted(business_ids - seen_primary_themes)
+            extra_b = sorted(seen_primary_themes - business_ids)
+            raise ValueError(
+                f"Supertheme primary business theme coverage mismatch: missing={missing_b}, extra={extra_b}"
+            )
+
+    for story in raw_visual_stories:
+        for node in story.get("nodes") or []:
+            if node.get("linkedThemeId") and node["linkedThemeId"] not in valid_theme_ids:
+                raise ValueError(
+                    f"VisualStory {story.get('storyId')} node {node.get('id')} unknown theme '{node['linkedThemeId']}'"
+                )
+            for sym in node.get("companySymbols") or []:
+                if str(sym).upper() not in valid_symbols:
+                    raise ValueError(
+                        f"VisualStory {story.get('storyId')} node {node.get('id')} unknown symbol '{sym}'"
+                    )
+
+    for asm in raw_interactive_assemblies:
+        aid = asm.get("assemblyId")
+        if asm.get("themeId") not in valid_theme_ids:
+            raise ValueError(f"InteractiveAssembly {aid} unknown themeId '{asm.get('themeId')}'")
+        for part in asm.get("parts") or []:
+            if part.get("linkedThemeId") and part["linkedThemeId"] not in valid_theme_ids:
+                raise ValueError(f"InteractiveAssembly {aid}.{part.get('id')} unknown linkedThemeId '{part['linkedThemeId']}'")
+            for sym in part.get("companySymbols") or []:
+                if str(sym).upper() not in valid_symbols:
+                    raise ValueError(f"InteractiveAssembly {aid}.{part.get('id')} unknown symbol '{sym}'")
+        for sp in asm.get("separatePaths") or []:
+            if sp.get("targetThemeId") not in valid_theme_ids:
+                raise ValueError(f"InteractiveAssembly {aid}.{sp.get('id')} unknown targetThemeId '{sp.get('targetThemeId')}'")
+            for sym in sp.get("companySymbols") or []:
+                if str(sym).upper() not in valid_symbols:
+                    raise ValueError(f"InteractiveAssembly {aid}.{sp.get('id')} unknown symbol '{sym}'")
+
+    # 5c. Ingest & rigorously validate structured-financials.json (§8 Financial Accuracy First)
+    structured_fin_path = ontology_dir / "structured-financials.json"
+    structured_fin_companies: Dict[str, Any] = {}
+    structured_fin_item_count = 0
+    if structured_fin_path.exists():
+        sf_doc = json.loads(structured_fin_path.read_text(encoding="utf-8"))
+        assert_neutral_copy(sf_doc, "structured_financials")
+        _assert_no_opaque_scores(sf_doc, "structured_financials")
+        raw_sf_map = sf_doc.get("companies") or {}
+        for sym_raw, entry in raw_sf_map.items():
+            sym_up = str(sym_raw).upper()
+            if expect_full_500 and sym_up not in valid_symbols:
+                raise ValueError(f"structured-financials.json references unknown company '{sym_up}'")
+            # Hard validation on every compositionCharts group: strictly single denominator, period, scope, no overlaps, <=105%
+            for chart in entry.get("compositionCharts") or []:
+                segs = chart.get("segments") or []
+                if len(segs) < 2:
+                    raise ValueError(
+                        f"structured-financials.json {sym_up} compositionChart '{chart.get('groupTitle')}' needs >=2 segments"
+                    )
+                denoms = {str(s.get("denominator") or "").strip().lower() for s in segs}
+                periods = {str(s.get("period") or "").strip().lower() for s in segs}
+                scopes = {str(s.get("scope") or "").strip().lower() for s in segs}
+                if len(denoms) != 1 or len(periods) != 1 or len(scopes) != 1:
+                    raise ValueError(
+                        f"PROHIBITED MIXED DENOMINATOR/PERIOD/SCOPE in {sym_up} compositionChart '{chart.get('groupTitle')}': "
+                        f"denoms={denoms}, periods={periods}, scopes={scopes}"
+                    )
+                if any(str(s.get("unit") or "").strip() != "%" for s in segs):
+                    raise ValueError(
+                        f"PROHIBITED NON-% UNIT in {sym_up} compositionChart '{chart.get('groupTitle')}'"
+                    )
+                if any(bool(s.get("overlapsWithOthers")) for s in segs):
+                    raise ValueError(
+                        f"PROHIBITED OVERLAPPING SEGMENTS in {sym_up} compositionChart '{chart.get('groupTitle')}'"
+                    )
+                total_pct = sum(float(s.get("value") or 0) for s in segs)
+                if total_pct > 105.0:
+                    raise ValueError(
+                        f"PROHIBITED >105% COMPOSITION SUM ({total_pct:.1f}%) in {sym_up} '{chart.get('groupTitle')}'"
+                    )
+            structured_fin_companies[sym_up] = entry
+            structured_fin_item_count += len(entry.get("items") or [])
+
+    compiled_companies_json: List[Dict[str, Any]] = []
+    hero_insight_company_count = 0
+    for rc in raw_companies:
+        c_copy = dict(rc)
+        sym_up = str(c_copy["nseSymbol"]).upper()
+        if sym_up in structured_fin_companies:
+            sf_entry = structured_fin_companies[sym_up]
+            c_copy["financialDisclosures"] = sf_entry
+            if sf_entry.get("heroInsight") is not None:
+                c_copy["heroInsight"] = sf_entry["heroInsight"]
+                hero_insight_company_count += 1
+            if sf_entry.get("archetype") is not None:
+                c_copy["archetype"] = sf_entry["archetype"]
+        compiled_companies_json.append(c_copy)
+
+    # 6. Export Complete Static Phase-5 / Redesign v2+v4 PWA Snapshot (`apps/web/public/data/atlas-snapshot.json`)
     generated_at_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     atlas_snapshot: Dict[str, Any] = {
         "schemaVersion": str(atlas_doc.get("schemaVersion") or "4.0.0"),
+        "redesignVersion": str(atlas_doc.get("redesignVersion") or "2.0.0"),
         "universe": str(atlas_doc.get("universe") or "NIFTY_500_INDIA"),
         "asOfDate": as_of.isoformat(),
         "generatedAtIso": generated_at_iso,
@@ -942,7 +1186,23 @@ def build_pwa_snapshot(
             "engine": "services/classifier (Python 3.9+ stdlib + SQLite 3.54)",
             "themeCount": len(compiled_themes_json),
             "familyCount": len(atlas_doc.get("families") or []),
-            "companyCount": len(raw_companies),
+            "superthemeCount": len(raw_superthemes),
+            "visualStoryCount": len(raw_visual_stories),
+            "interactiveAssemblyCount": len(raw_interactive_assemblies),
+            "characteristicGroupCount": len(raw_char_groups),
+            "roleGroupedThemeCount": role_grouped_theme_count,
+            "genericEdgeVerbCount": generic_edge_verb_count,
+            "purifiedSupplyChainEdgeCount": purified_supply_chain_edge_count,
+            "economicSensitivityCount": economic_sensitivity_count,
+            "adjacentThemeLinkCount": adjacent_theme_link_count,
+            "editorialThemeCount": editorial_theme_count,
+            "threeDThemeCount": three_d_theme_count,
+            "typographyThemeCount": typography_theme_count,
+            "singleCardBranchCount": single_card_branch_count,
+            "structuredFinancialCompanyCount": len(structured_fin_companies),
+            "structuredFinancialItemCount": structured_fin_item_count,
+            "heroInsightCompanyCount": hero_insight_company_count,
+            "companyCount": len(compiled_companies_json),
             "activeBusinessCoveredCount": coverage_stats["active_business_covered"],
             "activeMembershipCount": total_active_memberships,
             "exitedMembershipCount": total_exited_memberships,
@@ -962,8 +1222,16 @@ def build_pwa_snapshot(
         },
         "archetypes": archetypes_list,
         "families": atlas_doc.get("families") or [],
+        "heroIllustration": atlas_doc.get("heroIllustration") or "/illustrations/editorial/hero_indian_economy.png",
+        "heroIllustrationAlt": atlas_doc.get("heroIllustrationAlt") or "",
+        "superthemes": raw_superthemes,
+        "characteristicGroups": raw_char_groups,
+        "collectionIllustrations": raw_collection_illustrations,
+        "legacyCollectionIllustrations": raw_legacy_collection_illustrations,
+        "visualStories": raw_visual_stories,
+        "interactiveAssemblies": raw_interactive_assemblies,
         "themes": compiled_themes_json,
-        "companies": raw_companies,
+        "companies": compiled_companies_json,
         "moneyFlowJourneys": atlas_doc.get("moneyFlowJourneys") or [],
         "curatedHomepageThemeIds": atlas_doc.get("curatedHomepageThemeIds") or [],
         "curatedDiscoveryPrompts": atlas_doc.get("curatedDiscoveryPrompts") or [],

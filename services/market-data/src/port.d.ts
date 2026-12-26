@@ -7,6 +7,40 @@ export type LicenseScope =
 
 export type ProviderId = "nse-mcp" | "bhavcopy-csv" | "fixture" | "commercial";
 
+export type MarketIndexDataKind = "EOD" | "DELAYED_INTRADAY" | "PREVIOUS_CLOSE";
+
+export interface MarketIndexSparklinePoint {
+  readonly label: string;
+  readonly value: number;
+  readonly date?: string;
+}
+
+export interface MarketIndexSnapshot {
+  readonly schemaVersion: string;
+  readonly symbol: string;
+  readonly value: number;
+  readonly change: number;
+  readonly changePct: number;
+  readonly previousClose: number;
+  readonly asOfDate: string;
+  readonly asOfTime: string;
+  readonly dataKind: MarketIndexDataKind;
+  readonly marketStatus: string;
+  readonly source: string;
+  readonly sourceUrl: string;
+  readonly disclaimer: string;
+  readonly sparkline?: readonly MarketIndexSparklinePoint[];
+  readonly sparklineCaption?: string;
+  readonly open?: number | null;
+  readonly high?: number | null;
+  readonly low?: number | null;
+  readonly generatedAtIso: string;
+  readonly licenseScope: LicenseScope;
+  readonly commercialPermitted: boolean;
+  readonly aiTrainingPermitted: boolean;
+  readonly termsUrl?: string;
+}
+
 export interface ProviderMetadata {
   readonly id: ProviderId;
   readonly displayName: string;
@@ -180,6 +214,24 @@ export declare function createSymbolResolver(
 ): SymbolResolver;
 export declare function parseNifty500MasterCsv(csvText: string): SymbolResolver;
 export declare function parseCsvRows(rawText: string): string[][];
+export declare const MARKET_INDEX_DATA_KINDS: Readonly<{
+  EOD: "EOD";
+  DELAYED_INTRADAY: "DELAYED_INTRADAY";
+  PREVIOUS_CLOSE: "PREVIOUS_CLOSE";
+}>;
+
+export declare function createMarketIndexSnapshot(
+  input: Partial<MarketIndexSnapshot> & {
+    symbol: string;
+    value: number;
+    change: number;
+    changePct: number;
+    previousClose: number;
+    asOfDate: string;
+    dataKind: MarketIndexDataKind;
+  }
+): MarketIndexSnapshot;
+
 export declare function assertValidMarketDataProvider(
   provider: unknown
 ): asserts provider is MarketDataProvider;

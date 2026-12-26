@@ -6,21 +6,28 @@ import path from "node:path";
 
 import {
   DEFAULT_NSE_MCP_ENDPOINT,
+  DEFAULT_NSE_CM_MARKET_MCP_ENDPOINT,
   MCP_PROTOCOL_VERSION,
+  MARKET_INDEX_DATA_KINDS,
   PROVIDER_IDS,
   CommercialLicenseRequiredError,
   CommercialProviderNotConfiguredError,
   MarketDataProviderError,
   NseMcpBhavcopyAdapter,
+  NseMcpIndexAdapter,
   NsePublicBhavcopyCsvAdapter,
   FixtureMarketDataAdapter,
   LicensedCommercialProviderAdapter,
   SqliteEodCache,
   JsonEodCache,
   assertValidMarketDataProvider,
+  buildVerifiedSparkline,
   createFallbackMarketDataProvider,
   createMarketDataProvider,
+  createMarketIndexSnapshot,
+  formatIndexShortDate,
   parseNifty500MasterCsv,
+  parseNseTimestampToIst,
   parseUdiffBhavcopyCsv,
   resolveDeploymentMode,
 } from "../src/index.mjs";
@@ -31,6 +38,7 @@ import {
   extractRosterInstruments,
   syncLaunchEodQuotes,
 } from "../scripts/sync-eod.mjs";
+import { syncMarketIndex } from "../scripts/sync-index.mjs";
 
 const SAMPLE_NIFTY500_MASTER_CSV = [
   "Company Name,Industry,Symbol,Series,ISIN Code",
@@ -1307,5 +1315,279 @@ describe("7. Optional Live Non-Destructive NSE MCP Health Check", () => {
     assert.equal(batch.quotes.length, 2);
     assert.equal(batch.quotes[0].commercialPermitted, false);
     assert.ok(batch.quotes[0].closeInr > 0);
+  });
+});
+
+describe("8. Official NSE MCP NIFTY 50 Index Adapter & Sync (sync-index.mjs)", () => {
+  const MOCK_HISTORY_ROWS = [
+    { indexName: "Nifty 50", close: 25698.9, date: "2026-12-18" },
+    { indexName: "Nifty 50", close: 25562.55, date: "2026-12-21" },
+    { indexName: "Nifty 50", close: 25465.2, date: "2026-12-22" },
+    { indexName: "Nifty 50", close: 25526.0, date: "2026-12-23" },
+    { indexName: "Nifty 50", close: 25280.4, date: "2026-12-24" },
+  ];
+
+  function createMockIndexFetch({
+    snapshotDate = "2026-12-24",
+    snapshotClose = 25280.4,
+    snapshotChange = -245.6,
+    snapshotPct = -0.96,
+    historyRows = MOCK_HISTORY_ROWS,
+    cmQuotePayload = null,
+    failBhavcopy = false,
+    failCmMarket = false,
+  } = {}) {
+    return async (url, init) => {
+      const body = JSON.parse(init.body);
+      const isCm = url === DEFAULT_NSE_CM_MARKET_MCP_ENDPOINT;
+
+      if (isCm) {
+        if (failCmMarket) {
+          return new Response("Service Unavailable", { status: 503 });
+        }
+        if (body.method === "tools/call" && body.params?.name === "cm_get_index_quote") {
+          const payload = cmQuotePayload || {
+            nseTimestamp: "24-Dec-2026 15:40:00",
+            index: {
+              indexName: "NIFTY 50",
+              last: 25280.4,
+              previousClose: 25526.0,
+              change: -245.6,
+              percChange: -0.96,
+              open: 25490.45,
+              high: 25496.25,
+              low: 25253.0,
+            },
+          };
+          return new Response(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: body.id,
+              result: {
+                content: [{ type: "text", text: JSON.stringify(payload) }],
+                isError: false,
+              },
+            }),
+            { status: 200, headers: { "content-type": "application/json" } }
+          );
+        }
+      }
+
+      if (failBhavcopy) {
+        return new Response("Bad Gateway", { status: 502 });
+      }
+
+      if (body.method === "initialize") {
+        return new Response(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id: body.id,
+            result: {
+              protocolVersion: MCP_PROTOCOL_VERSION,
+              serverInfo: { name: "nse-bhavcopy-redis-mcp", version: "1.0.0" },
+            },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } }
+        );
+      }
+
+      if (body.method === "tools/call" && body.params?.name === "get_index_snapshot") {
+        return new Response(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id: body.id,
+            result: {
+              content: [
+                {
+                  type: "text",
+                  text: JSON.stringify({
+                    date: snapshotDate,
+                    indices: [
+                      {
+                        indexName: "Nifty 50",
+                        open: 25490.45,
+                        high: 25496.25,
+                        low: 25253.0,
+                        close: snapshotClose,
+                        pointsChange: snapshotChange,
+                        pctChange: snapshotPct,
+                        date: snapshotDate,
+                      },
+                      {
+                        indexName: "Nifty 500",
+                        close: 23664.05,
+                        pointsChange: -214.2,
+                        pctChange: -0.9,
+                        date: snapshotDate,
+                      },
+                    ],
+                  }),
+                },
+              ],
+              isError: false,
+            },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } }
+        );
+      }
+
+      if (body.method === "tools/call" && body.params?.name === "get_index_history") {
+        return new Response(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id: body.id,
+            result: {
+              content: [
+                {
+                  type: "text",
+                  text: JSON.stringify({
+                    index: "Nifty 50",
+                    trading_days: historyRows.length,
+                    data: historyRows,
+                  }),
+                },
+              ],
+              isError: false,
+            },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } }
+        );
+      }
+
+      throw new Error(`Unexpected mock call: ${url} ${body.method} ${body.params?.name || ""}`);
+    };
+  }
+
+  it("fetches exact NIFTY 50 EOD snapshot + verified >=5pt sparkline outside market hours", async () => {
+    const adapter = new NseMcpIndexAdapter({
+      deploymentMode: "personal",
+      fetchImpl: createMockIndexFetch(),
+      requestDelayMs: 0,
+      nowProvider: () => new Date("2026-12-26T04:30:00Z"), // Saturday 10:00 IST
+    });
+
+    const snapshot = await adapter.fetchMarketIndex();
+    assert.equal(snapshot.symbol, "NIFTY 50");
+    assert.equal(snapshot.value, 25280.4);
+    assert.equal(snapshot.change, -245.6);
+    assert.equal(snapshot.changePct, -0.96);
+    assert.equal(snapshot.previousClose, 25526);
+    assert.equal(snapshot.asOfDate, "2026-12-24");
+    assert.equal(snapshot.asOfTime, "15:30 IST");
+    assert.equal(snapshot.dataKind, MARKET_INDEX_DATA_KINDS.EOD);
+    assert.equal(snapshot.marketStatus, "Market closed · EOD");
+    assert.equal(snapshot.commercialPermitted, false);
+    assert.equal(snapshot.aiTrainingPermitted, false);
+    assert.equal(snapshot.sparkline?.length, 5);
+    assert.equal(snapshot.sparkline?.[0].label, "18 Dec");
+    assert.equal(snapshot.sparkline?.[4].value, 25280.4);
+  });
+
+  it("distinguishes DELAYED_INTRADAY during active NSE market hours without simulating ticks", async () => {
+    const fetchImpl = createMockIndexFetch({
+      snapshotDate: "2026-12-24",
+      cmQuotePayload: {
+        nseTimestamp: "28-Dec-2026 11:39:00",
+        index: {
+          indexName: "NIFTY 50",
+          last: 25410.25,
+          previousClose: 25280.4,
+          change: 129.85,
+          percChange: 0.51,
+          open: 25310.0,
+          high: 25430.5,
+          low: 25295.0,
+        },
+      },
+    });
+
+    const adapter = new NseMcpIndexAdapter({
+      deploymentMode: "personal",
+      fetchImpl,
+      requestDelayMs: 0,
+      nowProvider: () => new Date("2026-12-28T06:10:00Z"), // Monday 11:40 IST
+    });
+
+    const snapshot = await adapter.fetchMarketIndex();
+    assert.equal(snapshot.dataKind, MARKET_INDEX_DATA_KINDS.DELAYED_INTRADAY);
+    assert.equal(snapshot.marketStatus, "Market open · Delayed 1–3 min");
+    assert.equal(snapshot.asOfDate, "2026-12-28");
+    assert.equal(snapshot.asOfTime, "11:39 IST");
+    assert.equal(snapshot.value, 25410.25);
+    assert.equal(snapshot.change, 129.85);
+    assert.equal(snapshot.sourceUrl, DEFAULT_NSE_CM_MARKET_MCP_ENDPOINT);
+  });
+
+  it("omits sparkline when fewer than 5 verified points exist and never fabricates fallback prices", async () => {
+    const shortSeries = buildVerifiedSparkline(MOCK_HISTORY_ROWS.slice(0, 3));
+    assert.equal(shortSeries, undefined);
+
+    assert.equal(formatIndexShortDate("2026-12-24"), "24 Dec");
+    assert.deepEqual(parseNseTimestampToIst("24-Dec-2026 15:40:00"), {
+      isoDate: "2026-12-24",
+      timeLabel: "15:40 IST",
+      minutesOfDay: 15 * 60 + 40,
+    });
+
+    assert.throws(
+      () =>
+        createMarketIndexSnapshot({
+          symbol: "NIFTY 50",
+          value: Number.NaN,
+          change: 0,
+          changePct: 0,
+          previousClose: 25000,
+          asOfDate: "2026-12-24",
+          dataKind: "EOD",
+        }),
+      MarketDataProviderError
+    );
+
+    const failingAdapter = new NseMcpIndexAdapter({
+      deploymentMode: "personal",
+      fetchImpl: createMockIndexFetch({ failBhavcopy: true, failCmMarket: true }),
+      requestDelayMs: 0,
+      maxRetries: 0,
+    });
+    await assert.rejects(() => failingAdapter.fetchMarketIndex(), MarketDataProviderError);
+  });
+
+  it("hard-blocks NseMcpIndexAdapter and syncMarketIndex under commercial mode (fail-closed)", async () => {
+    assert.throws(
+      () => new NseMcpIndexAdapter({ env: { LATTICE_DEPLOYMENT_MODE: "commercial" } }),
+      CommercialLicenseRequiredError
+    );
+
+    await assert.rejects(
+      () =>
+        syncMarketIndex({
+          outputPath: null,
+          env: { LATTICE_ENV: "commercial" },
+        }),
+      CommercialLicenseRequiredError
+    );
+  });
+
+  it("writes verified market-index.json end-to-end via syncMarketIndex()", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "lattice-index-sync-"));
+    try {
+      const outputPath = path.join(tmpDir, "market-index.json");
+      const res = await syncMarketIndex({
+        outputPath,
+        deploymentMode: "personal",
+        fetchImpl: createMockIndexFetch(),
+        requestDelayMs: 0,
+        nowProvider: () => new Date("2026-12-26T04:30:00Z"),
+      });
+
+      assert.equal(res.sparklinePoints, 5);
+      const written = JSON.parse(fs.readFileSync(outputPath, "utf8"));
+      assert.equal(written.symbol, "NIFTY 50");
+      assert.equal(written.value, 25280.4);
+      assert.equal(written.dataKind, "EOD");
+      assert.equal(written.sparkline.length, 5);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

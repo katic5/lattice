@@ -46,3 +46,7 @@ data/cache/
 !.env.example
 *.pem
 *.key
+
+# Superseded 3D miniatures & local Blender source scenes (excluded from public repo & Pages bundle)
+assets/illustrations/3d*
+assets/blender/

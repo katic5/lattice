@@ -1,5 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, CheckCircle2, Copy, ExternalLink, FileText, X } from "lucide-react";
+import {
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Copy,
+  ExternalLink,
+  FileText,
+  X,
+} from "lucide-react";
 import { type CitationModalPayload, type CitationReaderDialogProps } from "../data/types";
 import {
   formatMonthYear,
@@ -7,6 +15,7 @@ import {
   formatSourceLinkLabel,
   formatSourceTypeLabel,
   isVerbatimVerified,
+  normalizeIndianCurrencyDisplay,
 } from "../data/store";
 
 function resolveDisplayPeriod(citation: CitationModalPayload["citation"]): string {
@@ -41,14 +50,15 @@ function formatContextAfter(raw: string): string {
 }
 
 /**
- * Level 3 — Primary-Source Verification Reader (<dialog>).
- * Enforces strict citation honesty:
- * - Only programmatically verified word-for-word matches render quotation marks
- *   and a "Verified excerpt" badge (.verbatim-quote-box).
- * - All other filing-backed syntheses render without quotation marks and are
- *   clearly labelled "Lattice summary" (.lattice-summary-box).
- * - Always links to the exact primary document URL (never a generic quote page),
- *   with a pinned bottom action bar immediately tappable on 360px/390px phones.
+ * Level 3 — Primary-Source Verification Reader (<dialog>) (§13).
+ *
+ * Citation honesty invariant (`scripts/verify-citations.mjs --check-ui`):
+ * - Quotation marks and the "Verified excerpt" badge are strictly gated behind
+ *   `isVerbatimVerified(active?.citation)` (`citationMode === "VERIFIED_EXCERPT"`).
+ * - `LATTICE_SUMMARY` renders with a quiet "Summary" label, ZERO quotation marks,
+ *   and ZERO verification checkmark.
+ * - Entity boundary and verification provenance live cleanly inside the collapsed
+ *   "Source details & scope" disclosure so the reading surface stays calm and focused.
  */
 export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -131,7 +141,9 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
       citation.filingDate ? `Date: ${citation.filingDate}` : "",
       locationStr ? `Location: ${locationStr}` : "",
       citation.sourceUrl ? `Source: ${citation.sourceUrl}` : "",
-      verbatimVerified ? `“${citation.verbatimQuote}”` : `Lattice summary: ${citation.verbatimQuote}`,
+      verbatimVerified
+        ? `“${citation.verbatimQuote}”`
+        : `Summary: ${normalizeIndianCurrencyDisplay(citation.verbatimQuote)}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -150,14 +162,26 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
     const norm = role.toUpperCase();
     if (norm === "LEGACY_EXPOSURE") {
       return (
-        <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--pastel-transition-ink)" }}>
+        <span
+          style={{
+            fontSize: "0.8125rem",
+            fontWeight: 500,
+            color: "var(--pastel-transition-ink)",
+          }}
+        >
           · Legacy exposure
         </span>
       );
     }
     if (norm === "ADAPTATION_PIVOT") {
       return (
-        <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--pastel-sage-ink)" }}>
+        <span
+          style={{
+            fontSize: "0.8125rem",
+            fontWeight: 500,
+            color: "var(--pastel-sage-ink)",
+          }}
+        >
           · Disclosed pivot
         </span>
       );
@@ -234,13 +258,13 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
             className="editorial-dialog__body"
             style={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}
           >
-            {/* Filing Provenance Summary */}
+            {/* Compact Filing Metadata */}
             <div
               className="inset-well"
               style={{
-                padding: "12px 14px",
+                padding: "11px 14px",
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(118px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(112px, 1fr))",
                 gap: "10px 14px",
               }}
             >
@@ -258,7 +282,12 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                     gap: 5,
                   }}
                 >
-                  <FileText size={14} strokeWidth={1.8} color="var(--accent-primary)" aria-hidden="true" />
+                  <FileText
+                    size={14}
+                    strokeWidth={1.8}
+                    color="var(--accent-primary)"
+                    aria-hidden="true"
+                  />
                   <span>{formatSourceTypeLabel(active.citation.sourceType)}</span>
                 </div>
               </div>
@@ -297,9 +326,9 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
               </div>
             </div>
 
-            {/* Strictly Distinguished Verbatim Excerpt vs Honest Lattice Summary */}
+            {/* Strictly Gated Verbatim Excerpt vs Clean Summary */}
             <section
-              aria-label={verbatimVerified ? "Verified excerpt from filing" : "Lattice summary"}
+              aria-label={verbatimVerified ? "Verified excerpt from filing" : "Summary"}
               style={{ display: "flex", flexDirection: "column", gap: 10 }}
             >
               <div
@@ -311,10 +340,6 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                   gap: 8,
                 }}
               >
-                <span className="editorial-meta" style={{ fontWeight: 500, color: "var(--ink-secondary)" }}>
-                  {verbatimVerified ? "Exact wording from filing" : "Lattice summary"}
-                </span>
-
                 {verbatimVerified ? (
                   <span
                     style={{
@@ -330,8 +355,11 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                     <span>Verified excerpt</span>
                   </span>
                 ) : (
-                  <span className="editorial-meta" style={{ fontWeight: 500 }}>
-                    Paraphrased from filing
+                  <span
+                    className="editorial-meta"
+                    style={{ fontWeight: 500, color: "var(--ink-secondary)" }}
+                  >
+                    Summary
                   </span>
                 )}
               </div>
@@ -357,7 +385,7 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                 </blockquote>
               ) : (
                 <div className="lattice-summary-box">
-                  {active.citation.verbatimQuote}
+                  {normalizeIndianCurrencyDisplay(active.citation.verbatimQuote)}
                 </div>
               )}
 
@@ -375,13 +403,6 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                   {formatContextAfter(active.citation.contextAfter)}
                 </p>
               )}
-
-              {!verbatimVerified && (
-                <p className="editorial-meta" style={{ lineHeight: 1.48 }}>
-                  This is a plain-English Lattice summary rather than a verbatim quotation. Open the
-                  linked source document to inspect the original tables and wording.
-                </p>
-              )}
             </section>
 
             {/* Optional Invalidation Condition */}
@@ -390,37 +411,64 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                 <strong style={{ color: "var(--ink-secondary)", fontWeight: 500 }}>
                   What could change this:
                 </strong>{" "}
-                {active.citation.invalidationCondition}
+                {normalizeIndianCurrencyDisplay(active.citation.invalidationCondition)}
               </p>
             )}
 
-            {/* Entity Boundary Note */}
-            <p className="editorial-meta" style={{ lineHeight: 1.5 }}>
-              Scoped strictly to listed {active.companyName} (
-              <span className="tabular-nums">
-                {active.nseSymbol}
-                {active.isin ? ` · ${active.isin}` : ""}
-              </span>
-              ) and its consolidated subsidiaries. Foreign parent orders and unlisted sister
-              companies are excluded.
-            </p>
-
-            {linkInfo?.archiveNote && active.citation.sourceUrl && (
-              <p
-                className="editorial-meta"
+            {/* Collapsible Source Details & Entity Scope (Preserved On Demand — §13) */}
+            <details key={active.citation.citationId} className="editorial-details">
+              <summary
                 style={{
-                  padding: "9px 12px",
-                  borderRadius: "var(--radius-sm)",
-                  backgroundColor: "var(--surface-card)",
-                  border: "1px solid var(--border-subtle)",
+                  padding: "10px 14px",
+                  minHeight: 44,
+                  fontSize: "0.8125rem",
+                  fontWeight: 500,
+                  color: "var(--ink-secondary)",
                 }}
               >
-                {linkInfo.archiveNote}
-              </p>
-            )}
+                <span>Source details &amp; scope</span>
+                <ChevronDown size={15} strokeWidth={1.8} aria-hidden="true" />
+              </summary>
+              <div
+                style={{
+                  padding: "0 14px 13px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 8,
+                  borderTop: "1px solid var(--border-subtle)",
+                  paddingTop: 10,
+                }}
+              >
+                <p className="editorial-meta" style={{ lineHeight: 1.5 }}>
+                  <strong style={{ color: "var(--ink-secondary)", fontWeight: 500 }}>
+                    Verification:
+                  </strong>{" "}
+                  {verbatimVerified
+                    ? "Wording matched verbatim to the linked filing and page."
+                    : "Summarised from the linked filing. Open the source document to inspect original tables and wording."}
+                </p>
+                <p className="editorial-meta" style={{ lineHeight: 1.5 }}>
+                  <strong style={{ color: "var(--ink-secondary)", fontWeight: 500 }}>
+                    Entity scope:
+                  </strong>{" "}
+                  Covers only listed {active.companyName} (
+                  <span className="tabular-nums">
+                    {active.nseSymbol}
+                    {active.isin ? ` · ${active.isin}` : ""}
+                  </span>
+                  ) and its consolidated subsidiaries. Foreign parent orders and unlisted sister
+                  companies are excluded.
+                </p>
+                {linkInfo?.archiveNote && active.citation.sourceUrl && (
+                  <p className="editorial-meta" style={{ lineHeight: 1.5 }}>
+                    {linkInfo.archiveNote}
+                  </p>
+                )}
+              </div>
+            </details>
           </div>
 
-          {/* Pinned Footer Actions — Always Visible & Tappable on 360px/390px Mobile */}
+          {/* Pinned Footer Actions */}
           <footer
             style={{
               flexShrink: 0,
@@ -434,14 +482,15 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
               backgroundColor: "var(--surface-modal)",
             }}
           >
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={handleCopyReference}
-            >
+            <button type="button" className="btn-ghost" onClick={handleCopyReference}>
               {copied ? (
                 <>
-                  <Check size={15} strokeWidth={2} color="var(--delta-positive)" aria-hidden="true" />
+                  <Check
+                    size={15}
+                    strokeWidth={2}
+                    color="var(--delta-positive)"
+                    aria-hidden="true"
+                  />
                   <span>Copied</span>
                 </>
               ) : (

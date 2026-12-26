@@ -5,6 +5,8 @@ import type {
   EodQuoteBatchResult,
   InstrumentRef,
   MarketDataProvider,
+  MarketIndexSnapshot,
+  MarketIndexSparklinePoint,
   NormalizedInstrumentRef,
   ProviderHealthStatus,
   ProviderId,
@@ -94,7 +96,68 @@ export declare class NseMcpBhavcopyAdapter implements MarketDataProvider {
     symbolsOrIsins: readonly (string | InstrumentRef)[],
     tradeDate?: string
   ): Promise<EodQuoteBatchResult>;
+  fetchIndexSnapshot(
+    indexName?: string,
+    options?: { tradeDate?: string }
+  ): Promise<Record<string, unknown>>;
+  fetchIndexHistory(
+    indexName?: string,
+    options?: { months?: number; endDate?: string }
+  ): Promise<{
+    readonly index: string;
+    readonly fromDate: string | null;
+    readonly toDate: string | null;
+    readonly tradingDays: number;
+    readonly data: readonly Record<string, unknown>[];
+  }>;
   healthCheck(): Promise<ProviderHealthStatus>;
+}
+
+export declare const DEFAULT_NSE_CM_MARKET_MCP_ENDPOINT: string;
+export declare const NSE_MCP_TERMS_URL: string;
+export declare const DEFAULT_INDEX_DISCLAIMER: string;
+export declare function formatIndexShortDate(isoDate: string): string;
+export declare function getIstDateParts(now?: Date | number): Readonly<{
+  isoDate: string;
+  hours: number;
+  minutes: number;
+  minutesOfDay: number;
+  dayOfWeek: number;
+  isWeekday: boolean;
+  timeLabel: string;
+}>;
+export declare function parseNseTimestampToIst(
+  rawTimestamp: string | null | undefined
+): Readonly<{ isoDate: string; timeLabel: string; minutesOfDay: number }> | null;
+export declare function buildVerifiedSparkline(
+  historyRows: readonly Record<string, unknown>[],
+  options?: { maxPoints?: number; minPoints?: number }
+): readonly MarketIndexSparklinePoint[] | undefined;
+
+export declare class NseMcpIndexAdapter {
+  readonly metadata: ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  constructor(options?: {
+    bhavcopyEndpointUrl?: string;
+    cmMarketEndpointUrl?: string;
+    enableDelayedIntradayCheck?: boolean;
+    deploymentMode?: DeploymentMode;
+    env?: Record<string, string | undefined>;
+    fetchImpl?: typeof fetch;
+    sleepImpl?: (ms: number) => Promise<void>;
+    requestDelayMs?: number;
+    timeoutMs?: number;
+    maxRetries?: number;
+    nowProvider?: () => Date;
+  });
+  getProviderMetadata(): ReturnType<MarketDataProvider["getProviderMetadata"]>;
+  fetchCmMarketIndexQuote(indexName?: string): Promise<Record<string, unknown>>;
+  fetchMarketIndex(options?: {
+    indexName?: string;
+    tradeDate?: string;
+    sparklineMonths?: number;
+    includeSparkline?: boolean;
+    enableDelayedIntradayCheck?: boolean;
+  }): Promise<MarketIndexSnapshot>;
 }
 
 export declare function parseUdiffBhavcopyCsv(

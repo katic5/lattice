@@ -28,6 +28,14 @@ export const PROVIDER_IDS = Object.freeze({
   COMMERCIAL: "commercial",
 });
 
+export const MARKET_INDEX_DATA_KINDS = Object.freeze({
+  EOD: "EOD",
+  DELAYED_INTRADAY: "DELAYED_INTRADAY",
+  PREVIOUS_CLOSE: "PREVIOUS_CLOSE",
+});
+
+const ALLOWED_INDEX_DATA_KINDS = new Set(Object.values(MARKET_INDEX_DATA_KINDS));
+
 const ISIN_PATTERN = /^IN[A-Z0-9]{10}$/;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -510,4 +518,141 @@ export function assertValidMarketDataProvider(provider) {
       { code: "INVALID_PROVIDER_METADATA" }
     );
   }
+}
+
+/**
+ * Builds and freezes a validated MarketIndexSnapshot DTO (e.g. NIFTY 50).
+ * Rejects NaN, invalid trade dates, or unsupported dataKind values.
+ *
+ * @param {Record<string, any>} input
+ */
+export function createMarketIndexSnapshot(input) {
+  if (!input || typeof input !== "object") {
+    throw new MarketDataProviderError("MarketIndexSnapshot input must be an object.", {
+      code: "INVALID_INDEX_DTO",
+    });
+  }
+
+  const symbol = typeof input.symbol === "string" ? input.symbol.trim().toUpperCase() : "";
+  if (!symbol) {
+    throw new MarketDataProviderError("MarketIndexSnapshot requires a non-empty symbol.", {
+      code: "INVALID_INDEX_DTO",
+    });
+  }
+
+  const value = Number(input.value);
+  const change = Number(input.change);
+  const changePct = Number(input.changePct);
+  const previousClose = Number(input.previousClose);
+
+  if (
+    !Number.isFinite(value) ||
+    value <= 0 ||
+    !Number.isFinite(change) ||
+    !Number.isFinite(changePct) ||
+    !Number.isFinite(previousClose) ||
+    previousClose <= 0
+  ) {
+    throw new MarketDataProviderError(
+      `MarketIndexSnapshot for ${symbol} requires finite numeric value, change, changePct, and previousClose.`,
+      { code: "INVALID_INDEX_DTO" }
+    );
+  }
+
+  const asOfDate = typeof input.asOfDate === "string" ? input.asOfDate.trim() : "";
+  if (!isIsoTradeDate(asOfDate)) {
+    throw new MarketDataProviderError(
+      `MarketIndexSnapshot for ${symbol} requires a YYYY-MM-DD asOfDate (got "${asOfDate}").`,
+      { code: "INVALID_INDEX_DTO" }
+    );
+  }
+
+  const dataKind = typeof input.dataKind === "string" ? input.dataKind.trim().toUpperCase() : "";
+  if (!ALLOWED_INDEX_DATA_KINDS.has(dataKind)) {
+    throw new MarketDataProviderError(
+      `MarketIndexSnapshot for ${symbol} requires dataKind in {EOD, DELAYED_INTRADAY, PREVIOUS_CLOSE} (got "${dataKind}").`,
+      { code: "INVALID_INDEX_DTO" }
+    );
+  }
+
+  const optionalNum = (val) => {
+    if (val === null || val === undefined || val === "") return null;
+    const n = Number(val);
+    return Number.isFinite(n) ? Number(n.toFixed(2)) : null;
+  };
+
+  let sparkline;
+  if (Array.isArray(input.sparkline)) {
+    const cleaned = input.sparkline
+      .filter(
+        (pt) =>
+          pt &&
+          typeof pt.label === "string" &&
+          pt.label.trim() &&
+          Number.isFinite(Number(pt.value)) &&
+          Number(pt.value) > 0
+      )
+      .map((pt) => {
+        const entry = {
+          label: pt.label.trim(),
+          value: Number(Number(pt.value).toFixed(2)),
+        };
+        if (typeof pt.date === "string" && isIsoTradeDate(pt.date.trim())) {
+          entry.date = pt.date.trim();
+        }
+        return Object.freeze(entry);
+      });
+
+    if (cleaned.length >= 5) {
+      sparkline = Object.freeze(cleaned);
+    }
+  }
+
+  const payload = {
+    schemaVersion: String(input.schemaVersion || "1.0.0"),
+    symbol,
+    value: Number(value.toFixed(2)),
+    change: Number(change.toFixed(2)),
+    changePct: Number(changePct.toFixed(2)),
+    previousClose: Number(previousClose.toFixed(2)),
+    asOfDate,
+    asOfTime:
+      typeof input.asOfTime === "string" && input.asOfTime.trim()
+        ? input.asOfTime.trim()
+        : "15:30 IST",
+    dataKind,
+    marketStatus:
+      typeof input.marketStatus === "string" && input.marketStatus.trim()
+        ? input.marketStatus.trim()
+        : dataKind === MARKET_INDEX_DATA_KINDS.DELAYED_INTRADAY
+          ? "Market open · Delayed 1–3 min"
+          : dataKind === MARKET_INDEX_DATA_KINDS.PREVIOUS_CLOSE
+            ? "Market closed · Previous close"
+            : "Market closed · EOD",
+    source: String(input.source || "Official NSE MCP"),
+    sourceUrl: String(input.sourceUrl || "https://mcp.nseindia.in/bhavcopy/cm/mcp"),
+    disclaimer: String(
+      input.disclaimer ||
+        "Official NSE MCP index data for personal educational use only. Not investment advice."
+    ),
+    ...(sparkline ? { sparkline } : {}),
+    ...(sparkline && typeof input.sparklineCaption === "string" && input.sparklineCaption.trim()
+      ? { sparklineCaption: input.sparklineCaption.trim() }
+      : {}),
+    open: optionalNum(input.open),
+    high: optionalNum(input.high),
+    low: optionalNum(input.low),
+    generatedAtIso:
+      typeof input.generatedAtIso === "string" && input.generatedAtIso.trim()
+        ? input.generatedAtIso
+        : new Date().toISOString(),
+    licenseScope: String(input.licenseScope || LICENSE_SCOPES.PERSONAL_NON_COMMERCIAL),
+    commercialPermitted: Boolean(input.commercialPermitted),
+    aiTrainingPermitted: Boolean(input.aiTrainingPermitted),
+    ...(typeof input.termsUrl === "string" && input.termsUrl.trim()
+      ? { termsUrl: input.termsUrl.trim() }
+      : {}),
+  };
+
+  return Object.freeze(payload);
 }

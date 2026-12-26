@@ -278,6 +278,19 @@ class ExclusionReason(str, Enum):
 class ValueChainEdgeType(str, Enum):
     """Typed directed value-chain relationship edges across themes."""
 
+    # v2 semantic relationship taxonomy (§9)
+    ACTUAL_SUPPLIER = "ACTUAL_SUPPLIER"
+    ACTUAL_CUSTOMER = "ACTUAL_CUSTOMER"
+    INDUSTRY_DEPENDENCY = "INDUSTRY_DEPENDENCY"
+    ENABLES_DOWNSTREAM = "ENABLES_DOWNSTREAM"
+    SHARED_TECHNOLOGY = "SHARED_TECHNOLOGY"
+    COMPLEMENTARY_PRODUCT = "COMPLEMENTARY_PRODUCT"
+    COMPETING_TECHNOLOGY = "COMPETING_TECHNOLOGY"
+    SUBSTITUTE = "SUBSTITUTE"
+    MACRO_EXPOSURE = "MACRO_EXPOSURE"
+    FINANCIAL_INTERMEDIARY = "FINANCIAL_INTERMEDIARY"
+
+    # Legacy v1 edge types retained for seed/launch backward compatibility
     UPSTREAM_SUPPLIES = "UPSTREAM_SUPPLIES"
     DOWNSTREAM_BUYS = "DOWNSTREAM_BUYS"
     ENABLES_TECH = "ENABLES_TECH"

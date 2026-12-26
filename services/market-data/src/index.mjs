@@ -2,6 +2,7 @@ export {
   DEPLOYMENT_MODES,
   LICENSE_SCOPES,
   PROVIDER_IDS,
+  MARKET_INDEX_DATA_KINDS,
   CommercialLicenseRequiredError,
   CommercialProviderNotConfiguredError,
   MarketDataProviderError,
@@ -12,6 +13,7 @@ export {
   normalizeInstrumentRef,
   computeDayChangePct,
   createSecondaryEodQuote,
+  createMarketIndexSnapshot,
   createSymbolResolver,
   parseNifty500MasterCsv,
   parseCsvRows,
@@ -26,6 +28,17 @@ export {
   MAX_BULK_QUOTE_BATCH_SIZE,
   NseMcpBhavcopyAdapter,
 } from "./adapters/nse-mcp-bhavcopy.mjs";
+
+export {
+  DEFAULT_NSE_CM_MARKET_MCP_ENDPOINT,
+  NSE_MCP_TERMS_URL,
+  DEFAULT_INDEX_DISCLAIMER,
+  formatIndexShortDate,
+  getIstDateParts,
+  parseNseTimestampToIst,
+  buildVerifiedSparkline,
+  NseMcpIndexAdapter,
+} from "./adapters/nse-mcp-index.mjs";
 
 export {
   parseUdiffBhavcopyCsv,

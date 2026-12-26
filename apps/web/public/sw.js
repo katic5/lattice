@@ -1,26 +1,32 @@
 /**
- * Lattice Stage-1 Offline-Capable Service Worker (Phase 5 — Complete NIFTY 500 Atlas)
+ * Lattice Offline-Capable Service Worker (V6 — Subpath-Safe White-First Atlas)
  *
- * Freshness Strategy (Part IV §11 Change Handling):
- * - Bumped cache key purges stale pre-500 snapshots immediately on activation.
- * - /data/*.json and document navigations use network-first (`cache: "no-cache"`)
- *   with cache fallback so returning clients always see the current NIFTY 500 snapshot
- *   after reconnecting, while remaining readable offline.
- * - Illustrations & hashed assets use stale-while-revalidate for effortless speed.
+ * Freshness Strategy:
+ * - Bumped cache key purges older snapshots immediately on activation.
+ * - All precache & runtime routes resolve relative to `self.registration.scope`
+ *   so the app works identically at `/` and under GitHub Pages subpaths (`/lattice/`).
+ * - `<scope>data/*.json` and document navigations use network-first (`cache: "no-cache"`)
+ *   with cache fallback; illustrations & static assets use stale-while-revalidate.
  */
 
-const CACHE_NAME = "lattice-atlas-v5-20261224";
-const APP_SHELL_URLS = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/icons/favicon.svg",
-  "/icons/icon-192.svg",
+const CACHE_NAME = "lattice-atlas-v6-20261226";
+const APP_SHELL_RELATIVE_URLS = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icons/favicon.svg",
+  "./icons/icon-192.svg",
 ];
 
+function getScopeBaseUrl() {
+  return (self.registration && self.registration.scope) || self.location.href;
+}
+
 self.addEventListener("install", (event) => {
+  const scopeBase = getScopeBaseUrl();
+  const precacheUrls = APP_SHELL_RELATIVE_URLS.map((rel) => new URL(rel, scopeBase).href);
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_URLS)).catch(() => undefined)
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(precacheUrls)).catch(() => undefined)
   );
   self.skipWaiting();
 });
@@ -43,8 +49,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  const scopeUrl = new URL(getScopeBaseUrl());
+  const scopePath = scopeUrl.pathname.endsWith("/")
+    ? scopeUrl.pathname
+    : `${scopeUrl.pathname}/`;
+  const dataPrefix = `${scopePath}data/`;
+
   // Network-first with cache fallback for JSON data snapshots & HTML shell
-  if (url.pathname.startsWith("/data/") || request.mode === "navigate") {
+  if (url.pathname.startsWith(dataPrefix) || request.mode === "navigate") {
     event.respondWith(
       fetch(request, { cache: "no-cache" })
         .then((response) => {
@@ -59,7 +71,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate for technical sketches and static build assets
+  // Stale-while-revalidate for technical editorial plates and static build assets
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

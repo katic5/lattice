@@ -1,19 +1,85 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Bookmark, Check, Trash2 } from "lucide-react";
-import type { TrailsViewProps } from "../data/types";
+import { THEME_KIND_META, type ThemeCard, type TrailsViewProps } from "../data/types";
 import {
   formatDayDelta,
   formatInrPrice,
   formatShortDate,
+  isBlender3dAsset,
+  normalizeIndianCurrencyDisplay,
   useLattice,
 } from "../data/store";
 import { BreadcrumbTrail } from "../components/BreadcrumbTrail";
+import { CompanyLogo } from "../components/CompanyLogo";
 
-function shortThemeTitle(name: string): string {
+/** Clean readable title without arbitrary mid-word ellipsis truncation. */
+function cleanThemeLabel(name: string, shortName?: string | null): string {
+  if (shortName && shortName.trim().length > 0) return shortName.trim();
   const trimmed = name.trim();
-  if (trimmed.length <= 30) return trimmed;
-  const first = trimmed.split(/\s*[–—:]\s*/)[0]?.trim() || trimmed;
-  return first.length <= 30 ? first : `${first.slice(0, 28).trimEnd()}…`;
+  return trimmed.split(/\s*[–—:]\s*/)[0]?.trim() || trimmed;
+}
+
+/** Technical editorial ink miniature for bookmarked business/scenario themes; omitted for abstract typography topics. */
+function BookmarkedThemeThumb({ theme }: { readonly theme: ThemeCard }) {
+  const { getThemeSketch } = useLattice();
+  const sketch = getThemeSketch(theme);
+  const initialSrc =
+    sketch.src && !isBlender3dAsset(sketch.src)
+      ? sketch.src
+      : sketch.fallbackSrc || sketch.src;
+  const [src, setSrc] = useState(initialSrc);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSrc(initialSrc);
+    setFailed(false);
+  }, [initialSrc, theme.themeId]);
+
+  if (
+    sketch.mode === "typography" ||
+    !src ||
+    failed ||
+    theme.themeKind === "FINANCIAL_CHARACTERISTIC"
+  ) {
+    return null;
+  }
+
+  const isLegacy3d = isBlender3dAsset(src);
+
+  return (
+    <div
+      style={{
+        width: 52,
+        height: 40,
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        className={isLegacy3d ? "illustration-3d" : "illustration-editorial"}
+        onError={() => {
+          if (sketch.fallbackSrc && src !== sketch.fallbackSrc) {
+            setSrc(sketch.fallbackSrc);
+          } else {
+            setFailed(true);
+          }
+        }}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "contain",
+          mixBlendMode: isLegacy3d ? "normal" : "multiply",
+        }}
+      />
+    </div>
+  );
 }
 
 export function TrailsView(_props: TrailsViewProps) {
@@ -24,6 +90,7 @@ export function TrailsView(_props: TrailsViewProps) {
     savedNotes,
     bookmarkedThemeIds,
     getTheme,
+    getCompanyLogoPath,
     getQuote,
     navigate,
     rewindTrailTo,
@@ -92,9 +159,9 @@ export function TrailsView(_props: TrailsViewProps) {
             <button
               type="button"
               className="btn-primary"
-              onClick={() => navigate({ view: "directory" }, { recordTrail: false })}
+              onClick={() => navigate({ view: "home" }, { recordTrail: false })}
             >
-              <span>Browse all themes</span>
+              <span>Explore the economy</span>
               <ArrowRight size={15} aria-hidden="true" />
             </button>
             <button
@@ -110,7 +177,7 @@ export function TrailsView(_props: TrailsViewProps) {
         </section>
       ) : (
         <>
-          {/* 1. Active Session Trail (Unclipped Wrapping Pills) */}
+          {/* 1. Active Session Trail */}
           {trail.length > 0 && (
             <section
               aria-labelledby="current-trail-heading"
@@ -192,11 +259,16 @@ export function TrailsView(_props: TrailsViewProps) {
                   onClick={() =>
                     navigate(
                       { view: "value-chain", themeId: trail[trail.length - 1].themeId },
-                      { recordTrail: false }
+                      {
+                        recordTrail: false,
+                        returnContext: {
+                          scrollY: typeof window !== "undefined" ? window.scrollY : 0,
+                        },
+                      }
                     )
                   }
                 >
-                  <span>Trace value chain</span>
+                  <span>Trace supply chain</span>
                   <ArrowRight size={14} aria-hidden="true" />
                 </button>
 
@@ -219,9 +291,12 @@ export function TrailsView(_props: TrailsViewProps) {
             </section>
           )}
 
-          {/* 2. Saved Reading Notes */}
+          {/* 2. Saved Reading Notes (with CompanyLogo on every saved company note) */}
           {savedNotes.length > 0 && (
-            <section aria-labelledby="saved-notes-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <section
+              aria-labelledby="saved-notes-heading"
+              style={{ display: "flex", flexDirection: "column", gap: 10 }}
+            >
               <h2 id="saved-notes-heading" className="eyebrow">
                 Saved notes ({savedNotes.length})
               </h2>
@@ -229,6 +304,7 @@ export function TrailsView(_props: TrailsViewProps) {
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {savedNotes.map((note) => {
                   const quote = note.nseSymbol ? getQuote(note.nseSymbol) : null;
+                  const noteTheme = note.themeId ? getTheme(note.themeId) : undefined;
                   const deltaClass =
                     quote?.dayChangePct == null
                       ? "quote-delta--flat"
@@ -257,14 +333,48 @@ export function TrailsView(_props: TrailsViewProps) {
                           gap: 12,
                         }}
                       >
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <h3 className="editorial-h2" style={{ fontSize: "1.18rem" }}>
-                            {note.companyName || note.themeName || "Saved note"}
-                          </h3>
-                          <p className="editorial-meta" style={{ marginTop: 3 }}>
-                            Found via {note.discoveryPath.slice(-2).map(shortThemeTitle).join(" → ")} ·{" "}
-                            {formatShortDate(note.savedAtIso)}
-                          </p>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 11,
+                            minWidth: 0,
+                            flex: 1,
+                          }}
+                        >
+                          {note.nseSymbol && (
+                            <CompanyLogo
+                              symbol={note.nseSymbol}
+                              name={note.companyName || note.nseSymbol}
+                              size="sm"
+                              logoPath={getCompanyLogoPath(note.nseSymbol)}
+                            />
+                          )}
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "baseline",
+                                gap: 8,
+                                flexWrap: "wrap",
+                              }}
+                            >
+                              <h3 className="editorial-h2" style={{ fontSize: "1.15rem" }}>
+                                {note.companyName || note.themeName || "Saved note"}
+                              </h3>
+                              {note.nseSymbol && (
+                                <span className="editorial-meta">{note.nseSymbol}</span>
+                              )}
+                            </div>
+                            <p className="editorial-meta no-truncate-prose" style={{ marginTop: 2 }}>
+                              Found via{" "}
+                              {note.discoveryPath
+                                .slice(-2)
+                                .map((step) => cleanThemeLabel(step))
+                                .join(" → ")}{" "}
+                              · {formatShortDate(note.savedAtIso)}
+                            </p>
+                          </div>
                         </div>
 
                         <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
@@ -336,11 +446,20 @@ export function TrailsView(_props: TrailsViewProps) {
                                   themeId: note.themeId!,
                                   expandSymbol: note.nseSymbol,
                                 },
-                                { recordTrail: true, viaSymbol: note.nseSymbol }
+                                {
+                                  recordTrail: true,
+                                  viaSymbol: note.nseSymbol,
+                                  returnContext: {
+                                    scrollY: typeof window !== "undefined" ? window.scrollY : 0,
+                                  },
+                                }
                               )
                             }
                           >
-                            <span>Open in {shortThemeTitle(note.themeName ?? "Theme")}</span>
+                            <span>
+                              Open in{" "}
+                              {cleanThemeLabel(note.themeName ?? "Theme", noteTheme?.shortName)}
+                            </span>
                             <ArrowRight size={14} aria-hidden="true" />
                           </button>
                         ) : note.themeId ? (
@@ -349,7 +468,15 @@ export function TrailsView(_props: TrailsViewProps) {
                             className="text-link-btn text-link-btn--compact"
                             style={{ fontSize: "0.875rem" }}
                             onClick={() =>
-                              navigate({ view: "theme", themeId: note.themeId! }, { recordTrail: true })
+                              navigate(
+                                { view: "theme", themeId: note.themeId! },
+                                {
+                                  recordTrail: true,
+                                  returnContext: {
+                                    scrollY: typeof window !== "undefined" ? window.scrollY : 0,
+                                  },
+                                }
+                              )
                             }
                           >
                             <span>Open theme</span>
@@ -365,7 +492,9 @@ export function TrailsView(_props: TrailsViewProps) {
                             className="text-link-btn text-link-btn--compact"
                             style={{
                               fontSize: "0.875rem",
-                              color: note.themeId ? "var(--ink-secondary)" : "var(--accent-primary)",
+                              color: note.themeId
+                                ? "var(--ink-secondary)"
+                                : "var(--accent-primary)",
                             }}
                             onClick={() =>
                               navigate(
@@ -374,7 +503,13 @@ export function TrailsView(_props: TrailsViewProps) {
                                   symbol: note.nseSymbol!,
                                   fromThemeId: note.themeId,
                                 },
-                                { recordTrail: false }
+                                {
+                                  recordTrail: false,
+                                  returnContext: {
+                                    selectedCompanySymbol: note.nseSymbol,
+                                    scrollY: typeof window !== "undefined" ? window.scrollY : 0,
+                                  },
+                                }
                               )
                             }
                           >
@@ -392,7 +527,10 @@ export function TrailsView(_props: TrailsViewProps) {
 
           {/* 3. Saved Trails */}
           {savedTrails.length > 0 && (
-            <section aria-labelledby="saved-trails-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <section
+              aria-labelledby="saved-trails-heading"
+              style={{ display: "flex", flexDirection: "column", gap: 10 }}
+            >
               <h2 id="saved-trails-heading" className="eyebrow">
                 Saved trails ({savedTrails.length})
               </h2>
@@ -411,7 +549,14 @@ export function TrailsView(_props: TrailsViewProps) {
                         gap: 8,
                       }}
                     >
-                      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          justifyContent: "space-between",
+                          gap: 10,
+                        }}
+                      >
                         <div>
                           <h3 className="editorial-h3" style={{ fontWeight: 600 }}>
                             {item.title}
@@ -433,27 +578,44 @@ export function TrailsView(_props: TrailsViewProps) {
                         </button>
                       </div>
 
-                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-                        {item.steps.map((step, sIdx) => (
-                          <span
-                            key={`${item.id}-${step.themeId}-${sIdx}`}
-                            style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-                          >
-                            {sIdx > 0 && (
-                              <ArrowRight size={12} color="var(--ink-tertiary)" aria-hidden="true" />
-                            )}
-                            <button
-                              type="button"
-                              className="text-link-btn text-link-btn--compact"
-                              style={{ fontSize: "0.84rem", color: "var(--ink-secondary)" }}
-                              onClick={() =>
-                                navigate({ view: "theme", themeId: step.themeId }, { recordTrail: true })
-                              }
+                      <div
+                        style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}
+                      >
+                        {item.steps.map((step, sIdx) => {
+                          const stepTheme = getTheme(step.themeId);
+                          return (
+                            <span
+                              key={`${item.id}-${step.themeId}-${sIdx}`}
+                              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
                             >
-                              {shortThemeTitle(step.themeName)}
-                            </button>
-                          </span>
-                        ))}
+                              {sIdx > 0 && (
+                                <ArrowRight
+                                  size={12}
+                                  color="var(--ink-tertiary)"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <button
+                                type="button"
+                                className="text-link-btn text-link-btn--compact"
+                                style={{ fontSize: "0.84rem", color: "var(--ink-secondary)" }}
+                                onClick={() =>
+                                  navigate(
+                                    { view: "theme", themeId: step.themeId },
+                                    {
+                                      recordTrail: true,
+                                      returnContext: {
+                                        scrollY: typeof window !== "undefined" ? window.scrollY : 0,
+                                      },
+                                    }
+                                  )
+                                }
+                              >
+                                {cleanThemeLabel(step.themeName, stepTheme?.shortName)}
+                              </button>
+                            </span>
+                          );
+                        })}
                       </div>
 
                       {lastStop && (
@@ -465,11 +627,16 @@ export function TrailsView(_props: TrailsViewProps) {
                             onClick={() =>
                               navigate(
                                 { view: "value-chain", themeId: lastStop.themeId },
-                                { recordTrail: true }
+                                {
+                                  recordTrail: true,
+                                  returnContext: {
+                                    scrollY: typeof window !== "undefined" ? window.scrollY : 0,
+                                  },
+                                }
                               )
                             }
                           >
-                            <span>Resume value chain</span>
+                            <span>Resume supply chain</span>
                             <ArrowRight size={14} aria-hidden="true" />
                           </button>
                         </div>
@@ -483,51 +650,93 @@ export function TrailsView(_props: TrailsViewProps) {
 
           {/* 4. Bookmarked Themes */}
           {bookmarkedThemes.length > 0 && (
-            <section aria-labelledby="bookmarked-themes-heading" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <section
+              aria-labelledby="bookmarked-themes-heading"
+              style={{ display: "flex", flexDirection: "column", gap: 10 }}
+            >
               <h2 id="bookmarked-themes-heading" className="eyebrow">
                 Bookmarked themes ({bookmarkedThemes.length})
               </h2>
 
               <div className="roster-sheet">
-                {bookmarkedThemes.map((theme, idx) => (
-                  <div
-                    key={theme.themeId}
-                    style={{
-                      padding: "13px 16px",
-                      borderTop: idx > 0 ? "1px solid var(--border-subtle)" : undefined,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 12,
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate({ view: "theme", themeId: theme.themeId }, { recordTrail: true })
-                      }
-                      style={{ textAlign: "left", minWidth: 0, flex: 1, minHeight: 44 }}
+                {bookmarkedThemes.map((theme, idx) => {
+                  const kindMeta = THEME_KIND_META[theme.themeKind];
+                  return (
+                    <div
+                      key={theme.themeId}
+                      style={{
+                        padding: "13px 16px",
+                        borderTop: idx > 0 ? "1px solid var(--border-subtle)" : undefined,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 12,
+                      }}
                     >
-                      <h3 className="editorial-h3" style={{ fontWeight: 600 }}>
-                        {theme.name}
-                      </h3>
-                      <p className="editorial-meta" style={{ marginTop: 2 }}>
-                        {theme.activeMembers.length} companies ·{" "}
-                        {theme.shortThesis || theme.oneLineThesis}
-                      </p>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(
+                            { view: "theme", themeId: theme.themeId },
+                            {
+                              recordTrail: true,
+                              returnContext: {
+                                scrollY: typeof window !== "undefined" ? window.scrollY : 0,
+                              },
+                            }
+                          )
+                        }
+                        style={{
+                          textAlign: "left",
+                          minWidth: 0,
+                          flex: 1,
+                          minHeight: 44,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 12,
+                        }}
+                      >
+                        <BookmarkedThemeThumb theme={theme} />
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 8,
+                              flexWrap: "wrap",
+                            }}
+                          >
+                            <h3 className="editorial-h3" style={{ fontWeight: 600 }}>
+                              {theme.name}
+                            </h3>
+                            {theme.themeKind !== "BUSINESS_ACTIVITY" && (
+                              <span
+                                className={kindMeta.badgeClass}
+                                style={{ fontSize: "0.72rem", padding: "1px 7px" }}
+                              >
+                                {kindMeta.shortLabel}
+                              </span>
+                            )}
+                          </div>
+                          <p className="editorial-meta no-truncate-prose" style={{ marginTop: 2 }}>
+                            {theme.activeMembers.length} companies ·{" "}
+                            {normalizeIndianCurrencyDisplay(theme.shortThesis || theme.oneLineThesis)}
+                          </p>
+                        </div>
+                      </button>
 
-                    <button
-                      type="button"
-                      className="icon-action-btn"
-                      onClick={() => toggleBookmarkTheme(theme.themeId)}
-                      aria-label={`Remove ${theme.name} bookmark`}
-                      style={{ minWidth: 44, minHeight: 44, padding: 0 }}
-                    >
-                      <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
-                    </button>
-                  </div>
-                ))}
+                      <button
+                        type="button"
+                        className="icon-action-btn"
+                        onClick={() => toggleBookmarkTheme(theme.themeId)}
+                        aria-label={`Remove ${theme.name} bookmark`}
+                        style={{ minWidth: 44, minHeight: 44, padding: 0 }}
+                      >
+                        <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}

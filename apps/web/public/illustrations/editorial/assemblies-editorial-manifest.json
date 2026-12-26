@@ -1,0 +1,360 @@
+{
+  "schemaVersion": "2.0",
+  "aesthetic": "Kevin Hulsey & Manual-of-Section Technical Editorial CAD Line-Art",
+  "blendMode": "multiply",
+  "backgroundHex": "#FFFFFF",
+  "generator": "assets/blender/editorial/build_{robotics,metro,ev,datacentre}.py",
+  "engine": "Blender 5.3.1 Cycles Metal GPU + Freestyle Technical Line-Art",
+  "resolution": [
+    1024,
+    768
+  ],
+  "totalStates": 20,
+  "assemblies": [
+    {
+      "assemblyId": "assembly_robotics",
+      "themeId": "thm_robotics",
+      "linkedThemeIds": [
+        "thm_precision_engineering",
+        "thm_engineering_rd_embedded_software"
+      ],
+      "title": "Inside an industrial robotic arm",
+      "subtitle": "Inspect the four mechanical components inside an articulated heavy-payload robot joint.",
+      "resolution": [
+        1024,
+        768
+      ],
+      "blendFiles": [
+        "assets/blender/editorial/asm_robotics.blend",
+        "assets/blender/editorial/asm_robotics_exploded.blend"
+      ],
+      "overviewImage": "/illustrations/editorial/asm_robotics_overview.png",
+      "overviewAlt": "Technical CAD cutaway line drawing of an ABB IRB 6700 proportioned 6-axis industrial robotic arm with sectioned upper-arm actuator bay",
+      "explodedImage": "/illustrations/editorial/asm_robotics_exploded.png",
+      "explodedAlt": "Exploded technical CAD cutaway of an articulated industrial robot joint revealing optical encoder, servo motor, cycloidal RV gearbox, and crossed-roller bearings",
+      "caveat": "A company's robotics work alone does not establish that it supplies the depicted machine.",
+      "parts": [
+        {
+          "id": "motor",
+          "label": "Servo Motor",
+          "shortRole": "Converts electrical power into precise rotational torque at each joint.",
+          "highlightImage": "/illustrations/editorial/asm_robotics_part_motor.png",
+          "linkedThemeId": "thm_robotics",
+          "companySymbols": [
+            "SONACOMS",
+            "CGPOWER",
+            "SIEMENS"
+          ],
+          "anchor": {
+            "x": 41.5,
+            "y": 28.7
+          }
+        },
+        {
+          "id": "gearbox",
+          "label": "Precision Gearbox",
+          "shortRole": "Reduces motor speed and multiplies torque with minimal backlash via cycloidal RV gearing.",
+          "highlightImage": "/illustrations/editorial/asm_robotics_part_gearbox.png",
+          "linkedThemeId": "thm_precision_engineering",
+          "companySymbols": [
+            "SONACOMS",
+            "BHARATFORG",
+            "CRAFTSMAN"
+          ],
+          "anchor": {
+            "x": 49.5,
+            "y": 29.0
+          }
+        },
+        {
+          "id": "bearings",
+          "label": "Crossed-Roller Bearings",
+          "shortRole": "Supports radial and axial loads so heavy robotic arms pivot smoothly.",
+          "highlightImage": "/illustrations/editorial/asm_robotics_part_bearings.png",
+          "linkedThemeId": "thm_precision_engineering",
+          "companySymbols": [
+            "SCHAEFFLER",
+            "TIMKEN",
+            "SKFINDIA"
+          ],
+          "anchor": {
+            "x": 55.4,
+            "y": 29.7
+          }
+        },
+        {
+          "id": "encoder",
+          "label": "Optical Encoder",
+          "shortRole": "Measures angular joint position for closed-loop motion control.",
+          "highlightImage": "/illustrations/editorial/asm_robotics_part_encoder.png",
+          "linkedThemeId": "thm_engineering_rd_embedded_software",
+          "companySymbols": [
+            "SIEMENS",
+            "HONAUT",
+            "TATAELXSI"
+          ],
+          "anchor": {
+            "x": 35.5,
+            "y": 27.8
+          }
+        }
+      ],
+      "separatePaths": [
+        {
+          "id": "warehouse_automation",
+          "label": "Warehouse Automation",
+          "description": "Automated storage, pallet shuttles, and factory material-handling systems \u2014 distinct from articulated robot arms.",
+          "targetThemeId": "thm_industrial_machinery_automation"
+        },
+        {
+          "id": "defence_robotics",
+          "label": "Defence & Unmanned Systems",
+          "description": "Unmanned aerial, naval, and combat robotic platforms \u2014 a distinct defence procurement pathway.",
+          "targetThemeId": "thm_defence_aerospace_shipbuilding"
+        }
+      ]
+    },
+    {
+      "assemblyId": "assembly_metro",
+      "themeId": "thm_metro_urban_rail",
+      "linkedThemeIds": [
+        "thm_railway_braking_systems",
+        "thm_railway_modernisation"
+      ],
+      "title": "Inside a modern metro coach",
+      "subtitle": "Inspect the braking, traction, and signalling assemblies beneath a metropolitan rail car.",
+      "resolution": [
+        1024,
+        768
+      ],
+      "blendFiles": [
+        "assets/blender/editorial/asm_metro.blend"
+      ],
+      "overviewImage": "/illustrations/editorial/asm_metro_overview.png",
+      "overviewAlt": "Technical CAD cutaway line drawing of an Alstom Chennai Metro coach exposing wheel-mounted ventilated brake discs, calipers, rooftop pantograph, underfloor traction inverter, and CBTC signalling",
+      "caveat": "Illustrative mechanical subsystems. Named OEM supply contracts require filing evidence.",
+      "parts": [
+        {
+          "id": "brakes",
+          "label": "Braking Assembly",
+          "shortRole": "Wheel-mounted ventilated brake discs, pneumatic calipers, pad hangers, and braided air lines slowing multi-car sets safely.",
+          "highlightImage": "/illustrations/editorial/asm_metro_part_brakes.png",
+          "linkedThemeId": "thm_railway_braking_systems",
+          "companySymbols": [
+            "SONACOMS",
+            "JWL"
+          ],
+          "anchor": {
+            "x": 51.1,
+            "y": 66.4
+          }
+        },
+        {
+          "id": "traction",
+          "label": "Traction & Propulsion",
+          "shortRole": "Single-arm pantograph power collection, underfloor VVVF traction inverters, and bogie drive motors.",
+          "highlightImage": "/illustrations/editorial/asm_metro_part_traction.png",
+          "linkedThemeId": "thm_railway_modernisation",
+          "companySymbols": [
+            "BEML",
+            "BHEL",
+            "CGPOWER",
+            "SIEMENS"
+          ],
+          "anchor": {
+            "x": 64.1,
+            "y": 46.2
+          }
+        },
+        {
+          "id": "signalling",
+          "label": "Signalling & Control",
+          "shortRole": "Automated train protection, on-board CBTC cabinets, track Eurobalise transponders, and wayside LED signals.",
+          "highlightImage": "/illustrations/editorial/asm_metro_part_signalling.png",
+          "linkedThemeId": "thm_metro_urban_rail",
+          "companySymbols": [
+            "SIEMENS",
+            "HBLENGINE",
+            "KEC"
+          ],
+          "anchor": {
+            "x": 23.3,
+            "y": 63.7
+          }
+        }
+      ]
+    },
+    {
+      "assemblyId": "assembly_ev",
+      "themeId": "thm_ev_components",
+      "linkedThemeIds": [
+        "thm_rare_earth_critical_derisking",
+        "thm_auto_parts_tyres_batteries"
+      ],
+      "title": "Inside an electric vehicle powertrain",
+      "subtitle": "Inspect the battery pack, traction motor, power electronics, and drivetrain.",
+      "resolution": [
+        1024,
+        768
+      ],
+      "blendFiles": [
+        "assets/blender/editorial/asm_ev.blend"
+      ],
+      "overviewImage": "/illustrations/editorial/asm_ev_overview.png",
+      "overviewAlt": "Technical CAD automotive cutaway line drawing of a fastback electric sedan revealing floor prismatic battery pack, hairpin traction motor, SiC power electronics, and helical e-axle differential",
+      "caveat": "Illustrative powertrain architecture. Individual OEM supply awards require disclosure evidence.",
+      "parts": [
+        {
+          "id": "battery",
+          "label": "Battery Pack",
+          "shortRole": "Floor-mounted prismatic lithium-ion cell modules, copper busbars, thermal plates, and crash enclosure.",
+          "highlightImage": "/illustrations/editorial/asm_ev_part_battery.png",
+          "linkedThemeId": "thm_auto_parts_tyres_batteries",
+          "companySymbols": [
+            "EXIDEIND",
+            "ARE&M"
+          ],
+          "anchor": {
+            "x": 51.8,
+            "y": 54.7
+          }
+        },
+        {
+          "id": "motor",
+          "label": "Traction Motor",
+          "shortRole": "High-efficiency hairpin-wound electric drive motor, including rare-earth-free designs.",
+          "highlightImage": "/illustrations/editorial/asm_ev_part_motor.png",
+          "linkedThemeId": "thm_rare_earth_critical_derisking",
+          "companySymbols": [
+            "SONACOMS",
+            "CGPOWER",
+            "UNOMINDA"
+          ],
+          "anchor": {
+            "x": 79.1,
+            "y": 48.3
+          }
+        },
+        {
+          "id": "electronics",
+          "label": "Power Electronics",
+          "shortRole": "SiC traction inverters, DC-DC converters, high-voltage bus cabling, and onboard BMS.",
+          "highlightImage": "/illustrations/editorial/asm_ev_part_electronics.png",
+          "linkedThemeId": "thm_ev_components",
+          "companySymbols": [
+            "SONACOMS",
+            "UNOMINDA",
+            "KPITTECH"
+          ],
+          "anchor": {
+            "x": 42.3,
+            "y": 51.6
+          }
+        },
+        {
+          "id": "drivetrain",
+          "label": "Drivetrain & Gears",
+          "shortRole": "Two-stage reduction gearboxes, bevel differential assemblies, and CV drive half-shafts.",
+          "highlightImage": "/illustrations/editorial/asm_ev_part_drivetrain.png",
+          "linkedThemeId": "thm_ev_components",
+          "companySymbols": [
+            "SONACOMS",
+            "BHARATFORG",
+            "MOTHERSON"
+          ],
+          "anchor": {
+            "x": 57.3,
+            "y": 50.2
+          }
+        }
+      ]
+    },
+    {
+      "assemblyId": "assembly_datacentre",
+      "themeId": "thm_datacentre_cooling_power",
+      "linkedThemeIds": [
+        "thm_transformer_grid_bottlenecks",
+        "thm_cooling_heat_resilience",
+        "thm_urban_connectivity"
+      ],
+      "title": "Inside a modern data centre",
+      "subtitle": "Inspect grid power, backup generation, thermal cooling, and server compute aisles.",
+      "resolution": [
+        1024,
+        768
+      ],
+      "blendFiles": [
+        "assets/blender/editorial/asm_datacentre.blend"
+      ],
+      "overviewImage": "/illustrations/editorial/asm_datacentre_overview.png",
+      "overviewAlt": "Architectural section cutaway line drawing of a hyperscale data centre hall showing raised floor plenum, hot/cold server aisles, copper overhead busways, rooftop chiller plant, and substation yard",
+      "caveat": "Illustrative facility architecture. Site-specific equipment contracts require filing evidence.",
+      "parts": [
+        {
+          "id": "power",
+          "label": "Power Supply & Switchgear",
+          "shortRole": "High-voltage substation transformers, medium-voltage switchgear, and overhead copper busways.",
+          "highlightImage": "/illustrations/editorial/asm_datacentre_part_power.png",
+          "linkedThemeId": "thm_transformer_grid_bottlenecks",
+          "companySymbols": [
+            "ABB",
+            "SIEMENS",
+            "SCHNEIDER",
+            "POWERINDIA"
+          ],
+          "anchor": {
+            "x": 31.4,
+            "y": 57.6
+          }
+        },
+        {
+          "id": "backup",
+          "label": "Backup Power & Fuel Cells",
+          "shortRole": "Standby diesel gensets, modular UPS battery cabinets, and stationary fuel-cell assemblies.",
+          "highlightImage": "/illustrations/editorial/asm_datacentre_part_backup.png",
+          "linkedThemeId": "thm_datacentre_cooling_power",
+          "companySymbols": [
+            "CUMMINSIND",
+            "KIRLOSENG",
+            "MTARTECH"
+          ],
+          "anchor": {
+            "x": 27.4,
+            "y": 57.7
+          }
+        },
+        {
+          "id": "cooling",
+          "label": "Precision Cooling",
+          "shortRole": "Rooftop V-coil chillers, chilled-water risers, CRAH plenum handlers, and liquid-cooling CDU manifolds.",
+          "highlightImage": "/illustrations/editorial/asm_datacentre_part_cooling.png",
+          "linkedThemeId": "thm_cooling_heat_resilience",
+          "companySymbols": [
+            "BLUESTARCO",
+            "VOLTAS"
+          ],
+          "anchor": {
+            "x": 64.7,
+            "y": 30.6
+          }
+        },
+        {
+          "id": "compute",
+          "label": "Servers & Fibre Compute",
+          "shortRole": "High-density 42U AI server racks in cold-aisle containment with overhead wire-mesh fibre trays.",
+          "highlightImage": "/illustrations/editorial/asm_datacentre_part_compute.png",
+          "linkedThemeId": "thm_datacentre_cooling_power",
+          "companySymbols": [
+            "NETWEB",
+            "BBOX",
+            "STLTECH"
+          ],
+          "anchor": {
+            "x": 69.4,
+            "y": 51.5
+          }
+        }
+      ]
+    }
+  ]
+}

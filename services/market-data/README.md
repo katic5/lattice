@@ -51,9 +51,23 @@ cache.close();
 # Sync latest EOD quotes for all launch-dataset NSE symbols -> SQLite + apps/web/public/data/quotes-latest.json
 LATTICE_DEPLOYMENT_MODE=personal npm run sync:eod --workspace=@lattice/market-data
 
+# Sync verified NIFTY 50 index snapshot + 21-session EOD trend -> apps/web/public/data/market-index.json
+LATTICE_DEPLOYMENT_MODE=personal npm run sync:index --workspace=@lattice/market-data
+
 # Offline deterministic test suite (CI default)
 npm test --workspace=@lattice/market-data
 
 # Include optional live non-destructive NSE MCP health check (initialize + get_cache_status)
 npm run test:live --workspace=@lattice/market-data
 ```
+
+## Official NSE MCP Index Verification (`NIFTY 50`)
+
+Both official no-auth Streamable HTTP NSE MCP servers (`https://www.nseindia.in/nse-mcp`) expose verified NIFTY 50 index data under NSE's personal/educational non-commercial Terms of Use (`https://www.nseindia.in/static/nse-terms-of-use`):
+
+- **`https://mcp.nseindia.in/bhavcopy/cm/mcp`** (`nse-bhavcopy-redis-mcp v1.0.0`):
+  - `get_index_snapshot`: authoritative EOD open/high/low/close, `pointsChange`, `pctChange`, turnover, and valuation ratios across ~153 NSE indices.
+  - `get_index_history`: daily verified EOD close history (up to 12 months per call) used to build the subtle NIFTY 50 trend sparkline without synthesizing intraday ticks.
+- **`https://mcp.nseindia.in/cmmkt/mcp`** (`cm-market-mcp v1.0.0`):
+  - `cm_get_index_quote`: near-real-time index snapshot (1–3 min delay during NSE market hours Mon–Fri 09:15–15:30 IST; last published close outside market hours).
+- `NseMcpIndexAdapter` (`scripts/sync-index.mjs`) never fabricates prices, distinguishes `EOD` / `DELAYED_INTRADAY` / `PREVIOUS_CLOSE` from real NSE timestamps, and fails closed with `CommercialLicenseRequiredError` under commercial mode.

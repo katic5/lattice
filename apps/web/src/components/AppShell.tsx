@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Info } from "lucide-react";
 import type { PrimaryTab } from "../data/types";
 import { formatShortDate, useLattice } from "../data/store";
+import { NiftyIndicator } from "./NiftyIndicator";
 
 interface AppShellProps {
   readonly children: React.ReactNode;
@@ -13,7 +14,7 @@ interface NavIconProps {
 }
 
 /**
- * Exact 3-panel accordion-folded Map icon from wireframe_01_home.png:
+ * 3-panel accordion-folded Map icon:
  * Filled Deep Prussian panels with crisp paper fold seams when active;
  * clean 1.7px stroke outline when inactive.
  */
@@ -40,9 +41,6 @@ function AtlasMapIcon({ active, size = 20 }: NavIconProps) {
   );
 }
 
-/**
- * Clean thin magnifying glass icon matching wireframe_01_home.png.
- */
 function SearchLensIcon({ active, size = 20 }: NavIconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -63,9 +61,6 @@ function SearchLensIcon({ active, size = 20 }: NavIconProps) {
   );
 }
 
-/**
- * Exact winding S-curve trail path with circular hollow endpoint nodes from wireframe_01_home.png.
- */
 function TrailsPathIcon({ active, size = 20 }: NavIconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -114,6 +109,7 @@ export function AppShell({ children }: AppShellProps) {
     savedTrails,
     bookmarkedThemeIds,
     quotes,
+    marketIndex,
     navigate,
     openMethodology,
   } = useLattice();
@@ -159,20 +155,29 @@ export function AppShell({ children }: AppShellProps) {
     }
   };
 
+  const handleGoHome = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    navigate({ view: "home", archetypeFilter: "ALL" }, { recordTrail: false });
+  };
+
   return (
     <div className="app-shell">
       <a href="#main-content" className="sr-only">
         Skip to main content
       </a>
 
-      {/* Single Serene 54px Top Bar: Lattice · Atlas  Search  Trails · (i) */}
+      {/* Solid Alabaster Top Bar: Lattice + Quiet Nav (left) · NIFTY 50 + About (right) */}
       <header className="app-header">
         <div className="app-header__inner">
-          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-            <button
-              type="button"
+          <div style={{ display: "flex", alignItems: "center", gap: 22, minWidth: 0 }}>
+            <a
+              href="#/"
               className="app-brand"
-              onClick={() => navigate({ view: "home", archetypeFilter: "ALL" }, { recordTrail: false })}
+              style={{ textDecoration: "none" }}
+              onClick={handleGoHome}
               aria-label="Lattice home"
             >
               <svg
@@ -207,7 +212,7 @@ export function AppShell({ children }: AppShellProps) {
                 <circle cx="52" cy="12" r="6.4" fill="#A77C2D" />
               </svg>
               <span className="app-brand__wordmark">Lattice</span>
-            </button>
+            </a>
 
             <nav className="desktop-nav" aria-label="Primary navigation">
               {NAV_ITEMS.map(({ id, label, Icon }) => {
@@ -239,13 +244,15 @@ export function AppShell({ children }: AppShellProps) {
             </nav>
           </div>
 
-          <div className="app-header__controls">
+          <div className="app-header__controls" style={{ gap: 6 }}>
+            <NiftyIndicator marketIndex={marketIndex} />
             <button
               type="button"
               className="icon-action-btn"
               onClick={openMethodology}
               title="About Lattice, sources, and disclosures"
               aria-label="About Lattice and sources"
+              style={{ flexShrink: 0 }}
             >
               <Info size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -253,14 +260,14 @@ export function AppShell({ children }: AppShellProps) {
         </div>
       </header>
 
-      {/* Full-Width Editorial Workspace (Zero Permanent Sidebar) */}
+      {/* Full-Width Editorial Workspace */}
       <div className="app-workspace">
         <main id="main-content" className="app-main" tabIndex={-1}>
           {children}
 
           <footer className="app-footer">
             <span>
-              Public BSE/NSE filings · Delayed end-of-day prices
+              Public BSE/NSE filings · End-of-day prices
               {quotes?.tradeDate ? ` (${formatShortDate(quotes.tradeDate)})` : ""} · Educational
               research only, not investment advice.
             </span>
@@ -275,7 +282,7 @@ export function AppShell({ children }: AppShellProps) {
         </main>
       </div>
 
-      {/* Mobile Frosted Paper Capsule Dock (< 720px) — Exact wireframe_01_home.png active dot */}
+      {/* Solid Warm-Ivory Mobile Bottom Dock (< 768px) */}
       <div className={`mobile-dock-wrap ${dockYielded ? "is-yielded" : ""}`}>
         <nav className="mobile-dock" aria-label="Primary mobile navigation">
           {NAV_ITEMS.map(({ id, label, Icon }) => {

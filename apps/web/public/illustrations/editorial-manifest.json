@@ -1,0 +1,2535 @@
+{
+  "schemaVersion": "5.0.0",
+  "generatedAtIso": "2026-12-26T16:10:00Z",
+  "owner": "technical-art-director",
+  "artDirection": {
+    "style": "Technical Editorial Realism — Kevin Hulsey technical line drawings & Manual of Section architectural cutaways",
+    "inkHex": "#1C1F24",
+    "accentHex": "#1E4466",
+    "backgroundHex": "#FFFFFF",
+    "blendMode": "multiply",
+    "targetSurfaces": [
+      "#FFFFFF",
+      "#F8F9FA",
+      "#F7F4EE"
+    ],
+    "supersedes": "/illustrations/3d/*.webp",
+    "verifiedPureWhiteGround": true,
+    "verifiedZeroBorderNonWhite": true,
+    "verifiedTextFree": true,
+    "verifiedZeroPlinthsOrShadows": true,
+    "whiteFirstVerified": true,
+    "verifiedZeroOuter8pxNonWhite": true
+  },
+  "counts": {
+    "heroPlates": 1,
+    "newEditorialPlates": 38,
+    "v4EditorialPlates": 22,
+    "v5WhiteFirstPlates": 16,
+    "preservedOriginalSketches": 50,
+    "cadAssemblyStates": 20,
+    "totalEditorialPngs": 58,
+    "superthemes": 12,
+    "collections": 2,
+    "businessThemes": 90,
+    "scenarioThemes": 8,
+    "characteristicTypographyThemes": 8,
+    "goldComparisonPlates": 2,
+    "flagshipCompanies": 6,
+    "visualStories": 11
+  },
+  "hero": {
+    "id": "hero_indian_economy",
+    "path": "/illustrations/editorial/hero_indian_economy.png",
+    "fallbackPath": "/illustrations/sketch_super_urbanisation.png",
+    "assetPath": "assets/illustrations/editorial/hero_indian_economy.png",
+    "alt": "Wide architectural and industrial sectional line drawing of India's economy showing residential construction, elevated metro rail, electrical substation, cutaway robotics factory hall, and electrified freight corridor",
+    "aspectRatio": "16:9",
+    "blendMode": "multiply",
+    "width": 1536,
+    "height": 864,
+    "bytes": 724499,
+    "fillWidthPct": 89.5,
+    "fillHeightPct": 47.0,
+    "borderNonWhitePixels": 0,
+    "pureWhiteGround": true,
+    "sha256": "b20374ee80d4a407a5bcedae2aa4a3b4232b2633e8e8dff040a92127ee75bd9e"
+  },
+  "superthemes": [
+    {
+      "id": "sup_urbanisation",
+      "order": 1,
+      "title": "Urbanisation",
+      "presentationMode": "spatial_scene",
+      "path": "/illustrations/sketch_super_urbanisation.png",
+      "fallbackPath": "/illustrations/sketch_super_urbanisation.png",
+      "origin": "preserved_original_praised",
+      "alt": "Technical pen-and-ink isometric architectural cutaway of Indian apartment towers with rooftop chillers, elevated metro viaduct, underground water treatment basins, and electrical substation",
+      "blendMode": "multiply",
+      "verifiedHotspots": [
+        {
+          "id": "hs_urb_apartments",
+          "label": "Apartment towers",
+          "x": 34,
+          "y": 31,
+          "targetThemeId": "thm_housing_development"
+        },
+        {
+          "id": "hs_urb_cooling",
+          "label": "Rooftop AC chillers",
+          "x": 38,
+          "y": 12,
+          "targetThemeId": "thm_cooling_heat_resilience"
+        },
+        {
+          "id": "hs_urb_metro",
+          "label": "Elevated metro rail",
+          "x": 56,
+          "y": 44,
+          "targetThemeId": "thm_metro_urban_rail"
+        },
+        {
+          "id": "hs_urb_water",
+          "label": "Water tower & treatment",
+          "x": 29,
+          "y": 76,
+          "targetThemeId": "thm_water_wastewater"
+        },
+        {
+          "id": "hs_urb_power",
+          "label": "Power substation & grid",
+          "x": 75,
+          "y": 56,
+          "targetThemeId": "thm_wiring_power_distribution"
+        }
+      ]
+    },
+    {
+      "id": "sup_making_in_india",
+      "order": 2,
+      "title": "Making in India",
+      "presentationMode": "spatial_scene",
+      "path": "/illustrations/editorial/super_making_in_india.png",
+      "fallbackPath": "/illustrations/sketch_super_making_in_india.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Manual-of-Section architectural cutaway of a modern Indian robotic production hall with 6-axis industrial robotic arm cell, CNC machining centre, metrology table, overhead bridge crane, and assembly conveyor",
+      "blendMode": "multiply",
+      "verifiedHotspots": [
+        {
+          "id": "hs_mii_robotics",
+          "label": "Industrial robotic arm",
+          "x": 25,
+          "y": 53,
+          "targetThemeId": "thm_robotics"
+        },
+        {
+          "id": "hs_mii_precision",
+          "label": "Precision gears & metrology",
+          "x": 54,
+          "y": 68,
+          "targetThemeId": "thm_precision_engineering"
+        },
+        {
+          "id": "hs_mii_gantry",
+          "label": "Factory gantry & drives",
+          "x": 70,
+          "y": 36,
+          "targetThemeId": "thm_industrial_machinery_automation"
+        },
+        {
+          "id": "hs_mii_export",
+          "label": "Automated export assembly",
+          "x": 72,
+          "y": 70,
+          "targetThemeId": "thm_china_plus_one"
+        }
+      ]
+    },
+    {
+      "id": "sup_savings_markets",
+      "order": 3,
+      "title": "Savings & Capital Markets",
+      "presentationMode": "independent_collection",
+      "path": "/illustrations/editorial/super_savings_markets.png",
+      "fallbackPath": "/illustrations/sketch_super_savings_markets.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Architectural elevation and sectional cutaway of a landmark Indian stock exchange tower with sandstone colonnade podium and multi-level glazed financial gallery",
+      "blendMode": "multiply"
+    },
+    {
+      "id": "sup_mobility_trade",
+      "order": 4,
+      "title": "Mobility & Trade",
+      "presentationMode": "spatial_scene",
+      "path": "/illustrations/editorial/super_mobility_trade.png",
+      "fallbackPath": "/illustrations/sketch_super_mobility_trade.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Unified architectural perspective of an Indian multimodal transport corridor featuring an electric train on an elevated viaduct, an electric vehicle on an expressway, and coastal container port gantry cranes loading a vessel",
+      "blendMode": "multiply",
+      "verifiedHotspots": [
+        {
+          "id": "hs_mob_rail",
+          "label": "Electric passenger train",
+          "x": 42,
+          "y": 28,
+          "targetThemeId": "thm_railway_modernisation"
+        },
+        {
+          "id": "hs_mob_ev",
+          "label": "Electric vehicle",
+          "x": 25,
+          "y": 71,
+          "targetThemeId": "thm_ev_components"
+        },
+        {
+          "id": "hs_mob_ports",
+          "label": "Port gantry & vessel",
+          "x": 77,
+          "y": 50,
+          "targetThemeId": "thm_ports_maritime_shipping"
+        }
+      ]
+    },
+    {
+      "id": "sup_energy_power",
+      "order": 5,
+      "title": "Energy & Power",
+      "presentationMode": "spatial_scene",
+      "path": "/illustrations/editorial/super_energy_power.png",
+      "fallbackPath": "/illustrations/sketch_super_energy_power.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Cohesive technical engineering perspective of an Indian high-voltage electrical substation with oil-filled power transformer, 765kV lattice transmission pylons, ground-mounted solar arrays, and hillside wind turbine",
+      "blendMode": "multiply",
+      "verifiedHotspots": [
+        {
+          "id": "hs_enp_solar",
+          "label": "Solar photovoltaic array",
+          "x": 28,
+          "y": 76,
+          "targetThemeId": "thm_solar_wind_equipment"
+        },
+        {
+          "id": "hs_enp_transmission",
+          "label": "High-voltage pylon",
+          "x": 36,
+          "y": 36,
+          "targetThemeId": "thm_power_generation_utilities"
+        },
+        {
+          "id": "hs_enp_grid",
+          "label": "Grid power transformer",
+          "x": 66,
+          "y": 62,
+          "targetThemeId": "thm_transformer_grid_bottlenecks"
+        },
+        {
+          "id": "hs_enp_wind",
+          "label": "Wind turbine & clean power",
+          "x": 76,
+          "y": 24,
+          "targetThemeId": "thm_renewable_power_developers"
+        }
+      ]
+    },
+    {
+      "id": "sup_digital_india",
+      "order": 6,
+      "title": "Digital India",
+      "presentationMode": "spatial_scene",
+      "path": "/illustrations/editorial/super_digital_india.png",
+      "fallbackPath": "/illustrations/sketch_super_digital_india.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Manual-of-Section one-point architectural cutaway down an Indian hyperscale data-centre server aisle exposing a semiconductor compute rack, raised-floor optical fibre trays, and server rows with overhead busways",
+      "blendMode": "multiply",
+      "verifiedHotspots": [
+        {
+          "id": "hs_dig_chips",
+          "label": "Silicon semiconductor compute rack",
+          "x": 25,
+          "y": 47,
+          "targetThemeId": "thm_semiconductor_packaging_esdm"
+        },
+        {
+          "id": "hs_dig_fibre",
+          "label": "Optical fibre cable trays",
+          "x": 52,
+          "y": 77,
+          "targetThemeId": "thm_urban_connectivity"
+        },
+        {
+          "id": "hs_dig_dc",
+          "label": "Data-centre server racks",
+          "x": 76,
+          "y": 54,
+          "targetThemeId": "thm_datacentre_cooling_power"
+        }
+      ]
+    },
+    {
+      "id": "sup_healthcare_longevity",
+      "order": 7,
+      "title": "Healthcare & Longevity",
+      "presentationMode": "independent_collection",
+      "path": "/illustrations/editorial/super_healthcare_longevity.png",
+      "fallbackPath": "/illustrations/sketch_super_healthcare_longevity.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Kevin Hulsey technical cutaway illustration of a binocular clinical research microscope beside an automated benchtop diagnostic biochemistry analyser",
+      "blendMode": "multiply"
+    },
+    {
+      "id": "sup_banking_credit",
+      "order": 8,
+      "title": "Banking, Credit & Insurance",
+      "presentationMode": "independent_collection",
+      "path": "/illustrations/editorial/super_banking_credit.png",
+      "fallbackPath": "/illustrations/sketch_super_banking_credit.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Manual-of-Section architectural elevation and cutaway of a classical Indian sandstone institutional banking hall revealing public teller galleries and a subterranean steel treasury vault",
+      "blendMode": "multiply"
+    },
+    {
+      "id": "sup_farm_to_shelf",
+      "order": 9,
+      "title": "Farm to Shelf",
+      "presentationMode": "independent_collection",
+      "path": "/illustrations/editorial/super_farm_to_shelf.png",
+      "fallbackPath": "/illustrations/sketch_super_farm_to_shelf.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Unified perspective technical landscape drawing of an Indian utility tractor working contoured irrigated farmland leading toward steel grain storage silos and an agro-processing intake facility",
+      "blendMode": "multiply"
+    },
+    {
+      "id": "sup_indian_consumer",
+      "order": 10,
+      "title": "Changing Indian Consumer",
+      "presentationMode": "independent_collection",
+      "path": "/illustrations/editorial/super_indian_consumer.png",
+      "fallbackPath": "/illustrations/sketch_super_indian_consumer.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Manual-of-Section architectural elevation and shallow retail cutaway of a contemporary Indian urban high-street commercial building with striped awning, shaded colonnade, and stone jaali balconies",
+      "blendMode": "multiply"
+    },
+    {
+      "id": "sup_industrial_materials",
+      "order": 11,
+      "title": "Industrial Materials",
+      "presentationMode": "independent_collection",
+      "path": "/illustrations/editorial/super_industrial_materials.png",
+      "fallbackPath": "/illustrations/sketch_super_industrial_materials.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Manual-of-Section architectural cutaway of an Indian steel hot-strip rolling mill hall showing four-high roll stands, glowing strip roller tables, overhead bridge crane, and finished steel coils",
+      "blendMode": "multiply"
+    },
+    {
+      "id": "sup_travel_leisure",
+      "order": 12,
+      "title": "Travel, Experiences & Leisure",
+      "presentationMode": "independent_collection",
+      "path": "/illustrations/editorial/super_travel_leisure.png",
+      "fallbackPath": "/illustrations/sketch_super_travel_leisure.png",
+      "origin": "new_editorial_upgrade",
+      "alt": "Architectural perspective ink study of a contemporary Indian international airport terminal with sweeping curved steel-and-glass canopy, stone piers, glass aerobridges, and docked commercial airliner",
+      "blendMode": "multiply"
+    }
+  ],
+  "superthemeById": {
+    "sup_urbanisation": "/illustrations/sketch_super_urbanisation.png",
+    "sup_making_in_india": "/illustrations/editorial/super_making_in_india.png",
+    "sup_savings_markets": "/illustrations/editorial/super_savings_markets.png",
+    "sup_mobility_trade": "/illustrations/editorial/super_mobility_trade.png",
+    "sup_energy_power": "/illustrations/editorial/super_energy_power.png",
+    "sup_digital_india": "/illustrations/editorial/super_digital_india.png",
+    "sup_healthcare_longevity": "/illustrations/editorial/super_healthcare_longevity.png",
+    "sup_banking_credit": "/illustrations/editorial/super_banking_credit.png",
+    "sup_farm_to_shelf": "/illustrations/editorial/super_farm_to_shelf.png",
+    "sup_indian_consumer": "/illustrations/editorial/super_indian_consumer.png",
+    "sup_industrial_materials": "/illustrations/editorial/super_industrial_materials.png",
+    "sup_travel_leisure": "/illustrations/editorial/super_travel_leisure.png"
+  },
+  "spatialHotspotsBySuperthemeId": {
+    "sup_urbanisation": [
+      {
+        "id": "hs_urb_apartments",
+        "label": "Apartment towers",
+        "x": 34,
+        "y": 31,
+        "targetThemeId": "thm_housing_development"
+      },
+      {
+        "id": "hs_urb_cooling",
+        "label": "Rooftop AC chillers",
+        "x": 38,
+        "y": 12,
+        "targetThemeId": "thm_cooling_heat_resilience"
+      },
+      {
+        "id": "hs_urb_metro",
+        "label": "Elevated metro rail",
+        "x": 56,
+        "y": 44,
+        "targetThemeId": "thm_metro_urban_rail"
+      },
+      {
+        "id": "hs_urb_water",
+        "label": "Water tower & treatment",
+        "x": 29,
+        "y": 76,
+        "targetThemeId": "thm_water_wastewater"
+      },
+      {
+        "id": "hs_urb_power",
+        "label": "Power substation & grid",
+        "x": 75,
+        "y": 56,
+        "targetThemeId": "thm_wiring_power_distribution"
+      }
+    ],
+    "sup_making_in_india": [
+      {
+        "id": "hs_mii_robotics",
+        "label": "Industrial robotic arm",
+        "x": 25,
+        "y": 53,
+        "targetThemeId": "thm_robotics"
+      },
+      {
+        "id": "hs_mii_precision",
+        "label": "Precision gears & metrology",
+        "x": 54,
+        "y": 68,
+        "targetThemeId": "thm_precision_engineering"
+      },
+      {
+        "id": "hs_mii_gantry",
+        "label": "Factory gantry & drives",
+        "x": 70,
+        "y": 36,
+        "targetThemeId": "thm_industrial_machinery_automation"
+      },
+      {
+        "id": "hs_mii_export",
+        "label": "Automated export assembly",
+        "x": 72,
+        "y": 70,
+        "targetThemeId": "thm_china_plus_one"
+      }
+    ],
+    "sup_mobility_trade": [
+      {
+        "id": "hs_mob_rail",
+        "label": "Electric passenger train",
+        "x": 42,
+        "y": 28,
+        "targetThemeId": "thm_railway_modernisation"
+      },
+      {
+        "id": "hs_mob_ev",
+        "label": "Electric vehicle",
+        "x": 25,
+        "y": 71,
+        "targetThemeId": "thm_ev_components"
+      },
+      {
+        "id": "hs_mob_ports",
+        "label": "Port gantry & vessel",
+        "x": 77,
+        "y": 50,
+        "targetThemeId": "thm_ports_maritime_shipping"
+      }
+    ],
+    "sup_energy_power": [
+      {
+        "id": "hs_enp_solar",
+        "label": "Solar photovoltaic array",
+        "x": 28,
+        "y": 76,
+        "targetThemeId": "thm_solar_wind_equipment"
+      },
+      {
+        "id": "hs_enp_transmission",
+        "label": "High-voltage pylon",
+        "x": 36,
+        "y": 36,
+        "targetThemeId": "thm_power_generation_utilities"
+      },
+      {
+        "id": "hs_enp_grid",
+        "label": "Grid power transformer",
+        "x": 66,
+        "y": 62,
+        "targetThemeId": "thm_transformer_grid_bottlenecks"
+      },
+      {
+        "id": "hs_enp_wind",
+        "label": "Wind turbine & clean power",
+        "x": 76,
+        "y": 24,
+        "targetThemeId": "thm_renewable_power_developers"
+      }
+    ],
+    "sup_digital_india": [
+      {
+        "id": "hs_dig_chips",
+        "label": "Silicon semiconductor compute rack",
+        "x": 25,
+        "y": 47,
+        "targetThemeId": "thm_semiconductor_packaging_esdm"
+      },
+      {
+        "id": "hs_dig_fibre",
+        "label": "Optical fibre cable trays",
+        "x": 52,
+        "y": 77,
+        "targetThemeId": "thm_urban_connectivity"
+      },
+      {
+        "id": "hs_dig_dc",
+        "label": "Data-centre server racks",
+        "x": 76,
+        "y": 54,
+        "targetThemeId": "thm_datacentre_cooling_power"
+      }
+    ]
+  },
+  "collections": {
+    "characteristics": {
+      "id": "collection_characteristics",
+      "title": "Business Characteristics",
+      "path": "/illustrations/sketch_collection_characteristics.png",
+      "origin": "preserved_original",
+      "alt": "Technical pen-and-ink drawing of an analytical balance scale with precision clockwork gearing",
+      "blendMode": "multiply"
+    },
+    "scenarios": {
+      "id": "collection_scenarios",
+      "title": "Economic Scenarios",
+      "path": "/illustrations/sketch_collection_scenarios.png",
+      "origin": "preserved_original",
+      "alt": "Technical pen-and-ink drawing of a precision aneroid barometer and compass rose",
+      "blendMode": "multiply"
+    }
+  },
+  "themes": {
+    "thm_urbanisation": {
+      "themeId": "thm_urbanisation",
+      "name": "Urbanisation",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_super_urbanisation.png",
+      "alt": "Isometric architectural cutaway of Indian apartment towers, elevated metro viaduct, water systems, and power substation",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_housing_development": {
+      "themeId": "thm_housing_development",
+      "name": "Housing Development",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_housing_construction_section.png",
+      "alt": "Manual-of-Section architectural cutaway of an Indian multi-storey residential apartment tower under construction alongside a lattice tower crane",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_building_materials": {
+      "themeId": "thm_building_materials",
+      "name": "Building Materials",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_building_materials.png",
+      "alt": "Technical pen-and-ink drawing of a rotary cement kiln, structural steel I-beams, ceramic tiles, and flanged pipes",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_plumbing_sanitation": {
+      "themeId": "thm_plumbing_sanitation",
+      "name": "Plumbing & Sanitation",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_water_wastewater.png",
+      "alt": "Technical engineering drawing of municipal water filtration vessels and circular treatment basin",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_wiring_power_distribution": {
+      "themeId": "thm_wiring_power_distribution",
+      "name": "Wiring & Power Distribution",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_power_distribution_switchgear.png",
+      "alt": "Kevin Hulsey technical cutaway of an urban electrical ring-main switchgear cabinet, copper busbars, vacuum circuit breakers, and armoured underground cable",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_water_wastewater": {
+      "themeId": "thm_water_wastewater",
+      "name": "Water & Wastewater",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_water_wastewater.png",
+      "alt": "Technical engineering manual drawing of a circular clarifier basin with rotating skimmer bridge and twin pressure sand filters",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_metro_urban_rail": {
+      "themeId": "thm_metro_urban_rail",
+      "name": "Metro & Urban Rail",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_metro_urban_rail.png",
+      "alt": "Architectural engineering perspective of an Alstom Chennai Metro raked rapid-transit trainset gliding over a precast concrete box-girder viaduct",
+      "blendMode": "multiply",
+      "origin": "new_editorial",
+      "assemblyId": "assembly_metro"
+    },
+    "thm_cooling_heat_resilience": {
+      "themeId": "thm_cooling_heat_resilience",
+      "name": "Cooling & Heat Resilience",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_urbanisation.png",
+      "alt": "Architectural pen-and-ink study of urban Indian apartment towers and cooling infrastructure",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_waste_collection_recycling": {
+      "themeId": "thm_waste_collection_recycling",
+      "name": "Waste Collection & Recycling",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_water_wastewater.png",
+      "alt": "Technical engineering drawing of municipal environmental treatment and recycling infrastructure",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_urban_connectivity": {
+      "themeId": "thm_urban_connectivity",
+      "name": "Urban Connectivity",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_telecom_fibre.png",
+      "alt": "Technical pen-and-ink drawing of a telecom lattice mast with microwave dishes and a cutaway armoured optical fibre cable",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_rental_offices_retail_space": {
+      "themeId": "thm_rental_offices_retail_space",
+      "name": "Rental Offices & Retail Space",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_indian_consumer.png",
+      "alt": "Manual-of-Section elevation and shallow cutaway of a contemporary Indian urban commercial and retail building",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_housing_aftercare": {
+      "themeId": "thm_housing_aftercare",
+      "name": "Housing Aftercare",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_housing_dev.png",
+      "alt": "Architectural elevation of finished Indian residential apartment towers and landscaped podium",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_sip_economy": {
+      "themeId": "thm_sip_economy",
+      "name": "The SIP Economy",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_sip_economy.png",
+      "alt": "Technical pen-and-ink geometric study of systematic household inflow rings and stepped compounding blocks",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_fund_recordkeeping": {
+      "themeId": "thm_fund_recordkeeping",
+      "name": "Fund Recordkeeping",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_super_savings_markets.png",
+      "alt": "Technical pen-and-ink drawing of a bound financial ledger, fountain pen, share certificates, and registry scale",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_wealth_management": {
+      "themeId": "thm_wealth_management",
+      "name": "Wealth Management",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_collection_characteristics.png",
+      "alt": "Technical pen-and-ink drawing of a precision balance scale and compounding clockwork gears",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_stockbroking_margin_funding": {
+      "themeId": "thm_stockbroking_margin_funding",
+      "name": "Stockbroking & Margin Funding",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_savings_markets.png",
+      "alt": "Architectural elevation and sectional cutaway of a landmark Indian stock exchange tower and trading hall",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_exchanges_clearing": {
+      "themeId": "thm_exchanges_clearing",
+      "name": "Exchanges & Clearing",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_savings_markets.png",
+      "alt": "Architectural elevation and sectional study of an Indian stock exchange building and clearing podium",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_demat_securities_records": {
+      "themeId": "thm_demat_securities_records",
+      "name": "Demat & Securities Records",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_super_savings_markets.png",
+      "alt": "Technical pen-and-ink drawing of securities certificates, bound registry ledger, and precision scale",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_ipos_capital_raising": {
+      "themeId": "thm_ipos_capital_raising",
+      "name": "IPOs & Capital Raising",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_savings_markets.png",
+      "alt": "Architectural sectional study of an Indian capital-markets exchange tower and institutional hall",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_credit_ratings_bond_markets": {
+      "themeId": "thm_credit_ratings_bond_markets",
+      "name": "Credit Ratings & Bond Markets",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_negative_wc.png",
+      "alt": "Technical pen-and-ink drawing of a precision laboratory balance scale with calibration weights",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_merchant_payments": {
+      "themeId": "thm_merchant_payments",
+      "name": "Merchant Payments",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_payments_cards.png",
+      "alt": "Technical pen-and-ink drawing of a contactless merchant POS terminal, chip card, and receipt roll",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_cards_consumer_credit": {
+      "themeId": "thm_cards_consumer_credit",
+      "name": "Cards & Consumer Credit",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_payments_cards.png",
+      "alt": "Technical pen-and-ink drawing of a payment card and electronic point-of-sale terminal",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_home_loans": {
+      "themeId": "thm_home_loans",
+      "name": "Home Loans",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_banking_credit.png",
+      "alt": "Manual-of-Section architectural study of a classical Indian institutional banking and housing-finance hall",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_vehicle_equipment_finance": {
+      "themeId": "thm_vehicle_equipment_finance",
+      "name": "Vehicle & Equipment Finance",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_mobility_trade.png",
+      "alt": "Architectural perspective of commercial transport, passenger vehicles, and heavy mobility assets",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_gold_backed_lending": {
+      "themeId": "thm_gold_backed_lending",
+      "name": "Gold-Backed Lending",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_jewellery_gold.png",
+      "alt": "Technical pen-and-ink drawing of a grading loupe, gold bullion bar, and orthographic gemstone geometry",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_small_business_invoice_finance": {
+      "themeId": "thm_small_business_invoice_finance",
+      "name": "Small-Business & Invoice Finance",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_banking_credit.png",
+      "alt": "Manual-of-Section architectural cutaway of an Indian commercial banking hall and credit institution",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_microfinance_rural_credit": {
+      "themeId": "thm_microfinance_rural_credit",
+      "name": "Microfinance & Rural Credit",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_farm_to_shelf.png",
+      "alt": "Unified perspective drawing of rural Indian agriculture, farmland irrigation, and grain storage",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_deposits_everyday_banking": {
+      "themeId": "thm_deposits_everyday_banking",
+      "name": "Deposits & Everyday Banking",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_banking_credit.png",
+      "alt": "Manual-of-Section architectural elevation and cutaway of an Indian institutional banking hall and subterranean vault",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_infrastructure_power_finance": {
+      "themeId": "thm_infrastructure_power_finance",
+      "name": "Infrastructure & Power Finance",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_hv_transmission_corridor.png",
+      "alt": "Technical perspective drawing of 765kV extra-high-voltage transmission towers along an Indian power corridor",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_life_insurance_retirement": {
+      "themeId": "thm_life_insurance_retirement",
+      "name": "Life Insurance & Retirement",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_collection_characteristics.png",
+      "alt": "Technical pen-and-ink drawing of a precision analytical balance scale with clockwork gearing",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_health_motor_insurance": {
+      "themeId": "thm_health_motor_insurance",
+      "name": "Health & Motor Insurance",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_insurance_protection.png",
+      "alt": "Technical pen-and-ink drawing of a classical keystone shield and protective canopy emblem",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_reinsurance": {
+      "themeId": "thm_reinsurance",
+      "name": "Reinsurance",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_collection_scenarios.png",
+      "alt": "Technical pen-and-ink drawing of a precision aneroid barometer and compass rose",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_insurance_distribution": {
+      "themeId": "thm_insurance_distribution",
+      "name": "Insurance Distribution",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_banking_credit.png",
+      "alt": "Manual-of-Section architectural study of a public Indian financial advisory and banking hall",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_financial_software_infrastructure": {
+      "themeId": "thm_financial_software_infrastructure",
+      "name": "Financial Software & Infrastructure",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_payments_cards.png",
+      "alt": "Technical pen-and-ink drawing of a digital payment terminal, EMV chip card, and transaction record roll",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_hospitals_clinical_care": {
+      "themeId": "thm_hospitals_clinical_care",
+      "name": "Hospitals & Clinical Care",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_hospitals_care.png",
+      "alt": "Manual-of-Section architectural cutaway of a modern hospital surgical operating theatre and clinical patient ward",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_diagnostic_labs": {
+      "themeId": "thm_diagnostic_labs",
+      "name": "Diagnostic Labs",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_healthcare_longevity.png",
+      "alt": "Kevin Hulsey technical cutaway of a binocular clinical microscope paired with an automated benchtop diagnostic biochemistry analyser",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_diagnostic_test_kits": {
+      "themeId": "thm_diagnostic_test_kits",
+      "name": "Diagnostic Test Kits",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_diagnostics_health.png",
+      "alt": "Technical pen-and-ink drawing of an optical diagnostic lens, rapid lateral-flow test cassette, and petri dish",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_sexual_reproductive_health": {
+      "themeId": "thm_sexual_reproductive_health",
+      "name": "Sexual & Reproductive Health",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_diagnostics_health.png",
+      "alt": "Technical pen-and-ink drawing of clinical diagnostics and preventive healthcare instrumentation",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_medical_devices_consumables": {
+      "themeId": "thm_medical_devices_consumables",
+      "name": "Medical Devices & Consumables",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_healthcare_longevity.png",
+      "alt": "Kevin Hulsey technical study of precision clinical optical and analytical medical instrumentation",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_branded_generic_medicines": {
+      "themeId": "thm_branded_generic_medicines",
+      "name": "Branded & Generic Medicines",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_pharma_molecules.png",
+      "alt": "Technical pen-and-ink drawing of a jacketed pharmaceutical reactor vessel, rotary tablet press, and molecular lattice",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_drug_outsourcing_cdmo_apis": {
+      "themeId": "thm_drug_outsourcing_cdmo_apis",
+      "name": "Drug Outsourcing, APIs & Biologics",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_chemicals_plant.png",
+      "alt": "Technical pen-and-ink drawing of stainless API synthesis reactors, reflux condenser, and process piping",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_fertilisers_crop_protection": {
+      "themeId": "thm_fertilisers_crop_protection",
+      "name": "Fertilisers & Crop Protection",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_chemicals_plant.png",
+      "alt": "Technical pen-and-ink drawing of industrial process reactors, distillation column, and chemical piping",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_tractors_farm_machinery": {
+      "themeId": "thm_tractors_farm_machinery",
+      "name": "Tractors & Farm Machinery",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_farm_to_shelf.png",
+      "alt": "Unified perspective engineering drawing of an Indian utility tractor working contoured irrigated farmland",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_agri_processing_staples": {
+      "themeId": "thm_agri_processing_staples",
+      "name": "Agri Processing & Sugar",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_farm_to_shelf.png",
+      "alt": "Technical landscape drawing of steel grain storage silos, bucket elevator, and agro-processing intake facility",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_packaged_foods_beverages": {
+      "themeId": "thm_packaged_foods_beverages",
+      "name": "Packaged Foods & Beverages",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_retail_commerce.png",
+      "alt": "Technical pen-and-ink drawing of stocked retail shelving aisles and packaged consumer staples",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_spirits_beer_tobacco": {
+      "themeId": "thm_spirits_beer_tobacco",
+      "name": "Spirits, Beer & Tobacco",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_chemicals_plant.png",
+      "alt": "Technical pen-and-ink drawing of stainless distillation columns, spiral condenser, and maturation vessels",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_personal_home_care": {
+      "themeId": "thm_personal_home_care",
+      "name": "Personal & Home Care",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_retail_commerce.png",
+      "alt": "Technical pen-and-ink drawing of modern consumer retail shelves stocked with household and personal care goods",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_home_appliances_electronics": {
+      "themeId": "thm_home_appliances_electronics",
+      "name": "Home Appliances & Electronics",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_indian_consumer.png",
+      "alt": "Manual-of-Section architectural elevation and retail interior cutaway of a contemporary Indian urban storefront",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_apparel_footwear_textiles": {
+      "themeId": "thm_apparel_footwear_textiles",
+      "name": "Apparel, Footwear & Textiles",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_indian_consumer.png",
+      "alt": "Manual-of-Section elevation and cutaway of an Indian high-street retail storefront showing apparel vitrines and racks",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_jewellery_watches_grading": {
+      "themeId": "thm_jewellery_watches_grading",
+      "name": "Jewellery, Watches & Gem Grading",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_jewellery_gold.png",
+      "alt": "Technical pen-and-ink drawing of a 10x jeweler's loupe, orthographic diamond cut geometry, and gold bar",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_supermarkets_modern_retail": {
+      "themeId": "thm_supermarkets_modern_retail",
+      "name": "Supermarkets & Modern Retail",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_retail_commerce.png",
+      "alt": "Technical pen-and-ink drawing of stocked modern supermarket gondolas and checkout hardware",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_quick_commerce_food_delivery": {
+      "themeId": "thm_quick_commerce_food_delivery",
+      "name": "Quick Commerce & Food Delivery",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_indian_consumer.png",
+      "alt": "Manual-of-Section cutaway of a contemporary Indian neighbourhood retail streetfront and fulfilment shop",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_online_marketplaces_classifieds": {
+      "themeId": "thm_online_marketplaces_classifieds",
+      "name": "Online Marketplaces & Classifieds",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_retail_commerce.png",
+      "alt": "Technical pen-and-ink drawing of retail inventory shelving, packaged parcels, and fulfilment tools",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_hotels_hospitality": {
+      "themeId": "thm_hotels_hospitality",
+      "name": "Hotels & Hospitality",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_hotel_courtyard_section.png",
+      "alt": "Manual-of-Section symmetrical architectural cutaway of an Indian heritage sandstone courtyard hotel with cusped arches, chhatri pavilions, date palms, and reflection pool",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_airlines_airports_travel": {
+      "themeId": "thm_airlines_airports_travel",
+      "name": "Airlines, Airports & Travel Services",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_travel_leisure.png",
+      "alt": "Architectural perspective ink study of a contemporary Indian international airport terminal canopy, glass aerobridges, and docked passenger airliner",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_media_cinemas_vfx": {
+      "themeId": "thm_media_cinemas_vfx",
+      "name": "Media, Cinemas & Visual Effects",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_cinema_auditorium_section.png",
+      "alt": "Manual-of-Section architectural cutaway of a modern multiplex cinema auditorium showing tiered raked seating, acoustic ceiling baffles, timber panels, projection booth, and curved screen",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_education_stationery": {
+      "themeId": "thm_education_stationery",
+      "name": "Education & Stationery",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_super_savings_markets.png",
+      "alt": "Technical pen-and-ink drawing of an open ruled hardcover volume and precision fountain pen",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_transformer_grid_bottlenecks": {
+      "themeId": "thm_transformer_grid_bottlenecks",
+      "name": "Power Grid Bottlenecks",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_grid_transformers.png",
+      "alt": "Technical pen-and-ink drawing of high-voltage porcelain transformer bushings alongside a galvanized steel lattice transmission pylon",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_power_generation_utilities": {
+      "themeId": "thm_power_generation_utilities",
+      "name": "Power Generation & Grid Utilities",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_power_generation_turbine.png",
+      "alt": "Kevin Hulsey mechanical cutaway of a multi-stage utility steam turbine coupled to a copper-wound synchronous electrical generator",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_renewable_power_developers": {
+      "themeId": "thm_renewable_power_developers",
+      "name": "Renewable Power Developers",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_energy_power.png",
+      "alt": "Technical engineering perspective of utility-scale solar arrays, hillside wind turbine, and high-voltage substation yard",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_solar_wind_equipment": {
+      "themeId": "thm_solar_wind_equipment",
+      "name": "Solar & Wind Equipment",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_solar_wind.png",
+      "alt": "Technical pen-and-ink drawing of photovoltaic solar panels wired to a utility wind turbine and battery energy storage unit",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_oil_gas_exploration_refining": {
+      "themeId": "thm_oil_gas_exploration_refining",
+      "name": "Oil, Gas & Refining",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_oil_refinery_distillation.png",
+      "alt": "Technical architectural elevation of a modern petroleum refinery fractional distillation tower complex, pipe racks, and heat exchangers",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_gas_pipelines_city_gas": {
+      "themeId": "thm_gas_pipelines_city_gas",
+      "name": "Gas Pipelines, LNG & City Gas",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_oil_gas_pipelines.png",
+      "alt": "Technical pen-and-ink drawing of an offshore gas rig, spherical LNG storage tank, and flanged high-pressure pipeline valve",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_coal_mining_engineering": {
+      "themeId": "thm_coal_mining_engineering",
+      "name": "Coal & Mineral Mining",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_industrial_materials.png",
+      "alt": "Manual-of-Section cutaway of a heavy Indian industrial metals and mineral processing hall",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_steel_ferrous_pipes": {
+      "themeId": "thm_steel_ferrous_pipes",
+      "name": "Steel, Alloys & Industrial Pipes",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_industrial_materials.png",
+      "alt": "Manual-of-Section cutaway of an Indian steel hot-strip rolling mill with four-high roll stands, roller tables, and finished coils",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_aluminium_copper_zinc": {
+      "themeId": "thm_aluminium_copper_zinc",
+      "name": "Aluminium, Copper & Zinc",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_steel_metals.png",
+      "alt": "Technical pen-and-ink drawing of an overhead ladle pouring molten metal into ingot moulds alongside rolled coils",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_specialty_industrial_chemicals": {
+      "themeId": "thm_specialty_industrial_chemicals",
+      "name": "Specialty & Industrial Chemicals",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_chemicals_plant.png",
+      "alt": "Technical pen-and-ink drawing of specialty chemical fractionating towers, glass spiral condenser, and jacketed reactors",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_industrial_gases_cryogenics": {
+      "themeId": "thm_industrial_gases_cryogenics",
+      "name": "Industrial Gases & Cryogenics",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_oil_refinery_distillation.png",
+      "alt": "Technical architectural elevation of industrial gas separation and distillation columns with heat-exchanger pipe racks",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_robotics": {
+      "themeId": "thm_robotics",
+      "name": "Robotics",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_robotics.png",
+      "alt": "Technical pen-and-ink drawing of an articulated industrial robotic wrist and bolted actuator assembly",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch",
+      "assemblyId": "assembly_robotics"
+    },
+    "thm_precision_engineering": {
+      "themeId": "thm_precision_engineering",
+      "name": "Precision Engineering",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_precision_engineering.png",
+      "alt": "Technical engineering drawing of helical and spiral bevel gears with blueprint pitch circles and vernier caliper",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_industrial_machinery_automation": {
+      "themeId": "thm_industrial_machinery_automation",
+      "name": "Industrial Machinery & Automation",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_making_in_india.png",
+      "alt": "Manual-of-Section cutaway of a modern Indian robotic and CNC precision manufacturing floor with overhead gantry crane",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_industrial_consumables_materials": {
+      "themeId": "thm_industrial_consumables_materials",
+      "name": "Industrial Consumables & Refractories",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_steel_metals.png",
+      "alt": "Technical ink drawing of a foundry crane ladle pouring molten alloy beside rolled industrial coils and billets",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_heavy_civil_epc_roads": {
+      "themeId": "thm_heavy_civil_epc_roads",
+      "name": "Heavy Civil Engineering & Roads",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_mobility_trade.png",
+      "alt": "Architectural perspective of a soaring precast concrete viaduct, curved arterial expressway, and coastal trade infrastructure",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_defence_aerospace_shipbuilding": {
+      "themeId": "thm_defence_aerospace_shipbuilding",
+      "name": "Defence, Aerospace & Shipbuilding",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_defence_aerospace.png",
+      "alt": "Kevin Hulsey technical drawing of a naval frigate with callout details of phased-array radar mast and cutaway jet turbine",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_china_plus_one": {
+      "themeId": "thm_china_plus_one",
+      "name": "Export Manufacturing & China+1",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_china_plus_one.png",
+      "alt": "Technical architectural drawing of a sawtooth export manufacturing plant alongside a container port gantry crane",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_passenger_commercial_vehicles": {
+      "themeId": "thm_passenger_commercial_vehicles",
+      "name": "Passenger & Commercial Vehicles",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_mobility_trade.png",
+      "alt": "Unified perspective technical drawing of contemporary road, rail, and port freight mobility",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_two_wheelers_electric_mobility": {
+      "themeId": "thm_two_wheelers_electric_mobility",
+      "name": "Two-Wheelers & Electric Mobility",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_ev_components.png",
+      "alt": "Technical pen-and-ink engineering study of a hairpin-wound electric traction stator and e-axle reduction gear",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_ev_components": {
+      "themeId": "thm_ev_components",
+      "name": "EV Components",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_ev_components.png",
+      "alt": "Technical pen-and-ink drawing of an electric vehicle copper-wound traction stator and helical differential assembly",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch",
+      "assemblyId": "assembly_ev"
+    },
+    "thm_rare_earth_critical_derisking": {
+      "themeId": "thm_rare_earth_critical_derisking",
+      "name": "Rare-Earth-Free Motors",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_rare_earth_motors.png",
+      "alt": "Technical engineering drawing of a rare-earth-free synchronous reluctance rotor lamination showing flux-barrier air slots",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_auto_parts_tyres_batteries": {
+      "themeId": "thm_auto_parts_tyres_batteries",
+      "name": "Auto Parts, Tyres & Batteries",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_precision_engineering.png",
+      "alt": "Technical engineering drawing of precision-machined automotive gears and metrology caliper",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_railway_modernisation": {
+      "themeId": "thm_railway_modernisation",
+      "name": "Railways & Metros",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_railway_modernisation.png",
+      "alt": "Technical pen-and-ink drawing of a streamlined modern electric passenger train gliding along an elevated rail viaduct",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_railway_braking_systems": {
+      "themeId": "thm_railway_braking_systems",
+      "name": "Railway Braking Systems",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_railway_braking_assembly.png",
+      "alt": "Kevin Hulsey mechanical engineering cutaway of a Knorr-Bremse railway wheelset, ventilated cast-iron brake disc, forged caliper housing, pneumatic actuator cylinder, and braided air line",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_ports_maritime_shipping": {
+      "themeId": "thm_ports_maritime_shipping",
+      "name": "Ports & Maritime Trade",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_ports_shipping.png",
+      "alt": "Isometric technical drawing of a container vessel berthed beneath twin rail-mounted port gantry cranes",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_rail_express_freight_distribution": {
+      "themeId": "thm_rail_express_freight_distribution",
+      "name": "Freight, Parcels & Tech Distribution",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_china_plus_one.png",
+      "alt": "Technical architectural drawing of a freight logistics depot and rail-mounted container gantry crane",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_semiconductor_packaging_esdm": {
+      "themeId": "thm_semiconductor_packaging_esdm",
+      "name": "Semiconductor Packaging",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+      "alt": "Kevin Hulsey precision engineering drawing of a cleanroom robotic wafer-handling gripper holding a patterned 300mm silicon wafer beside a FOUP cassette",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_datacentre_cooling_power": {
+      "themeId": "thm_datacentre_cooling_power",
+      "name": "Data-Centre Power & Cooling",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_digital_india.png",
+      "alt": "Manual-of-Section cutaway down a hyperscale data-centre server aisle with compute rack cutaway, overhead power busways, and under-floor fibre trays",
+      "blendMode": "multiply",
+      "origin": "new_editorial",
+      "assemblyId": "assembly_datacentre"
+    },
+    "thm_it_consulting_cloud_services": {
+      "themeId": "thm_it_consulting_cloud_services",
+      "name": "IT Services & Cloud Engineering",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_software_ai.png",
+      "alt": "Kevin Hulsey exploded technical illustration of a multi-layer cloud compute server blade, logic schematic, and engineering workstation",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_engineering_rd_embedded_software": {
+      "themeId": "thm_engineering_rd_embedded_software",
+      "name": "Engineering R&D & Embedded Software",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_semiconductor_osat.png",
+      "alt": "Technical pen-and-ink drawing of an open-cavity wire-bonded embedded semiconductor package",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_healthcare_enterprise_bpm": {
+      "themeId": "thm_healthcare_enterprise_bpm",
+      "name": "Healthcare & Business Outsourcing",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/sketch_datacentre_power.png",
+      "alt": "Technical pen-and-ink drawing of paired enterprise compute and cooling cabinets",
+      "blendMode": "multiply",
+      "origin": "preserved_sketch"
+    },
+    "thm_holding_companies_investment_groups": {
+      "themeId": "thm_holding_companies_investment_groups",
+      "name": "Holding Companies & Investment Groups",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/super_banking_credit.png",
+      "alt": "Manual-of-Section architectural cutaway of a classical Indian financial institution and vault",
+      "blendMode": "multiply",
+      "origin": "new_editorial"
+    },
+    "thm_customers_pay_first": {
+      "themeId": "thm_customers_pay_first",
+      "name": "Customers Pay First",
+      "illustrationMode": "typography",
+      "path": null,
+      "alt": null
+    },
+    "thm_negative_operating_wc": {
+      "themeId": "thm_negative_operating_wc",
+      "name": "Negative Operating Working Capital",
+      "illustrationMode": "typography",
+      "path": null,
+      "alt": null
+    },
+    "thm_net_cash_businesses": {
+      "themeId": "thm_net_cash_businesses",
+      "name": "Net Cash Businesses",
+      "illustrationMode": "typography",
+      "path": null,
+      "alt": null
+    },
+    "thm_pricing_power": {
+      "themeId": "thm_pricing_power",
+      "name": "Pricing Power",
+      "illustrationMode": "typography",
+      "path": null,
+      "alt": null
+    },
+    "thm_recurring_renewal_revenue": {
+      "themeId": "thm_recurring_renewal_revenue",
+      "name": "Recurring & Renewal Revenue",
+      "illustrationMode": "typography",
+      "path": null,
+      "alt": null
+    },
+    "thm_installed_base_spare_parts": {
+      "themeId": "thm_installed_base_spare_parts",
+      "name": "Installed Base & Spare Parts",
+      "illustrationMode": "typography",
+      "path": null,
+      "alt": null
+    },
+    "thm_order_book_to_cash": {
+      "themeId": "thm_order_book_to_cash",
+      "name": "Order Book to Cash",
+      "illustrationMode": "typography",
+      "path": null,
+      "alt": null
+    },
+    "thm_export_receipts_natural_hedges": {
+      "themeId": "thm_export_receipts_natural_hedges",
+      "name": "Export Receipts & Natural Hedges",
+      "illustrationMode": "typography",
+      "path": null,
+      "alt": null
+    },
+    "thm_falling_crude_oil": {
+      "themeId": "thm_falling_crude_oil",
+      "name": "Crude Falls",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_scen_crude_falls.png",
+      "alt": "Technical pen-and-ink isometric drawing of a petroleum refinery distillation complex, elevated pipe racks, flare stacks, and domed crude oil storage tanks",
+      "blendMode": "multiply",
+      "origin": "new_editorial_v5"
+    },
+    "thm_rates_remain_high": {
+      "themeId": "thm_rates_remain_high",
+      "name": "Rates Remain High",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_scen_rates_high.png",
+      "alt": "Architectural ink elevation of a classical central bank colonnade with foreground bound ledger, brass analytical balance scale, and precision caliper",
+      "blendMode": "multiply",
+      "origin": "new_editorial_v5"
+    },
+    "thm_rates_fall": {
+      "themeId": "thm_rates_fall",
+      "name": "Rates Fall",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_scen_rates_fall.png",
+      "alt": "Manual-of-Section cutaway of a multi-storey Indian residential building rising from an unrolled architectural blueprint with brass drafting compass",
+      "blendMode": "multiply",
+      "origin": "new_editorial_v5"
+    },
+    "thm_rupee_weakens": {
+      "themeId": "thm_rupee_weakens",
+      "name": "The Rupee Weakens",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_scen_rupee_weakens.png",
+      "alt": "Technical isometric drawing of an export container ship berthed under a steel port gantry crane alongside an open trade ledger and brass compass",
+      "blendMode": "multiply",
+      "origin": "new_editorial_v5"
+    },
+    "thm_gold_prices_change": {
+      "themeId": "thm_gold_prices_change",
+      "name": "Gold Prices Change",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_scen_gold_prices.png",
+      "alt": "Technical pen-and-ink drawing of a brass jeweller's balance scale flanked by ornate Indian gold bangles and necklace beside a refined gold bar and calibration weights",
+      "blendMode": "multiply",
+      "origin": "new_editorial_v5"
+    },
+    "thm_trading_activity_cools": {
+      "themeId": "thm_trading_activity_cools",
+      "name": "Trading Activity Cools",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_scen_trading_cools.png",
+      "alt": "Architectural ink drawing of a modern stock exchange tower paired with a quiet desk, analog clock, and order-book depth screen",
+      "blendMode": "multiply",
+      "origin": "new_editorial_v5"
+    },
+    "thm_public_investment_slows": {
+      "themeId": "thm_public_investment_slows",
+      "name": "Public Investment Slows",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_scen_public_capex_slows.png",
+      "alt": "Technical civil-engineering drawing of an elevated concrete viaduct pier under construction with rebar cage, overhead launching girder, stacked box-girder segments, and tower crane",
+      "blendMode": "multiply",
+      "origin": "new_editorial_v5"
+    },
+    "thm_disruption_ai_ev_digital": {
+      "themeId": "thm_disruption_ai_ev_digital",
+      "name": "Transition Watch",
+      "illustrationMode": "editorial",
+      "path": "/illustrations/editorial/ed_scen_transition_watch.png",
+      "alt": "Kevin Hulsey mechanical cutaway comparing a sectioned internal-combustion engine block coupled across a shaft to a copper-wound electric traction motor and inverter",
+      "blendMode": "multiply",
+      "origin": "new_editorial_v5"
+    }
+  },
+  "themeById": {
+    "thm_urbanisation": "/illustrations/sketch_super_urbanisation.png",
+    "thm_housing_development": "/illustrations/editorial/ed_housing_construction_section.png",
+    "thm_building_materials": "/illustrations/sketch_building_materials.png",
+    "thm_plumbing_sanitation": "/illustrations/sketch_water_wastewater.png",
+    "thm_wiring_power_distribution": "/illustrations/editorial/ed_power_distribution_switchgear.png",
+    "thm_water_wastewater": "/illustrations/sketch_water_wastewater.png",
+    "thm_metro_urban_rail": "/illustrations/editorial/ed_metro_urban_rail.png",
+    "thm_cooling_heat_resilience": "/illustrations/sketch_urbanisation.png",
+    "thm_waste_collection_recycling": "/illustrations/sketch_water_wastewater.png",
+    "thm_urban_connectivity": "/illustrations/sketch_telecom_fibre.png",
+    "thm_rental_offices_retail_space": "/illustrations/editorial/super_indian_consumer.png",
+    "thm_housing_aftercare": "/illustrations/sketch_housing_dev.png",
+    "thm_sip_economy": "/illustrations/sketch_sip_economy.png",
+    "thm_fund_recordkeeping": "/illustrations/sketch_super_savings_markets.png",
+    "thm_wealth_management": "/illustrations/sketch_collection_characteristics.png",
+    "thm_stockbroking_margin_funding": "/illustrations/editorial/super_savings_markets.png",
+    "thm_exchanges_clearing": "/illustrations/editorial/super_savings_markets.png",
+    "thm_demat_securities_records": "/illustrations/sketch_super_savings_markets.png",
+    "thm_ipos_capital_raising": "/illustrations/editorial/super_savings_markets.png",
+    "thm_credit_ratings_bond_markets": "/illustrations/sketch_negative_wc.png",
+    "thm_merchant_payments": "/illustrations/sketch_payments_cards.png",
+    "thm_cards_consumer_credit": "/illustrations/sketch_payments_cards.png",
+    "thm_home_loans": "/illustrations/editorial/super_banking_credit.png",
+    "thm_vehicle_equipment_finance": "/illustrations/editorial/super_mobility_trade.png",
+    "thm_gold_backed_lending": "/illustrations/sketch_jewellery_gold.png",
+    "thm_small_business_invoice_finance": "/illustrations/editorial/super_banking_credit.png",
+    "thm_microfinance_rural_credit": "/illustrations/editorial/super_farm_to_shelf.png",
+    "thm_deposits_everyday_banking": "/illustrations/editorial/super_banking_credit.png",
+    "thm_infrastructure_power_finance": "/illustrations/editorial/ed_hv_transmission_corridor.png",
+    "thm_life_insurance_retirement": "/illustrations/sketch_collection_characteristics.png",
+    "thm_health_motor_insurance": "/illustrations/sketch_insurance_protection.png",
+    "thm_reinsurance": "/illustrations/sketch_collection_scenarios.png",
+    "thm_insurance_distribution": "/illustrations/editorial/super_banking_credit.png",
+    "thm_financial_software_infrastructure": "/illustrations/sketch_payments_cards.png",
+    "thm_hospitals_clinical_care": "/illustrations/sketch_hospitals_care.png",
+    "thm_diagnostic_labs": "/illustrations/editorial/super_healthcare_longevity.png",
+    "thm_diagnostic_test_kits": "/illustrations/sketch_diagnostics_health.png",
+    "thm_sexual_reproductive_health": "/illustrations/sketch_diagnostics_health.png",
+    "thm_medical_devices_consumables": "/illustrations/editorial/super_healthcare_longevity.png",
+    "thm_branded_generic_medicines": "/illustrations/sketch_pharma_molecules.png",
+    "thm_drug_outsourcing_cdmo_apis": "/illustrations/sketch_chemicals_plant.png",
+    "thm_fertilisers_crop_protection": "/illustrations/sketch_chemicals_plant.png",
+    "thm_tractors_farm_machinery": "/illustrations/editorial/super_farm_to_shelf.png",
+    "thm_agri_processing_staples": "/illustrations/editorial/super_farm_to_shelf.png",
+    "thm_packaged_foods_beverages": "/illustrations/sketch_retail_commerce.png",
+    "thm_spirits_beer_tobacco": "/illustrations/sketch_chemicals_plant.png",
+    "thm_personal_home_care": "/illustrations/sketch_retail_commerce.png",
+    "thm_home_appliances_electronics": "/illustrations/editorial/super_indian_consumer.png",
+    "thm_apparel_footwear_textiles": "/illustrations/editorial/super_indian_consumer.png",
+    "thm_jewellery_watches_grading": "/illustrations/sketch_jewellery_gold.png",
+    "thm_supermarkets_modern_retail": "/illustrations/sketch_retail_commerce.png",
+    "thm_quick_commerce_food_delivery": "/illustrations/editorial/super_indian_consumer.png",
+    "thm_online_marketplaces_classifieds": "/illustrations/sketch_retail_commerce.png",
+    "thm_hotels_hospitality": "/illustrations/editorial/ed_hotel_courtyard_section.png",
+    "thm_airlines_airports_travel": "/illustrations/editorial/super_travel_leisure.png",
+    "thm_media_cinemas_vfx": "/illustrations/editorial/ed_cinema_auditorium_section.png",
+    "thm_education_stationery": "/illustrations/sketch_super_savings_markets.png",
+    "thm_transformer_grid_bottlenecks": "/illustrations/sketch_grid_transformers.png",
+    "thm_power_generation_utilities": "/illustrations/editorial/ed_power_generation_turbine.png",
+    "thm_renewable_power_developers": "/illustrations/editorial/super_energy_power.png",
+    "thm_solar_wind_equipment": "/illustrations/sketch_solar_wind.png",
+    "thm_oil_gas_exploration_refining": "/illustrations/editorial/ed_oil_refinery_distillation.png",
+    "thm_gas_pipelines_city_gas": "/illustrations/sketch_oil_gas_pipelines.png",
+    "thm_coal_mining_engineering": "/illustrations/editorial/super_industrial_materials.png",
+    "thm_steel_ferrous_pipes": "/illustrations/editorial/super_industrial_materials.png",
+    "thm_aluminium_copper_zinc": "/illustrations/sketch_steel_metals.png",
+    "thm_specialty_industrial_chemicals": "/illustrations/sketch_chemicals_plant.png",
+    "thm_industrial_gases_cryogenics": "/illustrations/editorial/ed_oil_refinery_distillation.png",
+    "thm_robotics": "/illustrations/sketch_robotics.png",
+    "thm_precision_engineering": "/illustrations/sketch_precision_engineering.png",
+    "thm_industrial_machinery_automation": "/illustrations/editorial/super_making_in_india.png",
+    "thm_industrial_consumables_materials": "/illustrations/sketch_steel_metals.png",
+    "thm_heavy_civil_epc_roads": "/illustrations/editorial/super_mobility_trade.png",
+    "thm_defence_aerospace_shipbuilding": "/illustrations/sketch_defence_aerospace.png",
+    "thm_china_plus_one": "/illustrations/sketch_china_plus_one.png",
+    "thm_passenger_commercial_vehicles": "/illustrations/editorial/super_mobility_trade.png",
+    "thm_two_wheelers_electric_mobility": "/illustrations/sketch_ev_components.png",
+    "thm_ev_components": "/illustrations/sketch_ev_components.png",
+    "thm_rare_earth_critical_derisking": "/illustrations/sketch_rare_earth_motors.png",
+    "thm_auto_parts_tyres_batteries": "/illustrations/sketch_precision_engineering.png",
+    "thm_railway_modernisation": "/illustrations/sketch_railway_modernisation.png",
+    "thm_railway_braking_systems": "/illustrations/editorial/ed_railway_braking_assembly.png",
+    "thm_ports_maritime_shipping": "/illustrations/sketch_ports_shipping.png",
+    "thm_rail_express_freight_distribution": "/illustrations/sketch_china_plus_one.png",
+    "thm_semiconductor_packaging_esdm": "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+    "thm_datacentre_cooling_power": "/illustrations/editorial/super_digital_india.png",
+    "thm_it_consulting_cloud_services": "/illustrations/sketch_software_ai.png",
+    "thm_engineering_rd_embedded_software": "/illustrations/sketch_semiconductor_osat.png",
+    "thm_healthcare_enterprise_bpm": "/illustrations/sketch_datacentre_power.png",
+    "thm_holding_companies_investment_groups": "/illustrations/editorial/super_banking_credit.png",
+    "thm_customers_pay_first": null,
+    "thm_negative_operating_wc": null,
+    "thm_net_cash_businesses": null,
+    "thm_pricing_power": null,
+    "thm_recurring_renewal_revenue": null,
+    "thm_installed_base_spare_parts": null,
+    "thm_order_book_to_cash": null,
+    "thm_export_receipts_natural_hedges": null,
+    "thm_falling_crude_oil": "/illustrations/editorial/ed_scen_crude_falls.png",
+    "thm_rates_remain_high": "/illustrations/editorial/ed_scen_rates_high.png",
+    "thm_rates_fall": "/illustrations/editorial/ed_scen_rates_fall.png",
+    "thm_rupee_weakens": "/illustrations/editorial/ed_scen_rupee_weakens.png",
+    "thm_gold_prices_change": "/illustrations/editorial/ed_scen_gold_prices.png",
+    "thm_trading_activity_cools": "/illustrations/editorial/ed_scen_trading_cools.png",
+    "thm_public_investment_slows": "/illustrations/editorial/ed_scen_public_capex_slows.png",
+    "thm_disruption_ai_ev_digital": "/illustrations/editorial/ed_scen_transition_watch.png"
+  },
+  "visualStories": {
+    "story_power_grid_chain": {
+      "heroIllustration": "/illustrations/editorial/super_energy_power.png",
+      "nodes": {
+        "grid_gen": {
+          "illustration": "/illustrations/editorial/ed_power_generation_turbine.png"
+        },
+        "grid_lines": {
+          "illustration": "/illustrations/editorial/ed_hv_transmission_corridor.png"
+        },
+        "grid_dist": {
+          "illustration": "/illustrations/editorial/ed_power_distribution_switchgear.png"
+        },
+        "grid_hv": {
+          "illustration": "/illustrations/sketch_grid_transformers.png"
+        },
+        "grid_raw": {
+          "illustration": "/illustrations/sketch_steel_metals.png"
+        }
+      }
+    },
+    "story_urbanisation_walkthrough": {
+      "heroIllustration": "/illustrations/sketch_super_urbanisation.png",
+      "nodes": {
+        "urb_node_homes": {
+          "illustration": "/illustrations/editorial/ed_housing_construction_section.png",
+          "x": 34,
+          "y": 31
+        },
+        "urb_node_shell": {
+          "illustration": "/illustrations/editorial/ed_power_distribution_switchgear.png",
+          "x": 75,
+          "y": 56
+        },
+        "urb_node_cooling": {
+          "illustration": "/illustrations/sketch_urbanisation.png",
+          "x": 38,
+          "y": 12
+        },
+        "urb_node_water": {
+          "illustration": "/illustrations/sketch_water_wastewater.png",
+          "x": 29,
+          "y": 76
+        },
+        "urb_node_metro": {
+          "illustration": "/illustrations/editorial/ed_metro_urban_rail.png",
+          "x": 56,
+          "y": 44
+        },
+        "urb_node_living": {
+          "illustration": "/illustrations/sketch_telecom_fibre.png",
+          "x": 59,
+          "y": 64
+        }
+      }
+    },
+    "story_datacentre_ecosystem": {
+      "heroIllustration": "/illustrations/editorial/super_digital_india.png",
+      "nodes": {
+        "dc_node_land": {
+          "illustration": "/illustrations/editorial/ed_housing_construction_section.png",
+          "x": 14,
+          "y": 78
+        },
+        "dc_node_power": {
+          "illustration": "/illustrations/sketch_grid_transformers.png",
+          "x": 19,
+          "y": 64
+        },
+        "dc_node_backup": {
+          "illustration": "/illustrations/editorial/ed_power_generation_turbine.png",
+          "x": 26,
+          "y": 70
+        },
+        "dc_node_cooling": {
+          "illustration": "/illustrations/sketch_datacentre_power.png",
+          "x": 68,
+          "y": 28
+        },
+        "dc_node_servers": {
+          "illustration": "/illustrations/sketch_software_ai.png",
+          "x": 76,
+          "y": 54
+        },
+        "dc_node_fibre": {
+          "illustration": "/illustrations/sketch_telecom_fibre.png",
+          "x": 52,
+          "y": 77
+        },
+        "dc_node_ops": {
+          "illustration": "/illustrations/editorial/super_digital_india.png",
+          "x": 46,
+          "y": 48
+        }
+      }
+    },
+    "story_sip_flow": {
+      "heroIllustration": "/illustrations/sketch_sip_economy.png",
+      "nodes": {
+        "sip_bank": {
+          "illustration": "/illustrations/editorial/super_banking_credit.png"
+        },
+        "sip_scheme": {
+          "illustration": "/illustrations/sketch_sip_economy.png"
+        },
+        "sip_portfolio": {
+          "illustration": "/illustrations/editorial/super_savings_markets.png"
+        },
+        "sip_investor": {
+          "illustration": "/illustrations/sketch_super_savings_markets.png"
+        },
+        "sip_amc": {
+          "illustration": "/illustrations/sketch_collection_characteristics.png"
+        },
+        "sip_rta": {
+          "illustration": "/illustrations/sketch_payments_cards.png"
+        },
+        "sip_distributor": {
+          "illustration": "/illustrations/editorial/super_indian_consumer.png"
+        }
+      }
+    },
+    "story_equity_trade_flow": {
+      "heroIllustration": "/illustrations/editorial/super_savings_markets.png",
+      "nodes": {
+        "eq_broker": {
+          "illustration": "/illustrations/sketch_software_ai.png"
+        },
+        "eq_mtf": {
+          "illustration": "/illustrations/editorial/super_banking_credit.png"
+        },
+        "eq_exchange": {
+          "illustration": "/illustrations/editorial/super_savings_markets.png"
+        },
+        "eq_clearing": {
+          "illustration": "/illustrations/sketch_collection_characteristics.png"
+        },
+        "eq_depository": {
+          "illustration": "/illustrations/sketch_super_savings_markets.png"
+        }
+      }
+    },
+    "story_home_mortgage_flow": {
+      "heroIllustration": "/illustrations/editorial/ed_housing_construction_section.png",
+      "nodes": {
+        "mtg_deposits": {
+          "illustration": "/illustrations/sketch_sip_economy.png"
+        },
+        "mtg_lender": {
+          "illustration": "/illustrations/editorial/super_banking_credit.png"
+        },
+        "mtg_developer": {
+          "illustration": "/illustrations/editorial/ed_housing_construction_section.png"
+        },
+        "mtg_materials": {
+          "illustration": "/illustrations/sketch_building_materials.png"
+        },
+        "mtg_aftercare": {
+          "illustration": "/illustrations/sketch_housing_dev.png"
+        }
+      }
+    },
+    "story_robotics_decomposition": {
+      "heroIllustration": "/illustrations/sketch_robotics.png",
+      "nodes": {
+        "rob_hub": {
+          "illustration": "/illustrations/sketch_robotics.png"
+        },
+        "rob_actuators": {
+          "illustration": "/illustrations/sketch_precision_engineering.png"
+        },
+        "rob_controls": {
+          "illustration": "/illustrations/editorial/ed_semiconductor_wafer_fab.png"
+        },
+        "rob_software": {
+          "illustration": "/illustrations/sketch_software_ai.png"
+        },
+        "rob_warehouse": {
+          "illustration": "/illustrations/editorial/super_making_in_india.png"
+        },
+        "rob_defence": {
+          "illustration": "/illustrations/sketch_defence_aerospace.png"
+        },
+        "rob_precision_sub": {
+          "illustration": "/illustrations/sketch_ev_components.png"
+        }
+      }
+    },
+    "story_ev_decomposition": {
+      "heroIllustration": "/illustrations/sketch_ev_components.png",
+      "nodes": {
+        "ev_hub": {
+          "illustration": "/illustrations/editorial/super_mobility_trade.png"
+        },
+        "ev_battery": {
+          "illustration": "/illustrations/sketch_solar_wind.png"
+        },
+        "ev_battery_chem": {
+          "illustration": "/illustrations/sketch_chemicals_plant.png"
+        },
+        "ev_motor": {
+          "illustration": "/illustrations/sketch_ev_components.png"
+        },
+        "ev_magnet_free": {
+          "illustration": "/illustrations/sketch_rare_earth_motors.png"
+        },
+        "ev_electronics": {
+          "illustration": "/illustrations/sketch_semiconductor_osat.png"
+        },
+        "ev_wiring": {
+          "illustration": "/illustrations/editorial/ed_power_distribution_switchgear.png"
+        }
+      }
+    },
+    "story_defence_lifecycle": {
+      "heroIllustration": "/illustrations/sketch_defence_aerospace.png",
+      "nodes": {
+        "def_order": {
+          "illustration": "/illustrations/editorial/super_banking_credit.png"
+        },
+        "def_subsystems": {
+          "illustration": "/illustrations/sketch_precision_engineering.png"
+        },
+        "def_assembly": {
+          "illustration": "/illustrations/editorial/super_making_in_india.png"
+        },
+        "def_delivery": {
+          "illustration": "/illustrations/sketch_defence_aerospace.png"
+        },
+        "def_mro": {
+          "illustration": "/illustrations/editorial/ed_power_generation_turbine.png"
+        },
+        "def_upgrade": {
+          "illustration": "/illustrations/editorial/ed_semiconductor_wafer_fab.png"
+        }
+      }
+    },
+    "story_rates_cause_effect": {
+      "heroIllustration": "/illustrations/editorial/ed_scen_rates_high.png",
+      "nodes": {}
+    },
+    "story_crude_cause_effect": {
+      "heroIllustration": "/illustrations/editorial/ed_scen_crude_falls.png",
+      "nodes": {}
+    }
+  },
+  "assembliesManifestPath": "/illustrations/editorial/assemblies-editorial-manifest.json",
+  "newEditorialAssets": [
+    {
+      "filename": "co_asianpaint.png",
+      "path": "/illustrations/editorial/co_asianpaint.png",
+      "assetPath": "assets/illustrations/editorial/co_asianpaint.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 436570,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 45.2,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "2608db53a24438f4c594dcdab128764a7d0df5024f52cc0064cc133b277ae4fe"
+    },
+    {
+      "filename": "co_bhel.png",
+      "path": "/illustrations/editorial/co_bhel.png",
+      "assetPath": "assets/illustrations/editorial/co_bhel.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 693855,
+      "fillWidthPct": 83.7,
+      "fillHeightPct": 72.4,
+      "primaryFillPct": 83.7,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "d660485f2310a3dd28a0f8cd231dc031d01e1f946961b0765c24931afe29257e"
+    },
+    {
+      "filename": "co_indigo.png",
+      "path": "/illustrations/editorial/co_indigo.png",
+      "assetPath": "assets/illustrations/editorial/co_indigo.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 546712,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 59.4,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "a3aef8bf06c9eb73ab8b7f073e84c56cc7e98e1593598522e1951320cd42b416"
+    },
+    {
+      "filename": "co_muthootfin.png",
+      "path": "/illustrations/editorial/co_muthootfin.png",
+      "assetPath": "assets/illustrations/editorial/co_muthootfin.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 648616,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 63.5,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "0a06a2fdd0d4644431757531a624e6e5e78e367d34029ec5ffb2968b3fda3f1e"
+    },
+    {
+      "filename": "co_sonacoms.png",
+      "path": "/illustrations/editorial/co_sonacoms.png",
+      "assetPath": "assets/illustrations/editorial/co_sonacoms.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 701489,
+      "fillWidthPct": 83.4,
+      "fillHeightPct": 59.1,
+      "primaryFillPct": 83.4,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "a0159b407312054b12e9281857c11f8fe23f6e25a4cf53587df8d004706258c4"
+    },
+    {
+      "filename": "co_titan.png",
+      "path": "/illustrations/editorial/co_titan.png",
+      "assetPath": "assets/illustrations/editorial/co_titan.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 422934,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 51.3,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "b926ac114a7728dcf6508bd6319f8f4deba8097ac56d8c5176ab2480ac181234"
+    },
+    {
+      "filename": "ed_cinema_auditorium_section.png",
+      "path": "/illustrations/editorial/ed_cinema_auditorium_section.png",
+      "assetPath": "assets/illustrations/editorial/ed_cinema_auditorium_section.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 766321,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 67.1,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "58bcbe95af356d484c9a92908c9c8e924666b525093118430e7f2fec77519929"
+    },
+    {
+      "filename": "ed_gold_jewellers_scale.png",
+      "path": "/illustrations/editorial/ed_gold_jewellers_scale.png",
+      "assetPath": "assets/illustrations/editorial/ed_gold_jewellers_scale.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 427042,
+      "fillWidthPct": 80.2,
+      "fillHeightPct": 83.2,
+      "primaryFillPct": 83.2,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "0448b18dd5fe0b2fb00bf2923c0d8146fe5d73f46f381cceda3f799dfeb85621"
+    },
+    {
+      "filename": "ed_gold_lenders_vault.png",
+      "path": "/illustrations/editorial/ed_gold_lenders_vault.png",
+      "assetPath": "assets/illustrations/editorial/ed_gold_lenders_vault.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 507381,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 49.5,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "8e883180ac4bf6727bb1d4ee6d7da87f0fa08a9607211d6ab1df7252912f03ba"
+    },
+    {
+      "filename": "ed_hotel_courtyard_section.png",
+      "path": "/illustrations/editorial/ed_hotel_courtyard_section.png",
+      "assetPath": "assets/illustrations/editorial/ed_hotel_courtyard_section.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 788434,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 71.4,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "01e45992440f8fe30452fbefa511562e90a4516ad3094fc0269ee53c61456e16"
+    },
+    {
+      "filename": "ed_housing_construction_section.png",
+      "path": "/illustrations/editorial/ed_housing_construction_section.png",
+      "assetPath": "assets/illustrations/editorial/ed_housing_construction_section.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 543511,
+      "fillWidthPct": 54.7,
+      "fillHeightPct": 83.3,
+      "primaryFillPct": 83.3,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "308a8ed84e2259068b5694a7de045fe0c2d0cad757e82cf74be67ef52c9a21d1"
+    },
+    {
+      "filename": "ed_hv_transmission_corridor.png",
+      "path": "/illustrations/editorial/ed_hv_transmission_corridor.png",
+      "assetPath": "assets/illustrations/editorial/ed_hv_transmission_corridor.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 427413,
+      "fillWidthPct": 82.2,
+      "fillHeightPct": 83.3,
+      "primaryFillPct": 83.3,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "5faa8559b2fcd63e7a08061e2e7f9dbb3f652dc132f0cc4173ff932b9c078929"
+    },
+    {
+      "filename": "ed_metro_urban_rail.png",
+      "path": "/illustrations/editorial/ed_metro_urban_rail.png",
+      "assetPath": "assets/illustrations/editorial/ed_metro_urban_rail.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 647596,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 80.5,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "49689618c19d6e97c83ebe3f007694dc025c098823a56b943e90daa06ea933f9"
+    },
+    {
+      "filename": "ed_oil_refinery_distillation.png",
+      "path": "/illustrations/editorial/ed_oil_refinery_distillation.png",
+      "assetPath": "assets/illustrations/editorial/ed_oil_refinery_distillation.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 560234,
+      "fillWidthPct": 81.2,
+      "fillHeightPct": 83.3,
+      "primaryFillPct": 83.3,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "0d8409b4ce825f273533cae068eeea47e11831920c2d33c84dd6cb5d7506490a"
+    },
+    {
+      "filename": "ed_power_distribution_switchgear.png",
+      "path": "/illustrations/editorial/ed_power_distribution_switchgear.png",
+      "assetPath": "assets/illustrations/editorial/ed_power_distribution_switchgear.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 678422,
+      "fillWidthPct": 47.5,
+      "fillHeightPct": 83.3,
+      "primaryFillPct": 83.3,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "c486d0b7b41bcc6578ed434c5500842347204f7d698442f43b95c1d5bcb1ad19"
+    },
+    {
+      "filename": "ed_power_generation_turbine.png",
+      "path": "/illustrations/editorial/ed_power_generation_turbine.png",
+      "assetPath": "assets/illustrations/editorial/ed_power_generation_turbine.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 647780,
+      "fillWidthPct": 83.4,
+      "fillHeightPct": 63.3,
+      "primaryFillPct": 83.4,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "13a0612d88cbad193794e810eb6ebdf90dee2b08c8b78cb67b554cd38820af74"
+    },
+    {
+      "filename": "ed_railway_braking_assembly.png",
+      "path": "/illustrations/editorial/ed_railway_braking_assembly.png",
+      "assetPath": "assets/illustrations/editorial/ed_railway_braking_assembly.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 690774,
+      "fillWidthPct": 70.0,
+      "fillHeightPct": 83.2,
+      "primaryFillPct": 83.2,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "69ac786ed2bfe3c26424433741a2311579a86e2edc40a25a3d3606b52fbc2ab2"
+    },
+    {
+      "filename": "ed_scen_crude_falls.png",
+      "path": "/illustrations/editorial/ed_scen_crude_falls.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_crude_falls.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 764212,
+      "fillWidthPct": 83.4,
+      "fillHeightPct": 73.3,
+      "primaryFillPct": 83.4,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "e67eaa1060a3bc1bbf7361334f7f065f2eccbccd2158de53731a3473880c6640"
+    },
+    {
+      "filename": "ed_scen_gold_prices.png",
+      "path": "/illustrations/editorial/ed_scen_gold_prices.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_gold_prices.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 387903,
+      "fillWidthPct": 56.9,
+      "fillHeightPct": 83.2,
+      "primaryFillPct": 83.2,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "2699f08e53f6da97c26c0e62aff1bc30bae346fbb0a9c409be0ac096a5b9f666"
+    },
+    {
+      "filename": "ed_scen_public_capex_slows.png",
+      "path": "/illustrations/editorial/ed_scen_public_capex_slows.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_public_capex_slows.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 659745,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 79.8,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "16d6eb616d7297132782ed8cffe125f608293141914ab7fd1aa0910cf38bf9a4"
+    },
+    {
+      "filename": "ed_scen_rates_fall.png",
+      "path": "/illustrations/editorial/ed_scen_rates_fall.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_rates_fall.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 603376,
+      "fillWidthPct": 77.1,
+      "fillHeightPct": 83.2,
+      "primaryFillPct": 83.2,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "2f5b6f04d065ee6bccda70ceef95c2d5b851ae0163eafd6c3b96901d8990d332"
+    },
+    {
+      "filename": "ed_scen_rates_high.png",
+      "path": "/illustrations/editorial/ed_scen_rates_high.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_rates_high.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 729570,
+      "fillWidthPct": 81.6,
+      "fillHeightPct": 83.3,
+      "primaryFillPct": 83.3,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "b2c20177aea2e7f52d9da070983cd6c2a02a61f20393b517fb740770a6713052"
+    },
+    {
+      "filename": "ed_scen_rupee_weakens.png",
+      "path": "/illustrations/editorial/ed_scen_rupee_weakens.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_rupee_weakens.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 901731,
+      "fillWidthPct": 83.4,
+      "fillHeightPct": 79.3,
+      "primaryFillPct": 83.4,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "ba763b8b853d6a34128f35a46a1a59f161cf30eb54c5b24664e6c9cd61046e81"
+    },
+    {
+      "filename": "ed_scen_trading_cools.png",
+      "path": "/illustrations/editorial/ed_scen_trading_cools.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_trading_cools.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 648394,
+      "fillWidthPct": 78.3,
+      "fillHeightPct": 83.3,
+      "primaryFillPct": 83.3,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "255afbb89f2f93fa86cb20e43f15fcbea41f9a98fccd953bdb2e623b992f8955"
+    },
+    {
+      "filename": "ed_scen_transition_watch.png",
+      "path": "/illustrations/editorial/ed_scen_transition_watch.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_transition_watch.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 696896,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 65.5,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "2d10353ddf1187ec1afc76772f4fa1db47694564bee45a5cb1c7aa81d440a8c2"
+    },
+    {
+      "filename": "ed_semiconductor_wafer_fab.png",
+      "path": "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+      "assetPath": "assets/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 599960,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 65.8,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "55b4ca9ccbdddcff1d93d1bf8f77f78285bfb77517ac7b0740f5f4202641fbfa"
+    },
+    {
+      "filename": "hero_indian_economy.png",
+      "path": "/illustrations/editorial/hero_indian_economy.png",
+      "assetPath": "assets/illustrations/editorial/hero_indian_economy.png",
+      "width": 1536,
+      "height": 864,
+      "bytes": 724499,
+      "fillWidthPct": 89.5,
+      "fillHeightPct": 47.0,
+      "primaryFillPct": 89.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "b20374ee80d4a407a5bcedae2aa4a3b4232b2633e8e8dff040a92127ee75bd9e"
+    },
+    {
+      "filename": "super_banking_credit.png",
+      "path": "/illustrations/editorial/super_banking_credit.png",
+      "assetPath": "assets/illustrations/editorial/super_banking_credit.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 721209,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 63.0,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "ec55e8e47cdf8dc6b101fd31c4e504820bfc6b4217bdec9d743af3601769eeb5"
+    },
+    {
+      "filename": "super_digital_india.png",
+      "path": "/illustrations/editorial/super_digital_india.png",
+      "assetPath": "assets/illustrations/editorial/super_digital_india.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 1005358,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 79.0,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "13586dc64c5f961728b037902a2c918160aeefe1eb185af9068c77cd4479f6e3"
+    },
+    {
+      "filename": "super_energy_power.png",
+      "path": "/illustrations/editorial/super_energy_power.png",
+      "assetPath": "assets/illustrations/editorial/super_energy_power.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 575863,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 77.9,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "bd1e9db10dc7268c3b03e20e1ca870fc24162a5d5dcf3297e8e2c8df732dfefb"
+    },
+    {
+      "filename": "super_farm_to_shelf.png",
+      "path": "/illustrations/editorial/super_farm_to_shelf.png",
+      "assetPath": "assets/illustrations/editorial/super_farm_to_shelf.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 713902,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 65.6,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "b8a75d866af444a3e71380478b6c33d36add7a3f99f4320ca51617e02ceb3a2d"
+    },
+    {
+      "filename": "super_healthcare_longevity.png",
+      "path": "/illustrations/editorial/super_healthcare_longevity.png",
+      "assetPath": "assets/illustrations/editorial/super_healthcare_longevity.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 527862,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 62.0,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "db54ea92dabf47792780fd54e320a8e6234f21e96fb988458b395deb1c96f325"
+    },
+    {
+      "filename": "super_indian_consumer.png",
+      "path": "/illustrations/editorial/super_indian_consumer.png",
+      "assetPath": "assets/illustrations/editorial/super_indian_consumer.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 689059,
+      "fillWidthPct": 83.4,
+      "fillHeightPct": 54.8,
+      "primaryFillPct": 83.4,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "cad9896812a22030c28d7335c6fb9536579b752e7c249a41e0dfed94d2cb65cd"
+    },
+    {
+      "filename": "super_industrial_materials.png",
+      "path": "/illustrations/editorial/super_industrial_materials.png",
+      "assetPath": "assets/illustrations/editorial/super_industrial_materials.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 887979,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 78.3,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "e1934fc0e1270d6bb5fdcd54204c44b06a3182b86c16b5174ba222f6d5c245bf"
+    },
+    {
+      "filename": "super_making_in_india.png",
+      "path": "/illustrations/editorial/super_making_in_india.png",
+      "assetPath": "assets/illustrations/editorial/super_making_in_india.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 872346,
+      "fillWidthPct": 82.6,
+      "fillHeightPct": 83.3,
+      "primaryFillPct": 83.3,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "a2e781d43e16eabfb30f239dea9a1c3a8ab1564153b2f0322a83cd4aba29704d"
+    },
+    {
+      "filename": "super_mobility_trade.png",
+      "path": "/illustrations/editorial/super_mobility_trade.png",
+      "assetPath": "assets/illustrations/editorial/super_mobility_trade.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 825605,
+      "fillWidthPct": 83.5,
+      "fillHeightPct": 75.1,
+      "primaryFillPct": 83.5,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "f69d184c72b0d868b67bf97dade76b2ca236ac37f1d66b3f5147f1bc87c07fbd"
+    },
+    {
+      "filename": "super_savings_markets.png",
+      "path": "/illustrations/editorial/super_savings_markets.png",
+      "assetPath": "assets/illustrations/editorial/super_savings_markets.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 471092,
+      "fillWidthPct": 74.9,
+      "fillHeightPct": 83.2,
+      "primaryFillPct": 83.2,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "3f50f0ec858efda8ed5f18da51e73f46b786d68ef580ebaa1d3f6b0296674165"
+    },
+    {
+      "filename": "super_travel_leisure.png",
+      "path": "/illustrations/editorial/super_travel_leisure.png",
+      "assetPath": "assets/illustrations/editorial/super_travel_leisure.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 740598,
+      "fillWidthPct": 83.3,
+      "fillHeightPct": 72.5,
+      "primaryFillPct": 83.3,
+      "borderNonWhitePixels": 0,
+      "pureWhiteGround": true,
+      "verifiedTextFree": true,
+      "sha256": "1848084ce0eb2f3d0c7b2337ed4587b2392d7885a0d9cc79de68e12097f30c50"
+    }
+  ],
+  "scenarios": {
+    "thm_falling_crude_oil": {
+      "themeId": "thm_falling_crude_oil",
+      "name": "Crude Falls",
+      "path": "/illustrations/editorial/ed_scen_crude_falls.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_crude_falls.png",
+      "alt": "Technical pen-and-ink isometric drawing of a petroleum refinery distillation complex, elevated pipe racks, flare stacks, and domed crude oil storage tanks",
+      "blendMode": "multiply"
+    },
+    "thm_rates_remain_high": {
+      "themeId": "thm_rates_remain_high",
+      "name": "Rates Remain High",
+      "path": "/illustrations/editorial/ed_scen_rates_high.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_rates_high.png",
+      "alt": "Architectural ink elevation of a classical central bank colonnade with foreground bound ledger, brass analytical balance scale, and precision caliper",
+      "blendMode": "multiply"
+    },
+    "thm_rates_fall": {
+      "themeId": "thm_rates_fall",
+      "name": "Rates Fall",
+      "path": "/illustrations/editorial/ed_scen_rates_fall.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_rates_fall.png",
+      "alt": "Manual-of-Section cutaway of a multi-storey Indian residential building rising from an unrolled architectural blueprint with brass drafting compass",
+      "blendMode": "multiply"
+    },
+    "thm_rupee_weakens": {
+      "themeId": "thm_rupee_weakens",
+      "name": "The Rupee Weakens",
+      "path": "/illustrations/editorial/ed_scen_rupee_weakens.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_rupee_weakens.png",
+      "alt": "Technical isometric drawing of an export container ship berthed under a steel port gantry crane alongside an open trade ledger and brass compass",
+      "blendMode": "multiply"
+    },
+    "thm_gold_prices_change": {
+      "themeId": "thm_gold_prices_change",
+      "name": "Gold Prices Change",
+      "path": "/illustrations/editorial/ed_scen_gold_prices.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_gold_prices.png",
+      "alt": "Technical pen-and-ink drawing of a brass jeweller's balance scale flanked by ornate Indian gold bangles and necklace beside a refined gold bar and calibration weights",
+      "blendMode": "multiply"
+    },
+    "thm_trading_activity_cools": {
+      "themeId": "thm_trading_activity_cools",
+      "name": "Trading Activity Cools",
+      "path": "/illustrations/editorial/ed_scen_trading_cools.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_trading_cools.png",
+      "alt": "Architectural ink drawing of a modern stock exchange tower paired with a quiet desk, analog clock, and order-book depth screen",
+      "blendMode": "multiply"
+    },
+    "thm_public_investment_slows": {
+      "themeId": "thm_public_investment_slows",
+      "name": "Public Investment Slows",
+      "path": "/illustrations/editorial/ed_scen_public_capex_slows.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_public_capex_slows.png",
+      "alt": "Technical civil-engineering drawing of an elevated concrete viaduct pier under construction with rebar cage, overhead launching girder, stacked box-girder segments, and tower crane",
+      "blendMode": "multiply"
+    },
+    "thm_disruption_ai_ev_digital": {
+      "themeId": "thm_disruption_ai_ev_digital",
+      "name": "Transition Watch",
+      "path": "/illustrations/editorial/ed_scen_transition_watch.png",
+      "assetPath": "assets/illustrations/editorial/ed_scen_transition_watch.png",
+      "alt": "Kevin Hulsey mechanical cutaway comparing a sectioned internal-combustion engine block coupled across a shaft to a copper-wound electric traction motor and inverter",
+      "blendMode": "multiply"
+    }
+  },
+  "scenarioById": {
+    "thm_falling_crude_oil": "/illustrations/editorial/ed_scen_crude_falls.png",
+    "thm_rates_remain_high": "/illustrations/editorial/ed_scen_rates_high.png",
+    "thm_rates_fall": "/illustrations/editorial/ed_scen_rates_fall.png",
+    "thm_rupee_weakens": "/illustrations/editorial/ed_scen_rupee_weakens.png",
+    "thm_gold_prices_change": "/illustrations/editorial/ed_scen_gold_prices.png",
+    "thm_trading_activity_cools": "/illustrations/editorial/ed_scen_trading_cools.png",
+    "thm_public_investment_slows": "/illustrations/editorial/ed_scen_public_capex_slows.png",
+    "thm_disruption_ai_ev_digital": "/illustrations/editorial/ed_scen_transition_watch.png"
+  },
+  "scenarioComparisons": {
+    "thm_gold_prices_change": {
+      "gold_lenders": {
+        "id": "ed_gold_lenders_vault",
+        "path": "/illustrations/editorial/ed_gold_lenders_vault.png",
+        "assetPath": "assets/illustrations/editorial/ed_gold_lenders_vault.png",
+        "alt": "Technical pen-and-ink drawing of Indian gold bangles and necklace on an appraisal tray beside a heavy bolted steel bank vault door",
+        "blendMode": "multiply"
+      },
+      "gold_jewellers": {
+        "id": "ed_gold_jewellers_scale",
+        "path": "/illustrations/editorial/ed_gold_jewellers_scale.png",
+        "assetPath": "assets/illustrations/editorial/ed_gold_jewellers_scale.png",
+        "alt": "Technical pen-and-ink drawing of a precision jeweller's two-pan balance weighing Indian gold ornaments against calibrated brass gram weights",
+        "blendMode": "multiply"
+      }
+    }
+  },
+  "companyIllustrations": {
+    "TITAN": {
+      "symbol": "TITAN",
+      "companyName": "Titan Company",
+      "path": "/illustrations/editorial/co_titan.png",
+      "assetPath": "assets/illustrations/editorial/co_titan.png",
+      "alt": "Kevin Hulsey technical exploded view of a mechanical watch movement beside a brass jeweller's doublet loupe and faceted brilliant-cut diamond",
+      "blendMode": "multiply"
+    },
+    "BHEL": {
+      "symbol": "BHEL",
+      "companyName": "Bharat Heavy Electricals",
+      "path": "/illustrations/editorial/co_bhel.png",
+      "assetPath": "assets/illustrations/editorial/co_bhel.png",
+      "alt": "Kevin Hulsey heavy-engineering cutaway of a multi-stage power-plant steam turbine with twin inlet valves coupled to a copper-wound synchronous electrical generator",
+      "blendMode": "multiply"
+    },
+    "SONACOMS": {
+      "symbol": "SONACOMS",
+      "companyName": "Sona BLW Precision Forgings",
+      "path": "/illustrations/editorial/co_sonacoms.png",
+      "assetPath": "assets/illustrations/editorial/co_sonacoms.png",
+      "alt": "Kevin Hulsey mechanical cutaway of a precision bevel differential gear assembly coupled via helical pinion shaft to a copper-wound electric traction motor",
+      "blendMode": "multiply"
+    },
+    "MUTHOOTFIN": {
+      "symbol": "MUTHOOTFIN",
+      "companyName": "Muthoot Finance",
+      "path": "/illustrations/editorial/co_muthootfin.png",
+      "assetPath": "assets/illustrations/editorial/co_muthootfin.png",
+      "alt": "Technical pen-and-ink drawing of an open circular steel strongroom vault door beside compartmented gold ornament trays, kasauti assay touchstone, and brass loupe",
+      "blendMode": "multiply"
+    },
+    "INDIGO": {
+      "symbol": "INDIGO",
+      "companyName": "InterGlobe Aviation (IndiGo)",
+      "path": "/illustrations/editorial/co_indigo.png",
+      "assetPath": "assets/illustrations/editorial/co_indigo.png",
+      "alt": "Kevin Hulsey aerospace cutaway of a narrowbody passenger airliner fuselage frame, wing box structure, and high-bypass geared turbofan engine",
+      "blendMode": "multiply"
+    },
+    "ASIANPAINT": {
+      "symbol": "ASIANPAINT",
+      "companyName": "Asian Paints",
+      "path": "/illustrations/editorial/co_asianpaint.png",
+      "assetPath": "assets/illustrations/editorial/co_asianpaint.png",
+      "alt": "Technical engineering illustration of automated paint tinting cylinders and cutaway emulsion mixing vessels beside a layered masonry, plaster, and decorative coating wall section",
+      "blendMode": "multiply"
+    }
+  },
+  "companyBySymbol": {
+    "TITAN": "/illustrations/editorial/co_titan.png",
+    "BHEL": "/illustrations/editorial/co_bhel.png",
+    "SONACOMS": "/illustrations/editorial/co_sonacoms.png",
+    "MUTHOOTFIN": "/illustrations/editorial/co_muthootfin.png",
+    "INDIGO": "/illustrations/editorial/co_indigo.png",
+    "ASIANPAINT": "/illustrations/editorial/co_asianpaint.png"
+  }
+}

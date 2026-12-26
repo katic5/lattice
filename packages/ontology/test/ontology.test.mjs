@@ -517,4 +517,242 @@ describe("@lattice/ontology — Phase 5 Complete 500-Company NIFTY 500 Atlas & C
     assert.equal(themeAudit.summary.forwardReachableLiveCount, 106);
     assert.equal(themeAudit.summary.reverseReachableLiveCount, 106);
   });
+
+  it("enforces Lattice v2+v5 Technical Editorial Realism, Financial Accuracy, Scenario Rewrite, Indian Units & Supply-Chain Purity invariants", () => {
+    assert.equal(NIFTY500_ATLAS.redesignVersion, "2.0.0");
+    assert.equal(NIFTY500_ATLAS.superthemes.length, 12);
+    assert.equal(NIFTY500_ATLAS.characteristicGroups.length, 4);
+    assert.equal(NIFTY500_ATLAS.visualStories.length, 12);
+    assert.equal(NIFTY500_ATLAS.interactiveAssemblies.length, 4);
+    assert.equal(NIFTY500_ATLAS.heroIllustration, "/illustrations/editorial/hero_indian_economy.png");
+
+    // Zero superseded /illustrations/3d/ paths anywhere in the atlas
+    assert.equal(JSON.stringify(NIFTY500_ATLAS).includes("/illustrations/3d/"), false);
+
+    // Every BUSINESS_ACTIVITY theme maps to exactly 1 primary supertheme; ZERO duplicates & ZERO single-card branches
+    const primarySeen = new Set();
+    for (const sup of NIFTY500_ATLAS.superthemes) {
+      assert.ok(
+        sup.heroIllustration.startsWith("/illustrations/editorial/super_") ||
+          sup.heroIllustration === "/illustrations/sketch_super_urbanisation.png",
+        `${sup.id} must use verified technical editorial hero illustration, got ${sup.heroIllustration}`
+      );
+      assert.ok(sup.heroFallbackIllustration?.startsWith("/illustrations/sketch_super_"), `${sup.id} missing fallback sketch`);
+      assert.ok(
+        sup.presentationMode === "spatial_scene" || sup.presentationMode === "independent_collection",
+        `${sup.id} missing presentationMode`
+      );
+      assert.ok(sup.hotspots.length >= 3, `${sup.id} must define >=3 interactive hotspots`);
+      assert.ok(sup.branches.length >= 1, `${sup.id} must define >=1 branch`);
+      for (const br of sup.branches) {
+        assert.ok(br.themeIds.length >= 2, `Single-card redundant branch forbidden: ${sup.id}.${br.id}`);
+        for (const tid of br.primaryThemeIds) {
+          assert.equal(primarySeen.has(tid), false, `Duplicate primary supertheme assignment for ${tid}`);
+          primarySeen.add(tid);
+        }
+      }
+    }
+    const businessThemes = NIFTY500_ATLAS.themeCards.filter((t) => t.themeKind === "BUSINESS_ACTIVITY");
+    assert.equal(businessThemes.length, 90);
+    assert.equal(primarySeen.size, 90);
+
+    // Verified Energy & Power wind-turbine hotspot coordinates (fixing floating hotspot)
+    const energySup = NIFTY500_ATLAS.superthemes.find((s) => s.id === "sup_energy_power");
+    const windHs = energySup.hotspots.find((h) => h.id === "hs_enp_wind");
+    assert.deepEqual({ x: windHs.x, y: windHs.y }, { x: 76, y: 24 });
+
+    // Catalogue hygiene: Quick Commerce belongs to Changing Indian Consumer, NOT Travel & Leisure
+    const travelSup = NIFTY500_ATLAS.superthemes.find((s) => s.id === "sup_travel_leisure");
+    assert.equal(travelSup.presentationMode, "independent_collection");
+    assert.equal(travelSup.branches.length, 1);
+    const travelTids = travelSup.branches.flatMap((b) => b.themeIds);
+    assert.equal(travelTids.includes("thm_quick_commerce_food_delivery"), false);
+    assert.equal(getAtlasThemeCardById("thm_quick_commerce_food_delivery").primarySuperthemeId, "sup_indian_consumer");
+
+    // Multi-parent Home Loans: primary in Urbanisation, secondary in Banking, Credit & Insurance
+    const homeLoans = getAtlasThemeCardById("thm_home_loans");
+    assert.equal(homeLoans.primarySuperthemeId, "sup_urbanisation");
+    assert.ok(homeLoans.secondarySuperthemeIds.includes("sup_banking_credit"));
+
+    // All 6 §8 visual storytelling paradigms represented + Electricity supply chain separates Equipment & inputs
+    const storyById = new Map(NIFTY500_ATLAS.visualStories.map((s) => [s.storyId, s]));
+    const paradigms = new Set(NIFTY500_ATLAS.visualStories.map((s) => s.paradigm));
+    for (const p of [
+      "physical_supply_chain",
+      "product_decomposition",
+      "financial_flow",
+      "cause_and_effect",
+      "infrastructure_ecosystem",
+      "business_lifecycle",
+    ]) {
+      assert.ok(paradigms.has(p), `Missing visualStories paradigm '${p}'`);
+    }
+    const powerStory = storyById.get("story_power_grid_chain");
+    assert.deepEqual(
+      powerStory.nodes.filter((n) => n.group === "primary").map((n) => n.id),
+      ["grid_gen", "grid_lines", "grid_dist"]
+    );
+    assert.deepEqual(
+      powerStory.nodes.filter((n) => n.group === "support").map((n) => n.id),
+      ["grid_hv", "grid_raw"]
+    );
+    const powerStageImgs = powerStory.nodes.map((n) => n.illustration);
+    assert.equal(new Set(powerStageImgs).size, powerStageImgs.length, "Electricity stages must use distinct illustrations");
+
+    // #165 Rates Fall vs Rates Remain High factual separation: distinct stories, zero "Surplus cash earns more" on Rates Fall!
+    const ratesHigh = getAtlasThemeCardById("thm_rates_remain_high");
+    const ratesFall = getAtlasThemeCardById("thm_rates_fall");
+    assert.equal(ratesHigh.visualStoryId, "story_rates_high_cause_effect");
+    assert.equal(ratesFall.visualStoryId, "story_rates_fall_cause_effect");
+    assert.equal(/surplus cash earns more/i.test(JSON.stringify(storyById.get("story_rates_fall_cause_effect"))), false);
+
+    // #165 Macro scenario stories NEVER attach to business themes (e.g. Airlines has NO Crude Oil story!)
+    assert.equal(getAtlasThemeCardById("thm_airlines_airports_travel").visualStoryId, null);
+    assert.ok(
+      getAtlasThemeCardById("thm_airlines_airports_travel").economicSensitivities.some(
+        (s) => s.themeId === "thm_falling_crude_oil"
+      )
+    );
+
+    // 4 Flagship Kevin-Hulsey CAD Editorial Assemblies wired cleanly (pure #FFFFFF PNGs)
+    const assemblyIds = new Set(NIFTY500_ATLAS.interactiveAssemblies.map((a) => a.assemblyId));
+    for (const aid of ["assembly_robotics", "assembly_metro", "assembly_ev", "assembly_datacentre"]) {
+      assert.ok(assemblyIds.has(aid), `Missing interactive assembly '${aid}'`);
+    }
+    for (const asm of NIFTY500_ATLAS.interactiveAssemblies) {
+      assert.ok(asm.overviewImage.startsWith("/illustrations/editorial/asm_"), `${asm.assemblyId} must use editorial CAD overview`);
+      for (const part of asm.parts) {
+        assert.ok(part.highlightImage.startsWith("/illustrations/editorial/asm_"), `${asm.assemblyId}.${part.id} must use editorial CAD highlight`);
+      }
+    }
+    assert.equal(getAtlasThemeCardById("thm_robotics").assemblyId, "assembly_robotics");
+    assert.equal(getAtlasThemeCardById("thm_metro_urban_rail").assemblyId, "assembly_metro");
+    assert.equal(getAtlasThemeCardById("thm_ev_components").assemblyId, "assembly_ev");
+    assert.equal(getAtlasThemeCardById("thm_datacentre_cooling_power").assemblyId, "assembly_datacentre");
+
+    // Supply-Chain Purity + 98 Editorial (90 business + 8 scenario) + 8 Typography (financial characteristics)
+    const umbrellaTrends = new Set([
+      "thm_urbanisation",
+      "thm_china_plus_one",
+      "thm_holding_companies_investment_groups",
+    ]);
+    const kindByTheme = new Map(NIFTY500_ATLAS.themeCards.map((t) => [t.themeId, t.themeKind]));
+    let roleGroupedCount = 0;
+    let editorialCount = 0;
+    let typographyCount = 0;
+    const scDown = new Set();
+    const scUp = new Set();
+
+    for (const card of NIFTY500_ATLAS.themeCards) {
+      if (card.visualStoryId) {
+        const st = storyById.get(card.visualStoryId);
+        if (card.themeKind !== "MACRO_SCENARIO") {
+          assert.notEqual(
+            st?.paradigm,
+            "cause_and_effect",
+            `Macro cause_and_effect story ${card.visualStoryId} leaked onto ${card.themeId} (${card.themeKind})`
+          );
+        }
+      }
+
+      if (card.themeKind === "BUSINESS_ACTIVITY" || card.themeKind === "MACRO_SCENARIO") {
+        editorialCount += 1;
+        assert.equal(card.illustrationMode, "editorial", `${card.themeId} must use illustrationMode="editorial"`);
+        assert.ok(
+          card.sketchImage?.startsWith("/illustrations/editorial/") ||
+            card.sketchImage?.startsWith("/illustrations/sketch_"),
+          `${card.themeId} invalid editorial sketchImage: ${card.sketchImage}`
+        );
+      } else {
+        typographyCount += 1;
+        assert.equal(card.illustrationMode, "typography", `${card.themeId} must use illustrationMode="typography"`);
+        assert.equal(card.sketchImage, null, `${card.themeId} abstract characteristic must have sketchImage=null`);
+      }
+
+      if (card.themeKind !== "BUSINESS_ACTIVITY") {
+        assert.equal(card.valueChainEdges.length, 0, `${card.themeId} non-business theme must have 0 supply-chain edges`);
+      }
+
+      if (card.roleGroups?.length) {
+        roleGroupedCount += 1;
+        const validRg = new Set(card.roleGroups.map((g) => g.id));
+        for (const m of card.activeMembers) {
+          assert.ok(validRg.has(m.roleGroupId), `${card.themeId}:${m.nseSymbol} invalid roleGroupId`);
+        }
+      }
+
+      for (const sens of card.economicSensitivities ?? []) {
+        assert.equal(/supplies no component/i.test(sens.explanation ?? ""), false, `Leaked copy in ${card.themeId} sensitivity`);
+      }
+      for (const adj of card.adjacentThemes ?? []) {
+        assert.ok((adj.label ?? "").split(/\s+/).length <= 3, `Sentence-length pill label on ${card.themeId} -> ${adj.targetThemeId}: ${adj.label}`);
+      }
+
+      for (const edge of card.valueChainEdges) {
+        assert.equal(
+          /connects operationally/i.test(`${edge.relationshipVerb} ${edge.description ?? ""}`),
+          false,
+          `Generic boilerplate edge detected on ${card.themeId} -> ${edge.targetThemeId}`
+        );
+        assert.equal(card.themeKind, "BUSINESS_ACTIVITY");
+        assert.equal(kindByTheme.get(edge.targetThemeId), "BUSINESS_ACTIVITY");
+        assert.equal(umbrellaTrends.has(card.themeId), false, `Umbrella source ${card.themeId} in valueChainEdges`);
+        assert.equal(umbrellaTrends.has(edge.targetThemeId), false, `Umbrella target ${edge.targetThemeId} in valueChainEdges`);
+        assert.ok(
+          edge.edgeType === "INDUSTRY_DEPENDENCY" || edge.edgeType === "ENABLES_DOWNSTREAM",
+          `Non-supply edgeType ${edge.edgeType} leaked into ${card.themeId}.valueChainEdges`
+        );
+        assert.ok(typeof edge.reverseVerb === "string" && edge.reverseVerb.length > 0);
+        if (edge.edgeType === "ENABLES_DOWNSTREAM") {
+          scDown.add(`${card.themeId}->${edge.targetThemeId}`);
+        } else {
+          scUp.add(`${edge.targetThemeId}->${card.themeId}`);
+        }
+      }
+    }
+    assert.equal(editorialCount, 98);
+    assert.equal(typographyCount, 8);
+    assert.equal(scDown.size, scUp.size);
+    for (const pair of scDown) {
+      assert.ok(scUp.has(pair), `Asymmetric supply-chain pair: ${pair}`);
+    }
+    assert.ok(roleGroupedCount >= 69, `Expected >=69 role-grouped themes, got ${roleGroupedCount}`);
+
+    // Robotics purity check: Defence/Aerospace is NOT an upstream/downstream supply-chain edge of Robotics!
+    const robEdges = getAtlasThemeCardById("thm_robotics").valueChainEdges.map((e) => e.targetThemeId);
+    assert.equal(robEdges.includes("thm_defence_aerospace_shipbuilding"), false);
+    assert.equal(robEdges.includes("thm_china_plus_one"), false);
+
+    // Primary-PDF financial accuracy & Indian currency unit spot checks (§8 & #165)
+    const bhelMach = getAtlasThemeCardById("thm_industrial_machinery_automation").activeMembers.find((m) => m.nseSymbol === "BHEL");
+    assert.equal(/100% of/i.test(bhelMach.materialityBasis ?? ""), false);
+    const amberCool = getAtlasThemeCardById("thm_cooling_heat_resilience").activeMembers.find((m) => m.nseSymbol === "AMBER");
+    assert.match(amberCool.materialityBasis ?? "", /8,562\.86/);
+    const sonaC1 = getAtlasThemeCardById("thm_china_plus_one").activeMembers.find((m) => m.nseSymbol === "SONACOMS");
+    assert.match(sonaC1.materialityBasis ?? "", /49%/);
+    const hdfcHl = getAtlasThemeCardById("thm_home_loans").activeMembers.find((m) => m.nseSymbol === "HDFCBANK");
+    assert.match(hdfcHl.plainShareSummary ?? "", /9\.21 lakh crore/);
+
+    // All 8 macro scenarios carry bespoke ed_scen_*.png plates, roleGroups, concise directorySummary, and zero "Scenario lens"
+    const scenarios = NIFTY500_ATLAS.themeCards.filter((t) => t.themeKind === "MACRO_SCENARIO");
+    assert.equal(scenarios.length, 8);
+    for (const sc of scenarios) {
+      assert.ok(sc.sketchImage?.startsWith("/illustrations/editorial/ed_scen_"), `${sc.themeId} missing bespoke scenario plate`);
+      assert.ok(sc.roleGroups?.length >= 2, `${sc.themeId} must define business-role groups`);
+      assert.equal(/scenario lens/i.test(`${sc.oneLineThesis} ${sc.shortThesis ?? ""}`), false, `${sc.themeId} leaked "Scenario lens"`);
+      assert.ok(sc.macroDetails?.directorySummary?.length >= 20, `${sc.themeId} missing directorySummary`);
+      assert.ok(sc.macroDetails?.mechanisms?.length >= 2, `${sc.themeId} missing structured mechanisms`);
+      assert.ok(sc.macroDetails?.counteractingFactors?.length >= 2, `${sc.themeId} missing counteractingFactors`);
+      assert.ok(sc.macroDetails?.dominanceConditions?.length >= 2, `${sc.themeId} missing dominanceConditions`);
+    }
+
+    // Gold Prices Change (#165): Gold-backed lenders (6) + Jewellery retailers (3) + RBI tiered LTV (85%/80%/75%) + interactiveComparison
+    const goldScen = getAtlasThemeCardById("thm_gold_prices_change");
+    assert.deepEqual(goldScen.roleGroups.map((g) => g.label), ["Gold-backed lenders", "Jewellery retailers"]);
+    assert.equal(goldScen.activeMembers.filter((m) => m.roleGroupId === "gold_lenders").length, 6);
+    assert.equal(goldScen.activeMembers.filter((m) => m.roleGroupId === "gold_jewellers").length, 3);
+    assert.equal(goldScen.macroDetails.interactiveComparison.states.length, 2);
+    assert.match(JSON.stringify(goldScen.macroDetails), /85%.*80%.*75%/);
+    assert.equal(/regulatory 75% ltv caps/i.test(JSON.stringify(goldScen.macroDetails)), false);
+  });
 });

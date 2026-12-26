@@ -11,7 +11,7 @@ A calm, offline-capable Progressive Web App for exploring India's **NSE 500** ec
 
 ## Local Development (`$0/mo`, Zero Paid Infrastructure)
 
-Run from the repository root (`/Users/katic/Documents/Projects/Lattice`):
+Run from the repository root:
 
 ```bash
 # 1. Start the local dev server (http://localhost:5173)

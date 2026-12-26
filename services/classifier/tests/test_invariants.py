@@ -1710,6 +1710,38 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
             self.assertIn("thm_urbanisation", compiled["curatedHomepageThemeIds"])
             self.assertIn("thm_negative_wc_pricing_power", compiled["deprecatedThemeRedirects"])
             self.assertGreaterEqual(len(compiled["knownOutsideUniverse"]), 20)
+            # Lattice v2+v5 Technical Editorial Realism, White-First Scenarios, Hero Insights & Supply-Chain Purity assertions
+            self.assertEqual(compiled.get("redesignVersion"), "2.0.0")
+            self.assertEqual(len(compiled.get("superthemes") or []), 12)
+            self.assertEqual(len(compiled.get("characteristicGroups") or []), 4)
+            self.assertEqual(len(compiled.get("visualStories") or []), 12)
+            self.assertEqual(len(compiled.get("interactiveAssemblies") or []), 4)
+            self.assertEqual(ver.get("superthemeCount"), 12)
+            self.assertEqual(ver.get("visualStoryCount"), 12)
+            self.assertEqual(ver.get("interactiveAssemblyCount"), 4)
+            self.assertEqual(ver.get("genericEdgeVerbCount"), 0)
+            self.assertEqual(ver.get("editorialThemeCount"), 98)
+            self.assertEqual(ver.get("threeDThemeCount"), 0)
+            self.assertEqual(ver.get("typographyThemeCount"), 8)
+            self.assertEqual(ver.get("singleCardBranchCount"), 0)
+            self.assertGreaterEqual(ver.get("structuredFinancialCompanyCount", 0), 304)
+            self.assertGreaterEqual(ver.get("structuredFinancialItemCount", 0), 500)
+            self.assertGreaterEqual(ver.get("heroInsightCompanyCount", 0), 50)
+            comp_by_sym = {c["nseSymbol"]: c for c in compiled["companies"]}
+            for sym in ("TITAN", "CUPID", "BHEL", "HDFCBANK", "SONACOMS", "MTARTECH", "AMBER", "MUTHOOTFIN", "INDIGO", "ASIANPAINT"):
+                self.assertIsNotNone(
+                    comp_by_sym[sym].get("financialDisclosures"),
+                    f"Expected structured financialDisclosures on {sym}",
+                )
+            for sym in ("TITAN", "BHEL", "SONACOMS", "MUTHOOTFIN", "INDIGO", "ASIANPAINT", "HDFCBANK", "CUPID"):
+                self.assertIsNotNone(
+                    comp_by_sym[sym].get("heroInsight"),
+                    f"Expected verified heroInsight on {sym}",
+                )
+            self.assertGreaterEqual(ver.get("purifiedSupplyChainEdgeCount", 0), 150)
+            self.assertGreaterEqual(ver.get("economicSensitivityCount", 0), 60)
+            self.assertGreaterEqual(ver.get("adjacentThemeLinkCount", 0), 80)
+            self.assertGreaterEqual(ver.get("roleGroupedThemeCount", 0), 60)
 
 
 if __name__ == "__main__":

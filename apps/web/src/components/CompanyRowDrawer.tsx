@@ -6,8 +6,12 @@ import {
   BookmarkCheck,
   ChevronDown,
   FileText,
+  Info,
 } from "lucide-react";
-import { type CompanyRowDrawerProps } from "../data/types";
+import {
+  EVIDENCE_CERTAINTY_META,
+  type CompanyRowDrawerProps,
+} from "../data/types";
 import {
   formatDayDelta,
   formatInrPrice,
@@ -15,19 +19,47 @@ import {
   formatShortDate,
   formatShortSourceLabel,
   isVerbatimVerified,
+  normalizeIndianCurrencyDisplay,
   useLattice,
 } from "../data/store";
-import { ThreeAxisPills } from "./ThreeAxisPills";
+import { CompanyLogo } from "./CompanyLogo";
+
+function getCleanThemeChipLabel(name: string, shortName?: string | null): string {
+  return shortName?.trim() || name.trim();
+}
+
+const GENERIC_TIER_BUCKET_RE =
+  /\(\s*(?:>25%|<5%|5\s*[–-]\s*25%)\s*(?:rev(?:enue)?|of\s+operations)?\s*\)|(?:pre-commercial|early\s+evaluation)\s*·\s*<5%|\b(?:core\s+(?:export\s+)?business(?:\s+pillar)?|meaningful\s+line|small\s+disclosed\s+line|small\s*\(|major\s*\(|minor\b|not\s+broken\s+out|not\s+quantified|undisclosed|not\s+treated\s+as|never\s+used\s+to\s+infer|not\s+split|not\s+separately|below\s+threshold|gaining\s+oem\s+wins)\b/i;
 
 /**
- * Phase 5 — Strict 3-Level Progressive Disclosure Company Row:
- * - Level 1 (Collapsed): Uses .company-row-layout so on 360px/390px mobile,
- *   [Company Name + Ticker | compact quiet EOD price] sit on row 1 while the
- *   plain-English economicRole gets 100% full row width underneath (zero mid-sentence
- *   truncation!). Preserves the crisp desktop Robotics layout on >=640px.
- * - Level 2 (Expanded): Compact plain-English 3-fact line, crisp 2-sentence summary,
- *   max 2 short-labelled source rows ("Q2 FY27 earnings call · p. 16") honestly
- *   indicating Summary vs Excerpt, and quiet "Also in:" links + Full profile + Bookmark.
+ * Returns a disclosed quantitative figure ONLY when plainShareSummary holds a genuine
+ * filing-disclosed number/percentage rather than a generic materiality tier bucket or
+ * "not split / undisclosed / below threshold" filler.
+ */
+function extractDisclosedFigure(raw?: string | null): string | null {
+  const cleaned = raw ? normalizeIndianCurrencyDisplay(raw.trim()) : "";
+  if (!cleaned) return null;
+  if (GENERIC_TIER_BUCKET_RE.test(cleaned)) {
+    return null;
+  }
+  if (
+    !/(?:₹\s*\d|\d+(?:\.\d+)?\s*%|\b\d[\d,]*(?:\.\d+)?\s*(?:crore|cr|lakh|gw|mw|units|trains|programs)\b)/i.test(
+      cleaned
+    )
+  ) {
+    return null;
+  }
+  return cleaned;
+}
+
+/**
+ * Lattice V5 — Restrained Editorial Company Row (White-First + Full ReturnContext):
+ * - Level 1 (Collapsed): Logo + company name & ticker + rare clarifying flag ONLY when needed
+ *   (Pilot / Exited), crisp 1-sentence role, optional 1 disclosed quantitative figure (Indian
+ *   units, never truncated mid-figure), and quiet secondary EOD price & % change.
+ * - Level 2 (Expanded): Concise factual context, strictly 1–2 primary source rows ("Verified excerpt"
+ *   vs "Summary" strictly gated via `isVerbatimVerified`), full-label cross-theme chips, and
+ *   Full profile + Bookmark actions saving full `ReturnContext` for seamless Back restoration.
  */
 export function CompanyRowDrawer({
   theme,
@@ -39,8 +71,11 @@ export function CompanyRowDrawer({
   const panelId = useId();
   const {
     navigate,
+    rememberViewContext,
+    getRememberedViewContext,
     openCitation,
     openMethodology,
+    getCompanyLogoPath,
     getCompanyMemberships,
     getTheme,
     saveNote,
@@ -48,13 +83,25 @@ export function CompanyRowDrawer({
   } = useLattice();
 
   const isExited = member.status === "EXITED_DIVESTED";
-  const roleLine = member.economicRole?.trim() || member.roleSummary;
-  const summaryText = member.contextualThesis?.trim() || member.contextThesis;
+  const isPilot =
+    !isExited && member.classification.commercialMaturity === "PILOT_MOU_RD";
+  const isScaling =
+    !isExited && member.classification.commercialMaturity === "SCALING_ORDER_BOOK";
 
-  // Strictly cap first-view primary sources at 2 filings (never padded)
+  const roleLine = normalizeIndianCurrencyDisplay(
+    member.conciseSummary?.trim() || member.economicRole?.trim() || member.roleSummary
+  );
+  const summaryText = normalizeIndianCurrencyDisplay(
+    member.contextualThesis?.trim() || member.contextThesis
+  );
+  const disclosedFigure = extractDisclosedFigure(member.plainShareSummary);
+  const sourceQualityLabel =
+    EVIDENCE_CERTAINTY_META[member.classification.evidenceCertainty]?.label || "Company filing";
+
+  // Strictly cap first-view primary sources at 2 filings
   const visibleCitations = member.citations.slice(0, 2);
 
-  // Cross-theme links for this business
+  // Memoized cross-theme links for this business
   const memberships = getCompanyMemberships(member.nseSymbol);
   const bridgeThemes = memberships.active.filter(
     ({ theme: otherTheme }) => otherTheme.themeId !== theme.themeId
@@ -68,6 +115,7 @@ export function CompanyRowDrawer({
       : [];
 
   const noteSaved = hasSavedNote(member.nseSymbol, theme.themeId);
+  const logoPath = getCompanyLogoPath(member.nseSymbol);
 
   const deltaClass =
     quote?.dayChangePct == null
@@ -93,15 +141,56 @@ export function CompanyRowDrawer({
     });
   };
 
+  const handleOpenFullProfile = () => {
+    const scrollY = typeof window !== "undefined" ? window.scrollY : 0;
+    const routeKey = `theme:${theme.themeId}`;
+    const existingCtx = getRememberedViewContext(routeKey);
+    const scenarioDirection = existingCtx?.scenarioDirection ?? undefined;
+    const assemblyPartId = existingCtx?.assemblyPartId ?? undefined;
+    const storyStageId = existingCtx?.storyStageId ?? undefined;
+
+    const returnContext = {
+      selectedCompanySymbol: member.nseSymbol,
+      expandedCompanySymbol: member.nseSymbol,
+      scrollY,
+      scenarioDirection: scenarioDirection ?? null,
+      assemblyPartId: assemblyPartId ?? null,
+      storyStageId: storyStageId ?? null,
+    };
+
+    rememberViewContext(routeKey, returnContext);
+    navigate(
+      {
+        view: "company",
+        symbol: member.nseSymbol,
+        fromThemeId: theme.themeId,
+        fromExpandedSymbol: member.nseSymbol,
+        fromScenarioDir: scenarioDirection,
+        fromPartId: assemblyPartId,
+        fromStageId: storyStageId,
+        fromScrollY: scrollY,
+      },
+      {
+        recordTrail: false,
+        fromExpandedSymbol: member.nseSymbol,
+        fromScenarioDir: scenarioDirection,
+        fromPartId: assemblyPartId,
+        fromStageId: storyStageId,
+        fromScrollY: scrollY,
+        returnContext,
+      }
+    );
+  };
+
   return (
     <div
       data-company-symbol={member.nseSymbol}
       style={{
-        backgroundColor: isExpanded ? "var(--surface-modal)" : "transparent",
+        backgroundColor: isExpanded ? "var(--surface-editorial-highlight)" : "transparent",
         transition: "background-color 160ms ease",
       }}
     >
-      {/* Level 1 — Mobile Business-First Row (100% Width Role on <640px, Zero Truncation) */}
+      {/* Level 1 — Clean Editorial Company Row (Zero Badge Clutter, Zero Mid-Number Truncation) */}
       <button
         type="button"
         onClick={onToggle}
@@ -111,7 +200,7 @@ export function CompanyRowDrawer({
           width: "100%",
           textAlign: "left",
           padding: "13px 16px",
-          minHeight: 68,
+          minHeight: 72,
           backgroundColor: "transparent",
         }}
       >
@@ -120,43 +209,78 @@ export function CompanyRowDrawer({
             <div
               style={{
                 display: "flex",
-                alignItems: "baseline",
-                flexWrap: "wrap",
-                gap: "2px 8px",
+                alignItems: "center",
+                gap: 10,
+                minWidth: 0,
               }}
             >
-              <span
+              <CompanyLogo
+                symbol={member.nseSymbol}
+                name={member.companyName}
+                size="sm"
+                logoPath={logoPath}
+              />
+
+              <div
                 style={{
-                  fontSize: "0.97rem",
-                  fontWeight: 600,
-                  color: isExited ? "var(--ink-secondary)" : "var(--ink-primary)",
-                  lineHeight: 1.32,
+                  display: "flex",
+                  alignItems: "baseline",
+                  flexWrap: "wrap",
+                  gap: "2px 8px",
+                  minWidth: 0,
                 }}
               >
-                {member.companyName}
-              </span>
-              <span
-                className="tabular-nums"
-                style={{
-                  fontSize: "0.8125rem",
-                  fontWeight: 400,
-                  color: "var(--ink-muted)",
-                }}
-              >
-                {member.nseSymbol}
-              </span>
-              {isExited && member.exitEffectiveDate && (
+                <span
+                  style={{
+                    fontSize: "0.97rem",
+                    fontWeight: 600,
+                    color: isExited ? "var(--ink-secondary)" : "var(--ink-primary)",
+                    lineHeight: 1.32,
+                  }}
+                >
+                  {member.companyName}
+                </span>
                 <span
                   className="tabular-nums"
-                  style={{ fontSize: "0.8125rem", color: "var(--ink-muted)" }}
+                  style={{
+                    fontSize: "0.8125rem",
+                    fontWeight: 400,
+                    color: "var(--ink-muted)",
+                  }}
                 >
-                  · Exited {formatMonthYear(member.exitEffectiveDate)}
+                  {member.nseSymbol}
                 </span>
-              )}
+                {isPilot && (
+                  <span
+                    className="axis-pill axis-pill--compact axis-maturity-pilot"
+                    style={{ fontSize: "0.75rem", padding: "1px 8px" }}
+                  >
+                    Pilot
+                  </span>
+                )}
+                {isExited && (
+                  <span
+                    className="axis-pill axis-pill--compact axis-maturity-divested tabular-nums"
+                    style={{ fontSize: "0.75rem", padding: "1px 8px" }}
+                  >
+                    {member.exitEffectiveDate
+                      ? `Exited ${formatMonthYear(member.exitEffectiveDate)}`
+                      : "Exited"}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="company-row-layout__role">{roleLine}</div>
+          <div
+            className="company-row-layout__role no-truncate-prose"
+            style={{ display: "flex", flexDirection: "column", gap: 3 }}
+          >
+            <span>{roleLine}</span>
+            {disclosedFigure && (
+              <span className="company-activity-row__figure">{disclosedFigure}</span>
+            )}
+          </div>
 
           <div
             className="company-row-layout__price quote-meta"
@@ -197,6 +321,7 @@ export function CompanyRowDrawer({
         className="drawer-collapse"
         data-open={isExpanded ? "true" : "false"}
         aria-hidden={!isExpanded}
+        inert={!isExpanded}
       >
         <div className="drawer-collapse__inner">
           <div
@@ -211,15 +336,84 @@ export function CompanyRowDrawer({
               gap: 13,
             }}
           >
-            {/* (a) One Compact Plain-English 3-Fact Line */}
-            <ThreeAxisPills
-              classification={member.classification}
-              plainShareSummary={member.plainShareSummary}
-              onInfoClick={openMethodology}
-            />
+            {/* (a) Quiet Plain-English Disclosure Context Line */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                gap: 8,
+              }}
+            >
+              <div
+                className="editorial-meta no-truncate-prose"
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: "2px 6px",
+                  color: "var(--ink-secondary)",
+                }}
+              >
+                <span style={{ fontWeight: 500, color: "var(--ink-primary)" }}>
+                  {sourceQualityLabel}
+                </span>
+                {isPilot && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>Early pilot</span>
+                  </>
+                )}
+                {isScaling && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>Orders secured</span>
+                  </>
+                )}
+                {isExited && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>Divested</span>
+                  </>
+                )}
+                {disclosedFigure && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span
+                      className="tabular-nums"
+                      style={{ color: "var(--accent-primary)", fontWeight: 500 }}
+                    >
+                      {disclosedFigure}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <button
+                type="button"
+                tabIndex={isExpanded ? 0 : -1}
+                onClick={openMethodology}
+                aria-label="How Lattice organises company disclosures"
+                title="About Lattice methodology"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: 44,
+                  minHeight: 44,
+                  margin: "-11px -10px -11px 0",
+                  borderRadius: "50%",
+                  color: "var(--ink-muted)",
+                  flexShrink: 0,
+                }}
+              >
+                <Info size={15} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </div>
 
             {isExited && member.archiveBadge && (
               <p
+                className="no-truncate-prose"
                 style={{
                   margin: 0,
                   fontSize: "0.84rem",
@@ -228,12 +422,13 @@ export function CompanyRowDrawer({
                   lineHeight: 1.45,
                 }}
               >
-                {member.archiveBadge}
+                {normalizeIndianCurrencyDisplay(member.archiveBadge)}
               </p>
             )}
 
-            {/* (b) Crisp 2-Sentence Factual Summary */}
+            {/* (b) Concise Short Paragraph */}
             <p
+              className="no-truncate-prose"
               style={{
                 margin: 0,
                 fontSize: "0.9375rem",
@@ -245,7 +440,7 @@ export function CompanyRowDrawer({
               {summaryText}
             </p>
 
-            {/* (c) Max 2 Short-Labelled Primary Source Links → Level 3 Reader */}
+            {/* (c) Strictly 1–2 Primary Source Links → Level 3 Reader */}
             {visibleCitations.length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {visibleCitations.map((citation) => {
@@ -293,11 +488,12 @@ export function CompanyRowDrawer({
                           aria-hidden="true"
                         />
                         <span
+                          className="no-truncate-prose"
                           style={{
                             fontSize: "0.875rem",
                             fontWeight: 500,
                             color: "var(--ink-primary)",
-                            lineHeight: 1.35,
+                            lineHeight: 1.38,
                           }}
                         >
                           {rolePrefix && (
@@ -319,7 +515,7 @@ export function CompanyRowDrawer({
                           color: "var(--ink-muted)",
                         }}
                       >
-                        <span>{verbatim ? "Verbatim" : "Summary"}</span>
+                        <span>{verbatim ? "Verified excerpt" : "Summary"}</span>
                         <ArrowUpRight
                           size={15}
                           strokeWidth={1.9}
@@ -333,16 +529,16 @@ export function CompanyRowDrawer({
               </div>
             )}
 
-            {/* (d) Quiet Footer: Also in + Full profile + Bookmark */}
+            {/* (d) Quiet Footer: Cross-Theme Chips + Full Profile + Bookmark */}
             <div
               style={{
-                paddingTop: 8,
+                paddingTop: 10,
                 borderTop: "1px solid var(--border-subtle)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
                 flexWrap: "wrap",
-                gap: "4px 12px",
+                gap: "8px 12px",
               }}
             >
               <div
@@ -350,14 +546,14 @@ export function CompanyRowDrawer({
                   display: "flex",
                   alignItems: "center",
                   flexWrap: "wrap",
-                  gap: "2px 14px",
+                  gap: 6,
                   minWidth: 0,
-                  fontSize: "0.84rem",
+                  fontSize: "0.8125rem",
                 }}
               >
                 {(bridgeThemes.length > 0 || fallbackRetainedThemes.length > 0) && (
                   <>
-                    <span style={{ color: "var(--ink-muted)" }}>
+                    <span style={{ color: "var(--ink-muted)", marginRight: 2 }}>
                       {isExited ? "Continuing in:" : "Also in:"}
                     </span>
 
@@ -366,8 +562,8 @@ export function CompanyRowDrawer({
                         key={otherTheme.themeId}
                         type="button"
                         tabIndex={isExpanded ? 0 : -1}
-                        className="text-link-btn"
-                        style={{ fontSize: "0.84rem", minHeight: 44 }}
+                        className="search-hint-chip"
+                        style={{ minHeight: 34, padding: "4px 10px", fontSize: "0.8125rem" }}
                         onClick={() =>
                           navigate(
                             {
@@ -380,8 +576,7 @@ export function CompanyRowDrawer({
                           )
                         }
                       >
-                        {otherTheme.shortName?.trim() ||
-                          otherTheme.name.split(",")[0].split("&")[0].trim()}
+                        {getCleanThemeChipLabel(otherTheme.name, otherTheme.shortName)}
                       </button>
                     ))}
 
@@ -390,8 +585,8 @@ export function CompanyRowDrawer({
                         key={retainedTheme.themeId}
                         type="button"
                         tabIndex={isExpanded ? 0 : -1}
-                        className="text-link-btn"
-                        style={{ fontSize: "0.84rem", minHeight: 44 }}
+                        className="search-hint-chip"
+                        style={{ minHeight: 34, padding: "4px 10px", fontSize: "0.8125rem" }}
                         onClick={() =>
                           navigate(
                             {
@@ -404,8 +599,7 @@ export function CompanyRowDrawer({
                           )
                         }
                       >
-                        {retainedTheme.shortName?.trim() ||
-                          retainedTheme.name.split(",")[0].split("&")[0].trim()}
+                        {getCleanThemeChipLabel(retainedTheme.name, retainedTheme.shortName)}
                       </button>
                     ))}
                   </>
@@ -417,17 +611,8 @@ export function CompanyRowDrawer({
                   type="button"
                   tabIndex={isExpanded ? 0 : -1}
                   className="text-link-btn"
-                  style={{ fontSize: "0.84rem", minHeight: 44, padding: "0 4px" }}
-                  onClick={() =>
-                    navigate(
-                      {
-                        view: "company",
-                        symbol: member.nseSymbol,
-                        fromThemeId: theme.themeId,
-                      },
-                      { recordTrail: false }
-                    )
-                  }
+                  style={{ fontSize: "0.84rem", minHeight: 44, padding: "0 6px" }}
+                  onClick={handleOpenFullProfile}
                 >
                   <span>Full profile</span>
                   <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
@@ -437,7 +622,12 @@ export function CompanyRowDrawer({
                   type="button"
                   tabIndex={isExpanded ? 0 : -1}
                   onClick={handleSaveOrOpenTrails}
-                  aria-label={noteSaved ? "View saved note in Trails" : `Save ${member.companyName} note to Trails`}
+                  aria-pressed={noteSaved}
+                  aria-label={
+                    noteSaved
+                      ? "View saved note in Trails"
+                      : `Save ${member.companyName} note to Trails`
+                  }
                   title={noteSaved ? "Saved in Trails" : "Save note to Trails"}
                   style={{
                     display: "inline-flex",
