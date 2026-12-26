@@ -282,11 +282,11 @@ VISUAL_STORIES: List[Dict[str, Any]] = [
             {
                 "id": "mtg_deposits",
                 "label": "Deposits & bond funding",
-                "shortCaption": "Banks vs wholesale HFCs",
+                "shortCaption": "Banks vs housing finance lenders",
                 "order": 1,
                 "group": "support",
                 "illustration": "/illustrations/sketch_super_banking_credit.png",
-                "whatItDoes": "Mobilises savings deposits (at banks) or wholesale bonds and bank lines (at HFCs) to fund long-term loans.",
+                "whatItDoes": "Mobilises savings deposits (at banks) or wholesale bonds and bank lines (at housing finance companies) to fund long-term loans.",
                 "howTheyEarn": "Depositors and bond investors earn interest; lenders manage maturity ladders.",
                 "timing": "Continuous 1–5 year deposit and bond renewals.",
                 "keyRisk": "Floating loans resetting faster than fixed term deposits, or widening corporate bond spreads.",
@@ -303,7 +303,7 @@ VISUAL_STORIES: List[Dict[str, Any]] = [
                 "whatItDoes": "Underwrites borrower income and property title, disbursing funds across construction milestones.",
                 "howTheyEarn": "Net interest spread (mortgage rate minus funding cost) plus processing fees.",
                 "moneyFlowNote": "Disbursed in tranches directly to the developer's RERA escrow account.",
-                "timing": "Repaid monthly over 15–25 years on EBLR or prime-linked floating rates.",
+                "timing": "Repaid monthly over 15–25 years on repo-linked or prime-linked floating rates.",
                 "keyRisk": "Borrower delinquency, balance transfers, and interest-rate repricing squeezes.",
                 "linkedThemeId": "thm_home_loans",
                 "companySymbols": ["LICHSGFIN", "BAJAJHFL", "AAVAS", "AADHARHFC", "PNBHOUSING", "HOMEFIRST"],
@@ -980,7 +980,7 @@ VISUAL_STORIES: List[Dict[str, Any]] = [
                 "group": "mechanism",
                 "parentNodeId": "rate_high_trigger",
                 "effectDirection": "headwind",
-                "whatItDoes": "Wholesale-funded vehicle lenders, card issuers, and HFCs renew maturing debt at higher coupons while fixed-rate loan yields stay locked.",
+                "whatItDoes": "Wholesale-funded vehicle lenders, card issuers, and housing finance companies renew maturing debt at higher coupons while fixed-rate loan yields stay locked.",
                 "conditionNote": "Strongest where liabilities mature sooner than fixed-rate loan assets.",
                 "linkedThemeId": "thm_rates_remain_high",
                 "companySymbols": ["SHRIRAMFIN", "CHOLAFIN", "SBICARD", "HOMEFIRST", "AADHARHFC", "AAVAS"],
@@ -1079,7 +1079,7 @@ VISUAL_STORIES: List[Dict[str, Any]] = [
                 "order": 1,
                 "group": "trigger",
                 "effectDirection": "conditional",
-                "whatItDoes": "Lowers EBLR loan benchmarks immediately, eases corporate bond yields, and gradually lowers fresh fixed-deposit rates.",
+                "whatItDoes": "Lowers repo-linked loan benchmarks immediately, eases corporate bond yields, and gradually lowers fresh fixed-deposit rates.",
             },
             {
                 "id": "rate_fall_repricing",
@@ -1135,7 +1135,7 @@ VISUAL_STORIES: List[Dict[str, Any]] = [
             },
         ],
         "edges": [
-            {"from": "rate_fall_trigger", "to": "rate_fall_repricing", "kind": "causal", "label": "Resets EBLR loans first"},
+            {"from": "rate_fall_trigger", "to": "rate_fall_repricing", "kind": "causal", "label": "Resets repo-linked loans first"},
             {"from": "rate_fall_trigger", "to": "rate_fall_wholesale", "kind": "causal", "label": "Lowers bond yields"},
             {"from": "rate_fall_wholesale", "to": "rate_fall_emi", "kind": "causal", "label": "Eases monthly EMIs"},
             {"from": "rate_fall_repricing", "to": "rate_fall_cash", "kind": "causal", "label": "Reduces deposit yields"},
@@ -1450,7 +1450,7 @@ SCENARIO_ENRICHMENTS: Dict[str, Dict[str, Any]] = {
         "mechanisms": [
             {
                 "id": "mech_high_wholesale",
-                "label": "Wholesale NBFC & HFC rollover costs",
+                "label": "Wholesale NBFC & housing finance rollover costs",
                 "direction": "headwind",
                 "detail": "Maturing commercial paper, NCDs, and floating bank lines renew at higher coupons, squeezing spreads on fixed-rate loan books.",
                 "linkedThemeIds": ["thm_home_loans", "thm_vehicle_equipment_finance", "thm_cards_consumer_credit"],
@@ -1528,8 +1528,8 @@ SCENARIO_ENRICHMENTS: Dict[str, Dict[str, Any]] = {
             "Delayed renewal of multi-year outstanding term deposits.",
         ],
         "dominanceConditions": [
-            "Funding relief dominates for fixed-rate NBFCs and HFCs during orderly inflation-led rate cuts with healthy credit demand.",
-            "Margin pressure dominates near term at banks with high EBLR loan shares and sticky retail deposit competition.",
+            "Funding relief dominates for fixed-rate NBFCs and housing finance companies during orderly inflation-led rate cuts with healthy credit demand.",
+            "Margin pressure dominates near term at banks with high repo-linked loan shares and sticky retail deposit competition.",
         ],
     },
     "thm_rupee_weakens": {

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,6 +13,7 @@ import {
   type CompanyRowDrawerProps,
 } from "../data/types";
 import {
+  consolidateCitationsByDocument,
   formatDayDelta,
   formatInrPrice,
   formatMonthYear,
@@ -28,6 +29,19 @@ function getCleanThemeChipLabel(name: string, shortName?: string | null): string
   return shortName?.trim() || name.trim();
 }
 
+/** Expands prominent abbreviations in non-verbatim display copy (never call on verbatim quotes). */
+function formatPlainDisplayText(raw: string): string {
+  return normalizeIndianCurrencyDisplay(raw)
+    .replace(/\bHFC\s+housing\b/g, "housing finance")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bQAAUM\b/g, "quarterly average AUM")
+    .replace(/\bEBLR\b/g, "repo-linked lending rate")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bEOP\b/g, "period-end")
+    .replace(/\bOB\b/g, "order book");
+}
+
 const GENERIC_TIER_BUCKET_RE =
   /\(\s*(?:>25%|<5%|5\s*[–-]\s*25%)\s*(?:rev(?:enue)?|of\s+operations)?\s*\)|(?:pre-commercial|early\s+evaluation)\s*·\s*<5%|\b(?:core\s+(?:export\s+)?business(?:\s+pillar)?|meaningful\s+line|small\s+disclosed\s+line|small\s*\(|major\s*\(|minor\b|not\s+broken\s+out|not\s+quantified|undisclosed|not\s+treated\s+as|never\s+used\s+to\s+infer|not\s+split|not\s+separately|below\s+threshold|gaining\s+oem\s+wins)\b/i;
 
@@ -37,7 +51,7 @@ const GENERIC_TIER_BUCKET_RE =
  * "not split / undisclosed / below threshold" filler.
  */
 function extractDisclosedFigure(raw?: string | null): string | null {
-  const cleaned = raw ? normalizeIndianCurrencyDisplay(raw.trim()) : "";
+  const cleaned = raw ? formatPlainDisplayText(raw.trim()) : "";
   if (!cleaned) return null;
   if (GENERIC_TIER_BUCKET_RE.test(cleaned)) {
     return null;
@@ -52,14 +66,22 @@ function extractDisclosedFigure(raw?: string | null): string | null {
   return cleaned;
 }
 
+function getCitationRolePrefix(role?: string | null): string {
+  const roleNorm = role?.toUpperCase();
+  if (roleNorm === "LEGACY_EXPOSURE") return "Legacy exposure · ";
+  if (roleNorm === "ADAPTATION_PIVOT") return "Disclosed pivot · ";
+  return "";
+}
+
 /**
- * Lattice V5 — Restrained Editorial Company Row (White-First + Full ReturnContext):
+ * Lattice V6 — Restrained Editorial Company Row (White-First + Consolidated Row Sources):
  * - Level 1 (Collapsed): Logo + company name & ticker + rare clarifying flag ONLY when needed
  *   (Pilot / Exited), crisp 1-sentence role, optional 1 disclosed quantitative figure (Indian
- *   units, never truncated mid-figure), and quiet secondary EOD price & % change.
- * - Level 2 (Expanded): Concise factual context, strictly 1–2 primary source rows ("Verified excerpt"
- *   vs "Summary" strictly gated via `isVerbatimVerified`), full-label cross-theme chips, and
- *   Full profile + Bookmark actions saving full `ReturnContext` for seamless Back restoration.
+ *   units, never truncated mid-figure), and quiet secondary closing price & % change.
+ * - Level 2 (Expanded): Concise factual context, document-consolidated primary sources
+ *   via `consolidateCitationsByDocument` (eliminating duplicate same-document rows while keeping
+ *   `isVerbatimVerified` gating and verbatim quotes 100% untouched), full-label cross-theme chips,
+ *   and Full profile + Bookmark actions saving full `ReturnContext`.
  */
 export function CompanyRowDrawer({
   theme,
@@ -69,6 +91,7 @@ export function CompanyRowDrawer({
   onToggle,
 }: CompanyRowDrawerProps) {
   const panelId = useId();
+  const [openDocKeys, setOpenDocKeys] = useState<Readonly<Record<string, boolean>>>({});
   const {
     navigate,
     rememberViewContext,
@@ -88,18 +111,21 @@ export function CompanyRowDrawer({
   const isScaling =
     !isExited && member.classification.commercialMaturity === "SCALING_ORDER_BOOK";
 
-  const roleLine = normalizeIndianCurrencyDisplay(
+  const roleLine = formatPlainDisplayText(
     member.conciseSummary?.trim() || member.economicRole?.trim() || member.roleSummary
   );
-  const summaryText = normalizeIndianCurrencyDisplay(
+  const summaryText = formatPlainDisplayText(
     member.contextualThesis?.trim() || member.contextThesis
   );
   const disclosedFigure = extractDisclosedFigure(member.plainShareSummary);
   const sourceQualityLabel =
     EVIDENCE_CERTAINTY_META[member.classification.evidenceCertainty]?.label || "Company filing";
 
-  // Strictly cap first-view primary sources at 2 filings
-  const visibleCitations = member.citations.slice(0, 2);
+  // Consolidate duplicate same-document citations first, then show up to 2 distinct source documents
+  const consolidatedSources = useMemo(
+    () => consolidateCitationsByDocument(member.citations).slice(0, 2),
+    [member.citations]
+  );
 
   // Memoized cross-theme links for this business
   const memberships = getCompanyMemberships(member.nseSymbol);
@@ -148,8 +174,11 @@ export function CompanyRowDrawer({
     const scenarioDirection = existingCtx?.scenarioDirection ?? undefined;
     const assemblyPartId = existingCtx?.assemblyPartId ?? undefined;
     const storyStageId = existingCtx?.storyStageId ?? undefined;
+    const themeBackLabel = theme.shortName?.trim() || theme.name;
 
     const returnContext = {
+      fromOrigin: "theme" as const,
+      fromLabel: themeBackLabel,
       selectedCompanySymbol: member.nseSymbol,
       expandedCompanySymbol: member.nseSymbol,
       scrollY,
@@ -163,6 +192,8 @@ export function CompanyRowDrawer({
       {
         view: "company",
         symbol: member.nseSymbol,
+        fromOrigin: "theme",
+        fromLabel: themeBackLabel,
         fromThemeId: theme.themeId,
         fromExpandedSymbol: member.nseSymbol,
         fromScenarioDir: scenarioDirection,
@@ -172,6 +203,8 @@ export function CompanyRowDrawer({
       },
       {
         recordTrail: false,
+        fromOrigin: "theme",
+        fromLabel: themeBackLabel,
         fromExpandedSymbol: member.nseSymbol,
         fromScenarioDir: scenarioDirection,
         fromPartId: assemblyPartId,
@@ -185,14 +218,16 @@ export function CompanyRowDrawer({
   return (
     <div
       data-company-symbol={member.nseSymbol}
+      data-expanded={isExpanded ? "true" : "false"}
       style={{
         backgroundColor: isExpanded ? "var(--surface-editorial-highlight)" : "transparent",
-        transition: "background-color 160ms ease",
+        transition: "background-color 180ms ease",
       }}
     >
       {/* Level 1 — Clean Editorial Company Row (Zero Badge Clutter, Zero Mid-Number Truncation) */}
       <button
         type="button"
+        className="company-row-btn"
         onClick={onToggle}
         aria-expanded={isExpanded}
         aria-controls={panelId}
@@ -201,7 +236,6 @@ export function CompanyRowDrawer({
           textAlign: "left",
           padding: "13px 16px",
           minHeight: 72,
-          backgroundColor: "transparent",
         }}
       >
         <div className="company-row-layout">
@@ -286,12 +320,12 @@ export function CompanyRowDrawer({
             className="company-row-layout__price quote-meta"
             title={
               quote
-                ? `End-of-day close ${formatShortDate(quote.tradeDate)}${
+                ? `Stock close · ${formatShortDate(quote.tradeDate)}${
                     quote.corporateActionNotice
                       ? ` · Adjusted for ${quote.corporateActionNotice.actionType}`
                       : ""
                   }`
-                : "End-of-day price unavailable"
+                : "Closing stock price unavailable"
             }
           >
             <span className="quote-price">
@@ -422,7 +456,7 @@ export function CompanyRowDrawer({
                   lineHeight: 1.45,
                 }}
               >
-                {normalizeIndianCurrencyDisplay(member.archiveBadge)}
+                {formatPlainDisplayText(member.archiveBadge)}
               </p>
             )}
 
@@ -440,90 +474,285 @@ export function CompanyRowDrawer({
               {summaryText}
             </p>
 
-            {/* (c) Strictly 1–2 Primary Source Links → Level 3 Reader */}
-            {visibleCitations.length > 0 && (
+            {/* (c) Document-Consolidated Primary Sources → Level 3 Reader */}
+            {consolidatedSources.length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {visibleCitations.map((citation) => {
-                  const roleNorm = citation.citationRole?.toUpperCase();
-                  const rolePrefix =
-                    roleNorm === "LEGACY_EXPOSURE"
-                      ? "Legacy exposure · "
-                      : roleNorm === "ADAPTATION_PIVOT"
-                        ? "Disclosed pivot · "
-                        : "";
+                {consolidatedSources.map((group, groupIdx) => {
+                  if (group.citations.length === 1) {
+                    const citation = group.citations[0];
+                    const rolePrefix = getCitationRolePrefix(citation.citationRole);
+                    const shortLabel = formatShortSourceLabel(citation);
+                    const verbatim = isVerbatimVerified(citation);
 
-                  const shortLabel = formatShortSourceLabel(citation);
-                  const verbatim = isVerbatimVerified(citation);
-
-                  return (
-                    <button
-                      key={citation.citationId}
-                      type="button"
-                      className="source-link-row"
-                      tabIndex={isExpanded ? 0 : -1}
-                      title={citation.documentTitle}
-                      onClick={() =>
-                        openCitation({
-                          citation,
-                          companyName: member.companyName,
-                          nseSymbol: member.nseSymbol,
-                          themeName: theme.name,
-                          isin: member.isin,
-                        })
-                      }
-                    >
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 8,
-                          minWidth: 0,
-                          flex: "1 1 auto",
-                        }}
+                    return (
+                      <button
+                        key={group.docKey}
+                        type="button"
+                        className="source-link-row"
+                        tabIndex={isExpanded ? 0 : -1}
+                        title={citation.documentTitle}
+                        onClick={() =>
+                          openCitation({
+                            citation,
+                            companyName: member.companyName,
+                            nseSymbol: member.nseSymbol,
+                            themeName: theme.name,
+                            isin: member.isin,
+                          })
+                        }
                       >
-                        <FileText
-                          size={15}
-                          strokeWidth={1.8}
-                          color="var(--accent-primary)"
-                          aria-hidden="true"
-                        />
                         <span
-                          className="no-truncate-prose"
                           style={{
-                            fontSize: "0.875rem",
-                            fontWeight: 500,
-                            color: "var(--ink-primary)",
-                            lineHeight: 1.38,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 8,
+                            minWidth: 0,
+                            flex: "1 1 auto",
                           }}
                         >
-                          {rolePrefix && (
-                            <span style={{ color: "var(--ink-muted)", fontWeight: 500 }}>
-                              {rolePrefix}
-                            </span>
-                          )}
-                          {shortLabel}
+                          <FileText
+                            size={15}
+                            strokeWidth={1.8}
+                            color="var(--accent-primary)"
+                            aria-hidden="true"
+                          />
+                          <span
+                            className="no-truncate-prose"
+                            style={{
+                              fontSize: "0.875rem",
+                              fontWeight: 500,
+                              color: "var(--ink-primary)",
+                              lineHeight: 1.38,
+                            }}
+                          >
+                            {rolePrefix && (
+                              <span style={{ color: "var(--ink-muted)", fontWeight: 500 }}>
+                                {rolePrefix}
+                              </span>
+                            )}
+                            {shortLabel}
+                          </span>
                         </span>
-                      </span>
 
-                      <span
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 6,
+                            flexShrink: 0,
+                            fontSize: "0.8125rem",
+                            color: "var(--ink-muted)",
+                          }}
+                        >
+                          <span>{verbatim ? "Verified excerpt" : "Summary"}</span>
+                          <ArrowUpRight
+                            size={15}
+                            strokeWidth={1.9}
+                            color="var(--accent-primary)"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </button>
+                    );
+                  }
+
+                  const isDocExpanded = isExpanded && Boolean(openDocKeys[group.docKey]);
+                  const docPanelId = `${panelId}-doc-${groupIdx}`;
+                  const metaLine = [group.pagesLabel, group.excerptCountLabel]
+                    .filter(Boolean)
+                    .join(" · ");
+                  const allVerbatim = group.citations.every((c) => isVerbatimVerified(c));
+                  const groupModeLabel = allVerbatim
+                    ? "Verified excerpts"
+                    : group.hasVerbatimExcerpt
+                      ? "Excerpts & summary"
+                      : "Summaries";
+
+                  return (
+                    <div
+                      key={group.docKey}
+                      className="consolidated-source-row"
+                      data-consolidated-doc={group.docKey}
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isDocExpanded}
+                        aria-controls={docPanelId}
+                        tabIndex={isExpanded ? 0 : -1}
+                        onClick={() =>
+                          setOpenDocKeys((prev) => ({
+                            ...prev,
+                            [group.docKey]: !prev[group.docKey],
+                          }))
+                        }
                         style={{
-                          display: "inline-flex",
+                          width: "100%",
+                          minHeight: 40,
+                          textAlign: "left",
+                          display: "flex",
                           alignItems: "center",
-                          gap: 6,
-                          flexShrink: 0,
-                          fontSize: "0.8125rem",
-                          color: "var(--ink-muted)",
+                          justifyContent: "space-between",
+                          gap: 10,
+                          padding: 0,
+                          backgroundColor: "transparent",
                         }}
                       >
-                        <span>{verbatim ? "Verified excerpt" : "Summary"}</span>
-                        <ArrowUpRight
-                          size={15}
-                          strokeWidth={1.9}
-                          color="var(--accent-primary)"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </button>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "flex-start",
+                            gap: 8,
+                            minWidth: 0,
+                            flex: "1 1 auto",
+                          }}
+                        >
+                          <FileText
+                            size={15}
+                            strokeWidth={1.8}
+                            color="var(--accent-primary)"
+                            aria-hidden="true"
+                            style={{ marginTop: 2, flexShrink: 0 }}
+                          />
+                          <span
+                            className="consolidated-source-row__head"
+                            style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}
+                          >
+                            <span className="consolidated-source-row__title no-truncate-prose">
+                              {group.title}
+                            </span>
+                            {metaLine && (
+                              <span className="consolidated-source-row__meta tabular-nums">
+                                {metaLine}
+                              </span>
+                            )}
+                          </span>
+                        </span>
+
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 6,
+                            flexShrink: 0,
+                            fontSize: "0.8125rem",
+                            color: "var(--ink-muted)",
+                          }}
+                        >
+                          <span>{groupModeLabel}</span>
+                          <ChevronDown
+                            size={15}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                            style={{
+                              transform: isDocExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                              transition: "transform 180ms ease",
+                            }}
+                          />
+                        </span>
+                      </button>
+
+                      <div
+                        id={docPanelId}
+                        className="drawer-collapse"
+                        data-open={isDocExpanded ? "true" : "false"}
+                        aria-hidden={!isDocExpanded}
+                        inert={!isDocExpanded}
+                      >
+                        <div className="drawer-collapse__inner">
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 6,
+                              marginTop: 6,
+                              paddingTop: 8,
+                              borderTop: "1px solid var(--border-subtle)",
+                            }}
+                          >
+                            {group.citations.map((citation) => {
+                              const verbatim = isVerbatimVerified(citation);
+                              const rolePrefix = getCitationRolePrefix(citation.citationRole);
+                              const pageLabel =
+                                citation.pageRef ||
+                                (citation.pageNumber ? `Page ${citation.pageNumber}` : "Main filing");
+
+                              return (
+                                <button
+                                  key={citation.citationId}
+                                  type="button"
+                                  className="source-link-row"
+                                  tabIndex={isExpanded && isDocExpanded ? 0 : -1}
+                                  onClick={() =>
+                                    openCitation({
+                                      citation,
+                                      companyName: member.companyName,
+                                      nseSymbol: member.nseSymbol,
+                                      themeName: theme.name,
+                                      isin: member.isin,
+                                    })
+                                  }
+                                  style={{
+                                    flexDirection: "column",
+                                    alignItems: "stretch",
+                                    gap: 4,
+                                    padding: "9px 11px",
+                                    backgroundColor: "var(--surface-secondary)",
+                                  }}
+                                >
+                                  <span
+                                    style={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "space-between",
+                                      flexWrap: "wrap",
+                                      gap: "2px 8px",
+                                      fontSize: "0.8rem",
+                                      color: "var(--ink-muted)",
+                                    }}
+                                  >
+                                    <span className="tabular-nums" style={{ fontWeight: 500 }}>
+                                      {rolePrefix}
+                                      {pageLabel}
+                                    </span>
+                                    <span
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: 4,
+                                        color: "var(--ink-muted)",
+                                      }}
+                                    >
+                                      <span>{verbatim ? "Verified excerpt" : "Summary"}</span>
+                                      <ArrowUpRight
+                                        size={14}
+                                        strokeWidth={1.9}
+                                        color="var(--accent-primary)"
+                                        aria-hidden="true"
+                                      />
+                                    </span>
+                                  </span>
+
+                                  <span
+                                    className="no-truncate-prose"
+                                    style={{
+                                      fontSize: "0.84rem",
+                                      lineHeight: 1.48,
+                                      color: verbatim
+                                        ? "var(--ink-primary)"
+                                        : "var(--ink-secondary)",
+                                    }}
+                                  >
+                                    {verbatim
+                                      ? `“${citation.verbatimQuote}”`
+                                      : formatPlainDisplayText(citation.verbatimQuote)}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   );
                 })}
               </div>

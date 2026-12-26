@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, FileText, Plus, Search, X } from "lucide-react";
 import {
   THEME_KIND_META,
+  type EnhancedSearchCompanyResult,
+  type SearchThemeBadge,
   type SearchViewProps,
   type ThemeCard,
   type ThemeKind,
@@ -14,6 +16,7 @@ import {
   formatShortSourceLabel,
   isBlender3dAsset,
   normalizeIndianCurrencyDisplay,
+  resolveAssetUrl,
   serializeRouteToHash,
   useLattice,
 } from "../data/store";
@@ -77,8 +80,14 @@ const QUICK_SEARCH_TOPICS: readonly string[] = [
   "Companies manufacturing railway brakes",
 ];
 
-function formatDisplayCurrency(text: string): string {
-  return normalizeIndianCurrencyDisplay(text);
+function formatDisplayText(text: string): string {
+  return normalizeIndianCurrencyDisplay(text)
+    .replace(/\bOB\b/g, "order book")
+    .replace(/\bEBLR\b/g, "repo-linked lending rate")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bEOP\b/g, "period-end");
 }
 
 function displayThemeLabel(shortName?: string | null, fullName?: string): string {
@@ -106,7 +115,12 @@ function SearchThumbImage({
   readonly width: number;
   readonly height: number;
 }) {
-  const initialSrc = src && !isBlender3dAsset(src) ? src : fallbackSrc || src;
+  const resolvedSrc = src ? resolveAssetUrl(src) : "";
+  const resolvedFallback = fallbackSrc ? resolveAssetUrl(fallbackSrc) : undefined;
+  const initialSrc =
+    resolvedSrc && !isBlender3dAsset(resolvedSrc)
+      ? resolvedSrc
+      : resolvedFallback || resolvedSrc;
   const [activeSrc, setActiveSrc] = useState(initialSrc);
   const [failed, setFailed] = useState(false);
 
@@ -138,8 +152,8 @@ function SearchThumbImage({
         decoding="async"
         className={isLegacy3d ? "illustration-3d" : "illustration-editorial"}
         onError={() => {
-          if (fallbackSrc && activeSrc !== fallbackSrc) {
-            setActiveSrc(fallbackSrc);
+          if (resolvedFallback && activeSrc !== resolvedFallback) {
+            setActiveSrc(resolvedFallback);
           } else {
             setFailed(true);
           }
@@ -165,6 +179,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
     search,
     getTheme,
     getThemeSketch,
+    getThemeCompanyCountSummary,
     getCompany,
     getCompanyLogoPath,
     getCompanyMemberships,
@@ -263,7 +278,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
 
   const hasActiveSearch = rawQuery.trim().length > 0 || resolvedFilterThemeIds.length > 0;
 
-  // Execute the production isomorphic search engine with query-intent separation
+  // Execute the production isomorphic search engine with V6 4-tier exposure classification
   const searchResult = useMemo(() => {
     if (!hasActiveSearch) return null;
     return search(rawQuery, {
@@ -281,7 +296,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
     if (atlas?.curatedDiscoveryPrompts && atlas.curatedDiscoveryPrompts.length > 0) {
       return atlas.curatedDiscoveryPrompts.map((p) => ({
         id: p.promptId,
-        question: formatDisplayCurrency(p.question),
+        question: formatDisplayText(p.question),
         query: p.searchQuery,
         themeId: p.searchQuery ? undefined : p.targetThemeIds?.[0],
       }));
@@ -307,6 +322,8 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
     const cleanQuery = rawQuery.trim() || undefined;
     const activeFilters = resolvedFilterThemeIds.length > 0 ? resolvedFilterThemeIds : undefined;
     const ctx = {
+      fromOrigin: "search" as const,
+      fromLabel: "Search",
       searchQuery: cleanQuery,
       filters: activeFilters,
       selectedCompanySymbol: selectedSymbol ?? null,
@@ -317,6 +334,27 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
       ctx
     );
     return ctx;
+  };
+
+  const openCompanyFromSearch = (symbol: string) => {
+    const returnContext = buildSearchReturnContext(symbol);
+    navigate(
+      {
+        view: "company",
+        symbol,
+        fromOrigin: "search",
+        fromLabel: "Search",
+        fromSearchQuery: returnContext.searchQuery,
+        fromScrollY: returnContext.scrollY,
+      },
+      {
+        recordTrail: false,
+        fromOrigin: "search",
+        fromLabel: "Search",
+        fromScrollY: returnContext.scrollY,
+        returnContext,
+      }
+    );
   };
 
   const rosterCount =
@@ -341,7 +379,11 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
         <div className="roster-sheet">
           {superthemes.map((sup, idx) => {
             const supAsset = SUPERTHEME_SKETCH_MAP[sup.id];
-            const heroSrc = supAsset?.src || sup.heroIllustration || "";
+            const rawHeroSrc = supAsset?.src || sup.heroIllustration || "";
+            const heroSrc = rawHeroSrc ? resolveAssetUrl(rawHeroSrc) : "";
+            const fallbackSrc = supAsset?.fallbackSrc
+              ? resolveAssetUrl(supAsset.fallbackSrc)
+              : undefined;
             return (
               <button
                 key={sup.id}
@@ -350,7 +392,13 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                   const returnContext = buildSearchReturnContext();
                   navigate(
                     { view: "supertheme", superthemeId: sup.slug || sup.id },
-                    { recordTrail: false, fromScrollY: returnContext.scrollY, returnContext }
+                    {
+                      recordTrail: false,
+                      fromOrigin: "search",
+                      fromLabel: "Search",
+                      fromScrollY: returnContext.scrollY,
+                      returnContext,
+                    }
                   );
                 }}
                 style={{
@@ -366,7 +414,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
               >
                 <SearchThumbImage
                   src={heroSrc}
-                  fallbackSrc={supAsset?.fallbackSrc}
+                  fallbackSrc={fallbackSrc}
                   width={60}
                   height={45}
                 />
@@ -391,7 +439,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                       color: "var(--ink-secondary)",
                     }}
                   >
-                    {formatDisplayCurrency(sup.oneLineIntro)}
+                    {formatDisplayText(sup.oneLineIntro)}
                   </p>
                 </div>
 
@@ -414,7 +462,18 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
     const fullTheme = getTheme(theme.themeId);
     const sketch = fullTheme ? getThemeSketch(fullTheme) : null;
     const isTypographyMode =
-      !sketch || sketch.mode === "typography" || !sketch.src || theme.themeKind === "FINANCIAL_CHARACTERISTIC";
+      !sketch ||
+      sketch.mode === "typography" ||
+      !sketch.src ||
+      theme.themeKind === "FINANCIAL_CHARACTERISTIC";
+
+    const countSummary = getThemeCompanyCountSummary(theme.themeId);
+    const countLabel =
+      countSummary.networkCount > 0
+        ? countSummary.headerLabel
+        : theme.activeCount > 0
+          ? `${theme.activeCount} ${theme.activeCount === 1 ? "company" : "companies"}`
+          : null;
 
     return (
       <button
@@ -424,7 +483,13 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
           const returnContext = buildSearchReturnContext();
           navigate(
             { view: "theme", themeId: theme.themeId },
-            { recordTrail: true, fromScrollY: returnContext.scrollY, returnContext }
+            {
+              recordTrail: true,
+              fromOrigin: "search",
+              fromLabel: "Search",
+              fromScrollY: returnContext.scrollY,
+              returnContext,
+            }
           );
         }}
         style={{
@@ -460,9 +525,9 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                 {kindMeta.shortLabel}
               </span>
             )}
-            {theme.activeCount > 0 && (
+            {countLabel && (
               <span className="editorial-meta tabular-nums" style={{ fontSize: "0.78rem" }}>
-                {theme.activeCount} {theme.activeCount === 1 ? "company" : "companies"}
+                {countLabel}
               </span>
             )}
           </div>
@@ -475,7 +540,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
               color: "var(--ink-secondary)",
             }}
           >
-            {formatDisplayCurrency(theme.shortThesis || theme.oneLineThesis)}
+            {formatDisplayText(theme.shortThesis || theme.oneLineThesis)}
           </p>
         </div>
 
@@ -489,7 +554,13 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
     );
   };
 
-  const renderCompanyCard = (company: SearchCompanyResult, idx: number) => {
+  const renderCompanyCard = (
+    company: EnhancedSearchCompanyResult | SearchCompanyResult,
+    idx: number,
+    options?: { readonly isFormer?: boolean }
+  ) => {
+    const enhanced = company as EnhancedSearchCompanyResult;
+    const isFormer = Boolean(options?.isFormer || enhanced.exposureTier === "former");
     const quote = getQuote(company.nseSymbol, company.isin);
     const fullProfile = getCompany(company.nseSymbol);
     const memberships = getCompanyMemberships(company.nseSymbol);
@@ -509,43 +580,80 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
             : "quote-delta--flat";
 
     const isPending = company.researchStatus === "PENDING_RESEARCH";
-    const businessThemes = [...company.activeThemes]
-      .filter((t) => t.themeKind === "BUSINESS_ACTIVITY" || !t.themeKind)
-      .sort((a, b) => {
-        const aPrim = primaryThemeIds.has(a.themeId) ? 0 : 1;
-        const bPrim = primaryThemeIds.has(b.themeId) ? 0 : 1;
-        return aPrim - bPrim;
+
+    // V6 P0: Always surface matched theme tags FIRST via `orderedThemeBadges`
+    const orderedBadges: readonly SearchThemeBadge[] = (() => {
+      if (enhanced.orderedThemeBadges && enhanced.orderedThemeBadges.length > 0) {
+        return enhanced.orderedThemeBadges.slice(0, 6);
+      }
+      const matchedSet = new Set(enhanced.matchedThemeIds ?? []);
+      const businessThemes = [...company.activeThemes]
+        .filter((t) => t.themeKind === "BUSINESS_ACTIVITY" || !t.themeKind)
+        .sort((a, b) => {
+          const aMatch = matchedSet.has(a.themeId) ? 0 : 1;
+          const bMatch = matchedSet.has(b.themeId) ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+          const aPrim = primaryThemeIds.has(a.themeId) ? 0 : 1;
+          const bPrim = primaryThemeIds.has(b.themeId) ? 0 : 1;
+          return aPrim - bPrim;
+        });
+      const secondaryThemes = company.activeThemes.filter(
+        (t) => t.themeKind && t.themeKind !== "BUSINESS_ACTIVITY"
+      );
+      return [...businessThemes, ...secondaryThemes].slice(0, 6).map((t) => {
+        const fullTheme = getTheme(t.themeId);
+        return {
+          themeId: t.themeId,
+          themeName: displayThemeLabel(
+            fullTheme?.shortName || t.shortName,
+            fullTheme?.name || t.themeName
+          ),
+          isMatched: matchedSet.has(t.themeId),
+        };
       });
-    const secondaryThemes = company.activeThemes.filter(
-      (t) => t.themeKind && t.themeKind !== "BUSINESS_ACTIVITY"
-    );
-    const displayedThemes = [...businessThemes, ...secondaryThemes].slice(0, 6);
+    })();
 
+    const totalActiveCount = searchResult ? searchResult.companies.length : 0;
     const showPerThemeRoles =
-      company.matchTier <= 2 && Boolean(searchResult) && searchResult!.companies.length <= 3;
+      !isFormer && company.matchTier <= 2 && totalActiveCount > 0 && totalActiveCount <= 3;
 
-    const headlineRole = formatDisplayCurrency(
-      company.matchTier <= 2 || showPerThemeRoles
-        ? fullProfile?.whatItDoes ||
-            company.businessEssence ||
-            company.matchedRole ||
-            company.nseIndustry
-        : company.matchedRole ||
-            fullProfile?.whatItDoes ||
-            company.businessEssence ||
-            company.nseIndustry
+    const headlineRole = formatDisplayText(
+      isFormer
+        ? enhanced.exitReason || company.matchedRole || fullProfile?.whatItDoes || company.nseIndustry
+        : company.matchTier <= 2 || showPerThemeRoles
+          ? fullProfile?.whatItDoes ||
+              company.businessEssence ||
+              company.matchedRole ||
+              company.nseIndustry
+          : company.matchedRole ||
+              fullProfile?.whatItDoes ||
+              company.businessEssence ||
+              company.nseIndustry
     );
 
-    const leadThemeForNav = searchResult?.themes[0]?.themeId;
-    const matchesLeadTheme =
-      leadThemeForNav && company.activeThemes.some((t) => t.themeId === leadThemeForNav);
+    // Optional filing citation for Former / Exited exposure cards
+    const formerExitCitation = (() => {
+      if (!isFormer) return null;
+      const exitedThemeId = company.exitedThemes?.[0]?.themeId || enhanced.matchedThemeIds?.[0];
+      if (!exitedThemeId) return null;
+      const themeObj = getTheme(exitedThemeId);
+      const exitedMember = themeObj?.exitedOrDivested.find(
+        (m) => m.nseSymbol.toUpperCase() === company.nseSymbol.toUpperCase()
+      );
+      const cit = exitedMember?.citations[0];
+      if (!cit || !exitedMember || !themeObj) return null;
+      return { cit, exitedMember, themeName: themeObj.name };
+    })();
 
     return (
       <article
-        key={company.companyId || company.nseSymbol}
+        key={`${isFormer ? "former-" : ""}${company.companyId || company.nseSymbol}`}
+        data-company-symbol={company.nseSymbol}
+        data-exposure-tier={enhanced.exposureTier ?? (isFormer ? "former" : "direct")}
         style={{
           padding: "14px 16px",
           borderTop: idx > 0 ? "1px solid var(--border-subtle)" : undefined,
+          borderLeft: isFormer ? "3px solid var(--axis-maturity-divested-ink)" : undefined,
           display: "flex",
           flexDirection: "column",
           gap: 8,
@@ -554,18 +662,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
         <button
           type="button"
           className="company-row-layout"
-          onClick={() => {
-            const returnContext = buildSearchReturnContext(company.nseSymbol);
-            navigate(
-              {
-                view: "company",
-                symbol: company.nseSymbol,
-                fromThemeId: matchesLeadTheme ? leadThemeForNav : undefined,
-                fromScrollY: returnContext.scrollY,
-              },
-              { recordTrail: false, fromScrollY: returnContext.scrollY, returnContext }
-            );
-          }}
+          onClick={() => openCompanyFromSearch(company.nseSymbol)}
           style={{ textAlign: "left", minHeight: 48 }}
         >
           <div className="company-row-layout__identity">
@@ -595,6 +692,24 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                   {company.displayName}
                 </span>
                 <span className="editorial-meta">{company.nseSymbol}</span>
+                {isFormer && (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      padding: "1px 8px",
+                      borderRadius: "var(--radius-pill)",
+                      fontSize: "0.72rem",
+                      fontWeight: 500,
+                      backgroundColor: "var(--axis-maturity-divested-bg)",
+                      color: "var(--axis-maturity-divested-ink)",
+                      border: "1px solid var(--axis-maturity-divested-border)",
+                    }}
+                  >
+                    Exited
+                    {enhanced.exitDate ? ` · ${formatShortDate(enhanced.exitDate)}` : ""}
+                  </span>
+                )}
                 {company.series && company.series !== "EQ" && (
                   <span
                     className="editorial-meta"
@@ -629,7 +744,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
 
           <div className="company-row-layout__price">
             {quote && (
-              <div className="quote-meta" aria-label="Secondary end-of-day price">
+              <div className="quote-meta" aria-label="Latest stock close">
                 <span className="quote-price">{formatInrPrice(quote.closeInr)}</span>
                 <span className={`quote-delta ${deltaClass}`}>
                   {formatDayDelta(quote.dayChangePct)}
@@ -643,7 +758,41 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
           </span>
         </button>
 
-        {displayedThemes.length > 0 &&
+        {formerExitCitation && (
+          <button
+            type="button"
+            className="source-link-row"
+            onClick={() =>
+              openCitation({
+                citation: formerExitCitation.cit,
+                companyName: formerExitCitation.exitedMember.companyName,
+                nseSymbol: formerExitCitation.exitedMember.nseSymbol,
+                themeName: formerExitCitation.themeName,
+                isin: formerExitCitation.exitedMember.isin,
+              })
+            }
+          >
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                minWidth: 0,
+                fontSize: "0.82rem",
+                fontWeight: 500,
+                color: "var(--ink-primary)",
+              }}
+            >
+              <FileText size={14} color="var(--accent-primary)" aria-hidden="true" />
+              <span className="no-truncate-prose">
+                {formatShortSourceLabel(formerExitCitation.cit)}
+              </span>
+            </span>
+            <ArrowUpRight size={14} color="var(--accent-primary)" aria-hidden="true" />
+          </button>
+        )}
+
+        {orderedBadges.length > 0 &&
           (showPerThemeRoles ? (
             <div
               style={{
@@ -654,29 +803,34 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                 borderTop: "1px solid var(--border-subtle)",
               }}
             >
-              {displayedThemes.map((t) => {
-                const roleLine = formatDisplayCurrency(t.economicRole || t.roleSummary || "");
-                const kindMeta = getKindMeta(t.themeKind);
-                const fullTheme = getTheme(t.themeId);
+              {orderedBadges.map((badge) => {
+                const matchedActive = company.activeThemes.find((t) => t.themeId === badge.themeId);
+                const roleLine = formatDisplayText(
+                  matchedActive?.economicRole || matchedActive?.roleSummary || ""
+                );
+                const kindMeta = getKindMeta(matchedActive?.themeKind);
+                const fullTheme = getTheme(badge.themeId);
                 const themeTitle = displayThemeLabel(
-                  fullTheme?.name || t.themeName,
-                  fullTheme?.shortName || t.shortName
+                  fullTheme?.name || badge.themeName,
+                  fullTheme?.shortName || badge.themeName
                 );
                 return (
                   <button
-                    key={`${company.nseSymbol}-${t.themeId}`}
+                    key={`${company.nseSymbol}-${badge.themeId}`}
                     type="button"
                     onClick={() => {
                       const returnContext = buildSearchReturnContext(company.nseSymbol);
                       navigate(
                         {
                           view: "theme",
-                          themeId: t.themeId,
+                          themeId: badge.themeId,
                           expandSymbol: company.nseSymbol,
                         },
                         {
                           recordTrail: true,
                           viaSymbol: company.nseSymbol,
+                          fromOrigin: "search",
+                          fromLabel: "Search",
                           fromScrollY: returnContext.scrollY,
                           returnContext,
                         }
@@ -698,22 +852,35 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                         style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}
                       >
                         <span
-                          style={{
-                            fontSize: "0.875rem",
-                            fontWeight: 600,
-                            color: "var(--accent-primary)",
-                          }}
+                          className={badge.isMatched ? "search-theme-tag--matched" : undefined}
+                          style={
+                            badge.isMatched
+                              ? {
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  padding: "1px 9px",
+                                  borderRadius: "var(--radius-pill)",
+                                  border: "1px solid var(--accent-primary)",
+                                  fontSize: "0.84rem",
+                                }
+                              : {
+                                  fontSize: "0.875rem",
+                                  fontWeight: 600,
+                                  color: "var(--accent-primary)",
+                                }
+                          }
                         >
                           {themeTitle}
                         </span>
-                        {t.themeKind && t.themeKind !== "BUSINESS_ACTIVITY" && (
-                          <span
-                            className={kindMeta.badgeClass}
-                            style={{ fontSize: "0.72rem", padding: "1px 7px" }}
-                          >
-                            {kindMeta.shortLabel}
-                          </span>
-                        )}
+                        {matchedActive?.themeKind &&
+                          matchedActive.themeKind !== "BUSINESS_ACTIVITY" && (
+                            <span
+                              className={kindMeta.badgeClass}
+                              style={{ fontSize: "0.72rem", padding: "1px 7px" }}
+                            >
+                              {kindMeta.shortLabel}
+                            </span>
+                          )}
                       </div>
                       {roleLine && (
                         <p className="editorial-meta no-truncate-prose" style={{ marginTop: 1 }}>
@@ -737,46 +904,55 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                 display: "flex",
                 flexWrap: "wrap",
                 alignItems: "center",
-                gap: "2px 14px",
+                gap: "6px 10px",
               }}
             >
-              {displayedThemes.map((t) => {
-                const fullTheme = getTheme(t.themeId);
+              {orderedBadges.map((badge) => {
+                const isHighlighted =
+                  badge.isMatched || resolvedFilterThemeIds.includes(badge.themeId);
                 return (
                   <button
-                    key={`${company.nseSymbol}-${t.themeId}`}
+                    key={`${company.nseSymbol}-${badge.themeId}`}
                     type="button"
-                    className="text-link-btn text-link-btn--compact"
+                    data-matched-theme={badge.isMatched ? "true" : undefined}
+                    className={
+                      isHighlighted
+                        ? "universe-pill search-theme-tag--matched"
+                        : "text-link-btn text-link-btn--compact"
+                    }
                     onClick={() => {
                       const returnContext = buildSearchReturnContext(company.nseSymbol);
                       navigate(
                         {
                           view: "theme",
-                          themeId: t.themeId,
-                          expandSymbol: company.nseSymbol,
+                          themeId: badge.themeId,
+                          expandSymbol: isFormer ? undefined : company.nseSymbol,
                         },
                         {
                           recordTrail: true,
                           viaSymbol: company.nseSymbol,
+                          fromOrigin: "search",
+                          fromLabel: "Search",
                           fromScrollY: returnContext.scrollY,
                           returnContext,
                         }
                       );
                     }}
-                    style={{
-                      fontSize: "0.8125rem",
-                      color: resolvedFilterThemeIds.includes(t.themeId)
-                        ? "var(--accent-primary)"
-                        : "var(--ink-muted)",
-                      fontWeight: resolvedFilterThemeIds.includes(t.themeId) ? 600 : 500,
-                    }}
+                    style={
+                      isHighlighted
+                        ? {
+                            fontSize: "0.78rem",
+                            padding: "2px 10px",
+                            minHeight: 28,
+                          }
+                        : {
+                            fontSize: "0.8125rem",
+                            color: "var(--ink-muted)",
+                            fontWeight: 500,
+                          }
+                    }
                   >
-                    <span>
-                      {displayThemeLabel(
-                        fullTheme?.shortName || t.shortName,
-                        fullTheme?.name || t.themeName
-                      )}
-                    </span>
+                    <span>{badge.themeName}</span>
                   </button>
                 );
               })}
@@ -828,34 +1004,63 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
     );
   };
 
-  const renderCompaniesBlock = (
-    companies: readonly SearchCompanyResult[],
-    headingLabel = "Companies",
-    headingId = "search-companies-heading"
+  const renderTierSection = (
+    tierKey: "direct" | "emerging" | "related" | "former",
+    companies: readonly EnhancedSearchCompanyResult[],
+    title: string,
+    subtitle: string
   ) => {
     if (companies.length === 0) return null;
+    const headingId = `search-tier-${tierKey}-heading`;
     return (
       <section
         aria-labelledby={headingId}
-        style={{ display: "flex", flexDirection: "column", gap: 8 }}
+        className="search-tier-section"
+        data-search-tier={tierKey}
       >
-        <h2 id={headingId} className="eyebrow">
-          {headingLabel} ({companies.length})
-        </h2>
+        <div className="search-tier-heading">
+          <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+            <h2 id={headingId} className="eyebrow">
+              {title} ({companies.length})
+            </h2>
+            <p className="editorial-meta no-truncate-prose" style={{ fontSize: "0.8rem" }}>
+              {subtitle}
+            </p>
+          </div>
+        </div>
         <div className="roster-sheet">
-          {companies.map((c, idx) => renderCompanyCard(c, idx))}
+          {companies.map((c, idx) =>
+            renderCompanyCard(c, idx, { isFormer: tierKey === "former" })
+          )}
         </div>
       </section>
     );
   };
 
+  // Deduplicate legacy archival notices against symbols already rendered in `formerExposure`
+  const formerSymbolSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of searchResult?.formerExposure ?? []) {
+      set.add(c.nseSymbol.toUpperCase());
+    }
+    return set;
+  }, [searchResult]);
+
+  const unshownArchivalNotices = useMemo(
+    () =>
+      (searchResult?.archivalNotices ?? []).filter(
+        (n) => !formerSymbolSet.has(n.nseSymbol.toUpperCase())
+      ),
+    [formerSymbolSet, searchResult]
+  );
+
   return (
     <div className="reading-column" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* Clean Natural-Language Search Bar */}
+      {/* Clean Natural-Language Search Bar (320px Safe — Zero Placeholder Clipping) */}
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <div className="home-search-field">
+        <div className="home-search-field search-bar" style={{ minWidth: 0 }}>
           <Search
-            size={18}
+            size={17}
             strokeWidth={1.8}
             color="var(--ink-muted)"
             style={{ flexShrink: 0 }}
@@ -871,6 +1076,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
             enterKeyHint="search"
             role="searchbox"
             className="home-search-input"
+            style={{ minWidth: 0, width: "100%" }}
             value={rawQuery}
             onChange={(e) => setRawQuery(e.target.value)}
             placeholder="Search companies or themes"
@@ -884,8 +1090,8 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
               onClick={clearAll}
               aria-label="Clear search"
               style={{
-                width: 40,
-                height: 40,
+                width: 36,
+                height: 36,
                 borderRadius: "50%",
                 display: "inline-flex",
                 alignItems: "center",
@@ -1209,7 +1415,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                   </h2>
                   {entry.note && (
                     <p className="editorial-prose no-truncate-prose">
-                      {formatDisplayCurrency(entry.note)}
+                      {formatDisplayText(entry.note)}
                     </p>
                   )}
                 </div>
@@ -1223,7 +1429,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
             </section>
           )}
 
-          {searchResult.archivalNotices.map((notice) => {
+          {unshownArchivalNotices.map((notice) => {
             const themeObj = getTheme(notice.themeId);
             const exitedMember = themeObj?.exitedOrDivested.find(
               (m) => m.nseSymbol.toUpperCase() === notice.nseSymbol.toUpperCase()
@@ -1260,7 +1466,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                       {notice.displayName} ({notice.nseSymbol})
                     </h2>
                     <p className="editorial-prose no-truncate-prose" style={{ marginTop: 4 }}>
-                      {formatDisplayCurrency(notice.contextThesis)}
+                      {formatDisplayText(notice.contextThesis)}
                     </p>
                   </div>
                 </div>
@@ -1304,17 +1510,7 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                     type="button"
                     className="text-link-btn text-link-btn--compact"
                     style={{ fontSize: "0.84rem" }}
-                    onClick={() => {
-                      const returnContext = buildSearchReturnContext(notice.nseSymbol);
-                      navigate(
-                        {
-                          view: "company",
-                          symbol: notice.nseSymbol,
-                          fromScrollY: returnContext.scrollY,
-                        },
-                        { recordTrail: false, fromScrollY: returnContext.scrollY, returnContext }
-                      );
-                    }}
+                    onClick={() => openCompanyFromSearch(notice.nseSymbol)}
                   >
                     <span>See continuing businesses on {notice.displayName}&apos;s profile</span>
                     <ArrowRight size={14} aria-hidden="true" />
@@ -1328,13 +1524,53 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
             searchResult.status === SEARCH_STATUS.PENDING_RESEARCH) &&
             (() => {
               const intent = searchResult.intent ?? "GENERAL";
-              const directCompanies = searchResult.directCompanies ?? [];
-              const relatedCompanies = searchResult.relatedCompanies ?? [];
-              const hasSplitCompanies =
-                directCompanies.length > 0 && relatedCompanies.length > 0;
-              const primaryCompanies =
-                directCompanies.length > 0 ? directCompanies : searchResult.companies;
-              const secondaryCompanies = hasSplitCompanies ? relatedCompanies : [];
+              const directExposure = searchResult.directExposure ?? [];
+              const emergingExposure = searchResult.emergingExposure ?? [];
+              const relatedBusinesses = searchResult.relatedBusinesses ?? [];
+              const formerExposure = searchResult.formerExposure ?? [];
+
+              const hasTieredBuckets =
+                directExposure.length > 0 ||
+                emergingExposure.length > 0 ||
+                relatedBusinesses.length > 0 ||
+                formerExposure.length > 0;
+
+              // Pure direct company identity search (e.g. "Cupid", "Titan", "Sona Comstar")
+              const isSingleDirectIdentity =
+                intent === "COMPANY_QUERY" &&
+                emergingExposure.length === 0 &&
+                formerExposure.length === 0 &&
+                directExposure.length > 0 &&
+                directExposure.every((c) => c.matchTier <= 2);
+
+              const directBlock = renderTierSection(
+                "direct",
+                hasTieredBuckets
+                  ? directExposure
+                  : (searchResult.companies as readonly EnhancedSearchCompanyResult[]),
+                isSingleDirectIdentity ? "Companies" : "Direct exposure",
+                isSingleDirectIdentity
+                  ? "Exact company matches in the NIFTY 500"
+                  : "Currently participates in this business"
+              );
+              const emergingBlock = renderTierSection(
+                "emerging",
+                emergingExposure,
+                "Emerging exposure",
+                "Developing or commercialising relevant capabilities"
+              );
+              const relatedBlock = renderTierSection(
+                "related",
+                relatedBusinesses,
+                "Related businesses",
+                "Adjacent economic activities or broader value chain"
+              );
+              const formerBlock = renderTierSection(
+                "former",
+                formerExposure,
+                "Former exposure",
+                "Exited or divested this business"
+              );
 
               const topSupertheme = searchResult.superthemes?.[0];
               const superthemeLeads =
@@ -1350,17 +1586,11 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
               if (intent === "COMPANY_QUERY" || searchResult.leadResultKind === "COMPANY") {
                 return (
                   <>
-                    {renderCompaniesBlock(
-                      primaryCompanies,
-                      hasSplitCompanies ? "Direct company matches" : "Companies",
-                      "search-direct-companies-heading"
-                    )}
+                    {directBlock}
+                    {emergingBlock}
                     {renderThemesBlock(searchResult.themes, searchResult.subthemes)}
-                    {renderCompaniesBlock(
-                      secondaryCompanies,
-                      "Related businesses",
-                      "search-related-companies-heading"
-                    )}
+                    {relatedBlock}
+                    {formerBlock}
                     {renderSuperthemesBlock(searchResult.superthemes, "Related superthemes")}
                   </>
                 );
@@ -1371,34 +1601,25 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                   <>
                     {renderSuperthemesBlock(searchResult.superthemes, "Superthemes")}
                     {renderThemesBlock(searchResult.themes, searchResult.subthemes)}
-                    {renderCompaniesBlock(
-                      primaryCompanies,
-                      hasSplitCompanies ? "Direct company matches" : "Companies",
-                      "search-companies-heading"
-                    )}
-                    {renderCompaniesBlock(
-                      secondaryCompanies,
-                      "Related businesses",
-                      "search-related-companies-heading"
-                    )}
+                    {directBlock}
+                    {emergingBlock}
+                    {relatedBlock}
+                    {formerBlock}
                   </>
                 );
               }
 
-              if (intent === "PRODUCT_QUERY" && directCompanies.length > 0) {
+              if (
+                intent === "PRODUCT_QUERY" &&
+                (directExposure.length > 0 || emergingExposure.length > 0)
+              ) {
                 return (
                   <>
-                    {renderCompaniesBlock(
-                      directCompanies,
-                      hasSplitCompanies ? "Direct company matches" : "Companies",
-                      "search-direct-companies-heading"
-                    )}
+                    {directBlock}
+                    {emergingBlock}
                     {renderThemesBlock(searchResult.themes, searchResult.subthemes)}
-                    {renderCompaniesBlock(
-                      secondaryCompanies,
-                      "Related businesses",
-                      "search-related-companies-heading"
-                    )}
+                    {relatedBlock}
+                    {formerBlock}
                     {renderSuperthemesBlock(searchResult.superthemes, "Related superthemes")}
                   </>
                 );
@@ -1407,16 +1628,10 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
               return (
                 <>
                   {renderThemesBlock(searchResult.themes, searchResult.subthemes)}
-                  {renderCompaniesBlock(
-                    primaryCompanies,
-                    hasSplitCompanies ? "Direct company matches" : "Companies",
-                    "search-companies-heading"
-                  )}
-                  {renderCompaniesBlock(
-                    secondaryCompanies,
-                    "Related businesses",
-                    "search-related-companies-heading"
-                  )}
+                  {directBlock}
+                  {emergingBlock}
+                  {relatedBlock}
+                  {formerBlock}
                   {renderSuperthemesBlock(searchResult.superthemes, "Related superthemes")}
                 </>
               );
@@ -1447,7 +1662,13 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
                         const returnContext = buildSearchReturnContext();
                         navigate(
                           { view: "theme", themeId: sug.themeId },
-                          { recordTrail: true, fromScrollY: returnContext.scrollY, returnContext }
+                          {
+                            recordTrail: true,
+                            fromOrigin: "search",
+                            fromLabel: "Search",
+                            fromScrollY: returnContext.scrollY,
+                            returnContext,
+                          }
                         );
                       } else {
                         setRawQuery(sug.displayName);
@@ -1463,7 +1684,8 @@ export function SearchView({ initialQuery, initialLenses }: SearchViewProps) {
           )}
 
           {searchResult.status === SEARCH_STATUS.NO_MATCH &&
-            searchResult.archivalNotices.length === 0 &&
+            unshownArchivalNotices.length === 0 &&
+            (searchResult.formerExposure?.length ?? 0) === 0 &&
             searchResult.suggestions.length === 0 &&
             (!searchResult.superthemes || searchResult.superthemes.length === 0) && (
               <div className="editorial-loading-card" style={{ padding: "28px 20px" }}>

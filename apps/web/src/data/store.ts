@@ -27,6 +27,7 @@ import {
   type AdjacentThemeItem,
   type AdjacentThemeLink,
   type ArchetypeDefinition,
+  type AssemblyInteractionMode,
   type AssemblySeparatePath,
   type AtlasSnapshot,
   type CapTier,
@@ -38,12 +39,15 @@ import {
   type CollectionIllustrations,
   type CommercialMaturity,
   type CompanyArchetype,
+  type CompanyEconomicSensitivity,
   type CompanyHeroInsight,
   type CompanyHeroInsightProportionBar,
+  type CompanyIllustration,
   type CompanyMembershipEntry,
   type CompanyMembershipsResult,
   type CompanyProfile,
   type CompanyThemeMembership,
+  type ConsolidatedCitationGroup,
   type ConsolidatedSourceClaim,
   type ConsolidatedSourceDocument,
   type CrossSectorConnection,
@@ -73,6 +77,7 @@ import {
   type MarketIndexSnapshot,
   type MarketIndexSparklinePoint,
   type MoneyFlowJourney,
+  type NavigationOrigin,
   type PastelFamilyId,
   type PrimaryTab,
   type QuotesSnapshot,
@@ -102,6 +107,7 @@ import {
   type SupplyChainNodeLink,
   type ThemeArchetypeId,
   type ThemeCard,
+  type ThemeCompanyCountSummary,
   type ThemeEconomicSensitivityLink,
   type ThemeFamily,
   type ThemeIllustrationMode,
@@ -357,6 +363,317 @@ export const COMPANY_EDITORIAL_ILLUSTRATION_MAP: Readonly<
   },
 };
 
+/**
+ * V6 500-Company Audited Illustration Accuracy Overrides (#224):
+ * Maps specific companies whose primary theme artwork would otherwise be inaccurate
+ * (e.g. IRCTC -> railway instead of airplane; POWERGRID -> HV transmission instead of turbine;
+ * MANAPPURAM/IIFL -> gold vault; GRAVITA/JAINREC -> molten metals instead of water clarifier).
+ */
+const COMPANY_ACCURATE_ILLUSTRATION_OVERRIDES: Readonly<
+  Record<string, { readonly src: string; readonly alt: string }>
+> = {
+  IRCTC: {
+    src: "/illustrations/sketch_railway_modernisation.png",
+    alt: "Technical pen-and-ink drawing of a modern Indian electric passenger train on a rail viaduct",
+  },
+  IRFC: {
+    src: "/illustrations/sketch_railway_modernisation.png",
+    alt: "Technical pen-and-ink drawing of a modern Indian electric passenger train and rail infrastructure",
+  },
+  CONCOR: {
+    src: "/illustrations/sketch_railway_modernisation.png",
+    alt: "Technical pen-and-ink drawing of an Indian rail transport corridor",
+  },
+  GMRAIRPORT: {
+    src: "/illustrations/editorial/super_travel_leisure.png",
+    alt: "Architectural pen-and-ink perspective of a modern Indian international airport terminal canopy and aerobridges",
+  },
+  PVRINOX: {
+    src: "/illustrations/editorial/ed_cinema_auditorium_section.png",
+    alt: "Architectural cutaway of a modern multiplex cinema auditorium with tiered seating and curved screen",
+  },
+  PFOCUS: {
+    src: "/illustrations/editorial/ed_cinema_auditorium_section.png",
+    alt: "Architectural cutaway of a cinema auditorium and projection room",
+  },
+  POWERGRID: {
+    src: "/illustrations/editorial/ed_hv_transmission_corridor.png",
+    alt: "Technical perspective drawing of 765kV extra-high-voltage electricity transmission towers",
+  },
+  ADANIENSOL: {
+    src: "/illustrations/editorial/ed_hv_transmission_corridor.png",
+    alt: "Technical perspective drawing of high-voltage power transmission lines and grid infrastructure",
+  },
+  IEX: {
+    src: "/illustrations/editorial/ed_hv_transmission_corridor.png",
+    alt: "Technical perspective drawing of India's high-voltage electricity grid corridor",
+  },
+  MANAPPURAM: {
+    src: "/illustrations/editorial/ed_gold_lenders_vault.png",
+    alt: "Technical pen-and-ink drawing of a reinforced gold-collateral vault and lending ledger",
+  },
+  IIFL: {
+    src: "/illustrations/editorial/ed_gold_lenders_vault.png",
+    alt: "Technical pen-and-ink drawing of a reinforced gold-collateral vault and lending ledger",
+  },
+  GRAVITA: {
+    src: "/illustrations/sketch_steel_metals.png",
+    alt: "Technical pen-and-ink drawing of molten non-ferrous metal smelting and ingot casting",
+  },
+  JAINREC: {
+    src: "/illustrations/sketch_steel_metals.png",
+    alt: "Technical pen-and-ink drawing of refined non-ferrous metal smelting and ingot moulds",
+  },
+  TRITURBINE: {
+    src: "/illustrations/editorial/ed_power_generation_turbine.png",
+    alt: "Kevin Hulsey mechanical cutaway of a multi-stage industrial steam turbine and generator",
+  },
+  TDPOWERSYS: {
+    src: "/illustrations/editorial/ed_power_generation_turbine.png",
+    alt: "Mechanical cutaway of a steam turbine coupled to an AC synchronous electrical generator",
+  },
+  ENGINERSIN: {
+    src: "/illustrations/editorial/ed_oil_refinery_distillation.png",
+    alt: "Technical elevation of a petroleum refinery fractional distillation tower complex",
+  },
+  TECHNOE: {
+    src: "/illustrations/sketch_grid_transformers.png",
+    alt: "Technical pen-and-ink drawing of high-voltage substation transformers and transmission pylons",
+  },
+  HUDCO: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an institutional Indian housing and urban finance building",
+  },
+  IFCI: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an institutional Indian financial institution",
+  },
+  CREDITACC: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an Indian retail credit and microfinance institution",
+  },
+  LTF: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an Indian retail non-bank lending institution",
+  },
+  CHOLAFIN: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an Indian vehicle and business finance institution",
+  },
+  HDBFS: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an Indian commercial and consumer lending institution",
+  },
+  "M&MFIN": {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an Indian rural and vehicle lending institution",
+  },
+  SHRIRAMFIN: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an Indian retail commercial vehicle and MSME finance institution",
+  },
+  SUNDARMFIN: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an Indian vehicle and home finance institution",
+  },
+  BAJFINANCE: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of a major Indian consumer and business finance institution",
+  },
+  POONAWALLA: {
+    src: "/illustrations/editorial/super_banking_credit.png",
+    alt: "Architectural elevation of an Indian consumer and small-business lending institution",
+  },
+  SBICARD: {
+    src: "/illustrations/sketch_payments_cards.png",
+    alt: "Technical pen-and-ink drawing of a payment card and electronic merchant terminal",
+  },
+  INTELLECT: {
+    src: "/illustrations/sketch_software_ai.png",
+    alt: "Technical drawing of enterprise financial software architecture and workstation",
+  },
+  OFSS: {
+    src: "/illustrations/sketch_software_ai.png",
+    alt: "Technical drawing of enterprise core banking software infrastructure",
+  },
+  CYIENT: {
+    src: "/illustrations/sketch_software_ai.png",
+    alt: "Technical drawing of digital engineering software and schematic workstation",
+  },
+  KPITTECH: {
+    src: "/illustrations/sketch_software_ai.png",
+    alt: "Technical drawing of embedded automotive software engineering workstation",
+  },
+  LTTS: {
+    src: "/illustrations/sketch_software_ai.png",
+    alt: "Technical drawing of outsourced product and plant engineering workstation",
+  },
+  TATAELXSI: {
+    src: "/illustrations/sketch_software_ai.png",
+    alt: "Technical drawing of embedded vehicle software and product design workstation",
+  },
+  TATATECH: {
+    src: "/illustrations/sketch_software_ai.png",
+    alt: "Technical drawing of automotive and aerospace engineering workstation",
+  },
+  ATHERENERG: {
+    src: "/illustrations/sketch_ev_components.png",
+    alt: "Technical engineering drawing of an electric traction motor stator and drive assembly",
+  },
+  OLAELEC: {
+    src: "/illustrations/sketch_ev_components.png",
+    alt: "Technical engineering drawing of an electric mobility traction stator and drive assembly",
+  },
+  BSE: {
+    src: "/illustrations/editorial/super_savings_markets.png",
+    alt: "Architectural elevation of an Indian stock exchange tower and trading hall",
+  },
+  MCX: {
+    src: "/illustrations/editorial/super_savings_markets.png",
+    alt: "Architectural elevation of a financial and commodity derivatives exchange building",
+  },
+  JMFINANCIL: {
+    src: "/illustrations/editorial/super_savings_markets.png",
+    alt: "Architectural elevation of an Indian capital-markets and investment banking building",
+  },
+  BATAINDIA: {
+    src: "/illustrations/editorial/super_indian_consumer.png",
+    alt: "Architectural elevation of a contemporary Indian urban high-street retail storefront",
+  },
+  PHOENIXLTD: {
+    src: "/illustrations/editorial/super_indian_consumer.png",
+    alt: "Architectural elevation of a contemporary Indian urban retail and shopping complex",
+  },
+  GRAPHITE: {
+    src: "/illustrations/sketch_steel_metals.png",
+    alt: "Technical ink drawing of an electric-arc steel foundry crane ladle and molten metal",
+  },
+  RHIM: {
+    src: "/illustrations/sketch_steel_metals.png",
+    alt: "Technical ink drawing of a high-temperature steel furnace ladle and refractory lining",
+  },
+  ABB: {
+    src: "/illustrations/editorial/super_making_in_india.png",
+    alt: "Architectural cutaway of a modern industrial automation, drives, and factory control hall",
+  },
+  HONAUT: {
+    src: "/illustrations/editorial/super_making_in_india.png",
+    alt: "Architectural cutaway of a modern industrial plant automation and control facility",
+  },
+  JYOTICNC: {
+    src: "/illustrations/editorial/super_making_in_india.png",
+    alt: "Architectural cutaway of a precision CNC machining and automated manufacturing floor",
+  },
+  SIEMENS: {
+    src: "/illustrations/editorial/super_making_in_india.png",
+    alt: "Architectural cutaway of an automated industrial factory and electrical drive facility",
+  },
+  PFC: {
+    src: "/illustrations/editorial/ed_hv_transmission_corridor.png",
+    alt: "Technical drawing of India's high-voltage power generation and grid corridor",
+  },
+  RECLTD: {
+    src: "/illustrations/editorial/ed_hv_transmission_corridor.png",
+    alt: "Technical drawing of India's high-voltage power grid and electrification corridor",
+  },
+  IREDA: {
+    src: "/illustrations/editorial/super_energy_power.png",
+    alt: "Technical engineering perspective of utility solar arrays, wind turbine, and substation",
+  },
+};
+
+/**
+ * Homogeneous single-activity themes whose artwork accurately matches their non-excluded members.
+ * Umbrella/multi-subsector/abstract themes are intentionally EXCLUDED so companies NEVER inherit
+ * a misleading picture (e.g. IRCTC -> airplane, BLS -> airplane, AFFLE -> cinema, DOMS -> share certificates).
+ */
+const SAFE_COMPANY_INHERIT_THEME_IDS: ReadonlySet<string> = new Set([
+  "thm_deposits_everyday_banking",
+  "thm_home_loans",
+  "thm_small_business_invoice_finance",
+  "thm_branded_generic_medicines",
+  "thm_drug_outsourcing_cdmo_apis",
+  "thm_hospitals_clinical_care",
+  "thm_diagnostic_labs",
+  "thm_housing_development",
+  "thm_steel_ferrous_pipes",
+  "thm_aluminium_copper_zinc",
+  "thm_specialty_industrial_chemicals",
+  "thm_fertilisers_crop_protection",
+  "thm_it_consulting_cloud_services",
+  "thm_urban_connectivity",
+  "thm_transformer_grid_bottlenecks",
+  "thm_wiring_power_distribution",
+  "thm_solar_wind_equipment",
+  "thm_renewable_power_developers",
+  "thm_power_generation_utilities",
+  "thm_oil_gas_exploration_refining",
+  "thm_gas_pipelines_city_gas",
+  "thm_railway_modernisation",
+  "thm_railway_braking_systems",
+  "thm_metro_urban_rail",
+  "thm_ports_maritime_shipping",
+  "thm_passenger_commercial_vehicles",
+  "thm_precision_engineering",
+  "thm_building_materials",
+  "thm_plumbing_sanitation",
+  "thm_water_wastewater",
+  "thm_hotels_hospitality",
+  "thm_jewellery_watches_grading",
+  "thm_sip_economy",
+  "thm_stockbroking_margin_funding",
+  "thm_fund_recordkeeping",
+  "thm_demat_securities_records",
+  "thm_merchant_payments",
+  "thm_health_motor_insurance",
+  "thm_semiconductor_packaging_esdm",
+  "thm_datacentre_cooling_power",
+  "thm_tractors_farm_machinery",
+  "thm_agri_processing_staples",
+  "thm_supermarkets_modern_retail",
+  "thm_defence_aerospace_shipbuilding",
+  "thm_holding_companies_investment_groups",
+  "thm_industrial_gases_cryogenics",
+  "thm_auto_parts_tyres_batteries",
+  "thm_ev_components",
+]);
+
+/** Specific outlier companies inside safe themes whose actual product differs from the theme plate (returns null). */
+const COMPANY_OMIT_ILLUSTRATION_SYMBOLS: ReadonlySet<string> = new Set([
+  "CASTROLIND",
+  "GRASIM",
+  "PIDILITIND",
+  "AVANTIFEED",
+  "LENSKART",
+  "SOLARINDS",
+  "ZENTEC",
+  "ADANIENT",
+  "GODREJIND",
+  "APOLLOTYRE",
+  "BALKRISIND",
+  "CEATLTD",
+  "JKTYRE",
+  "MRF",
+  "ARE&M",
+  "EXIDEIND",
+  "ASAHIINDIA",
+  "MSUMI",
+  "MINDACORP",
+  "MOTHERSON",
+  "JBMA",
+  "BLS",
+  "TBOTEK",
+  "AFFLE",
+  "SUNTV",
+  "ZEEL",
+  "CUPID",
+  "REDINGTON",
+  "DELHIVERY",
+  "DOMS",
+  "PWL",
+  "POLICYBZR",
+]);
+
 /** Built-in Gold Prices Change interactive comparison fallback (overridden by atlas-snapshot.json once compiled). */
 const DEFAULT_GOLD_INTERACTIVE_COMPARISON: ScenarioInteractiveComparison = {
   defaultStateId: "rises",
@@ -488,7 +805,7 @@ const SENSITIVITY_EDGE_TYPES: ReadonlySet<ValueChainEdgeType> = new Set([
   "CO_BENEFICIARY_MACRO",
 ]);
 
-export const SUPERTHEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset>> = {
+const RAW_SUPERTHEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset>> = {
   sup_urbanisation: {
     src: "/illustrations/sketch_super_urbanisation.png",
     fallbackSrc: "/illustrations/sketch_super_urbanisation.png",
@@ -562,6 +879,19 @@ export const SUPERTHEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset>> 
     mode: "editorial",
   },
 };
+
+export const SUPERTHEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset>> = Object.freeze(
+  Object.fromEntries(
+    Object.entries(RAW_SUPERTHEME_SKETCH_MAP).map(([id, asset]) => [
+      id,
+      Object.freeze({
+        ...asset,
+        src: resolveAssetUrl(asset.src),
+        fallbackSrc: asset.fallbackSrc ? resolveAssetUrl(asset.fallbackSrc) : undefined,
+      }),
+    ])
+  )
+);
 
 export const COLLECTION_SKETCH_MAP: Readonly<Record<"characteristics" | "scenarios", IllustrationAsset>> = {
   characteristics: {
@@ -1152,11 +1482,12 @@ export const DEFAULT_THEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset
   )
 );
 
-/** Default fallback Technical CAD Line-Art interactive assemblies (Kevin Hulsey / Engineering Manual — #123). */
+/** Default fallback Technical CAD Line-Art + Hotspot-Diagram interactive assemblies (8 domains). */
 export const DEFAULT_INTERACTIVE_ASSEMBLIES: readonly InteractiveAssemblySpec[] = [
   {
     assemblyId: "assembly_robotics",
     themeId: "thm_robotics",
+    interactionMode: "cad_layers",
     title: "Inside an industrial robotic arm",
     subtitle: "Inspect the four mechanical components inside an articulated robot joint.",
     overviewImage: "/illustrations/editorial/asm_robotics_overview.png",
@@ -1333,6 +1664,220 @@ export const DEFAULT_INTERACTIVE_ASSEMBLIES: readonly InteractiveAssemblySpec[] 
         highlightImage: "/illustrations/editorial/asm_datacentre_part_compute.png",
         linkedThemeId: "thm_datacentre_cooling_power",
         companySymbols: ["NETWEB", "BBOX", "STLTECH"],
+      },
+    ],
+  },
+  // V6 4 New Hotspot-Diagram `Explore visually` Domains (exact verified coordinates from editorial-manifest.json v6.0.0 #233)
+  {
+    assemblyId: "assembly_aircraft",
+    themeId: "thm_airlines_airports_travel",
+    interactionMode: "hotspots",
+    title: "Inside commercial aviation & airports",
+    subtitle: "Inspect the turbofan engine, swept airframe, fuselage operations, and engine MRO.",
+    overviewImage: "/illustrations/editorial/co_indigo.png",
+    overviewAlt: "Technical pen-and-ink drawing of a commercial passenger aircraft showing turbofan engine, swept wing, fuselage, and engine pylon",
+    caveat: "Illustrative commercial aviation architecture. Named OEM or airline supply contracts require separate filing evidence.",
+    parts: [
+      {
+        id: "engine",
+        label: "High-bypass turbofan engine",
+        shortRole: "Precision turbine blades, superalloy castings, and propulsion forgings powering commercial jet engines.",
+        highlightImage: "/illustrations/editorial/co_indigo.png",
+        linkedThemeId: "thm_precision_engineering",
+        companySymbols: ["AZAD", "PTCIL", "BHARATFORG"],
+        demonstratedCompanySymbols: ["AZAD", "PTCIL"],
+        adjacentCompanySymbols: ["BHARATFORG"],
+        anchor: { x: 52, y: 62 },
+      },
+      {
+        id: "airframe",
+        label: "Swept wing & airframe structure",
+        shortRole: "Aerospace structural assemblies, avionics engineering, and precision machined wing components.",
+        highlightImage: "/illustrations/editorial/co_indigo.png",
+        linkedThemeId: "thm_defence_aerospace_shipbuilding",
+        companySymbols: ["HAL", "CYIENT", "SANSERA"],
+        demonstratedCompanySymbols: ["HAL"],
+        adjacentCompanySymbols: ["CYIENT", "SANSERA"],
+        anchor: { x: 64, y: 37 },
+      },
+      {
+        id: "fuselage",
+        label: "Pressurised fuselage & airline operations",
+        shortRole: "Scheduled commercial passenger airlines and airport terminal networks moving domestic and international travellers.",
+        highlightImage: "/illustrations/editorial/co_indigo.png",
+        linkedThemeId: "thm_airlines_airports_travel",
+        companySymbols: ["INDIGO", "GMRAIRPORT"],
+        demonstratedCompanySymbols: ["INDIGO", "GMRAIRPORT"],
+        adjacentCompanySymbols: [],
+        anchor: { x: 23, y: 35 },
+      },
+      {
+        id: "pylon_mro",
+        label: "Engine pylon, nacelle & MRO",
+        shortRole: "Aircraft overhaul, nacelle maintenance engineering, and airport-adjacent hangar infrastructure.",
+        highlightImage: "/illustrations/editorial/co_indigo.png",
+        linkedThemeId: "thm_airlines_airports_travel",
+        companySymbols: ["GMRAIRPORT", "HAL", "TATATECH"],
+        demonstratedCompanySymbols: ["GMRAIRPORT", "HAL"],
+        adjacentCompanySymbols: ["TATATECH"],
+        anchor: { x: 52, y: 48 },
+      },
+    ],
+  },
+  {
+    assemblyId: "assembly_power_transformers",
+    themeId: "thm_transformer_grid_bottlenecks",
+    interactionMode: "hotspots",
+    title: "Inside high-voltage grid equipment",
+    subtitle: "Inspect porcelain bushings, transformer core windings, and transmission lattice towers.",
+    overviewImage: "/illustrations/sketch_grid_transformers.png",
+    overviewAlt: "Technical pen-and-ink drawing of high-voltage porcelain transformer bushings, oil-cooled tank, and transmission lattice pylon",
+    caveat: "Illustrative grid architecture. Project-specific utility awards require separate filing disclosure.",
+    parts: [
+      {
+        id: "bushings",
+        label: "Porcelain high-voltage bushings & insulators",
+        shortRole: "High-voltage porcelain and composite bushings safely isolating live grid conductors entering substation tanks.",
+        highlightImage: "/illustrations/sketch_grid_transformers.png",
+        linkedThemeId: "thm_transformer_grid_bottlenecks",
+        companySymbols: ["POWERINDIA", "GVT&D", "OLECTRA"],
+        demonstratedCompanySymbols: ["POWERINDIA", "GVT&D"],
+        adjacentCompanySymbols: ["OLECTRA"],
+        anchor: { x: 31, y: 54 },
+      },
+      {
+        id: "core_tank",
+        label: "Transformer tank, core windings & switchgear",
+        shortRole: "Extra-high-voltage power transformers, copper-wound magnetic cores, and gas-insulated substation switchgear.",
+        highlightImage: "/illustrations/sketch_grid_transformers.png",
+        linkedThemeId: "thm_transformer_grid_bottlenecks",
+        companySymbols: ["ENRIN", "TARIL", "CGPOWER", "SCHNEIDER", "ABB"],
+        demonstratedCompanySymbols: ["ENRIN", "TARIL", "CGPOWER", "SCHNEIDER"],
+        adjacentCompanySymbols: ["ABB"],
+        anchor: { x: 36, y: 86 },
+      },
+      {
+        id: "transmission_tower",
+        label: "Transmission lattice tower & conductors",
+        shortRole: "Extra-high-voltage lattice pylons, overhead aluminium conductors, and national transmission corridors.",
+        highlightImage: "/illustrations/sketch_grid_transformers.png",
+        linkedThemeId: "thm_transformer_grid_bottlenecks",
+        companySymbols: ["APARINDS", "POWERGRID", "KEC", "KPIL"],
+        demonstratedCompanySymbols: ["APARINDS", "POWERGRID"],
+        adjacentCompanySymbols: ["KEC", "KPIL"],
+        anchor: { x: 63, y: 42 },
+      },
+    ],
+  },
+  {
+    assemblyId: "assembly_semiconductor_fab",
+    themeId: "thm_semiconductor_packaging_esdm",
+    interactionMode: "hotspots",
+    title: "Inside semiconductor packaging & assembly",
+    subtitle: "Inspect wafer handling, 300mm OSAT packaging, FOUP carriers, and cleanroom utilities.",
+    overviewImage: "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+    overviewAlt: "Technical engineering drawing of a cleanroom robotic wafer gripper holding a 300mm silicon wafer beside a FOUP cassette",
+    caveat: "Illustrative OSAT and electronics packaging workflow. Commercial volume ramps depend on customer qualification.",
+    parts: [
+      {
+        id: "wafer_handler",
+        label: "Wafer-handling robotic wrist & automation",
+        shortRole: "Cleanroom motion control, precision mechatronics, and industrial electronics assembly lines.",
+        highlightImage: "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+        linkedThemeId: "thm_semiconductor_packaging_esdm",
+        companySymbols: ["SIEMENS", "HONAUT", "SYRMA"],
+        demonstratedCompanySymbols: ["SYRMA"],
+        adjacentCompanySymbols: ["SIEMENS", "HONAUT"],
+        anchor: { x: 24, y: 45 },
+      },
+      {
+        id: "silicon_wafer",
+        label: "Patterned 300mm silicon wafer & OSAT packaging",
+        shortRole: "Outsourced semiconductor assembly, wire-bonding, and final chip testing (OSAT) facilities in India.",
+        highlightImage: "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+        linkedThemeId: "thm_semiconductor_packaging_esdm",
+        companySymbols: ["KAYNES", "CGPOWER"],
+        demonstratedCompanySymbols: ["KAYNES", "CGPOWER"],
+        adjacentCompanySymbols: [],
+        anchor: { x: 47, y: 61 },
+      },
+      {
+        id: "foup_cassette",
+        label: "FOUP wafer cassette & carrier",
+        shortRole: "Sealed wafer transfer modules alongside printed circuit board and electronic subsystem assembly.",
+        highlightImage: "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+        linkedThemeId: "thm_semiconductor_packaging_esdm",
+        companySymbols: ["SYRMA", "DIXON", "AMBER"],
+        demonstratedCompanySymbols: ["SYRMA"],
+        adjacentCompanySymbols: ["DIXON", "AMBER"],
+        anchor: { x: 69, y: 55 },
+      },
+      {
+        id: "cleanroom_utilities",
+        label: "Cleanroom enclosure & ultra-pure utilities",
+        shortRole: "Ultra-pure industrial gases, specialty electronic chemicals, and precision cleanroom cooling.",
+        highlightImage: "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+        linkedThemeId: "thm_industrial_gases_cryogenics",
+        companySymbols: ["LINDEINDIA", "ACUTAAS", "BLUESTARCO"],
+        demonstratedCompanySymbols: [],
+        adjacentCompanySymbols: ["LINDEINDIA", "ACUTAAS", "BLUESTARCO"],
+        anchor: { x: 79, y: 36 },
+      },
+    ],
+  },
+  {
+    assemblyId: "assembly_industrial_machinery",
+    themeId: "thm_industrial_machinery_automation",
+    interactionMode: "hotspots",
+    title: "Inside heavy power & industrial turbines",
+    subtitle: "Inspect inlet valves, multi-stage steam rotors, heavy cast casings, and synchronous generators.",
+    overviewImage: "/illustrations/editorial/co_bhel.png",
+    overviewAlt: "Technical pen-and-ink cutaway of a multi-stage utility steam turbine rotor, high-pressure valves, cast casing, and synchronous generator",
+    caveat: "Illustrative heavy industrial equipment cutaway. Specific plant supply contracts require filing evidence.",
+    parts: [
+      {
+        id: "inlet_valves",
+        label: "High-pressure inlet valves & piping",
+        shortRole: "High-pressure industrial boilers, engineered valves, pumps, and thermal steam piping systems.",
+        highlightImage: "/illustrations/editorial/co_bhel.png",
+        linkedThemeId: "thm_industrial_machinery_automation",
+        companySymbols: ["THERMAX", "KSB", "KIRLOSBROS"],
+        demonstratedCompanySymbols: ["THERMAX", "KSB", "KIRLOSBROS"],
+        adjacentCompanySymbols: [],
+        anchor: { x: 22, y: 26 },
+      },
+      {
+        id: "turbine_rotor",
+        label: "Multi-stage steam turbine rotor",
+        shortRole: "High-precision bladed steam turbine shafts converting thermal steam energy into mechanical rotation.",
+        highlightImage: "/illustrations/editorial/co_bhel.png",
+        linkedThemeId: "thm_industrial_machinery_automation",
+        companySymbols: ["BHEL", "TRITURBINE", "AZAD"],
+        demonstratedCompanySymbols: ["BHEL", "TRITURBINE"],
+        adjacentCompanySymbols: ["AZAD"],
+        anchor: { x: 44, y: 48 },
+      },
+      {
+        id: "turbine_casing",
+        label: "Heavy cast-steel casing & exhaust",
+        shortRole: "Heavy alloy steel pressure casings, forgings, and CNC-machined structural housings.",
+        highlightImage: "/illustrations/editorial/co_bhel.png",
+        linkedThemeId: "thm_industrial_machinery_automation",
+        companySymbols: ["BHEL", "JYOTICNC", "BHARATFORG"],
+        demonstratedCompanySymbols: ["BHEL"],
+        adjacentCompanySymbols: ["JYOTICNC", "BHARATFORG"],
+        anchor: { x: 43, y: 73 },
+      },
+      {
+        id: "generator_stator",
+        label: "Synchronous generator & copper stator",
+        shortRole: "AC electrical generators, industrial drives, and automated plant control systems.",
+        highlightImage: "/illustrations/editorial/co_bhel.png",
+        linkedThemeId: "thm_industrial_machinery_automation",
+        companySymbols: ["TDPOWERSYS", "ABB", "SIEMENS", "HONAUT"],
+        demonstratedCompanySymbols: ["TDPOWERSYS", "ABB", "SIEMENS", "HONAUT"],
+        adjacentCompanySymbols: [],
+        anchor: { x: 79, y: 36 },
       },
     ],
   },
@@ -2767,6 +3312,12 @@ function normalizeInteractiveAssembly(raw: RawRecord, idx: number): InteractiveA
       rawAnchor && typeof rawAnchor.x === "number" && typeof rawAnchor.y === "number"
         ? { x: rawAnchor.x, y: rawAnchor.y }
         : null;
+    const rawDemo = pick<string[]>(p, "demonstratedCompanySymbols", "demonstrated_company_symbols", "demonstratedCompanies", "demonstrated_companies");
+    const rawAdj = pick<string[]>(p, "adjacentCompanySymbols", "adjacent_company_symbols", "adjacentCompanies", "adjacent_companies");
+    const companySymbols = pick<string[]>(p, "companySymbols", "company_symbols") ?? [
+      ...(rawDemo ?? []),
+      ...(rawAdj ?? []),
+    ];
     return {
       id: partId,
       label: String(pick(p, "label") ?? ""),
@@ -2779,9 +3330,11 @@ function normalizeInteractiveAssembly(raw: RawRecord, idx: number): InteractiveA
       ),
       highlightAlt: pick<string | null>(p, "highlightAlt", "highlight_alt") ?? null,
       linkedThemeId: pick<string | null>(p, "linkedThemeId", "linked_theme_id") ?? null,
-      companySymbols: pick<string[]>(p, "companySymbols", "company_symbols") ?? [],
+      companySymbols,
+      demonstratedCompanySymbols: rawDemo ?? fallbackPart?.demonstratedCompanySymbols,
+      adjacentCompanySymbols: rawAdj ?? fallbackPart?.adjacentCompanySymbols,
       evidenceNote: pick<string | null>(p, "evidenceNote", "evidence_note") ?? null,
-      anchor,
+      anchor: anchor ?? fallbackPart?.anchor ?? null,
     };
   });
 
@@ -2797,11 +3350,17 @@ function normalizeInteractiveAssembly(raw: RawRecord, idx: number): InteractiveA
   const themeId = String(pick(raw, "themeId", "theme_id") ?? "");
   const linkedThemeIds = pick<string[]>(raw, "linkedThemeIds", "linked_theme_ids");
   const rawExploded = pick<string | null>(raw, "explodedImage", "exploded_image");
+  const rawMode = pick<string>(raw, "interactionMode", "interaction_mode");
+  const interactionMode: AssemblyInteractionMode | undefined =
+    rawMode === "cad_layers" || rawMode === "hotspots"
+      ? rawMode
+      : fallbackAsm?.interactionMode;
 
   return {
     assemblyId,
     themeId,
     linkedThemeIds: linkedThemeIds?.length ? linkedThemeIds : themeId ? [themeId] : [],
+    interactionMode,
     title: String(pick(raw, "title") ?? ""),
     subtitle: pick<string | null>(raw, "subtitle") ?? null,
     overviewImage: normalizeEditorialAssemblyImage(
@@ -3147,6 +3706,142 @@ export function canonicalizeDocumentUrl(rawUrl: string | null | undefined): stri
   }
 }
 
+function inferCitationPublisher(canonicalUrl: string | null, sourceType: string): string {
+  if (canonicalUrl) {
+    try {
+      const host = new URL(canonicalUrl).hostname.toLowerCase();
+      if (host.includes("nseindia.com")) return "NSE filing";
+      if (host.includes("bseindia.com")) return "BSE filing";
+      if (host.includes("rbi.org.in")) return "Reserve Bank of India";
+      if (host.includes("sebi.gov.in")) return "SEBI";
+      return host.replace(/^www\./, "");
+    } catch {
+      // Fall through to sourceType label
+    }
+  }
+  const lower = (sourceType || "").toLowerCase();
+  if (lower.includes("annual")) return "Annual report";
+  if (lower.includes("presentation") || lower.includes("deck")) return "Investor presentation";
+  if (lower.includes("press") || lower.includes("release")) return "Results release";
+  return "Company filing";
+}
+
+function formatPagesLabel(pages: readonly number[]): string {
+  if (pages.length === 0) return "";
+  if (pages.length === 1) return `Page ${pages[0]}`;
+  if (pages.length === 2) return `Pages ${pages[0]} and ${pages[1]}`;
+  return `Pages ${pages.slice(0, -1).join(", ")} and ${pages[pages.length - 1]}`;
+}
+
+function formatExcerptCountLabel(count: number): string {
+  if (count <= 1) return "One supporting excerpt";
+  if (count === 2) return "Two supporting excerpts";
+  if (count === 3) return "Three supporting excerpts";
+  if (count === 4) return "Four supporting excerpts";
+  return `${count} supporting excerpts`;
+}
+
+/**
+ * V6 Expanded-Row Citation Consolidation (#220):
+ * Groups multiple citations from the same canonical filing document (stripping `#page=N`
+ * and normalizing NSE/BSE mirror filenames) into ONE consolidated source entry with
+ * deduplicated sorted page numbers and clean prose counts ("Pages 2, 4 and 7", "Three supporting excerpts").
+ */
+export function consolidateCitationsByDocument(
+  citations: readonly Citation[]
+): readonly ConsolidatedCitationGroup[] {
+  if (!citations || citations.length === 0) return [];
+
+  const buckets = new Map<
+    string,
+    {
+      docKey: string;
+      title: string;
+      publisher: string;
+      filingDate: string;
+      fiscalPeriod: string | null;
+      canonicalUrl: string | null;
+      sourceLinkKind: SourceLinkKind | null;
+      pages: Set<number>;
+      citations: Citation[];
+      seenIds: Set<string>;
+    }
+  >();
+
+  for (const cit of citations) {
+    const canonicalUrl = canonicalizeDocumentUrl(cit.sourceUrl);
+    const title = (cit.documentTitle || cit.shortSourceLabel || "Company filing").trim();
+    const normTitle = title.toLowerCase().replace(/\s+/g, " ");
+    let docKey: string;
+    if (canonicalUrl) {
+      const lowerUrl = canonicalUrl.toLowerCase();
+      const isExchangeMirror =
+        lowerUrl.includes("nseindia.com") || lowerUrl.includes("bseindia.com");
+      const filenameMatch = lowerUrl.match(/\/([^/?#]+\.pdf)$/);
+      docKey =
+        isExchangeMirror && filenameMatch
+          ? `pdf::${filenameMatch[1]}`
+          : `url::${lowerUrl}`;
+    } else {
+      docKey = `title::${normTitle}::${(cit.filingDate || "").trim()}`;
+    }
+
+    let bucket = buckets.get(docKey);
+    if (!bucket) {
+      bucket = {
+        docKey,
+        title,
+        publisher: inferCitationPublisher(canonicalUrl, cit.sourceType),
+        filingDate: cit.filingDate || "",
+        fiscalPeriod: cit.fiscalPeriod ?? null,
+        canonicalUrl,
+        sourceLinkKind: cit.sourceLinkKind ?? null,
+        pages: new Set<number>(),
+        citations: [],
+        seenIds: new Set<string>(),
+      };
+      buckets.set(docKey, bucket);
+    }
+
+    if (typeof cit.pageNumber === "number" && Number.isFinite(cit.pageNumber) && cit.pageNumber > 0) {
+      bucket.pages.add(Math.round(cit.pageNumber));
+    } else if (cit.pageRef) {
+      for (const m of cit.pageRef.matchAll(/\b(\d{1,4})\b/g)) {
+        const pNum = Number(m[1]);
+        if (Number.isFinite(pNum) && pNum > 0 && pNum < 2000) bucket.pages.add(pNum);
+      }
+    }
+
+    if (!bucket.canonicalUrl && canonicalUrl) bucket.canonicalUrl = canonicalUrl;
+    if (!bucket.seenIds.has(cit.citationId)) {
+      bucket.seenIds.add(cit.citationId);
+      bucket.citations.push(cit);
+    }
+  }
+
+  return Object.freeze(
+    Array.from(buckets.values()).map((b) => {
+      const sortedPages = Object.freeze(Array.from(b.pages).sort((a, z) => a - z));
+      const count = b.citations.length;
+      return Object.freeze({
+        docKey: b.docKey,
+        title: b.title,
+        publisher: b.publisher,
+        filingDate: b.filingDate,
+        fiscalPeriod: b.fiscalPeriod,
+        canonicalUrl: b.canonicalUrl,
+        sourceLinkKind: b.sourceLinkKind,
+        pages: sortedPages,
+        pagesLabel: formatPagesLabel(sortedPages),
+        excerptCount: count,
+        excerptCountLabel: formatExcerptCountLabel(count),
+        hasVerbatimExcerpt: b.citations.some((c) => isVerbatimVerified(c)),
+        citations: Object.freeze(b.citations),
+      });
+    })
+  );
+}
+
 function normalizeVisualStory(raw: RawRecord, idx: number): VisualStorySpec {
   const storyId = String(pick(raw, "storyId", "story_id", "id") ?? `story_${idx + 1}`);
   const rawNodes = pick<RawRecord[]>(raw, "nodes") ?? [];
@@ -3442,10 +4137,25 @@ function normalizeAtlasSnapshot(
         const topHeroInsight = normalizeCompanyHeroInsight(
           pick<RawRecord>(c, "heroInsight", "hero_insight")
         );
+        const hasExplicitProfileIllus =
+          "profileIllustration" in c || "profile_illustration" in c;
+        const rawProfileIllus = hasExplicitProfileIllus
+          ? (pick<string | null>(c, "profileIllustration", "profile_illustration") ?? null)
+          : undefined;
+        const profileIllustration =
+          rawProfileIllus === undefined
+            ? undefined
+            : rawProfileIllus === null || !rawProfileIllus.trim()
+              ? null
+              : resolveAssetUrl(rawProfileIllus.trim());
+        const profileIllustrationAlt =
+          pick<string | null>(c, "profileIllustrationAlt", "profile_illustration_alt") ?? null;
         return {
           financialDisclosures,
           archetype: topArchetype ?? financialDisclosures?.archetype ?? null,
           heroInsight: topHeroInsight ?? financialDisclosures?.heroInsight ?? null,
+          profileIllustration,
+          profileIllustrationAlt,
         };
       })(),
       activeThemeIds,
@@ -3888,19 +4598,28 @@ function normalizeAtlasSnapshot(
     }
   }
 
-  // Normalize Interactive CAD Assemblies (resolve asset URLs on both snapshot & fallback)
+  // Normalize Interactive CAD + Hotspot-Diagram Assemblies (merge 4 new default hotspot domains if snapshot lacks them)
   const rawAssemblies = pick<RawRecord[]>(raw, "interactiveAssemblies", "interactive_assemblies");
-  const interactiveAssemblies: InteractiveAssemblySpec[] = rawAssemblies?.length
+  const normalizedSnapshotAssemblies: InteractiveAssemblySpec[] = rawAssemblies?.length
     ? rawAssemblies.map(normalizeInteractiveAssembly)
-    : DEFAULT_INTERACTIVE_ASSEMBLIES.map((a) => ({
-        ...a,
-        overviewImage: resolveAssetUrl(a.overviewImage),
-        explodedImage: a.explodedImage ? resolveAssetUrl(a.explodedImage) : a.explodedImage,
-        parts: a.parts.map((p) => ({
-          ...p,
-          highlightImage: resolveAssetUrl(p.highlightImage),
-        })),
-      }));
+    : [];
+  const presentAssemblyIds = new Set(normalizedSnapshotAssemblies.map((a) => a.assemblyId));
+  const presentAssemblyThemeIds = new Set(normalizedSnapshotAssemblies.map((a) => a.themeId));
+  const fallbackAdditions: InteractiveAssemblySpec[] = DEFAULT_INTERACTIVE_ASSEMBLIES.filter(
+    (a) => !presentAssemblyIds.has(a.assemblyId) && !presentAssemblyThemeIds.has(a.themeId)
+  ).map((a) => ({
+    ...a,
+    overviewImage: resolveAssetUrl(a.overviewImage),
+    explodedImage: a.explodedImage ? resolveAssetUrl(a.explodedImage) : a.explodedImage,
+    parts: a.parts.map((p) => ({
+      ...p,
+      highlightImage: resolveAssetUrl(p.highlightImage),
+    })),
+  }));
+  const interactiveAssemblies: InteractiveAssemblySpec[] = [
+    ...normalizedSnapshotAssemblies,
+    ...fallbackAdditions,
+  ];
 
   const rawCollectionIllus = pick<RawRecord>(raw, "collectionIllustrations", "collection_illustrations");
   const rawCharIllus = pick<string>(rawCollectionIllus, "characteristics");
@@ -4300,9 +5019,25 @@ export function parseHashToRoute(hashString: string): RouteState {
     const rawDir = params.get("dir");
     const fromScenarioDir: ScenarioDirectionKey | undefined =
       rawDir === "rises" || rawDir === "falls" ? rawDir : undefined;
+    const rawOrigin = params.get("origin") as NavigationOrigin | null;
+    const validOrigins = new Set<NavigationOrigin>([
+      "search",
+      "theme",
+      "supertheme",
+      "scenarios",
+      "characteristics",
+      "directory",
+      "trails",
+      "home",
+    ]);
+    const fromOrigin: NavigationOrigin | undefined =
+      rawOrigin && validOrigins.has(rawOrigin) ? rawOrigin : undefined;
     return {
       view: "company",
       symbol: decodeURIComponent(segments[1]).toUpperCase(),
+      fromOrigin,
+      fromLabel: params.get("fromLabel") || undefined,
+      fromSearchQuery: params.get("q") || undefined,
       fromThemeId: params.get("from") || undefined,
       fromPartId: params.get("part") || undefined,
       fromStageId: params.get("stage") || undefined,
@@ -4370,6 +5105,9 @@ export function serializeRouteToHash(route: RouteState): string {
       return "#/trails";
     case "company": {
       const p = new URLSearchParams();
+      if (route.fromOrigin) p.set("origin", route.fromOrigin);
+      if (route.fromLabel) p.set("fromLabel", route.fromLabel);
+      if (route.fromSearchQuery) p.set("q", route.fromSearchQuery);
       if (route.fromThemeId) p.set("from", route.fromThemeId);
       if (route.fromPartId) p.set("part", route.fromPartId);
       if (route.fromStageId) p.set("stage", route.fromStageId);
@@ -4415,6 +5153,14 @@ const EMPTY_SUPPLY_CHAIN_GRAPH: SupplyChainGraph = Object.freeze({
 });
 const EMPTY_CONSOLIDATED_SOURCES: readonly ConsolidatedSourceDocument[] = Object.freeze([]);
 const EMPTY_SENSITIVITY_LINKS: readonly ThemeEconomicSensitivityLink[] = Object.freeze([]);
+const EMPTY_COMPANY_SENSITIVITIES: readonly CompanyEconomicSensitivity[] = Object.freeze([]);
+const EMPTY_THEME_COUNT_SUMMARY: ThemeCompanyCountSummary = Object.freeze({
+  directCount: 0,
+  networkCount: 0,
+  subthemeCount: 0,
+  headerLabel: "0 companies",
+  companiesSectionLabel: "0 companies",
+});
 const EMPTY_MEMBERSHIPS: CompanyMembershipsResult = Object.freeze({
   active: Object.freeze([]) as readonly CompanyMembershipEntry[],
   exited: Object.freeze([]) as readonly CompanyMembershipEntry[],
@@ -5674,6 +6420,92 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
     return map;
   }, [atlas, membershipsByKey]);
 
+  // V6 Direct Company-Level Economic Sensitivities (#220 P0 — ZERO business-theme inheritance!)
+  // Returns ONLY sensitivities where THIS company is a direct, active member of a MACRO_SCENARIO theme.
+  const companyEconomicSensitivitiesByKey = useMemo(() => {
+    const map = new Map<string, readonly CompanyEconomicSensitivity[]>();
+    if (!atlas) return map;
+
+    for (const company of atlas.companies) {
+      const sym = company.nseSymbol.toUpperCase();
+      const memberships = membershipsByKey.get(sym);
+      if (!memberships || memberships.active.length === 0) {
+        map.set(sym, EMPTY_COMPANY_SENSITIVITIES);
+        continue;
+      }
+
+      const items: CompanyEconomicSensitivity[] = [];
+      for (const entry of memberships.active) {
+        if (entry.theme.themeKind !== "MACRO_SCENARIO") continue;
+        const m = entry.member;
+        const companyImpact = (
+          m.contextualThesis ||
+          m.contextThesis ||
+          m.conciseSummary ||
+          m.economicRole ||
+          m.roleSummary ||
+          ""
+        ).trim();
+        if (!companyImpact) continue;
+        const whatChanges = (
+          entry.theme.macroDetails?.directorySummary ||
+          entry.theme.macroDetails?.shock ||
+          entry.theme.shortThesis ||
+          entry.theme.oneLineThesis ||
+          ""
+        ).trim();
+        items.push(
+          Object.freeze({
+            scenarioId: entry.theme.themeId,
+            scenarioTitle: entry.theme.name,
+            scenarioSlug: entry.theme.slug,
+            whatChanges,
+            companyImpact,
+            quantSignal: m.plainShareSummary ?? null,
+            polarity: entry.theme.polarity,
+            citations: Object.freeze([...m.citations]),
+          })
+        );
+      }
+
+      const frozen = items.length > 0 ? Object.freeze(items) : EMPTY_COMPANY_SENSITIVITIES;
+      map.set(sym, frozen);
+      if (company.isin) map.set(company.isin.toUpperCase(), frozen);
+      if (company.companyId) map.set(company.companyId.toUpperCase(), frozen);
+    }
+
+    return map;
+  }, [atlas, membershipsByKey]);
+
+  // V6 Clear Theme Direct vs Subtheme-Network Company Counts (#220)
+  const themeCompanyCountSummaryById = useMemo(() => {
+    const map = new Map<string, ThemeCompanyCountSummary>();
+    if (!atlas) return map;
+    for (const theme of atlas.themes) {
+      const directCount = theme.activeMembers.length;
+      const subthemeCount = (subthemesByThemeId.get(theme.themeId) ?? EMPTY_THEMES).length;
+      const networkCount = dedupThemeCountById.get(theme.themeId) ?? directCount;
+      const hasRollup = subthemeCount > 0 && networkCount > directCount;
+      const headerLabel = hasRollup
+        ? `${networkCount} companies across ${subthemeCount} ${subthemeCount === 1 ? "subtheme" : "subthemes"}`
+        : `${directCount} ${directCount === 1 ? "company" : "companies"}`;
+      const companiesSectionLabel = hasRollup
+        ? `${directCount} directly associated ${directCount === 1 ? "company" : "companies"}`
+        : headerLabel;
+      map.set(
+        theme.themeId,
+        Object.freeze({
+          directCount,
+          networkCount,
+          subthemeCount,
+          headerLabel,
+          companiesSectionLabel,
+        })
+      );
+    }
+    return map;
+  }, [atlas, dedupThemeCountById, subthemesByThemeId]);
+
   const rememberViewContext = useCallback(
     (routeKey: string, patch: Partial<Omit<ReturnContext, "route">>) => {
       if (!routeKey) return;
@@ -5747,6 +6579,8 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
         recordTrail?: boolean;
         viaSymbol?: string;
         viaEdgeVerb?: string;
+        fromOrigin?: NavigationOrigin;
+        fromLabel?: string;
         fromPartId?: string;
         fromStageId?: string;
         fromScenarioDir?: ScenarioDirectionKey;
@@ -5835,6 +6669,47 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
         };
       }
 
+      // Infer clean return origin & label from current route so Search -> Company shows "← Search" (#220)
+      const inferredOrigin: NavigationOrigin =
+        options?.fromOrigin ??
+        rc?.fromOrigin ??
+        (rawNext.view === "company" ? rawNext.fromOrigin : undefined) ??
+        (route.view === "search"
+          ? "search"
+          : route.view === "theme" || route.view === "value-chain"
+            ? "theme"
+            : route.view === "supertheme"
+              ? "supertheme"
+              : route.view === "scenarios"
+                ? "scenarios"
+                : route.view === "characteristics"
+                  ? "characteristics"
+                  : route.view === "directory"
+                    ? "directory"
+                    : route.view === "trails"
+                      ? "trails"
+                      : "home");
+
+      const inferredLabel: string | undefined =
+        options?.fromLabel ??
+        rc?.fromLabel ??
+        (rawNext.view === "company" ? rawNext.fromLabel : undefined) ??
+        (inferredOrigin === "search"
+          ? "Search"
+          : inferredOrigin === "theme" && (route.view === "theme" || route.view === "value-chain")
+            ? themeById.get(resolveThemeId(route.themeId))?.name
+            : inferredOrigin === "supertheme" && route.view === "supertheme"
+              ? superthemeById.get(route.superthemeId)?.title
+              : inferredOrigin === "scenarios"
+                ? "Economic scenarios"
+                : inferredOrigin === "characteristics"
+                  ? "Business characteristics"
+                  : inferredOrigin === "directory"
+                    ? "All themes"
+                    : inferredOrigin === "trails"
+                      ? "Saved"
+                      : "Home");
+
       const next: RouteState =
         rawNext.view === "theme"
           ? { ...rawNext, themeId: resolveThemeId(rawNext.themeId) }
@@ -5843,7 +6718,19 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
             : rawNext.view === "company"
               ? {
                   ...rawNext,
-                  fromThemeId: rawNext.fromThemeId ? resolveThemeId(rawNext.fromThemeId) : undefined,
+                  fromOrigin: inferredOrigin,
+                  fromLabel: inferredLabel,
+                  fromSearchQuery:
+                    rawNext.fromSearchQuery ??
+                    (inferredOrigin === "search"
+                      ? rc?.searchQuery ?? (route.view === "search" ? route.query : undefined)
+                      : undefined),
+                  fromThemeId:
+                    inferredOrigin === "search"
+                      ? undefined
+                      : rawNext.fromThemeId
+                        ? resolveThemeId(rawNext.fromThemeId)
+                        : undefined,
                   fromPartId: rawNext.fromPartId ?? activePartId,
                   fromStageId: rawNext.fromStageId ?? activeStageId,
                   fromScenarioDir: rawNext.fromScenarioDir ?? activeScenarioDir,
@@ -5855,6 +6742,8 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       const shouldRecord = options?.recordTrail !== false;
       historyStackRef.current.push({
         route: hydratedCurrentRoute,
+        fromOrigin: inferredOrigin,
+        fromLabel: inferredLabel,
         scrollY: currentScrollY,
         focusPartId: activePartId,
         focusStageId: activeStageId,
@@ -5883,7 +6772,7 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       });
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     },
-    [recordThemeVisit, resolveThemeId, route]
+    [recordThemeVisit, resolveThemeId, route, superthemeById, themeById]
   );
 
   const goBack = useCallback(() => {
@@ -5959,7 +6848,22 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       return;
     }
 
-    // Direct-link fallback: return cleanly to ?from=thm_...&part=...&stage=...&dir=...&exp=...
+    // Direct-link fallback: return cleanly to Search when origin=search, or ?from=thm_...
+    if (route.view === "company" && route.fromOrigin === "search") {
+      const returnRoute: RouteState = {
+        view: "search",
+        query: route.fromSearchQuery,
+      };
+      const returnHash = serializeRouteToHash(returnRoute);
+      runWithViewTransition(() => {
+        setRoute(returnRoute);
+        window.history.replaceState(null, "", returnHash);
+      });
+      const mem = partScrollMemoryRef.current.get(`search:${route.fromSearchQuery ?? ""}::`);
+      restoreWindowScroll(route.fromScrollY ?? mem?.scrollY ?? 0);
+      return;
+    }
+
     if (route.view === "company" && route.fromThemeId) {
       const targetThemeId = resolveThemeId(route.fromThemeId);
       const mem = partScrollMemoryRef.current.get(`theme:${targetThemeId}`);
@@ -6016,6 +6920,12 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
   const getDeduplicatedThemeCompanyCount = useCallback(
     (themeId: string): number => dedupThemeCountById.get(resolveThemeId(themeId)) ?? 0,
     [dedupThemeCountById, resolveThemeId]
+  );
+
+  const getThemeCompanyCountSummary = useCallback(
+    (themeId: string): ThemeCompanyCountSummary =>
+      themeCompanyCountSummaryById.get(resolveThemeId(themeId)) ?? EMPTY_THEME_COUNT_SUMMARY,
+    [resolveThemeId, themeCompanyCountSummaryById]
   );
 
   const getJourneyForTheme = useCallback(
@@ -6076,6 +6986,14 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       return membershipsByKey.get(symbolOrIsin.toUpperCase()) ?? EMPTY_MEMBERSHIPS;
     },
     [membershipsByKey]
+  );
+
+  const getCompanyEconomicSensitivities = useCallback(
+    (symbolOrIsin: string): readonly CompanyEconomicSensitivity[] => {
+      if (!symbolOrIsin) return EMPTY_COMPANY_SENSITIVITIES;
+      return companyEconomicSensitivitiesByKey.get(symbolOrIsin.toUpperCase()) ?? EMPTY_COMPANY_SENSITIVITIES;
+    },
+    [companyEconomicSensitivitiesByKey]
   );
 
   const getCompanyFinancialDisclosures = useCallback(
@@ -6313,43 +7231,76 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
   );
 
   const getCompanyIllustration = useCallback(
-    (
-      symbol: string,
-      primaryThemeId?: string | null
-    ): { readonly src: string; readonly fallbackSrc?: string; readonly alt: string; readonly isBespoke: boolean } => {
+    (symbol: string, primaryThemeId?: string | null): CompanyIllustration | null => {
       const sym = symbol.trim().toUpperCase();
-      const memberships = membershipsByKey.get(sym);
-      const resolvedPrimaryTheme =
-        (primaryThemeId ? getTheme(primaryThemeId) : undefined) ??
-        memberships?.active.find((e) => e.theme.themeKind === "BUSINESS_ACTIVITY")?.theme ??
-        memberships?.active[0]?.theme;
-      const themePlate = resolvedPrimaryTheme ? getThemeSketch(resolvedPrimaryTheme) : null;
-      const fallbackSrc = resolveAssetUrl(
-        (themePlate && themePlate.src ? themePlate.src : undefined) ??
-          getFallbackSketchForFamily(resolvedPrimaryTheme?.familyId, "BUSINESS_ACTIVITY")
-      );
+      if (!sym) return null;
 
+      // 1. Respect explicit audited `profileIllustration` on CompanyProfile (including explicit `null` — #224/#225!)
+      const company = companyByKey.get(sym);
+      if (company && company.profileIllustration !== undefined) {
+        if (company.profileIllustration === null) return null;
+        return {
+          src: resolveAssetUrl(company.profileIllustration),
+          alt:
+            company.profileIllustrationAlt ||
+            `Technical editorial illustration for ${company.companyName}`,
+          isBespoke: Boolean(COMPANY_EDITORIAL_ILLUSTRATION_MAP[sym]),
+        };
+      }
+
+      // 2. Bespoke flagship company editorial plates
       const bespoke = COMPANY_EDITORIAL_ILLUSTRATION_MAP[sym];
       if (bespoke) {
         return {
           src: resolveAssetUrl(bespoke.src),
-          fallbackSrc,
           alt: bespoke.alt,
           isBespoke: true,
         };
       }
+
+      // 3. Verified accurate per-company override (e.g. IRCTC -> railway, POWERGRID -> HV transmission, MANAPPURAM -> gold vault)
+      const override = COMPANY_ACCURATE_ILLUSTRATION_OVERRIDES[sym];
+      if (override) {
+        return {
+          src: resolveAssetUrl(override.src),
+          alt: override.alt,
+          isBespoke: false,
+        };
+      }
+
+      // 4. Explicit omission for outlier companies whose product differs from their theme artwork
+      if (COMPANY_OMIT_ILLUSTRATION_SYMBOLS.has(sym)) {
+        return null;
+      }
+
+      // 5. Inherit ONLY from homogeneous single-industry themes in SAFE_COMPANY_INHERIT_THEME_IDS
+      //    NEVER force an umbrella or multi-subsector plate onto a company!
+      const memberships = membershipsByKey.get(sym);
+      const candidateTheme =
+        (primaryThemeId ? getTheme(primaryThemeId) : undefined) ??
+        memberships?.active.find((e) => e.theme.themeKind === "BUSINESS_ACTIVITY")?.theme;
+
+      if (
+        !candidateTheme ||
+        candidateTheme.themeKind !== "BUSINESS_ACTIVITY" ||
+        !SAFE_COMPANY_INHERIT_THEME_IDS.has(candidateTheme.themeId)
+      ) {
+        return null;
+      }
+
+      const themePlate = getThemeSketch(candidateTheme);
+      if (!themePlate || themePlate.mode === "typography" || !themePlate.src) {
+        return null;
+      }
+
       return {
-        src: fallbackSrc,
-        fallbackSrc: resolveAssetUrl(
-          themePlate?.fallbackSrc ?? "/illustrations/sketch_precision_engineering.png"
-        ),
-        alt:
-          themePlate?.alt ||
-          `Technical editorial illustration for ${resolvedPrimaryTheme?.name ?? sym}`,
+        src: resolveAssetUrl(themePlate.src),
+        fallbackSrc: themePlate.fallbackSrc ? resolveAssetUrl(themePlate.fallbackSrc) : undefined,
+        alt: themePlate.alt || `Technical editorial illustration for ${candidateTheme.name}`,
         isBespoke: false,
       };
     },
-    [getTheme, getThemeSketch, membershipsByKey]
+    [companyByKey, getTheme, getThemeSketch, membershipsByKey]
   );
 
   const matchesCapTier = useCallback(
@@ -6517,6 +7468,7 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       getThemesForFamily,
       getSubthemes,
       getDeduplicatedThemeCompanyCount,
+      getThemeCompanyCountSummary,
       getJourneyForTheme,
       getArchetype,
       getCompany,
@@ -6524,6 +7476,7 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       getCompanyLogoPath,
       search,
       getCompanyMemberships,
+      getCompanyEconomicSensitivities,
       getCompanyFinancialDisclosures,
       getConsolidatedCompanySources,
       matchesCapTier,
@@ -6597,6 +7550,7 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       getThemesForFamily,
       getSubthemes,
       getDeduplicatedThemeCompanyCount,
+      getThemeCompanyCountSummary,
       getJourneyForTheme,
       getArchetype,
       getCompany,
@@ -6604,6 +7558,7 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       getCompanyLogoPath,
       search,
       getCompanyMemberships,
+      getCompanyEconomicSensitivities,
       getCompanyFinancialDisclosures,
       getConsolidatedCompanySources,
       matchesCapTier,

@@ -1715,25 +1715,46 @@ class TestLatticeClassifierInvariants(unittest.TestCase):
             self.assertEqual(len(compiled.get("superthemes") or []), 12)
             self.assertEqual(len(compiled.get("characteristicGroups") or []), 4)
             self.assertEqual(len(compiled.get("visualStories") or []), 12)
-            self.assertEqual(len(compiled.get("interactiveAssemblies") or []), 4)
+            self.assertEqual(len(compiled.get("interactiveAssemblies") or []), 8)
             self.assertEqual(ver.get("superthemeCount"), 12)
             self.assertEqual(ver.get("visualStoryCount"), 12)
-            self.assertEqual(ver.get("interactiveAssemblyCount"), 4)
+            self.assertEqual(ver.get("interactiveAssemblyCount"), 8)
             self.assertEqual(ver.get("genericEdgeVerbCount"), 0)
             self.assertEqual(ver.get("editorialThemeCount"), 98)
             self.assertEqual(ver.get("threeDThemeCount"), 0)
             self.assertEqual(ver.get("typographyThemeCount"), 8)
             self.assertEqual(ver.get("singleCardBranchCount"), 0)
-            self.assertGreaterEqual(ver.get("structuredFinancialCompanyCount", 0), 304)
-            self.assertGreaterEqual(ver.get("structuredFinancialItemCount", 0), 500)
-            self.assertGreaterEqual(ver.get("heroInsightCompanyCount", 0), 50)
+            self.assertGreaterEqual(ver.get("structuredFinancialCompanyCount", 0), 306)
+            self.assertGreaterEqual(ver.get("structuredFinancialItemCount", 0), 550)
+            self.assertGreaterEqual(ver.get("heroInsightCompanyCount", 0), 52)
+            self.assertEqual(ver.get("profileIllustrationBespokeCount"), 6)
+            self.assertEqual(
+                ver.get("profileIllustrationBespokeCount", 0)
+                + ver.get("profileIllustrationMatchedCount", 0)
+                + ver.get("profileIllustrationOmittedCount", 0),
+                500,
+            )
             comp_by_sym = {c["nseSymbol"]: c for c in compiled["companies"]}
-            for sym in ("TITAN", "CUPID", "BHEL", "HDFCBANK", "SONACOMS", "MTARTECH", "AMBER", "MUTHOOTFIN", "INDIGO", "ASIANPAINT"):
+            self.assertEqual(
+                comp_by_sym["IRCTC"].get("profileIllustration"),
+                "/illustrations/sketch_railway_modernisation.png",
+            )
+            self.assertIsNone(comp_by_sym["BLS"].get("profileIllustration"))
+            self.assertIsNone(comp_by_sym["REDINGTON"].get("profileIllustration"))
+            self.assertEqual(
+                comp_by_sym["SONACOMS"].get("businessOverview"),
+                "Makes precision gears, EV motors, and railway braking systems, with an emerging robotics business.",
+            )
+            self.assertEqual(
+                comp_by_sym["TITAN"].get("businessOverview"),
+                "India's largest organised jewellery and watch retailer, operating Tanishq, CaratLane, Titan, and Eye+.",
+            )
+            for sym in ("TITAN", "CUPID", "BHEL", "HDFCBANK", "SONACOMS", "MTARTECH", "AMBER", "MUTHOOTFIN", "INDIGO", "ASIANPAINT", "GMRAIRPORT"):
                 self.assertIsNotNone(
                     comp_by_sym[sym].get("financialDisclosures"),
                     f"Expected structured financialDisclosures on {sym}",
                 )
-            for sym in ("TITAN", "BHEL", "SONACOMS", "MUTHOOTFIN", "INDIGO", "ASIANPAINT", "HDFCBANK", "CUPID"):
+            for sym in ("TITAN", "BHEL", "SONACOMS", "MUTHOOTFIN", "INDIGO", "ASIANPAINT", "HDFCBANK", "CUPID", "IRCTC", "GMRAIRPORT"):
                 self.assertIsNotNone(
                     comp_by_sym[sym].get("heroInsight"),
                     f"Expected verified heroInsight on {sym}",

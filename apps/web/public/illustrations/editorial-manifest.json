@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "5.0.0",
-  "generatedAtIso": "2026-12-26T16:10:00Z",
+  "schemaVersion": "6.0.0",
+  "generatedAtIso": "2026-12-26T22:12:00Z",
   "owner": "technical-art-director",
   "artDirection": {
     "style": "Technical Editorial Realism — Kevin Hulsey technical line drawings & Manual of Section architectural cutaways",
@@ -36,7 +36,8 @@
     "characteristicTypographyThemes": 8,
     "goldComparisonPlates": 2,
     "flagshipCompanies": 6,
-    "visualStories": 11
+    "visualStories": 11,
+    "exploreVisuallyHotspotDomains": 4
   },
   "hero": {
     "id": "hero_indian_economy",
@@ -48,12 +49,12 @@
     "blendMode": "multiply",
     "width": 1536,
     "height": 864,
-    "bytes": 724499,
+    "bytes": 717654,
     "fillWidthPct": 89.5,
     "fillHeightPct": 47.0,
     "borderNonWhitePixels": 0,
     "pureWhiteGround": true,
-    "sha256": "b20374ee80d4a407a5bcedae2aa4a3b4232b2633e8e8dff040a92127ee75bd9e"
+    "sha256": "a18acd857d775c30d10682cfe74f0835390f17b98a7346a30d850c3341560add"
   },
   "superthemes": [
     {
@@ -1815,14 +1816,15 @@
       "assetPath": "assets/illustrations/editorial/co_asianpaint.png",
       "width": 1024,
       "height": 768,
-      "bytes": 436570,
+      "bytes": 434971,
       "fillWidthPct": 83.5,
       "fillHeightPct": 45.2,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "2608db53a24438f4c594dcdab128764a7d0df5024f52cc0064cc133b277ae4fe"
+      "sha256": "f4619c2f445ad67e3dac277112a30d568cfb0014f601536c12f0e4e00b021183",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "co_bhel.png",
@@ -1830,14 +1832,15 @@
       "assetPath": "assets/illustrations/editorial/co_bhel.png",
       "width": 1024,
       "height": 768,
-      "bytes": 693855,
+      "bytes": 693266,
       "fillWidthPct": 83.7,
       "fillHeightPct": 72.4,
       "primaryFillPct": 83.7,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "d660485f2310a3dd28a0f8cd231dc031d01e1f946961b0765c24931afe29257e"
+      "sha256": "7dbc4b992d88cb07d93e2fc04839de91f4e595a5456b2bfdb5a8732481cc2a26",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "co_indigo.png",
@@ -1845,14 +1848,15 @@
       "assetPath": "assets/illustrations/editorial/co_indigo.png",
       "width": 1024,
       "height": 768,
-      "bytes": 546712,
+      "bytes": 541317,
       "fillWidthPct": 83.5,
       "fillHeightPct": 59.4,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "a3aef8bf06c9eb73ab8b7f073e84c56cc7e98e1593598522e1951320cd42b416"
+      "sha256": "14cfa9ee70d693fe7f15d93aba62ee1d06d4af206750b4e8fe3449a25179bbf4",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "co_muthootfin.png",
@@ -1860,14 +1864,15 @@
       "assetPath": "assets/illustrations/editorial/co_muthootfin.png",
       "width": 1024,
       "height": 768,
-      "bytes": 648616,
+      "bytes": 639360,
       "fillWidthPct": 83.5,
       "fillHeightPct": 63.5,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "0a06a2fdd0d4644431757531a624e6e5e78e367d34029ec5ffb2968b3fda3f1e"
+      "sha256": "071cbc128db2cb379ab9edd8eaa9dc9bb23a23f7c102ef83812d588cd34d55e8",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "co_sonacoms.png",
@@ -1875,14 +1880,15 @@
       "assetPath": "assets/illustrations/editorial/co_sonacoms.png",
       "width": 1024,
       "height": 768,
-      "bytes": 701489,
+      "bytes": 701050,
       "fillWidthPct": 83.4,
       "fillHeightPct": 59.1,
       "primaryFillPct": 83.4,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "a0159b407312054b12e9281857c11f8fe23f6e25a4cf53587df8d004706258c4"
+      "sha256": "64158c4ea0932e8ff4c75ac042334a6d2c354811b437f1b2f66f8fc8d62cd6eb",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "co_titan.png",
@@ -1890,14 +1896,15 @@
       "assetPath": "assets/illustrations/editorial/co_titan.png",
       "width": 1024,
       "height": 768,
-      "bytes": 422934,
+      "bytes": 421584,
       "fillWidthPct": 83.5,
       "fillHeightPct": 51.3,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "b926ac114a7728dcf6508bd6319f8f4deba8097ac56d8c5176ab2480ac181234"
+      "sha256": "3cb5c02c7348eef11e6bb454aebf2fba79a26ed464814ca521ae57462cf29ee7",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_cinema_auditorium_section.png",
@@ -1905,14 +1912,15 @@
       "assetPath": "assets/illustrations/editorial/ed_cinema_auditorium_section.png",
       "width": 1024,
       "height": 768,
-      "bytes": 766321,
+      "bytes": 763994,
       "fillWidthPct": 83.5,
       "fillHeightPct": 67.1,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "58bcbe95af356d484c9a92908c9c8e924666b525093118430e7f2fec77519929"
+      "sha256": "32ab937c8fd01a58de8732433a31a23754a9c0c4b87dc7030112d0b7a666f662",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_gold_jewellers_scale.png",
@@ -1920,14 +1928,15 @@
       "assetPath": "assets/illustrations/editorial/ed_gold_jewellers_scale.png",
       "width": 1024,
       "height": 768,
-      "bytes": 427042,
+      "bytes": 425437,
       "fillWidthPct": 80.2,
       "fillHeightPct": 83.2,
       "primaryFillPct": 83.2,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "0448b18dd5fe0b2fb00bf2923c0d8146fe5d73f46f381cceda3f799dfeb85621"
+      "sha256": "b3143457590849790a24d2b94593ccb2f79a733edc49fa5ea1f3319969668862",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_gold_lenders_vault.png",
@@ -1935,14 +1944,15 @@
       "assetPath": "assets/illustrations/editorial/ed_gold_lenders_vault.png",
       "width": 1024,
       "height": 768,
-      "bytes": 507381,
+      "bytes": 507187,
       "fillWidthPct": 83.5,
       "fillHeightPct": 49.5,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "8e883180ac4bf6727bb1d4ee6d7da87f0fa08a9607211d6ab1df7252912f03ba"
+      "sha256": "52105054fc17aa05d8f0cbb456fa10842cdeaaebed82268132cb62143e437cac",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_hotel_courtyard_section.png",
@@ -1950,14 +1960,15 @@
       "assetPath": "assets/illustrations/editorial/ed_hotel_courtyard_section.png",
       "width": 1024,
       "height": 768,
-      "bytes": 788434,
+      "bytes": 787923,
       "fillWidthPct": 83.5,
       "fillHeightPct": 71.4,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "01e45992440f8fe30452fbefa511562e90a4516ad3094fc0269ee53c61456e16"
+      "sha256": "dd142f2d1730a9affd8f8c47fe46cd4ef788bf91d559e1289397fa048c5fb55e",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_housing_construction_section.png",
@@ -1965,14 +1976,15 @@
       "assetPath": "assets/illustrations/editorial/ed_housing_construction_section.png",
       "width": 1024,
       "height": 768,
-      "bytes": 543511,
+      "bytes": 536684,
       "fillWidthPct": 54.7,
       "fillHeightPct": 83.3,
       "primaryFillPct": 83.3,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "308a8ed84e2259068b5694a7de045fe0c2d0cad757e82cf74be67ef52c9a21d1"
+      "sha256": "2d022a295e4a1871caffba2b5b4a49078ae008324095a57788fcbd8c31bf09d8",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_hv_transmission_corridor.png",
@@ -1980,14 +1992,15 @@
       "assetPath": "assets/illustrations/editorial/ed_hv_transmission_corridor.png",
       "width": 1024,
       "height": 768,
-      "bytes": 427413,
+      "bytes": 419726,
       "fillWidthPct": 82.2,
       "fillHeightPct": 83.3,
       "primaryFillPct": 83.3,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "5faa8559b2fcd63e7a08061e2e7f9dbb3f652dc132f0cc4173ff932b9c078929"
+      "sha256": "44d430681c2824ded766d4d295740acdaa2cd1169fa29948c4a35efc3410967f",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_metro_urban_rail.png",
@@ -1995,14 +2008,15 @@
       "assetPath": "assets/illustrations/editorial/ed_metro_urban_rail.png",
       "width": 1024,
       "height": 768,
-      "bytes": 647596,
+      "bytes": 637949,
       "fillWidthPct": 83.5,
       "fillHeightPct": 80.5,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "49689618c19d6e97c83ebe3f007694dc025c098823a56b943e90daa06ea933f9"
+      "sha256": "94c96706908d6d33c98f593b3ab5458ca70ca7325e2b014461a0f9f7a6d218c0",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_oil_refinery_distillation.png",
@@ -2010,14 +2024,15 @@
       "assetPath": "assets/illustrations/editorial/ed_oil_refinery_distillation.png",
       "width": 1024,
       "height": 768,
-      "bytes": 560234,
+      "bytes": 557141,
       "fillWidthPct": 81.2,
       "fillHeightPct": 83.3,
       "primaryFillPct": 83.3,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "0d8409b4ce825f273533cae068eeea47e11831920c2d33c84dd6cb5d7506490a"
+      "sha256": "2a27fa48ab7138ec8c1bc1a7c1247cfab3fe22d9a67f40c78c7a3a9a27a69601",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_power_distribution_switchgear.png",
@@ -2025,14 +2040,15 @@
       "assetPath": "assets/illustrations/editorial/ed_power_distribution_switchgear.png",
       "width": 1024,
       "height": 768,
-      "bytes": 678422,
+      "bytes": 678074,
       "fillWidthPct": 47.5,
       "fillHeightPct": 83.3,
       "primaryFillPct": 83.3,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "c486d0b7b41bcc6578ed434c5500842347204f7d698442f43b95c1d5bcb1ad19"
+      "sha256": "f4377677e16615439081a9580c618a4a0c45e26e5b1cfce85b4e1bb38b78ca6c",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_power_generation_turbine.png",
@@ -2040,14 +2056,15 @@
       "assetPath": "assets/illustrations/editorial/ed_power_generation_turbine.png",
       "width": 1024,
       "height": 768,
-      "bytes": 647780,
+      "bytes": 645238,
       "fillWidthPct": 83.4,
       "fillHeightPct": 63.3,
       "primaryFillPct": 83.4,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "13a0612d88cbad193794e810eb6ebdf90dee2b08c8b78cb67b554cd38820af74"
+      "sha256": "735d9a480c18248c723d2a3b29f037c5a4e62ea7785df18c1324aa9f3d3d18c5",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_railway_braking_assembly.png",
@@ -2055,14 +2072,15 @@
       "assetPath": "assets/illustrations/editorial/ed_railway_braking_assembly.png",
       "width": 1024,
       "height": 768,
-      "bytes": 690774,
+      "bytes": 690585,
       "fillWidthPct": 70.0,
       "fillHeightPct": 83.2,
       "primaryFillPct": 83.2,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "69ac786ed2bfe3c26424433741a2311579a86e2edc40a25a3d3606b52fbc2ab2"
+      "sha256": "4293f78be2b222728d6866db32f2afbf82b449c468f7eb5fa5a874cbdbcd873d",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_scen_crude_falls.png",
@@ -2070,14 +2088,15 @@
       "assetPath": "assets/illustrations/editorial/ed_scen_crude_falls.png",
       "width": 1024,
       "height": 768,
-      "bytes": 764212,
+      "bytes": 755321,
       "fillWidthPct": 83.4,
       "fillHeightPct": 73.3,
       "primaryFillPct": 83.4,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "e67eaa1060a3bc1bbf7361334f7f065f2eccbccd2158de53731a3473880c6640"
+      "sha256": "9de1f0f69081c2cc556610e4ada0d0b3bad27cd64061eede382b22ba028fa0b1",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_scen_gold_prices.png",
@@ -2085,14 +2104,15 @@
       "assetPath": "assets/illustrations/editorial/ed_scen_gold_prices.png",
       "width": 1024,
       "height": 768,
-      "bytes": 387903,
+      "bytes": 386507,
       "fillWidthPct": 56.9,
       "fillHeightPct": 83.2,
       "primaryFillPct": 83.2,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "2699f08e53f6da97c26c0e62aff1bc30bae346fbb0a9c409be0ac096a5b9f666"
+      "sha256": "3a64d65a17113b861d934fb3d189ecf7fee260ca3862632f1cf9af9e61ef695b",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_scen_public_capex_slows.png",
@@ -2100,14 +2120,15 @@
       "assetPath": "assets/illustrations/editorial/ed_scen_public_capex_slows.png",
       "width": 1024,
       "height": 768,
-      "bytes": 659745,
+      "bytes": 646172,
       "fillWidthPct": 83.5,
       "fillHeightPct": 79.8,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "16d6eb616d7297132782ed8cffe125f608293141914ab7fd1aa0910cf38bf9a4"
+      "sha256": "0773a7211c4f51eea55f86fbe958a801d53d2b4054e20c838f4b377e95806f9f",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_scen_rates_fall.png",
@@ -2115,14 +2136,15 @@
       "assetPath": "assets/illustrations/editorial/ed_scen_rates_fall.png",
       "width": 1024,
       "height": 768,
-      "bytes": 603376,
+      "bytes": 602797,
       "fillWidthPct": 77.1,
       "fillHeightPct": 83.2,
       "primaryFillPct": 83.2,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "2f5b6f04d065ee6bccda70ceef95c2d5b851ae0163eafd6c3b96901d8990d332"
+      "sha256": "7d8b3c6493006eef62dc4abd60a579ae9debf1888287c22b9ea58579dc1d5e11",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_scen_rates_high.png",
@@ -2130,14 +2152,15 @@
       "assetPath": "assets/illustrations/editorial/ed_scen_rates_high.png",
       "width": 1024,
       "height": 768,
-      "bytes": 729570,
+      "bytes": 720837,
       "fillWidthPct": 81.6,
       "fillHeightPct": 83.3,
       "primaryFillPct": 83.3,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "b2c20177aea2e7f52d9da070983cd6c2a02a61f20393b517fb740770a6713052"
+      "sha256": "aa0b8e8cb2c372a6bf9cc20939626b16dab74deeab4ce9e1b55ee6e4e59ce880",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_scen_rupee_weakens.png",
@@ -2145,14 +2168,15 @@
       "assetPath": "assets/illustrations/editorial/ed_scen_rupee_weakens.png",
       "width": 1024,
       "height": 768,
-      "bytes": 901731,
+      "bytes": 871647,
       "fillWidthPct": 83.4,
       "fillHeightPct": 79.3,
       "primaryFillPct": 83.4,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "ba763b8b853d6a34128f35a46a1a59f161cf30eb54c5b24664e6c9cd61046e81"
+      "sha256": "6fd78e379efdb60fc57e092ab7690bafe6ec3b2450ec8f3f3a95d1cb36d189e6",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_scen_trading_cools.png",
@@ -2160,14 +2184,15 @@
       "assetPath": "assets/illustrations/editorial/ed_scen_trading_cools.png",
       "width": 1024,
       "height": 768,
-      "bytes": 648394,
+      "bytes": 642931,
       "fillWidthPct": 78.3,
       "fillHeightPct": 83.3,
       "primaryFillPct": 83.3,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "255afbb89f2f93fa86cb20e43f15fcbea41f9a98fccd953bdb2e623b992f8955"
+      "sha256": "2f6d4f1f1de2294a303112bd63aeaa53771504b33761f583dff4655cd2b31da9",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_scen_transition_watch.png",
@@ -2175,14 +2200,15 @@
       "assetPath": "assets/illustrations/editorial/ed_scen_transition_watch.png",
       "width": 1024,
       "height": 768,
-      "bytes": 696896,
+      "bytes": 696453,
       "fillWidthPct": 83.5,
       "fillHeightPct": 65.5,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "2d10353ddf1187ec1afc76772f4fa1db47694564bee45a5cb1c7aa81d440a8c2"
+      "sha256": "9b8e77ed3a3c907a25db2d4013e7ac7b61196e65570a5bbd9f01e327dcc93bf6",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "ed_semiconductor_wafer_fab.png",
@@ -2190,14 +2216,15 @@
       "assetPath": "assets/illustrations/editorial/ed_semiconductor_wafer_fab.png",
       "width": 1024,
       "height": 768,
-      "bytes": 599960,
+      "bytes": 598468,
       "fillWidthPct": 83.5,
       "fillHeightPct": 65.8,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "55b4ca9ccbdddcff1d93d1bf8f77f78285bfb77517ac7b0740f5f4202641fbfa"
+      "sha256": "e784bb3715d217a4758bdc78e5a57b45d7976b7595d1d52787e5cab952b1e80b",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "hero_indian_economy.png",
@@ -2205,14 +2232,15 @@
       "assetPath": "assets/illustrations/editorial/hero_indian_economy.png",
       "width": 1536,
       "height": 864,
-      "bytes": 724499,
+      "bytes": 717654,
       "fillWidthPct": 89.5,
       "fillHeightPct": 47.0,
       "primaryFillPct": 89.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "b20374ee80d4a407a5bcedae2aa4a3b4232b2633e8e8dff040a92127ee75bd9e"
+      "sha256": "a18acd857d775c30d10682cfe74f0835390f17b98a7346a30d850c3341560add",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_banking_credit.png",
@@ -2220,14 +2248,15 @@
       "assetPath": "assets/illustrations/editorial/super_banking_credit.png",
       "width": 1024,
       "height": 768,
-      "bytes": 721209,
+      "bytes": 720002,
       "fillWidthPct": 83.5,
       "fillHeightPct": 63.0,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "ec55e8e47cdf8dc6b101fd31c4e504820bfc6b4217bdec9d743af3601769eeb5"
+      "sha256": "4666c9494ad93bd2191ead7c992a335e5d8988f9059f9b55f1cf557860deb35a",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_digital_india.png",
@@ -2235,14 +2264,15 @@
       "assetPath": "assets/illustrations/editorial/super_digital_india.png",
       "width": 1024,
       "height": 768,
-      "bytes": 1005358,
+      "bytes": 1002106,
       "fillWidthPct": 83.5,
       "fillHeightPct": 79.0,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "13586dc64c5f961728b037902a2c918160aeefe1eb185af9068c77cd4479f6e3"
+      "sha256": "b48c77c822bc0bd136fceb481b5058962c511f49fc07da59f78ec1c545a0be28",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_energy_power.png",
@@ -2250,14 +2280,15 @@
       "assetPath": "assets/illustrations/editorial/super_energy_power.png",
       "width": 1024,
       "height": 768,
-      "bytes": 575863,
+      "bytes": 564725,
       "fillWidthPct": 83.5,
       "fillHeightPct": 77.9,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "bd1e9db10dc7268c3b03e20e1ca870fc24162a5d5dcf3297e8e2c8df732dfefb"
+      "sha256": "7ece5b1ac4725e71ad15c7d07834baf6d59ed88b71c4ca1a89c96a9f6742a2a5",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_farm_to_shelf.png",
@@ -2265,14 +2296,15 @@
       "assetPath": "assets/illustrations/editorial/super_farm_to_shelf.png",
       "width": 1024,
       "height": 768,
-      "bytes": 713902,
+      "bytes": 710138,
       "fillWidthPct": 83.5,
       "fillHeightPct": 65.6,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "b8a75d866af444a3e71380478b6c33d36add7a3f99f4320ca51617e02ceb3a2d"
+      "sha256": "42698252141dd09ffaba42b60d9dddbc56fc837bdd549b3b70bae28e753d53c5",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_healthcare_longevity.png",
@@ -2280,14 +2312,15 @@
       "assetPath": "assets/illustrations/editorial/super_healthcare_longevity.png",
       "width": 1024,
       "height": 768,
-      "bytes": 527862,
+      "bytes": 527099,
       "fillWidthPct": 83.5,
       "fillHeightPct": 62.0,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "db54ea92dabf47792780fd54e320a8e6234f21e96fb988458b395deb1c96f325"
+      "sha256": "dfb57a23ad14e0a572791aed27869c5683601ea09922b6a92d5483eae33d5feb",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_indian_consumer.png",
@@ -2295,14 +2328,15 @@
       "assetPath": "assets/illustrations/editorial/super_indian_consumer.png",
       "width": 1024,
       "height": 768,
-      "bytes": 689059,
+      "bytes": 688424,
       "fillWidthPct": 83.4,
       "fillHeightPct": 54.8,
       "primaryFillPct": 83.4,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "cad9896812a22030c28d7335c6fb9536579b752e7c249a41e0dfed94d2cb65cd"
+      "sha256": "7be736ee3d12af79a215f61504cc7561d96114f0a546bfe34228dcdca91de076",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_industrial_materials.png",
@@ -2310,14 +2344,15 @@
       "assetPath": "assets/illustrations/editorial/super_industrial_materials.png",
       "width": 1024,
       "height": 768,
-      "bytes": 887979,
+      "bytes": 880768,
       "fillWidthPct": 83.5,
       "fillHeightPct": 78.3,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "e1934fc0e1270d6bb5fdcd54204c44b06a3182b86c16b5174ba222f6d5c245bf"
+      "sha256": "bc9d2a9011c4c559456fe713c56f5738af74ec545ee4a13aeca5ec5baf8b03cf",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_making_in_india.png",
@@ -2325,14 +2360,15 @@
       "assetPath": "assets/illustrations/editorial/super_making_in_india.png",
       "width": 1024,
       "height": 768,
-      "bytes": 872346,
+      "bytes": 871697,
       "fillWidthPct": 82.6,
       "fillHeightPct": 83.3,
       "primaryFillPct": 83.3,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "a2e781d43e16eabfb30f239dea9a1c3a8ab1564153b2f0322a83cd4aba29704d"
+      "sha256": "99c7a871899d39f8777e9bccdd2c319ff1fa6ae65b030b181bdad93b08dc9e6d",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_mobility_trade.png",
@@ -2340,14 +2376,15 @@
       "assetPath": "assets/illustrations/editorial/super_mobility_trade.png",
       "width": 1024,
       "height": 768,
-      "bytes": 825605,
+      "bytes": 790621,
       "fillWidthPct": 83.5,
       "fillHeightPct": 75.1,
       "primaryFillPct": 83.5,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "f69d184c72b0d868b67bf97dade76b2ca236ac37f1d66b3f5147f1bc87c07fbd"
+      "sha256": "0d141a14fde7d5c65454d97dc843a4dc7ec150b7539073677f0dcf26481420b3",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_savings_markets.png",
@@ -2355,14 +2392,15 @@
       "assetPath": "assets/illustrations/editorial/super_savings_markets.png",
       "width": 1024,
       "height": 768,
-      "bytes": 471092,
+      "bytes": 467683,
       "fillWidthPct": 74.9,
       "fillHeightPct": 83.2,
       "primaryFillPct": 83.2,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "3f50f0ec858efda8ed5f18da51e73f46b786d68ef580ebaa1d3f6b0296674165"
+      "sha256": "d2c1bcdf4285006a20a49f62191c944da44266b74dba90ca66fe49b426ecc414",
+      "exteriorFarWashPixels": 0
     },
     {
       "filename": "super_travel_leisure.png",
@@ -2370,14 +2408,15 @@
       "assetPath": "assets/illustrations/editorial/super_travel_leisure.png",
       "width": 1024,
       "height": 768,
-      "bytes": 740598,
+      "bytes": 726923,
       "fillWidthPct": 83.3,
       "fillHeightPct": 72.5,
       "primaryFillPct": 83.3,
       "borderNonWhitePixels": 0,
       "pureWhiteGround": true,
       "verifiedTextFree": true,
-      "sha256": "1848084ce0eb2f3d0c7b2337ed4587b2392d7885a0d9cc79de68e12097f30c50"
+      "sha256": "e1f422a3c3a08bb027070329c52e20c153ecd4a5e8040dfb344e9422e0c68b0f",
+      "exteriorFarWashPixels": 0
     }
   ],
   "scenarios": {
@@ -2531,5 +2570,199 @@
     "MUTHOOTFIN": "/illustrations/editorial/co_muthootfin.png",
     "INDIGO": "/illustrations/editorial/co_indigo.png",
     "ASIANPAINT": "/illustrations/editorial/co_asianpaint.png"
+  },
+  "exploreVisuallyHotspots": {
+    "thm_airlines_airports_travel": {
+      "assemblyId": "assembly_aircraft",
+      "themeId": "thm_airlines_airports_travel",
+      "interactionMode": "hotspots",
+      "image": "/illustrations/editorial/co_indigo.png",
+      "width": 1024,
+      "height": 768,
+      "title": "Inside a commercial aircraft",
+      "parts": [
+        {
+          "id": "engine",
+          "label": "High-bypass turbofan engine",
+          "anchor": {
+            "x": 52,
+            "y": 62
+          },
+          "shortRole": "Geared turbofan fan blades, multi-stage compressor, annular combustor, and turbine driving fleet fuel efficiency and MRO spend."
+        },
+        {
+          "id": "airframe",
+          "label": "Swept wing & airframe structure",
+          "anchor": {
+            "x": 64,
+            "y": 37
+          },
+          "shortRole": "Machined wing-box spars, structural ribs, and composite aero-structures built across global aerospace supply chains."
+        },
+        {
+          "id": "fuselage",
+          "label": "Pressurised fuselage & airline operations",
+          "anchor": {
+            "x": 23,
+            "y": 35
+          },
+          "shortRole": "Passenger cabin deck, pressurised fuselage frames, and scheduled commercial airline fleet utilisation."
+        },
+        {
+          "id": "pylon_mro",
+          "label": "Engine pylon, nacelle & MRO",
+          "anchor": {
+            "x": 52,
+            "y": 48
+          },
+          "shortRole": "Under-wing thrust mounts, engine cowlings, airport maintenance bays, and turnaround ground operations."
+        }
+      ]
+    },
+    "thm_transformer_grid_bottlenecks": {
+      "assemblyId": "assembly_transformers",
+      "themeId": "thm_transformer_grid_bottlenecks",
+      "interactionMode": "hotspots",
+      "image": "/illustrations/sketch_grid_transformers.png",
+      "width": 1024,
+      "height": 768,
+      "title": "Inside a high-voltage grid substation",
+      "parts": [
+        {
+          "id": "bushings",
+          "label": "Porcelain high-voltage bushings & insulators",
+          "anchor": {
+            "x": 31,
+            "y": 54
+          },
+          "shortRole": "Glazed porcelain condenser bushings insulating 400kV–765kV conductors exiting the grounded transformer tank."
+        },
+        {
+          "id": "core_tank",
+          "label": "Transformer tank, core windings & switchgear",
+          "anchor": {
+            "x": 36,
+            "y": 86
+          },
+          "shortRole": "CRGO silicon-steel cores, copper windings, oil-cooled steel tank, and high-voltage substation switchgear."
+        },
+        {
+          "id": "transmission_tower",
+          "label": "Transmission lattice tower & conductors",
+          "anchor": {
+            "x": 63,
+            "y": 42
+          },
+          "shortRole": "Galvanised steel extra-high-voltage lattice towers, crossarms, and bundled aluminium conductors spanning grid corridors."
+        }
+      ]
+    },
+    "thm_semiconductor_packaging_esdm": {
+      "assemblyId": "assembly_semicon",
+      "themeId": "thm_semiconductor_packaging_esdm",
+      "interactionMode": "hotspots",
+      "image": "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+      "width": 1024,
+      "height": 768,
+      "title": "Inside semiconductor wafer handling & OSAT",
+      "parts": [
+        {
+          "id": "wafer_handler",
+          "label": "Wafer-handling robotic wrist & automation",
+          "anchor": {
+            "x": 24,
+            "y": 45
+          },
+          "shortRole": "Ultra-clean vacuum-rated articulated end-effector positioning delicate silicon wafers between process chambers."
+        },
+        {
+          "id": "silicon_wafer",
+          "label": "Patterned 300mm silicon wafer & OSAT packaging",
+          "anchor": {
+            "x": 47,
+            "y": 61
+          },
+          "shortRole": "Patterned integrated-circuit die ready for dicing, wire-bonding, OSAT assembly, and final testing."
+        },
+        {
+          "id": "foup_cassette",
+          "label": "FOUP wafer cassette & carrier",
+          "anchor": {
+            "x": 69,
+            "y": 55
+          },
+          "shortRole": "Front-opening unified pod storing stacked wafers in contamination-controlled grooved slots."
+        },
+        {
+          "id": "cleanroom_utilities",
+          "label": "Cleanroom enclosure & ultra-pure utilities",
+          "anchor": {
+            "x": 79,
+            "y": 36
+          },
+          "shortRole": "ISO-class cleanroom HVAC, ultra-pure water, specialty gases, and precision ESDM electronics infrastructure."
+        }
+      ]
+    },
+    "thm_industrial_machinery_automation": {
+      "assemblyId": "assembly_machinery",
+      "themeId": "thm_industrial_machinery_automation",
+      "interactionMode": "hotspots",
+      "image": "/illustrations/editorial/co_bhel.png",
+      "width": 1024,
+      "height": 768,
+      "title": "Inside heavy industrial turbomachinery",
+      "parts": [
+        {
+          "id": "inlet_valves",
+          "label": "High-pressure inlet valves & piping",
+          "anchor": {
+            "x": 22,
+            "y": 26
+          },
+          "shortRole": "Forged alloy governing and stop valves regulating high-temperature steam intake into the turbine stages."
+        },
+        {
+          "id": "turbine_rotor",
+          "label": "Multi-stage steam turbine rotor",
+          "anchor": {
+            "x": 44,
+            "y": 48
+          },
+          "shortRole": "Precision-machined high- and low-pressure rotor blades converting thermal steam expansion into shaft torque."
+        },
+        {
+          "id": "turbine_casing",
+          "label": "Heavy cast-steel casing & exhaust",
+          "anchor": {
+            "x": 43,
+            "y": 73
+          },
+          "shortRole": "Bolted split cast-steel pressure shell, bearings, and exhaust volute engineered for decades of thermal cycling."
+        },
+        {
+          "id": "generator_stator",
+          "label": "Synchronous generator & copper stator",
+          "anchor": {
+            "x": 79,
+            "y": 36
+          },
+          "shortRole": "Coupled electrical generator with laminated rotor and heavy copper stator windings feeding grid and industrial loads."
+        }
+      ]
+    }
+  },
+  "whiteFirstAudit": {
+    "totalPlatesAudited": 108,
+    "editorialPlatesPolished": 38,
+    "preservedSketchesPolished": 50,
+    "cadAssembliesVerifiedPureBorder": 20,
+    "beforeExteriorFarWashPx": 63279,
+    "afterExteriorFarWashPx": 0,
+    "totalOffWhitePixelsCleaned": 396223,
+    "outer1pxBorderNonWhite": 0,
+    "outer8pxFrameNonWhite": 0,
+    "cornersExact255": true,
+    "editorialMirrorSha256Matched": "58/58"
   }
 }

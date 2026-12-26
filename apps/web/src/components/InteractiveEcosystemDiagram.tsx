@@ -387,6 +387,26 @@ function ensureStylesInjected(): void {
   document.head.appendChild(el);
 }
 
+function expandProminentJargon(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/\bwholesale\s+HFCs\b/g, "wholesale housing lenders")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bEBLR\s+loan\s+benchmarks?\b/g, "external-benchmark lending rates")
+    .replace(/\bEBLR\s+loans?\b/g, "benchmark-linked loans")
+    .replace(/\bEBLR\b/g, "external-benchmark")
+    .replace(/\bQAAUM\b/g, "quarterly average assets under management")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bEOP\b/g, "period-end")
+    .replace(/\bOB\b/g, "order book");
+}
+
+function formatEditorialDisplay(text?: string | null): string {
+  if (!text) return "";
+  return expandProminentJargon(normalizeIndianCurrencyDisplay(text));
+}
+
 function clampCoord(val: number, min: number, max: number): number {
   if (!Number.isFinite(val)) return 50;
   return Math.max(min, Math.min(max, val));
@@ -423,7 +443,7 @@ export function InteractiveEcosystemDiagram({
   ensureStylesInjected();
 
   const detailId = useId();
-  const { getTheme, getCompany, navigate } = useLattice();
+  const { getTheme, getCompany, getThemeCompanyCountSummary, navigate } = useLattice();
   const pinRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const normalizedIllustrationSrc = useMemo(
@@ -533,7 +553,7 @@ export function InteractiveEcosystemDiagram({
         bySymbol.set(sym, {
           symbol: company?.nseSymbol ?? sym,
           name: company?.companyName ?? member?.companyName ?? sym,
-          role: normalizeIndianCurrencyDisplay(
+          role: formatEditorialDisplay(
             member?.conciseSummary?.trim() ||
               member?.economicRole?.trim() ||
               company?.whatItDoes?.trim() ||
@@ -548,7 +568,7 @@ export function InteractiveEcosystemDiagram({
         bySymbol.set(sym, {
           symbol: member.nseSymbol,
           name: member.companyName,
-          role: normalizeIndianCurrencyDisplay(
+          role: formatEditorialDisplay(
             member.conciseSummary?.trim() ||
               member.economicRole?.trim() ||
               member.roleSummary?.trim() ||
@@ -595,12 +615,19 @@ export function InteractiveEcosystemDiagram({
     ? { borderLeftColor: accentInk }
     : undefined;
 
-  const activeDescription = normalizeIndianCurrencyDisplay(
+  const activeDescription = formatEditorialDisplay(
     activeHotspot?.description?.trim() ||
       linkedTheme?.shortThesis?.trim() ||
       linkedTheme?.oneLineThesis ||
       ""
   ) || null;
+
+  const linkedThemeCountLabel = useMemo(() => {
+    if (!linkedTheme) return null;
+    const summary = getThemeCompanyCountSummary(linkedTheme.themeId);
+    if (summary.directCount === 0 && summary.networkCount === 0) return null;
+    return summary.headerLabel;
+  }, [linkedTheme, getThemeCompanyCountSummary]);
 
   const useInkMultiply = isEditorialInkAsset(currentSrc) || !isBlender3dAsset(currentSrc);
 
@@ -750,10 +777,9 @@ export function InteractiveEcosystemDiagram({
                 }}
               >
                 <span className="eyebrow eyebrow--accent">{title}</span>
-                {linkedTheme && linkedTheme.activeMembers.length > 0 && (
+                {linkedThemeCountLabel && (
                   <span className="editorial-meta tabular-nums">
-                    {linkedTheme.activeMembers.length}{" "}
-                    {linkedTheme.activeMembers.length === 1 ? "company" : "companies"}
+                    {linkedThemeCountLabel}
                   </span>
                 )}
               </div>

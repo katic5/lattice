@@ -1115,14 +1115,14 @@ ECONOMIC_SENSITIVITIES_MAP: Dict[str, List[Tuple[str, str, str]]] = {
         ("thm_export_receipts_natural_hedges", "conditional", "High domestic manufacturing cost bases create strong net FX inflows on export drug synthesis."),
     ],
     "thm_deposits_everyday_banking": [
-        ("thm_rates_fall", "mixed", "Floating EBLR loans reprice downward faster than fixed-rate term deposits, temporarily testing bank margins."),
+        ("thm_rates_fall", "mixed", "Floating repo-linked loans reprice downward faster than fixed-rate term deposits, temporarily testing bank margins."),
         ("thm_rates_remain_high", "mixed", "Elevated yields intensify retail deposit competition and reward franchises with low-cost CASA balances."),
     ],
     "thm_cards_consumer_credit": [
         ("thm_rates_remain_high", "headwind", "Standalone wholesale-funded card and consumer NBFCs face higher borrowing costs when yields stay elevated."),
     ],
     "thm_home_loans": [
-        ("thm_rates_fall", "tailwind", "Lower market yields ease wholesale borrowing costs for HFCs and lower monthly buyer EMIs."),
+        ("thm_rates_fall", "tailwind", "Lower market yields ease wholesale borrowing costs for housing finance companies and lower monthly buyer EMIs."),
         ("thm_rates_remain_high", "headwind", "Prolonged elevated rates raise wholesale debt rollover costs and test borrower EMI affordability."),
     ],
     "thm_vehicle_equipment_finance": [
@@ -1170,14 +1170,14 @@ ECONOMIC_SENSITIVITIES_MAP: Dict[str, List[Tuple[str, str, str]]] = {
         ("thm_oil_gas_exploration_refining", "mixed", "Upstream producers face lower realisations while downstream marketers balance spreads against stock losses."),
     ],
     "thm_rates_remain_high": [
-        ("thm_home_loans", "headwind", "Wholesale-funded HFCs face higher debt rollovers while buyers face elevated mortgage EMIs."),
+        ("thm_home_loans", "headwind", "Wholesale-funded housing finance companies face higher debt rollovers while buyers face elevated mortgage EMIs."),
         ("thm_vehicle_equipment_finance", "headwind", "Fixed-rate commercial-vehicle lenders face spread pressure when wholesale borrowing stays high."),
         ("thm_housing_development", "headwind", "Sustained elevated mortgage rates can test mid-income residential demand."),
         ("thm_net_cash_businesses", "tailwind", "Debt-free firms holding liquid cash earn higher treasury interest yields."),
     ],
     "thm_rates_fall": [
         ("thm_deposits_everyday_banking", "mixed", "Repo-linked bank loans reset down faster than fixed term deposits, squeezing near-term NIMs."),
-        ("thm_home_loans", "tailwind", "Wholesale HFC funding costs ease and lower EMIs support housing demand."),
+        ("thm_home_loans", "tailwind", "Wholesale housing finance company funding costs ease and lower EMIs support housing demand."),
         ("thm_vehicle_equipment_finance", "tailwind", "Fixed-rate vehicle NBFC spreads can widen as market borrowing costs decline."),
         ("thm_housing_development", "tailwind", "Improved mortgage affordability supports residential housing pre-sales."),
     ],
@@ -1265,7 +1265,7 @@ ADJACENT_THEME_PAIRS: List[AdjacentPair] = [
         "thm_housing_development",
         "FINANCIAL_INTERMEDIARY",
         "Finances residential homebuyers",
-        "Banks and HFCs extend 15–25 year mortgages enabling households to purchase flats from developers.",
+        "Banks and housing finance companies extend 15–25 year mortgages enabling households to purchase flats from developers.",
         "Buyer purchases funded via mortgages",
         "Construction-linked mortgage disbursements convert homebuyer bookings into developer cash.",
     ),
@@ -1274,7 +1274,7 @@ ADJACENT_THEME_PAIRS: List[AdjacentPair] = [
         "thm_home_loans",
         "FINANCIAL_INTERMEDIARY",
         "Funds bank mortgage books via deposits",
-        "Universal banks deploy retail CASA and term deposits into residential mortgages while HFCs borrow wholesale.",
+        "Universal banks deploy retail CASA and term deposits into residential mortgages while housing finance companies borrow wholesale.",
         "Funded by retail bank deposits or bank lines",
         "Mortgage lenders raise funding either through bank deposits or wholesale bank lines and bonds.",
     ),

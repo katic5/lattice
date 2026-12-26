@@ -1057,7 +1057,7 @@ THEME_ROLE_GROUPS: Dict[str, Dict[str, object]] = {
     },
     "thm_rates_fall": {
         "groups": [
-            ("rf_deposit_banks", "Deposit-funded banks (repricing lag)", "Banks whose floating EBLR loans reset faster than fixed-rate term deposits."),
+            ("rf_deposit_banks", "Deposit-funded banks (repricing lag)", "Banks whose floating repo-linked loans reset faster than fixed-rate term deposits."),
             ("rf_wholesale_hfcs", "Wholesale-funded mortgage lenders", "Housing finance companies benefiting as bond and bank borrowing rates ease."),
             ("rf_fixed_nbfcs", "Fixed-rate retail & vehicle NBFCs", "Lenders holding fixed-rate loan books funded by floating or rolling market debt."),
         ],

@@ -888,9 +888,26 @@ function ensureStylesInjected(): void {
   document.head.appendChild(el);
 }
 
+function expandProminentJargon(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/\bwholesale\s+HFCs\b/g, "wholesale housing lenders")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bEBLR\s+loan\s+benchmarks?\b/g, "external-benchmark lending rates")
+    .replace(/\bEBLR\s+loans?\b/g, "benchmark-linked loans")
+    .replace(/\bEBLR\b/g, "external-benchmark")
+    .replace(/\bQAAUM\b/g, "quarterly average assets under management")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bEOP\b/g, "period-end")
+    .replace(/\bOB\b/g, "order book");
+}
+
 function normalizeRupeeText(text?: string | null): string {
   if (!text) return "";
-  return normalizeIndianCurrencyDisplay(text.replace(/\bRs\.?\s+(?=\d)/g, "₹"));
+  return expandProminentJargon(
+    normalizeIndianCurrencyDisplay(text.replace(/\bRs\.?\s+(?=\d)/g, "₹"))
+  );
 }
 
 function formatScenarioHeading(rawTitle: string): string {
@@ -1564,10 +1581,12 @@ function StoryNodeDetailPanel({
           symbol: company?.nseSymbol ?? sym,
           name: company?.companyName ?? member?.companyName ?? sym,
           role:
-            member?.conciseSummary ||
-            member?.economicRole ||
-            company?.whatItDoes ||
-            null,
+            normalizeRupeeText(
+              member?.conciseSummary ||
+                member?.economicRole ||
+                company?.whatItDoes ||
+                ""
+            ) || null,
         });
       }
     } else if (linkedTheme && linkedTheme.activeMembers.length > 0) {
@@ -1577,7 +1596,10 @@ function StoryNodeDetailPanel({
         bySym.set(sym, {
           symbol: member.nseSymbol,
           name: member.companyName,
-          role: member.conciseSummary || member.economicRole || member.roleSummary,
+          role:
+            normalizeRupeeText(
+              member.conciseSummary || member.economicRole || member.roleSummary
+            ) || null,
         });
       }
     }
@@ -1821,6 +1843,7 @@ export function VisualStoryEngine({
 
   const detailPanelId = useId();
   const {
+    getTheme,
     navigate,
     rememberStageSelection,
     rememberViewContext,
@@ -1909,6 +1932,9 @@ export function VisualStoryEngine({
   const handleOpenCompany = useCallback(
     (symbol: string, linkedThemeId?: string) => {
       const fromThemeId = contextThemeId || linkedThemeId;
+      const fromTheme = fromThemeId ? getTheme(fromThemeId) : undefined;
+      const fromOrigin = fromThemeId ? ("theme" as const) : undefined;
+      const fromLabel = fromTheme?.name;
       const fromStageId = selectedNodeId ?? undefined;
       const fromScrollY =
         typeof window !== "undefined" ? Math.round(window.scrollY) : undefined;
@@ -1918,6 +1944,8 @@ export function VisualStoryEngine({
           rememberStageSelection(`theme:${fromThemeId}`, fromStageId, fromScrollY);
         }
         rememberViewContext(`theme:${fromThemeId}`, {
+          fromOrigin,
+          fromLabel,
           selectedCompanySymbol: symbol,
           storyStageId: fromStageId ?? null,
           scrollY: fromScrollY,
@@ -1931,15 +1959,21 @@ export function VisualStoryEngine({
           {
             view: "company",
             symbol,
+            fromOrigin,
+            fromLabel,
             fromThemeId,
             fromStageId,
             fromScrollY,
           },
           {
             recordTrail: false,
+            fromOrigin,
+            fromLabel,
             fromStageId,
             fromScrollY,
             returnContext: {
+              fromOrigin,
+              fromLabel,
               selectedCompanySymbol: symbol,
               storyStageId: fromStageId ?? null,
               scrollY: fromScrollY,
@@ -1950,6 +1984,7 @@ export function VisualStoryEngine({
     },
     [
       contextThemeId,
+      getTheme,
       selectedNodeId,
       rememberStageSelection,
       rememberViewContext,

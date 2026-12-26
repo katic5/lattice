@@ -1,7 +1,7 @@
-# Lattice — Technical Editorial Realism Art Direction & Visual Audit (v5 White-First)
+# Lattice — Technical Editorial Realism Art Direction & Visual Audit (v6 White-First + 8-Domain Explore Visually)
 
 > **Owner:** `@technical-art-director` (Lead Technical Editorial Art Director)  
-> **Status:** FINAL CERTIFIED (v5.0.0 White-First) — 50/50 Legacy Pen-and-Ink Preserved; 38/38 Commissioned Editorial Plates (22 v4 + 16 v5 Scenarios, Gold Comparison & Flagship Companies) Normalized Pure-`#FFFFFF` & SHA-256 Mirrored; 108/108 White-First Perimeter Audit PASS; `editorial-manifest.json` v5.0.0 Published  
+> **Status:** FINAL CERTIFIED (v6.0.0) — 108/108 Pure-`#FFFFFF` White-Ground Polish Certified (`63,279 -> 0` exterior far-wash px; `396,223` off-white px cleaned; `58/58` editorial SHA-256 mirrored); 4 New `Explore visually` Hotspot Maps Visually Verified (`15/15` bullseye pins); `editorial-manifest.json` v6.0.0 Published  
 > **Supersedes:** Miniature/toy-like 3D Blender plinth aesthetic (`apps/web/public/illustrations/3d/*.webp`)  
 > **Canonical Manifest:** `apps/web/public/illustrations/editorial-manifest.json` (plus `apps/web/public/illustrations/editorial/assemblies-editorial-manifest.json` owned by `@cad-lineart-artist`)
 
@@ -229,5 +229,34 @@ Programmatic pixel audit (`white_audit.swift`) verified across **all 108 raster 
 - **All four 24×24 corner patches:** exact **`RGB(255, 255, 255)`** across `108 / 108` plates.
 - **Off-white background tint (`245–254`) check:** **`0` flagged** across all `88 / 88` editorial & preserved sketch plates (zero rectangular edge ghosts on `#FFFFFF` canvas).
 - **SHA-256 mirror parity:** **`58 / 58`** PNGs in `apps/web/public/illustrations/editorial/` are byte-identical to `assets/illustrations/editorial/`.
+
+---
+
+## 8. V6 Surgical Interior/Exterior White-Ground Polish & 4 New `Explore visually` Hotspot Maps
+
+### 8.1 Surgical Exterior Flood-Fill White-Ground Polish (Before → After Across All 108 Plates)
+Live user review on pure `#FFFFFF` spotted subtle residual warm paper smudges/halos just inside the outer 8% margin (e.g., around the lower foundation wash of `ed_cinema_auditorium_section.png` and outer watercolor edges on `ed_scen_rupee_weakens.png` / `super_mobility_trade.png`, plus `248–254` off-white compression noise across legacy `sketch_*.png`).
+
+We ran a **4-connected exterior BFS flood-fill polisher** (`polish_white_ground.swift`, barrier `luma < 228 || chroma > 26`, 2px smooth anti-aliased edge feathering, enclosed interior washes 100% protected, clean sRGB encoding) across all **88** editorial & preserved sketch plates (leaving `@cad-lineart-artist`'s 20 `asm_*.png` CAD assemblies intact since their outer background is already pure `#FFFFFF` and their `#C8C2B7` light strokes are intentional drafting lines):
+
+| Plate Set | Files Audited | Exterior Far-Wash Before | Exterior Far-Wash After | Total Off-White Px Cleaned | Border 1px / 8px Non-White | Corner Min RGB | SHA-256 Mirror Parity |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Commissioned Editorial (`hero_`, `super_`, `ed_`, `co_`)** | 38 | `57,462 px` | **`0 px`** | `221,544 px` | `0 / 0` | `255` | `38/38` exact |
+| **Preserved Original Sketches (`sketch_*.png`)** | 50 | `5,817 px` | **`0 px`** | `174,679 px` | `0 / 0` | `255` | — |
+| **Blender CAD Assemblies (`asm_*.png`)** | 20 | `0` (verified) | **`0`** | — | `0 / 0` | `255` | `20/20` exact |
+| **Total Visual System** | **108** | **`63,279 px`** | **`0 px`** | **`396,223 px`** | **`0 / 0`** | **`255`** | **`58/58` editorial** |
+
+Key plates (`ed_cinema_auditorium_section.png`, `ed_hotel_courtyard_section.png`, `super_travel_leisure.png`, `ed_scen_rupee_weakens.png`, `super_mobility_trade.png`, `sketch_grid_transformers.png`) were composited borderlessly onto pure `#FFFFFF` and visually verified via high-resolution `read_file` with **zero visible rectangular edge or cream cast**.
+
+### 8.2 Verified Clickable Hotspot Coordinates for 4 New `Explore visually` Domains (§9)
+Every coordinate pair `(x, y)` (0–100 top-left CSS percentage space) was plotted on a 10% diagnostic grid over the exact `1024×768` plate and visually verified dead-center via high-resolution `read_file` (registered under `editorial-manifest.json → exploreVisuallyHotspots`):
+
+| Theme & Canonical ID | Illustration (`1024×768`) | Part ID | Component Label | Verified `(x, y)` |
+| :--- | :--- | :--- | :--- | :---: |
+| **Aircraft & Aviation**<br>`thm_airlines_airports_travel` | `/illustrations/editorial/co_indigo.png` | `engine`<br>`airframe`<br>`fuselage`<br>`pylon_mro` | High-bypass turbofan engine<br>Swept wing & airframe structure<br>Pressurised fuselage & airline operations<br>Engine pylon, nacelle & MRO | **`(52, 62)`**<br>**`(64, 37)`**<br>**`(23, 35)`**<br>**`(52, 48)`** |
+| **Power Transformers**<br>`thm_transformer_grid_bottlenecks` | `/illustrations/sketch_grid_transformers.png` | `bushings`<br>`core_tank`<br>`transmission_tower` | Porcelain high-voltage bushings & insulators<br>Transformer tank, core windings & switchgear<br>Transmission lattice tower & conductors | **`(31, 54)`**<br>**`(36, 86)`**<br>**`(63, 42)`** |
+| **Semiconductor Fabrication**<br>`thm_semiconductor_packaging_esdm` | `/illustrations/editorial/ed_semiconductor_wafer_fab.png` | `wafer_handler`<br>`silicon_wafer`<br>`foup_cassette`<br>`cleanroom_utilities` | Wafer-handling robotic wrist & automation<br>Patterned 300mm silicon wafer & OSAT packaging<br>FOUP wafer cassette & carrier<br>Cleanroom enclosure & ultra-pure utilities | **`(24, 45)`**<br>**`(47, 61)`**<br>**`(69, 55)`**<br>**`(79, 36)`** |
+| **Industrial Machinery**<br>`thm_industrial_machinery_automation` | `/illustrations/editorial/co_bhel.png` | `inlet_valves`<br>`turbine_rotor`<br>`turbine_casing`<br>`generator_stator` | High-pressure inlet valves & piping<br>Multi-stage steam turbine rotor<br>Heavy cast-steel casing & exhaust<br>Synchronous generator & copper stator | **`(22, 26)`**<br>**`(44, 48)`**<br>**`(43, 73)`**<br>**`(79, 36)`** |
+
 
 

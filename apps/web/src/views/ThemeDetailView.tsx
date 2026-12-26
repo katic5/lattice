@@ -16,6 +16,7 @@ import {
 } from "../data/types";
 import {
   formatMonthYear,
+  formatShortDate,
   getFallbackSketchForFamily,
   isBlender3dAsset,
   normalizeIndianCurrencyDisplay,
@@ -26,6 +27,29 @@ import { CompanyRowDrawer } from "../components/CompanyRowDrawer";
 import { InteractiveAssemblyViewer } from "../components/InteractiveAssemblyViewer";
 import { ThemeConnectionsGraph } from "../components/ThemeConnectionsGraph";
 import { VisualStoryEngine } from "../components/VisualStoryEngine";
+
+const GENERIC_MATURITY_GROUP_IDS = new Set([
+  "rg_at_scale",
+  "rg_scaling_order_book",
+  "rg_pilot_mou_rd",
+  "rg_other",
+]);
+
+const GENERIC_MATURITY_LABEL_RE =
+  /^(?:operating at scale|orders secured|early pilots|at scale|other participants)$/i;
+
+/** Expands prominent financial abbreviations in non-verbatim display copy (never call on verbatim quotes). */
+function formatPlainDisplayText(raw: string): string {
+  return normalizeIndianCurrencyDisplay(raw)
+    .replace(/\bHFC\s+housing\b/g, "housing finance")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bQAAUM\b/g, "quarterly average AUM")
+    .replace(/\bEBLR\b/g, "repo-linked lending rate")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bEOP\b/g, "period-end")
+    .replace(/\bOB\b/g, "order book");
+}
 
 function getAdaptiveGridClass(count: number): string {
   if (count <= 1) return "adaptive-grid adaptive-grid--1";
@@ -91,8 +115,9 @@ function SubthemeIllustratedCard({
   readonly subtheme: ThemeCard;
   readonly onSelect: (themeId: string) => void;
 }) {
-  const { getThemeSketch } = useLattice();
+  const { getThemeSketch, getThemeCompanyCountSummary } = useLattice();
   const sketch = getThemeSketch(subtheme);
+  const countSummary = getThemeCompanyCountSummary(subtheme.themeId);
   const fallback = getFallbackSketchForFamily(subtheme.familyId, subtheme.themeKind);
   const isTypography =
     sketch.mode === "typography" || subtheme.illustrationMode === "typography" || !sketch.src;
@@ -105,7 +130,13 @@ function SubthemeIllustratedCard({
     setFailed(false);
   }, [sketch.src, subtheme.themeId]);
 
-  const count = subtheme.activeMembers.length;
+  const count = countSummary.networkCount || subtheme.activeMembers.length;
+  const subCountLabel =
+    countSummary.networkCount > 0 || countSummary.directCount > 0
+      ? countSummary.headerLabel
+      : count > 0
+        ? `${count} ${count === 1 ? "company" : "companies"}`
+        : "";
 
   if (isTypography) {
     const kindVariant =
@@ -124,7 +155,7 @@ function SubthemeIllustratedCard({
           <span className="theme-card--typography__title">{subtheme.name}</span>
           {(subtheme.shortThesis || subtheme.oneLineThesis) && (
             <p className="theme-card--typography__desc no-truncate-prose">
-              {normalizeIndianCurrencyDisplay(subtheme.shortThesis || subtheme.oneLineThesis)}
+              {formatPlainDisplayText(subtheme.shortThesis || subtheme.oneLineThesis)}
             </p>
           )}
         </div>
@@ -136,9 +167,7 @@ function SubthemeIllustratedCard({
             gap: 8,
           }}
         >
-          <span className="editorial-meta tabular-nums">
-            {count > 0 ? `${count} ${count === 1 ? "company" : "companies"}` : ""}
-          </span>
+          <span className="editorial-meta tabular-nums">{subCountLabel}</span>
           <ArrowRight size={15} strokeWidth={1.8} color="var(--accent-primary)" aria-hidden="true" />
         </div>
       </button>
@@ -180,10 +209,8 @@ function SubthemeIllustratedCard({
       <div className="supertheme-card__footer">
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
           <span className="supertheme-card__title">{subtheme.name}</span>
-          {count > 0 && (
-            <span className="editorial-meta tabular-nums">
-              {count} {count === 1 ? "company" : "companies"}
-            </span>
+          {subCountLabel && (
+            <span className="editorial-meta tabular-nums">{subCountLabel}</span>
           )}
         </div>
         <ArrowRight
@@ -198,19 +225,20 @@ function SubthemeIllustratedCard({
 }
 
 /**
- * Lattice V5 — White-First, Companies-First Theme Detail View (ALL 106 Topics):
+ * Lattice V6 — White-First, Strictly Companies-First Theme Detail View (ALL 106 Topics):
  * Mandatory visual hierarchy:
- *   1. Compact illustrated theme header (`.theme-compact-header`) — keeps first company visible
- *      within the initial viewport; interactive Gold Prices Change comparison sits cleanly here
- *      with direct `Explore N companies` jump links into the role groups immediately below.
- *   2. Companies (`data-section-kind="companies"`) grouped by meaningful economic roles, plus
- *      collapsed `Recently exited` disclosure.
- *   3. How it works (`data-section-kind="how-it-works"`) — `InteractiveAssemblyViewer`,
- *      `VisualStoryEngine` (strictly industry stories on business themes; zero macro leakage),
- *      collapsible scenario deep mechanics (e.g. RBI tiered LTV & hedging), or financial rule.
+ *   1. Compact side-by-side illustrated theme header (`.theme-compact-header`) — keeps first
+ *      company visible in the initial viewport across desktop & 390px mobile; clear umbrella vs
+ *      direct counts via `getThemeCompanyCountSummary`.
+ *   2. Companies (`data-section-kind="companies"`) IMMEDIATELY after header across all 106/106
+ *      topics (zero exceptions!), grouped by meaningful economic roles (omitting redundant
+ *      single-group generic maturity headings like "Operating at scale"), plus collapsed
+ *      `Recently exited` disclosure.
+ *   3. How it works (`data-section-kind="how-it-works"`) strictly BELOW Companies —
+ *      split-pane `Explore visually` (`InteractiveAssemblyViewer`), `VisualStoryEngine`,
+ *      interactive `Gold Prices Change` directional comparison (`Gold rises | Gold falls`),
+ *      collapsible deeper scenario mechanics (RBI tiered LTV & hedging), or financial rule.
  *   4. Upstream & Downstream, Economic sensitivities, Related themes (`<ThemeConnectionsGraph />`).
- * Full ReturnContext restoration across in-app Back and browser history (scenarioDirection,
- * assemblyPartId, storyStageId, expandedCompanySymbol, and centered viewport positioning).
  */
 export function ThemeDetailView({
   themeId,
@@ -221,6 +249,7 @@ export function ThemeDetailView({
   initialScenarioDirection,
 }: ThemeDetailViewProps) {
   const {
+    quotes,
     navigate,
     goBack,
     rememberPartSelection,
@@ -230,7 +259,7 @@ export function ThemeDetailView({
     resolveThemeId,
     getTheme,
     getSubthemes,
-    getDeduplicatedThemeCompanyCount,
+    getThemeCompanyCountSummary,
     getSupertheme,
     getSuperthemesForTheme,
     getThemeRoleGroups,
@@ -334,56 +363,104 @@ export function ThemeDetailView({
     setSketchFailed(false);
   }, [resolvedId, isTypographyMode, resolvedSketch?.src, fallbackSketch]);
 
-  // §12 Permanent Ref-Guarded Accordion & Scenario Direction Initialization
-  const routeKey = theme ? `theme:${theme.themeId}` : "";
-  const rememberedContext = routeKey ? getRememberedViewContext(routeKey) : null;
-  const effectiveInitialSymbol = (
-    initialExpandedSymbol ??
-    rememberedContext?.expandedCompanySymbol ??
-    ""
-  ).toUpperCase();
-
-  const [expandedSymbol, setExpandedSymbol] = useState<string | null>(
-    effectiveInitialSymbol || null
-  );
-  const [showArchived, setShowArchived] = useState<boolean>(false);
-  const [expandedArchivedSymbol, setExpandedArchivedSymbol] = useState<string | null>(null);
-  const [activeStoryIndex, setActiveStoryIndex] = useState<number>(0);
-  const [highlightedRoleGroupId, setHighlightedRoleGroupId] = useState<string | null>(null);
-  const [scenarioDirection, setScenarioDirection] = useState<ScenarioDirectionKey>(
-    initialScenarioDirection ??
-      rememberedContext?.scenarioDirection ??
-      interactiveModel?.defaultStateId ??
-      "rises"
-  );
-
-  const lastNavInitKeyRef = useRef<string | null>(null);
-  const rosterContainerRef = useRef<HTMLDivElement>(null);
-  const archivedPanelId = useId();
+  // Route-entry restoration ONLY (decoupled from manual row toggles so clicks never trigger scroll jumps)
+  const getEntryRestoreTarget = (
+    currentTheme: ThemeCard | undefined,
+    explicitSymbol: string | undefined
+  ): string | null => {
+    if (!currentTheme) return null;
+    const explicit = (explicitSymbol ?? "").trim().toUpperCase();
+    if (explicit) return explicit;
+    const mem = getRememberedViewContext(`theme:${currentTheme.themeId}`);
+    const saved = (mem?.expandedCompanySymbol ?? "").trim().toUpperCase();
+    return saved || null;
+  };
 
   const navInitKey = theme
-    ? `${theme.themeId}::${effectiveInitialSymbol}::${initialScenarioDirection ?? ""}`
+    ? `${theme.themeId}::${(initialExpandedSymbol ?? "").trim().toUpperCase()}::${initialScenarioDirection ?? ""}`
     : null;
+
+  const [arrivalSymbol, setArrivalSymbol] = useState<string | null>(() =>
+    getEntryRestoreTarget(theme, initialExpandedSymbol)
+  );
+  const [expandedSymbols, setExpandedSymbols] = useState<ReadonlySet<string>>(() => {
+    const initialTarget = getEntryRestoreTarget(theme, initialExpandedSymbol);
+    if (!initialTarget || !theme) return new Set<string>();
+    const isArchived = theme.exitedOrDivested.some(
+      (m) => m.nseSymbol.toUpperCase() === initialTarget
+    );
+    return isArchived ? new Set<string>() : new Set<string>([initialTarget]);
+  });
+  const [lastToggledExpanded, setLastToggledExpanded] = useState<string | null>(() =>
+    getEntryRestoreTarget(theme, initialExpandedSymbol)
+  );
+  const [showArchived, setShowArchived] = useState<boolean>(() => {
+    const initialTarget = getEntryRestoreTarget(theme, initialExpandedSymbol);
+    if (!initialTarget || !theme) return false;
+    return theme.exitedOrDivested.some((m) => m.nseSymbol.toUpperCase() === initialTarget);
+  });
+  const [expandedArchivedSymbols, setExpandedArchivedSymbols] = useState<ReadonlySet<string>>(
+    () => {
+      const initialTarget = getEntryRestoreTarget(theme, initialExpandedSymbol);
+      if (!initialTarget || !theme) return new Set<string>();
+      const isArchived = theme.exitedOrDivested.some(
+        (m) => m.nseSymbol.toUpperCase() === initialTarget
+      );
+      if (isArchived) return new Set<string>([initialTarget]);
+      return theme.exitedOrDivested.length === 1
+        ? new Set<string>([theme.exitedOrDivested[0].nseSymbol.toUpperCase()])
+        : new Set<string>();
+    }
+  );
+  const [activeStoryIndex, setActiveStoryIndex] = useState<number>(0);
+  const [highlightedRoleGroupId, setHighlightedRoleGroupId] = useState<string | null>(null);
+  const [scenarioDirection, setScenarioDirection] = useState<ScenarioDirectionKey>(() => {
+    const mem = theme ? getRememberedViewContext(`theme:${theme.themeId}`) : null;
+    return (
+      initialScenarioDirection ??
+      mem?.scenarioDirection ??
+      interactiveModel?.defaultStateId ??
+      "rises"
+    );
+  });
+  const [pendingRestoreScroll, setPendingRestoreScroll] = useState<{
+    readonly key: string;
+    readonly symbol: string;
+  } | null>(() => {
+    if (!navInitKey) return null;
+    const initialTarget = getEntryRestoreTarget(theme, initialExpandedSymbol);
+    return initialTarget ? { key: navInitKey, symbol: initialTarget } : null;
+  });
+
+  const lastNavInitKeyRef = useRef<string | null>(null);
+  const hasRestoredScrollForKeyRef = useRef<string | null>(null);
+  const rosterContainerRef = useRef<HTMLDivElement>(null);
+  const archivedPanelId = useId();
 
   useEffect(() => {
     if (!theme || !navInitKey) return;
     if (lastNavInitKeyRef.current === navInitKey) return;
     lastNavInitKeyRef.current = navInitKey;
 
-    const target = effectiveInitialSymbol || null;
+    const entryTarget = getEntryRestoreTarget(theme, initialExpandedSymbol);
     const isInArchived =
-      target !== null &&
-      theme.exitedOrDivested.some((m) => m.nseSymbol.toUpperCase() === target);
+      entryTarget !== null &&
+      theme.exitedOrDivested.some((m) => m.nseSymbol.toUpperCase() === entryTarget);
 
-    if (isInArchived) {
-      setExpandedSymbol(null);
+    setArrivalSymbol(entryTarget);
+    setLastToggledExpanded(entryTarget);
+
+    if (isInArchived && entryTarget) {
+      setExpandedSymbols(new Set<string>());
       setShowArchived(true);
-      setExpandedArchivedSymbol(target);
+      setExpandedArchivedSymbols(new Set<string>([entryTarget]));
     } else {
-      setExpandedSymbol(target);
+      setExpandedSymbols(entryTarget ? new Set<string>([entryTarget]) : new Set<string>());
       setShowArchived(false);
-      setExpandedArchivedSymbol(
-        theme.exitedOrDivested.length === 1 ? theme.exitedOrDivested[0].nseSymbol : null
+      setExpandedArchivedSymbols(
+        theme.exitedOrDivested.length === 1
+          ? new Set<string>([theme.exitedOrDivested[0].nseSymbol.toUpperCase()])
+          : new Set<string>()
       );
     }
 
@@ -396,36 +473,52 @@ export function ThemeDetailView({
     setScenarioDirection(nextDir);
     setActiveStoryIndex(0);
     setHighlightedRoleGroupId(null);
+
+    if (entryTarget && hasRestoredScrollForKeyRef.current !== navInitKey) {
+      setPendingRestoreScroll({ key: navInitKey, symbol: entryTarget });
+    } else {
+      setPendingRestoreScroll(null);
+    }
   }, [
     navInitKey,
-    effectiveInitialSymbol,
+    initialExpandedSymbol,
     initialScenarioDirection,
     interactiveModel?.defaultStateId,
     theme,
     getRememberedViewContext,
   ]);
 
-  // Guaranteed viewport restoration for expanded company on Back navigation or deep-link
+  // One-shot viewport restoration ONLY on Back navigation or deep-link arrival — never on manual clicks
   useEffect(() => {
-    if (!effectiveInitialSymbol) return;
+    if (!pendingRestoreScroll) return;
+    const { key, symbol } = pendingRestoreScroll;
+    if (hasRestoredScrollForKeyRef.current === key) return;
+
     const scrollTargetRow = () => {
       const el = rosterContainerRef.current?.querySelector(
-        `[data-company-symbol="${CSS.escape(effectiveInitialSymbol)}"]`
+        `[data-company-symbol="${CSS.escape(symbol)}"]`
       );
       if (el instanceof HTMLElement) {
         el.scrollIntoView({
           behavior: "instant" as ScrollBehavior,
           block: "center",
         });
+        hasRestoredScrollForKeyRef.current = key;
       }
     };
+
     const rafId = window.requestAnimationFrame(scrollTargetRow);
-    const timer = window.setTimeout(scrollTargetRow, 130);
+    const timer = window.setTimeout(() => {
+      scrollTargetRow();
+      hasRestoredScrollForKeyRef.current = key;
+      setPendingRestoreScroll((curr) => (curr?.key === key ? null : curr));
+    }, 130);
+
     return () => {
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(timer);
     };
-  }, [resolvedId, effectiveInitialSymbol]);
+  }, [pendingRestoreScroll]);
 
   // Story selection: prioritize the theme's own primary story first; suppress duplicate
   // decomposition/ecosystem stories when InteractiveAssemblyViewer already explains this theme
@@ -470,32 +563,35 @@ export function ThemeDetailView({
     );
   }
 
-  const dedupActiveCount = getDeduplicatedThemeCompanyCount(theme.themeId);
+  const countSummary = getThemeCompanyCountSummary(theme.themeId);
   const bookmarked = isThemeBookmarked(theme.themeId);
   const hasCustomRoleGroups = Boolean(theme.roleGroups && theme.roleGroups.length > 0);
+  const omitSingleGenericGroupHeading =
+    roleGroups.length === 1 &&
+    (!hasCustomRoleGroups ||
+      GENERIC_MATURITY_GROUP_IDS.has(roleGroups[0].group.id) ||
+      GENERIC_MATURITY_LABEL_RE.test(roleGroups[0].group.label.trim()));
   const isHeroLegacy3d = isBlender3dAsset(sketchSrc);
 
   const isTransitionWatch =
     theme.archetypeId === "ARCH_ECONOMIC_DISRUPTION" ||
     theme.polarity === "DISRUPTION_HEADWIND";
 
-  const arrivalMember = effectiveInitialSymbol
+  const arrivalMember = arrivalSymbol
     ? [...theme.activeMembers, ...theme.exitedOrDivested].find(
-        (m) => m.nseSymbol.toUpperCase() === effectiveInitialSymbol
+        (m) => m.nseSymbol.toUpperCase() === arrivalSymbol
       )
     : undefined;
 
   const countLabel =
     theme.exitedOrDivested.length > 0
-      ? `${dedupActiveCount} active · ${theme.exitedOrDivested.length} exited`
-      : subthemes.length > 0 && dedupActiveCount > 0
-        ? `${dedupActiveCount} companies · ${subthemes.length} subthemes`
-        : subthemes.length > 0
-          ? `${subthemes.length} subthemes`
-          : `${dedupActiveCount} ${dedupActiveCount === 1 ? "company" : "companies"}`;
+      ? `${countSummary.headerLabel} · ${theme.exitedOrDivested.length} exited`
+      : countSummary.networkCount === 0 && countSummary.subthemeCount > 0
+        ? `${countSummary.subthemeCount} ${countSummary.subthemeCount === 1 ? "subtheme" : "subthemes"}`
+        : countSummary.headerLabel;
 
   // Keep visible intro crisp (~15–40 words) so Companies appear inside the initial viewport
-  const singleExplanation = normalizeIndianCurrencyDisplay(
+  const singleExplanation = formatPlainDisplayText(
     theme.themeKind === "MACRO_SCENARIO"
       ? theme.macroDetails?.directorySummary?.trim() ||
           theme.shortThesis?.trim() ||
@@ -512,6 +608,12 @@ export function ThemeDetailView({
   const fallbackLegacyJourney = !assembly && !activeVisualStory ? legacyJourney ?? null : null;
   const hasVisualStory = Boolean(activeVisualStory || fallbackLegacyJourney);
 
+  const activeScenarioState = interactiveModel
+    ? interactiveModel.states.find((s) => s.id === scenarioDirection) ??
+      interactiveModel.states[0]
+    : null;
+  const hasInteractiveComparison = Boolean(interactiveModel && activeScenarioState);
+
   // Scenario deeper mechanics (placed cleanly BELOW Companies inside collapsible <details>)
   const deepMechanics =
     interactiveModel?.deeperMechanics ?? theme.macroDetails?.deeperMechanics ?? [];
@@ -521,13 +623,12 @@ export function ThemeDetailView({
   const hasFinancialRuleBlock =
     theme.themeKind === "FINANCIAL_CHARACTERISTIC" && Boolean(theme.financialRule);
   const hasHowItWorksSection = Boolean(
-    assembly || hasVisualStory || hasScenarioDeepBlock || hasFinancialRuleBlock
+    assembly ||
+      hasVisualStory ||
+      hasInteractiveComparison ||
+      hasScenarioDeepBlock ||
+      hasFinancialRuleBlock
   );
-
-  const activeScenarioState = interactiveModel
-    ? interactiveModel.states.find((s) => s.id === scenarioDirection) ??
-      interactiveModel.states[0]
-    : null;
 
   const showDistinctParentCrumb =
     parentTheme !== undefined &&
@@ -535,9 +636,10 @@ export function ThemeDetailView({
     (!primarySupertheme ||
       parentTheme.name.trim().toLowerCase() !== primarySupertheme.title.trim().toLowerCase());
 
-  // Suppress duplicate intro artwork on assembly themes (Robotics, Metro, EV, Data Centre)
-  // AND on typography-only financial characteristics; keep compact editorial plate elsewhere
-  const showHeroMedia = !assembly && !isTypographyMode && Boolean(sketchSrc) && !sketchFailed;
+  // Compact side-by-side editorial illustration for all concrete themes (Explore visually sits
+  // below Companies; typography-only financial characteristics cleanly omit header media)
+  const showHeroMedia = !isTypographyMode && Boolean(sketchSrc) && !sketchFailed;
+  const themeBackLabel = theme.shortName?.trim() || theme.name;
 
   // Check whether ThemeConnectionsGraph will render anything (avoid empty wrapper)
   const hasConnectionsGraphContent = Boolean(
@@ -585,16 +687,41 @@ export function ThemeDetailView({
   };
 
   const handleToggleCompanyRow = (symbol: string) => {
-    setExpandedSymbol((curr) => {
-      const next = curr?.toUpperCase() === symbol.toUpperCase() ? null : symbol;
-      rememberViewContext(`theme:${theme.themeId}`, {
-        expandedCompanySymbol: next,
-        selectedCompanySymbol: next,
-        scenarioDirection: interactiveModel ? scenarioDirection : undefined,
-        scrollY: typeof window !== "undefined" ? window.scrollY : 0,
-      });
-      return next;
+    const symKey = symbol.toUpperCase();
+    const isCurrentlyOpen = expandedSymbols.has(symKey);
+    const nextSet = new Set(expandedSymbols);
+    if (isCurrentlyOpen) {
+      nextSet.delete(symKey);
+    } else {
+      nextSet.add(symKey);
+    }
+
+    const nextLast = !isCurrentlyOpen
+      ? symbol
+      : lastToggledExpanded?.toUpperCase() === symKey
+        ? Array.from(nextSet).pop() ?? null
+        : lastToggledExpanded;
+
+    setExpandedSymbols(nextSet);
+    setLastToggledExpanded(nextLast);
+    rememberViewContext(`theme:${theme.themeId}`, {
+      expandedCompanySymbol: nextLast,
+      selectedCompanySymbol: nextLast,
+      scenarioDirection: interactiveModel ? scenarioDirection : undefined,
+      scrollY: typeof window !== "undefined" ? window.scrollY : 0,
     });
+  };
+
+  const handleToggleArchivedCompanyRow = (symbol: string) => {
+    const symKey = symbol.toUpperCase();
+    const isCurrentlyOpen = expandedArchivedSymbols.has(symKey);
+    const nextSet = new Set(expandedArchivedSymbols);
+    if (isCurrentlyOpen) {
+      nextSet.delete(symKey);
+    } else {
+      nextSet.add(symKey);
+    }
+    setExpandedArchivedSymbols(nextSet);
   };
 
   const handleBreadcrumbBack = () => {
@@ -638,13 +765,13 @@ export function ThemeDetailView({
             : "Atlas";
 
   const handleToggleArchived = () => {
-    setShowArchived((prev) => {
-      const next = !prev;
-      if (next && theme.exitedOrDivested.length === 1) {
-        setExpandedArchivedSymbol(theme.exitedOrDivested[0].nseSymbol);
-      }
-      return next;
-    });
+    const next = !showArchived;
+    setShowArchived(next);
+    if (next && theme.exitedOrDivested.length === 1) {
+      setExpandedArchivedSymbols(
+        new Set<string>([theme.exitedOrDivested[0].nseSymbol.toUpperCase()])
+      );
+    }
   };
 
   const handleSketchError = () => {
@@ -672,7 +799,7 @@ export function ThemeDetailView({
         margin: "0 auto",
         display: "flex",
         flexDirection: "column",
-        gap: 24,
+        gap: 20,
       }}
     >
       {/* Quiet Breadcrumb to Primary Supertheme / Collection + Subtle Bookmark */}
@@ -756,9 +883,13 @@ export function ThemeDetailView({
         </button>
       </nav>
 
-      {/* 1. Compact Illustrated Theme Header — Keeps First Company Visible in Initial Viewport */}
+      {/* 1. Compact Side-by-Side Illustrated Theme Header — Keeps First Company Visible on Desktop & Mobile */}
       <header
-        className="theme-compact-header"
+        className={
+          showHeroMedia
+            ? "theme-compact-header"
+            : "theme-compact-header theme-compact-header--no-media"
+        }
         data-illustration-mode={
           isTypographyMode ? "typography" : assembly ? "assembly" : "editorial"
         }
@@ -766,7 +897,6 @@ export function ThemeDetailView({
           showHeroMedia
             ? undefined
             : {
-                gridTemplateColumns: "minmax(0, 1fr)",
                 borderTop:
                   isTypographyMode && theme.themeKind === "FINANCIAL_CHARACTERISTIC"
                     ? "3px solid var(--kind-financial-accent)"
@@ -880,143 +1010,19 @@ export function ThemeDetailView({
         )}
       </header>
 
-      {/* Interactive Directional Scenario Comparison (Gold Prices Change: Gold rises | Gold falls) */}
-      {interactiveModel && activeScenarioState && (
-        <section
-          data-section-kind="scenario-comparison"
-          aria-label="Interactive scenario comparison"
-          className="scenario-comparison"
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: 10,
-            }}
-          >
-            {scenarioPromptHeading && (
-              <h2 className="editorial-h2" style={{ fontSize: "1.15rem" }}>
-                {scenarioPromptHeading}
-              </h2>
-            )}
-
-            <div
-              className="scenario-toggle-group"
-              role="group"
-              aria-label="Choose gold price direction"
-            >
-              {interactiveModel.states.map((st) => {
-                const isSelected = st.id === activeScenarioState.id;
-                const btnLabel =
-                  st.shortLabel?.trim() ||
-                  (st.id === "rises" ? "Gold rises" : "Gold falls");
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    className="scenario-toggle-btn"
-                    aria-pressed={isSelected}
-                    onClick={() => handleSelectScenarioDirection(st.id)}
-                  >
-                    {btnLabel}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="scenario-comparison-grid">
-            {activeScenarioState.cards.map((card) => {
-              const matchedGroup = card.roleGroupId
-                ? roleGroups.find((rg) => rg.group.id === card.roleGroupId)
-                : undefined;
-              const groupCount = matchedGroup?.members.length ?? 0;
-
-              return (
-                <article key={card.id} className="scenario-side-card">
-                  <div className="scenario-side-card__head">
-                    <h3 className="scenario-side-card__title">{card.title}</h3>
-                    <ScenarioSideCardImage
-                      src={card.illustration}
-                      alt={card.illustrationAlt || card.title}
-                      fallbackSrc={resolveAssetUrl("/illustrations/sketch_jewellery_gold.png")}
-                    />
-                  </div>
-
-                  <div className="scenario-metric-box">
-                    <span className="scenario-metric-box__label">
-                      {normalizeIndianCurrencyDisplay(card.headlineMetricLabel)}
-                    </span>
-                    <div className="scenario-metric-box__values">
-                      <span>
-                        {normalizeIndianCurrencyDisplay(card.beforeValue)} →{" "}
-                        {normalizeIndianCurrencyDisplay(card.afterValue)}
-                      </span>
-                      {card.deltaLabel && (
-                        <span
-                          className={
-                            card.tone === "negative"
-                              ? "scenario-metric-delta--negative"
-                              : card.tone === "positive"
-                                ? "scenario-metric-delta--positive"
-                                : "editorial-meta"
-                          }
-                        >
-                          {normalizeIndianCurrencyDisplay(card.deltaLabel)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <p className="scenario-side-card__summary no-truncate-prose">
-                    {normalizeIndianCurrencyDisplay(card.summary)}
-                  </p>
-
-                  {matchedGroup && (
-                    <div>
-                      <button
-                        type="button"
-                        className="text-link-btn text-link-btn--compact"
-                        style={{ fontSize: "0.85rem" }}
-                        onClick={() => handleJumpToRoleGroup(matchedGroup.group.id)}
-                      >
-                        <span>
-                          Explore {groupCount}{" "}
-                          {groupCount === 1 ? "company" : "companies"}
-                        </span>
-                        <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-
-          {interactiveModel.assumptionNote && (
-            <p className="scenario-assumption-note no-truncate-prose">
-              {normalizeIndianCurrencyDisplay(interactiveModel.assumptionNote)}
-            </p>
-          )}
-        </section>
-      )}
-
-      {/* 2. COMPANIES FIRST — Grouped by Meaningful Economic Roles (ALL 106 Topics) */}
+      {/* 2. COMPANIES FIRST — Immediately After Compact Header Across ALL 106 / 106 Topics */}
       {(roleGroups.length > 0 || theme.exitedOrDivested.length > 0) && (
         <section
           data-section-kind="companies"
           aria-labelledby="companies-section-heading"
-          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+          style={{ display: "flex", flexDirection: "column", gap: 12 }}
         >
           <div className="section-head">
             <h2 id="companies-section-heading" className="editorial-h2">
               Companies
             </h2>
             <span className="editorial-meta tabular-nums">
-              {theme.activeMembers.length}{" "}
-              {theme.activeMembers.length === 1 ? "company" : "companies"}
+              {countSummary.companiesSectionLabel}
             </span>
           </div>
 
@@ -1040,24 +1046,25 @@ export function ThemeDetailView({
                       transition: "background-color 220ms ease",
                     }}
                   >
-                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                      <div className="role-group-header">
-                        <h3 className="role-group-title">{group.label}</h3>
-                        <span className="editorial-meta tabular-nums">
-                          {members.length} {members.length === 1 ? "company" : "companies"}
-                        </span>
+                    {!omitSingleGenericGroupHeading && (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                        <div className="role-group-header">
+                          <h3 className="role-group-title">{group.label}</h3>
+                          <span className="editorial-meta tabular-nums">
+                            {members.length} {members.length === 1 ? "company" : "companies"}
+                          </span>
+                        </div>
+                        {hasCustomRoleGroups && group.description && (
+                          <p className="role-group-desc no-truncate-prose">
+                            {formatPlainDisplayText(group.description)}
+                          </p>
+                        )}
                       </div>
-                      {hasCustomRoleGroups && group.description && (
-                        <p className="role-group-desc no-truncate-prose">
-                          {normalizeIndianCurrencyDisplay(group.description)}
-                        </p>
-                      )}
-                    </div>
+                    )}
 
                     <div className="roster-sheet">
                       {members.map((member, idx) => {
-                        const isExpanded =
-                          expandedSymbol?.toUpperCase() === member.nseSymbol.toUpperCase();
+                        const isExpanded = expandedSymbols.has(member.nseSymbol.toUpperCase());
                         return (
                           <div
                             key={member.isin || member.nseSymbol}
@@ -1080,6 +1087,15 @@ export function ThemeDetailView({
                 );
               })}
             </div>
+          )}
+
+          {quotes?.tradeDate && roleGroups.length > 0 && (
+            <p
+              className="editorial-meta tabular-nums"
+              style={{ margin: 0, textAlign: "right", fontSize: "0.78rem" }}
+            >
+              Stock close · {formatShortDate(quotes.tradeDate)}
+            </p>
           )}
 
           {/* Subtle Collapsed Archived Exits Disclosure (e.g. ABB India · Exited Mar 2026) */}
@@ -1154,8 +1170,7 @@ export function ThemeDetailView({
                     {theme.exitedOrDivested.map((exitedMember, idx) => {
                       const isExp =
                         showArchived &&
-                        expandedArchivedSymbol?.toUpperCase() ===
-                          exitedMember.nseSymbol.toUpperCase();
+                        expandedArchivedSymbols.has(exitedMember.nseSymbol.toUpperCase());
                       return (
                         <div
                           key={exitedMember.isin || exitedMember.nseSymbol}
@@ -1169,11 +1184,7 @@ export function ThemeDetailView({
                             quote={getQuote(exitedMember.nseSymbol, exitedMember.isin)}
                             isExpanded={isExp}
                             onToggle={() =>
-                              setExpandedArchivedSymbol((curr) =>
-                                curr?.toUpperCase() === exitedMember.nseSymbol.toUpperCase()
-                                  ? null
-                                  : exitedMember.nseSymbol
-                              )
+                              handleToggleArchivedCompanyRow(exitedMember.nseSymbol)
                             }
                           />
                         </div>
@@ -1221,14 +1232,14 @@ export function ThemeDetailView({
         </section>
       )}
 
-      {/* 3. HOW IT WORKS — Strictly BELOW Companies (Assemblies, Industry Stories, Scenario Mechanics) */}
+      {/* 3. HOW IT WORKS — Strictly BELOW Companies (Explore Visually, Industry Stories, Scenario Comparison & Mechanics) */}
       {hasHowItWorksSection && (
         <section
           data-section-kind="how-it-works"
           aria-label="How it works"
           style={{ display: "flex", flexDirection: "column", gap: 16 }}
         >
-          {(assembly || hasVisualStory) && (
+          {(assembly || hasVisualStory || hasInteractiveComparison) && (
             <span className="eyebrow eyebrow--accent">How it works</span>
           )}
 
@@ -1254,29 +1265,37 @@ export function ThemeDetailView({
                 const scrollY =
                   ctx?.fromScrollY ?? (typeof window !== "undefined" ? window.scrollY : 0);
                 rememberViewContext(`theme:${theme.themeId}`, {
+                  fromOrigin: "theme",
+                  fromLabel: themeBackLabel,
                   assemblyPartId: partId ?? null,
                   selectedCompanySymbol: symbol,
-                  expandedCompanySymbol: expandedSymbol,
+                  expandedCompanySymbol: lastToggledExpanded,
                   scrollY,
                 });
                 navigate(
                   {
                     view: "company",
                     symbol,
+                    fromOrigin: "theme",
+                    fromLabel: themeBackLabel,
                     fromThemeId: ctx?.fromThemeId ?? theme.themeId,
                     fromPartId: partId,
-                    fromExpandedSymbol: expandedSymbol ?? undefined,
+                    fromExpandedSymbol: lastToggledExpanded ?? undefined,
                     fromScrollY: scrollY,
                   },
                   {
                     recordTrail: false,
+                    fromOrigin: "theme",
+                    fromLabel: themeBackLabel,
                     fromPartId: partId,
-                    fromExpandedSymbol: expandedSymbol ?? undefined,
+                    fromExpandedSymbol: lastToggledExpanded ?? undefined,
                     fromScrollY: scrollY,
                     returnContext: {
+                      fromOrigin: "theme",
+                      fromLabel: themeBackLabel,
                       assemblyPartId: partId ?? null,
                       selectedCompanySymbol: symbol,
-                      expandedCompanySymbol: expandedSymbol,
+                      expandedCompanySymbol: lastToggledExpanded,
                       scrollY,
                     },
                   }
@@ -1350,9 +1369,11 @@ export function ThemeDetailView({
                   const scrollY =
                     ctx?.fromScrollY ?? (typeof window !== "undefined" ? window.scrollY : 0);
                   rememberViewContext(`theme:${theme.themeId}`, {
+                    fromOrigin: "theme",
+                    fromLabel: themeBackLabel,
                     storyStageId: stageId ?? null,
                     selectedCompanySymbol: symbol,
-                    expandedCompanySymbol: expandedSymbol,
+                    expandedCompanySymbol: lastToggledExpanded,
                     scenarioDirection: interactiveModel ? scenarioDirection : undefined,
                     scrollY,
                   });
@@ -1360,22 +1381,28 @@ export function ThemeDetailView({
                     {
                       view: "company",
                       symbol,
+                      fromOrigin: "theme",
+                      fromLabel: themeBackLabel,
                       fromThemeId: ctx?.fromThemeId ?? theme.themeId,
                       fromStageId: stageId,
                       fromScenarioDir: interactiveModel ? scenarioDirection : undefined,
-                      fromExpandedSymbol: expandedSymbol ?? undefined,
+                      fromExpandedSymbol: lastToggledExpanded ?? undefined,
                       fromScrollY: scrollY,
                     },
                     {
                       recordTrail: false,
+                      fromOrigin: "theme",
+                      fromLabel: themeBackLabel,
                       fromStageId: stageId,
                       fromScenarioDir: interactiveModel ? scenarioDirection : undefined,
-                      fromExpandedSymbol: expandedSymbol ?? undefined,
+                      fromExpandedSymbol: lastToggledExpanded ?? undefined,
                       fromScrollY: scrollY,
                       returnContext: {
+                        fromOrigin: "theme",
+                        fromLabel: themeBackLabel,
                         storyStageId: stageId ?? null,
                         selectedCompanySymbol: symbol,
-                        expandedCompanySymbol: expandedSymbol,
+                        expandedCompanySymbol: lastToggledExpanded,
                         scenarioDirection: interactiveModel ? scenarioDirection : undefined,
                         scrollY,
                       },
@@ -1383,6 +1410,129 @@ export function ThemeDetailView({
                   );
                 }}
               />
+            </div>
+          )}
+
+          {/* Interactive Directional Scenario Comparison (Gold Prices Change: Gold rises | Gold falls) — Strictly Below Companies */}
+          {interactiveModel && activeScenarioState && (
+            <div
+              data-section-kind="scenario-comparison"
+              aria-label="Interactive scenario comparison"
+              className="scenario-comparison"
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: 10,
+                }}
+              >
+                {scenarioPromptHeading && (
+                  <h2 className="editorial-h2" style={{ fontSize: "1.15rem" }}>
+                    {scenarioPromptHeading}
+                  </h2>
+                )}
+
+                <div
+                  className="scenario-toggle-group"
+                  role="group"
+                  aria-label="Choose gold price direction"
+                >
+                  {interactiveModel.states.map((st) => {
+                    const isSelected = st.id === activeScenarioState.id;
+                    const btnLabel =
+                      st.shortLabel?.trim() ||
+                      (st.id === "rises" ? "Gold rises" : "Gold falls");
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        className="scenario-toggle-btn"
+                        aria-pressed={isSelected}
+                        onClick={() => handleSelectScenarioDirection(st.id)}
+                      >
+                        {btnLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="scenario-comparison-grid">
+                {activeScenarioState.cards.map((card) => {
+                  const matchedGroup = card.roleGroupId
+                    ? roleGroups.find((rg) => rg.group.id === card.roleGroupId)
+                    : undefined;
+                  const groupCount = matchedGroup?.members.length ?? 0;
+
+                  return (
+                    <article key={card.id} className="scenario-side-card">
+                      <div className="scenario-side-card__head">
+                        <h3 className="scenario-side-card__title">{card.title}</h3>
+                        <ScenarioSideCardImage
+                          src={card.illustration}
+                          alt={card.illustrationAlt || card.title}
+                          fallbackSrc={resolveAssetUrl("/illustrations/sketch_jewellery_gold.png")}
+                        />
+                      </div>
+
+                      <div className="scenario-metric-box">
+                        <span className="scenario-metric-box__label">
+                          {formatPlainDisplayText(card.headlineMetricLabel)}
+                        </span>
+                        <div className="scenario-metric-box__values">
+                          <span>
+                            {formatPlainDisplayText(card.beforeValue)} →{" "}
+                            {formatPlainDisplayText(card.afterValue)}
+                          </span>
+                          {card.deltaLabel && (
+                            <span
+                              className={
+                                card.tone === "negative"
+                                  ? "scenario-metric-delta--negative"
+                                  : card.tone === "positive"
+                                    ? "scenario-metric-delta--positive"
+                                    : "editorial-meta"
+                              }
+                            >
+                              {formatPlainDisplayText(card.deltaLabel)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <p className="scenario-side-card__summary no-truncate-prose">
+                        {formatPlainDisplayText(card.summary)}
+                      </p>
+
+                      {matchedGroup && (
+                        <div>
+                          <button
+                            type="button"
+                            className="text-link-btn text-link-btn--compact"
+                            style={{ fontSize: "0.85rem" }}
+                            onClick={() => handleJumpToRoleGroup(matchedGroup.group.id)}
+                          >
+                            <span>
+                              Explore {groupCount}{" "}
+                              {groupCount === 1 ? "company" : "companies"}
+                            </span>
+                            <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+
+              {interactiveModel.assumptionNote && (
+                <p className="scenario-assumption-note no-truncate-prose">
+                  {formatPlainDisplayText(interactiveModel.assumptionNote)}
+                </p>
+              )}
             </div>
           )}
 
@@ -1428,10 +1578,10 @@ export function ThemeDetailView({
                           color: "var(--ink-primary)",
                         }}
                       >
-                        {normalizeIndianCurrencyDisplay(item.title)}
+                        {formatPlainDisplayText(item.title)}
                       </h3>
                       <p className="editorial-prose no-truncate-prose" style={{ fontSize: "0.875rem" }}>
-                        {normalizeIndianCurrencyDisplay(item.body)}
+                        {formatPlainDisplayText(item.body)}
                       </p>
                       {item.sourceUrl && (
                         <div>
@@ -1459,7 +1609,7 @@ export function ThemeDetailView({
                     <>
                       <p className="editorial-prose no-truncate-prose" style={{ fontSize: "0.875rem" }}>
                         <strong style={{ color: "var(--ink-primary)" }}>Mechanism:</strong>{" "}
-                        {normalizeIndianCurrencyDisplay(theme.macroDetails.transmissionPath)}
+                        {formatPlainDisplayText(theme.macroDetails.transmissionPath)}
                       </p>
 
                       {theme.macroDetails.mechanisms && theme.macroDetails.mechanisms.length > 0 && (
@@ -1492,10 +1642,10 @@ export function ThemeDetailView({
                               </span>
                               <span className="no-truncate-prose" style={{ color: "var(--ink-primary)" }}>
                                 <strong style={{ fontWeight: 600 }}>
-                                  {normalizeIndianCurrencyDisplay(mech.label)}
+                                  {formatPlainDisplayText(mech.label)}
                                 </strong>
                                 {mech.detail
-                                  ? ` — ${normalizeIndianCurrencyDisplay(mech.detail)}`
+                                  ? ` — ${formatPlainDisplayText(mech.detail)}`
                                   : ""}
                               </span>
                             </li>
@@ -1508,9 +1658,9 @@ export function ThemeDetailView({
                           <strong style={{ color: "var(--ink-primary)" }}>
                             What can offset this:
                           </strong>{" "}
-                          {normalizeIndianCurrencyDisplay(theme.macroDetails.counterforce)}
+                          {formatPlainDisplayText(theme.macroDetails.counterforce)}
                           {theme.macroDetails.failureCondition
-                            ? ` (${normalizeIndianCurrencyDisplay(theme.macroDetails.failureCondition)})`
+                            ? ` (${formatPlainDisplayText(theme.macroDetails.failureCondition)})`
                             : ""}
                         </p>
                       )}
@@ -1539,12 +1689,12 @@ export function ThemeDetailView({
               }}
             >
               <strong style={{ color: "var(--ink-primary)" }}>How this is measured:</strong>{" "}
-              {normalizeIndianCurrencyDisplay(theme.financialRule.formula)}
+              {formatPlainDisplayText(theme.financialRule.formula)}
               {theme.financialRule.windowYears
                 ? ` (${theme.financialRule.windowYears}-year multi-period check).`
                 : "."}{" "}
               {theme.financialRule.falsePositiveGuard &&
-                normalizeIndianCurrencyDisplay(theme.financialRule.falsePositiveGuard)}
+                formatPlainDisplayText(theme.financialRule.falsePositiveGuard)}
             </div>
           )}
         </section>
@@ -1582,7 +1732,7 @@ export function ThemeDetailView({
               <div className="theme-sensitivity-item__body">
                 <h3 className="theme-sensitivity-item__title">{item.title}</h3>
                 <p className="theme-sensitivity-item__summary no-truncate-prose">
-                  {normalizeIndianCurrencyDisplay(item.summary)}
+                  {formatPlainDisplayText(item.summary)}
                 </p>
               </div>
               {item.targetThemeId && (

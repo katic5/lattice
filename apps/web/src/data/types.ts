@@ -692,6 +692,9 @@ export interface InteractiveAssemblyPart {
   readonly highlightAlt?: string | null;
   readonly linkedThemeId?: string | null;
   readonly companySymbols: readonly string[];
+  /** V6 explicit separation: filing-demonstrated participation vs adjacent manufacturing capability */
+  readonly demonstratedCompanySymbols?: readonly string[];
+  readonly adjacentCompanySymbols?: readonly string[];
   readonly evidenceNote?: string | null;
   readonly anchor?: AssemblyPartAnchor | null;
 }
@@ -704,10 +707,13 @@ export interface AssemblySeparatePath {
   readonly companySymbols?: readonly string[];
 }
 
+export type AssemblyInteractionMode = "cad_layers" | "hotspots";
+
 export interface InteractiveAssemblySpec {
   readonly assemblyId: string;
   readonly themeId: string;
   readonly linkedThemeIds?: readonly string[];
+  readonly interactionMode?: AssemblyInteractionMode;
   readonly title: string;
   readonly subtitle?: string | null;
   readonly overviewImage: string;
@@ -1140,8 +1146,56 @@ export interface CompanyProfile {
   /** Optional mirrored business archetype & flagship insight for redesigned company profiles */
   readonly archetype?: CompanyArchetype | null;
   readonly heroInsight?: CompanyHeroInsight | null;
+  /** V6 audited company profile illustration path (`null` = intentionally omitted, NEVER force wrong plate) */
+  readonly profileIllustration?: string | null;
+  readonly profileIllustrationAlt?: string | null;
   readonly activeThemeIds: readonly string[];
   readonly exitedThemeIds: readonly string[];
+}
+
+export interface CompanyIllustration {
+  readonly src: string;
+  readonly fallbackSrc?: string;
+  readonly alt: string;
+  readonly isBespoke: boolean;
+}
+
+/** V6 strictly company-specific economic sensitivity (ONLY direct active MACRO_SCENARIO memberships!) */
+export interface CompanyEconomicSensitivity {
+  readonly scenarioId: string;
+  readonly scenarioTitle: string;
+  readonly scenarioSlug: string;
+  readonly whatChanges: string;
+  readonly companyImpact: string;
+  readonly quantSignal?: string | null;
+  readonly polarity?: ThemePolarity;
+  readonly citations: readonly Citation[];
+}
+
+/** V6 clear direct vs subtheme-network company count summary */
+export interface ThemeCompanyCountSummary {
+  readonly directCount: number;
+  readonly networkCount: number;
+  readonly subthemeCount: number;
+  readonly headerLabel: string;
+  readonly companiesSectionLabel: string;
+}
+
+/** V6 consolidated expanded-row citation group (deduplicates same document across multiple pages) */
+export interface ConsolidatedCitationGroup {
+  readonly docKey: string;
+  readonly title: string;
+  readonly publisher: string;
+  readonly filingDate: string;
+  readonly fiscalPeriod?: string | null;
+  readonly canonicalUrl: string | null;
+  readonly sourceLinkKind: SourceLinkKind | null;
+  readonly pages: readonly number[];
+  readonly pagesLabel: string;
+  readonly excerptCount: number;
+  readonly excerptCountLabel: string;
+  readonly hasVerbatimExcerpt: boolean;
+  readonly citations: readonly Citation[];
 }
 
 // ---------------------------------------------------------------------------
@@ -1521,6 +1575,16 @@ export type CompanyLogoSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 export type PrimaryTab = "atlas" | "search" | "trails";
 
+export type NavigationOrigin =
+  | "search"
+  | "theme"
+  | "supertheme"
+  | "scenarios"
+  | "characteristics"
+  | "directory"
+  | "trails"
+  | "home";
+
 export type RouteState =
   | { readonly view: "home"; readonly archetypeFilter?: ThemeArchetypeId | "ALL" }
   | {
@@ -1551,6 +1615,9 @@ export type RouteState =
   | {
       readonly view: "company";
       readonly symbol: string;
+      readonly fromOrigin?: NavigationOrigin;
+      readonly fromLabel?: string;
+      readonly fromSearchQuery?: string;
       readonly fromThemeId?: string;
       readonly fromPartId?: string;
       readonly fromStageId?: string;
@@ -1564,6 +1631,8 @@ export type LatticeRoute = RouteState;
 /** Full navigation return context restored across in-app Back and browser history */
 export interface ReturnContext {
   readonly route: RouteState;
+  readonly fromOrigin?: NavigationOrigin;
+  readonly fromLabel?: string;
   readonly searchQuery?: string;
   readonly filters?: readonly string[];
   readonly selectedCompanySymbol?: string | null;
@@ -1621,11 +1690,33 @@ export interface CompanyMembershipsResult {
 
 export type SearchQueryIntent = "COMPANY_QUERY" | "PRODUCT_QUERY" | "THEME_QUERY" | "GENERAL";
 
+export type SearchExposureTier = "direct" | "emerging" | "related" | "former";
+
+export interface SearchThemeBadge {
+  readonly themeId: string;
+  readonly themeName: string;
+  readonly isMatched: boolean;
+}
+
+export type EnhancedSearchCompanyResult = SearchCompanyResult & {
+  readonly exposureTier?: SearchExposureTier;
+  readonly matchedThemeIds?: readonly string[];
+  readonly orderedThemeBadges?: readonly SearchThemeBadge[];
+  readonly exitDate?: string | null;
+  readonly exitReason?: string | null;
+};
+
 export type EnhancedSearchResult = SearchResult & {
   readonly superthemes?: readonly SearchSuperthemeResult[];
   readonly intent?: SearchQueryIntent;
-  readonly directCompanies?: readonly SearchCompanyResult[];
-  readonly relatedCompanies?: readonly SearchCompanyResult[];
+  /** V6 4-tier mutually exclusive exposure buckets */
+  readonly directExposure?: readonly EnhancedSearchCompanyResult[];
+  readonly emergingExposure?: readonly EnhancedSearchCompanyResult[];
+  readonly relatedBusinesses?: readonly EnhancedSearchCompanyResult[];
+  readonly formerExposure?: readonly EnhancedSearchCompanyResult[];
+  /** Backward-compatible aliases ([...directExposure, ...emergingExposure] and relatedBusinesses) */
+  readonly directCompanies?: readonly EnhancedSearchCompanyResult[];
+  readonly relatedCompanies?: readonly EnhancedSearchCompanyResult[];
 };
 
 // ---------------------------------------------------------------------------
@@ -1663,6 +1754,8 @@ export interface LatticeAppContextValue {
       recordTrail?: boolean;
       viaSymbol?: string;
       viaEdgeVerb?: string;
+      fromOrigin?: NavigationOrigin;
+      fromLabel?: string;
       fromPartId?: string;
       fromStageId?: string;
       fromScenarioDir?: ScenarioDirectionKey;
@@ -1686,6 +1779,8 @@ export interface LatticeAppContextValue {
   getThemesForFamily(familyId: string): readonly ThemeCard[];
   getSubthemes(themeId: string): readonly ThemeCard[];
   getDeduplicatedThemeCompanyCount(themeId: string): number;
+  /** V6 clear direct vs subtheme-network company count labels */
+  getThemeCompanyCountSummary(themeId: string): ThemeCompanyCountSummary;
   getJourneyForTheme(themeId: string): MoneyFlowJourney | undefined;
   getArchetype(archetypeId: ThemeArchetypeId): ArchetypeDefinition | undefined;
   getCompany(symbolOrIsinOrId: string): CompanyProfile | undefined;
@@ -1693,6 +1788,8 @@ export interface LatticeAppContextValue {
   getCompanyLogoPath(symbol: string): string | null;
   search(query: string, options?: SearchOptions): EnhancedSearchResult;
   getCompanyMemberships(symbolOrIsin: string): CompanyMembershipsResult;
+  /** V6 strictly company-specific economic sensitivities (ONLY direct active MACRO_SCENARIO memberships!) */
+  getCompanyEconomicSensitivities(symbolOrIsin: string): readonly CompanyEconomicSensitivity[];
   getCompanyFinancialDisclosures(symbolOrIsin: string): StructuredFinancialDisclosures | null;
   getConsolidatedCompanySources(symbolOrIsin: string): readonly ConsolidatedSourceDocument[];
   matchesCapTier(memberOrCompany: { capTier?: SpecificCapTier; niftySubindex?: string; nseSymbol?: string }): boolean;
@@ -1723,15 +1820,11 @@ export interface LatticeAppContextValue {
     readonly alt: string;
   };
   getScenarioInteractiveModel(scenarioId: string): ScenarioInteractiveComparison | null;
+  /** V6 nullable company illustration resolver — returns null rather than forcing a misleading plate */
   getCompanyIllustration(
     symbol: string,
     primaryThemeId?: string | null
-  ): {
-    readonly src: string;
-    readonly fallbackSrc?: string;
-    readonly alt: string;
-    readonly isBespoke: boolean;
-  };
+  ): CompanyIllustration | null;
   getCollectionIllustration(kind: "characteristics" | "scenarios"): {
     readonly src: string;
     readonly fallbackSrc?: string;
@@ -1922,6 +2015,9 @@ export interface TrailsViewProps {}
 
 export interface CompanyProfileViewProps {
   readonly symbol: string;
+  readonly fromOrigin?: NavigationOrigin;
+  readonly fromLabel?: string;
+  readonly fromSearchQuery?: string;
   readonly fromThemeId?: string;
   readonly fromPartId?: string;
   readonly fromStageId?: string;

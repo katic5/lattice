@@ -26,8 +26,20 @@ function getAdaptiveSubthemeGridClass(count: number): string {
   return "adaptive-grid adaptive-grid--4";
 }
 
+function formatPlainDisplayText(raw: string): string {
+  return normalizeIndianCurrencyDisplay(raw)
+    .replace(/\bHFC\s+housing\b/g, "housing finance")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bQAAUM\b/g, "quarterly average AUM")
+    .replace(/\bEBLR\b/g, "repo-linked lending rate")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bEOP\b/g, "period-end")
+    .replace(/\bOB\b/g, "order book");
+}
+
 /**
- * Lattice V5 — Purified Supply Chain, Economic Sensitivities & Flow View (#/chain/:themeId).
+ * Lattice V6 — Purified Supply Chain, Economic Sensitivities & Flow View (#/chain/:themeId).
  * Strictly separates Upstream -> Current Theme -> Downstream from Economic Sensitivities
  * and related themes, with technical editorial ink artwork and full ReturnContext preservation.
  */
@@ -41,6 +53,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     resolveThemeId,
     getTheme,
     getSubthemes,
+    getThemeCompanyCountSummary,
     getSupertheme,
     getSuperthemesForTheme,
     getSupplyChainGraph,
@@ -174,9 +187,11 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     curatedStories[0] ?? (!assembly && !legacyJourney ? visualStories[0] ?? null : null);
   const fallbackLegacyJourney = !assembly && !primaryStory ? legacyJourney ?? null : null;
 
-  const singleExplanation = normalizeIndianCurrencyDisplay(
+  const singleExplanation = formatPlainDisplayText(
     centerTheme.shortThesis?.trim() || centerTheme.oneLineThesis?.trim() || ""
   );
+  const centerCountSummary = getThemeCompanyCountSummary(centerTheme.themeId);
+  const centerBackLabel = centerTheme.shortName?.trim() || centerTheme.name;
 
   const hasSupplyGraphContent = Boolean(
     supplyChain &&
@@ -186,7 +201,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
         supplyChain.adjacentThemes.length > 0)
   );
   const isHeaderLegacy3d = isBlender3dAsset(sketchSrc);
-  const showHeaderArtwork = !assembly && !isTypographyMode && Boolean(sketchSrc) && !sketchFailed;
+  const showHeaderArtwork = !isTypographyMode && Boolean(sketchSrc) && !sketchFailed;
   const headerEyebrow =
     centerTheme.themeKind === "BUSINESS_ACTIVITY"
       ? "Supply chain & sensitivities"
@@ -343,8 +358,8 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
         >
           <span>
             Open companies
-            {centerTheme.activeMembers.length > 0
-              ? ` (${centerTheme.activeMembers.length})`
+            {centerCountSummary.networkCount > 0
+              ? ` (${centerCountSummary.networkCount})`
               : ""}
           </span>
           <ArrowRight size={15} strokeWidth={1.9} aria-hidden="true" />
@@ -395,6 +410,8 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
             const scrollY =
               ctx?.fromScrollY ?? (typeof window !== "undefined" ? window.scrollY : 0);
             rememberViewContext(`theme:${centerTheme.themeId}`, {
+              fromOrigin: "theme",
+              fromLabel: centerBackLabel,
               assemblyPartId: partId ?? null,
               selectedCompanySymbol: symbol,
               scrollY,
@@ -403,15 +420,21 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
               {
                 view: "company",
                 symbol,
+                fromOrigin: "theme",
+                fromLabel: centerBackLabel,
                 fromThemeId: ctx?.fromThemeId ?? centerTheme.themeId,
                 fromPartId: partId,
                 fromScrollY: scrollY,
               },
               {
                 recordTrail: false,
+                fromOrigin: "theme",
+                fromLabel: centerBackLabel,
                 fromPartId: partId,
                 fromScrollY: scrollY,
                 returnContext: {
+                  fromOrigin: "theme",
+                  fromLabel: centerBackLabel,
                   assemblyPartId: partId ?? null,
                   selectedCompanySymbol: symbol,
                   scrollY,
@@ -458,15 +481,21 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
               {
                 view: "company",
                 symbol,
+                fromOrigin: "theme",
+                fromLabel: centerBackLabel,
                 fromThemeId: ctx?.fromThemeId ?? centerTheme.themeId,
                 fromStageId: stageId,
                 fromScrollY: scrollY,
               },
               {
                 recordTrail: false,
+                fromOrigin: "theme",
+                fromLabel: centerBackLabel,
                 fromStageId: stageId,
                 fromScrollY: scrollY,
                 returnContext: {
+                  fromOrigin: "theme",
+                  fromLabel: centerBackLabel,
                   storyStageId: stageId ?? null,
                   selectedCompanySymbol: symbol,
                   scrollY,
@@ -524,8 +553,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
                     {sub.name}
                   </div>
                   <div className="editorial-meta tabular-nums">
-                    {sub.activeMembers.length}{" "}
-                    {sub.activeMembers.length === 1 ? "company" : "companies"}
+                    {getThemeCompanyCountSummary(sub.themeId).headerLabel}
                   </div>
                 </div>
                 <ArrowRight

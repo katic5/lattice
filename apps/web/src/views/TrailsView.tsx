@@ -7,6 +7,7 @@ import {
   formatShortDate,
   isBlender3dAsset,
   normalizeIndianCurrencyDisplay,
+  resolveAssetUrl,
   useLattice,
 } from "../data/store";
 import { BreadcrumbTrail } from "../components/BreadcrumbTrail";
@@ -19,14 +20,26 @@ function cleanThemeLabel(name: string, shortName?: string | null): string {
   return trimmed.split(/\s*[–—:]\s*/)[0]?.trim() || trimmed;
 }
 
+function formatDisplayText(text: string): string {
+  return normalizeIndianCurrencyDisplay(text)
+    .replace(/\bOB\b/g, "order book")
+    .replace(/\bEBLR\b/g, "repo-linked lending rate")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bEOP\b/g, "period-end");
+}
+
 /** Technical editorial ink miniature for bookmarked business/scenario themes; omitted for abstract typography topics. */
 function BookmarkedThemeThumb({ theme }: { readonly theme: ThemeCard }) {
   const { getThemeSketch } = useLattice();
   const sketch = getThemeSketch(theme);
+  const resolvedPrimary = sketch.src ? resolveAssetUrl(sketch.src) : "";
+  const resolvedFallback = sketch.fallbackSrc ? resolveAssetUrl(sketch.fallbackSrc) : undefined;
   const initialSrc =
-    sketch.src && !isBlender3dAsset(sketch.src)
-      ? sketch.src
-      : sketch.fallbackSrc || sketch.src;
+    resolvedPrimary && !isBlender3dAsset(resolvedPrimary)
+      ? resolvedPrimary
+      : resolvedFallback || resolvedPrimary;
   const [src, setSrc] = useState(initialSrc);
   const [failed, setFailed] = useState(false);
 
@@ -65,8 +78,8 @@ function BookmarkedThemeThumb({ theme }: { readonly theme: ThemeCard }) {
         decoding="async"
         className={isLegacy3d ? "illustration-3d" : "illustration-editorial"}
         onError={() => {
-          if (sketch.fallbackSrc && src !== sketch.fallbackSrc) {
-            setSrc(sketch.fallbackSrc);
+          if (resolvedFallback && src !== resolvedFallback) {
+            setSrc(resolvedFallback);
           } else {
             setFailed(true);
           }
@@ -90,6 +103,7 @@ export function TrailsView(_props: TrailsViewProps) {
     savedNotes,
     bookmarkedThemeIds,
     getTheme,
+    getThemeCompanyCountSummary,
     getCompanyLogoPath,
     getQuote,
     navigate,
@@ -449,6 +463,8 @@ export function TrailsView(_props: TrailsViewProps) {
                                 {
                                   recordTrail: true,
                                   viaSymbol: note.nseSymbol,
+                                  fromOrigin: "trails",
+                                  fromLabel: "Trails & Notes",
                                   returnContext: {
                                     scrollY: typeof window !== "undefined" ? window.scrollY : 0,
                                   },
@@ -472,6 +488,8 @@ export function TrailsView(_props: TrailsViewProps) {
                                 { view: "theme", themeId: note.themeId! },
                                 {
                                   recordTrail: true,
+                                  fromOrigin: "trails",
+                                  fromLabel: "Trails & Notes",
                                   returnContext: {
                                     scrollY: typeof window !== "undefined" ? window.scrollY : 0,
                                   },
@@ -501,10 +519,14 @@ export function TrailsView(_props: TrailsViewProps) {
                                 {
                                   view: "company",
                                   symbol: note.nseSymbol!,
+                                  fromOrigin: "trails",
+                                  fromLabel: "Trails & Notes",
                                   fromThemeId: note.themeId,
                                 },
                                 {
                                   recordTrail: false,
+                                  fromOrigin: "trails",
+                                  fromLabel: "Trails & Notes",
                                   returnContext: {
                                     selectedCompanySymbol: note.nseSymbol,
                                     scrollY: typeof window !== "undefined" ? window.scrollY : 0,
@@ -661,6 +683,7 @@ export function TrailsView(_props: TrailsViewProps) {
               <div className="roster-sheet">
                 {bookmarkedThemes.map((theme, idx) => {
                   const kindMeta = THEME_KIND_META[theme.themeKind];
+                  const countSummary = getThemeCompanyCountSummary(theme.themeId);
                   return (
                     <div
                       key={theme.themeId}
@@ -680,6 +703,8 @@ export function TrailsView(_props: TrailsViewProps) {
                             { view: "theme", themeId: theme.themeId },
                             {
                               recordTrail: true,
+                              fromOrigin: "trails",
+                              fromLabel: "Trails & Notes",
                               returnContext: {
                                 scrollY: typeof window !== "undefined" ? window.scrollY : 0,
                               },
@@ -719,8 +744,8 @@ export function TrailsView(_props: TrailsViewProps) {
                             )}
                           </div>
                           <p className="editorial-meta no-truncate-prose" style={{ marginTop: 2 }}>
-                            {theme.activeMembers.length} companies ·{" "}
-                            {normalizeIndianCurrencyDisplay(theme.shortThesis || theme.oneLineThesis)}
+                            {countSummary.headerLabel} ·{" "}
+                            {formatDisplayText(theme.shortThesis || theme.oneLineThesis)}
                           </p>
                         </div>
                       </button>

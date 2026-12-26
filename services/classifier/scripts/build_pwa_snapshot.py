@@ -1098,14 +1098,20 @@ def build_pwa_snapshot(
 
     for asm in raw_interactive_assemblies:
         aid = asm.get("assemblyId")
+        imode = asm.get("interactionMode") or "cad_layers"
+        if imode not in ("cad_layers", "hotspots"):
+            raise ValueError(f"InteractiveAssembly {aid} invalid interactionMode '{imode}'")
         if asm.get("themeId") not in valid_theme_ids:
             raise ValueError(f"InteractiveAssembly {aid} unknown themeId '{asm.get('themeId')}'")
         for part in asm.get("parts") or []:
             if part.get("linkedThemeId") and part["linkedThemeId"] not in valid_theme_ids:
                 raise ValueError(f"InteractiveAssembly {aid}.{part.get('id')} unknown linkedThemeId '{part['linkedThemeId']}'")
-            for sym in part.get("companySymbols") or []:
-                if str(sym).upper() not in valid_symbols:
-                    raise ValueError(f"InteractiveAssembly {aid}.{part.get('id')} unknown symbol '{sym}'")
+            for sym_list_key in ("companySymbols", "demonstratedCompanySymbols", "adjacentCompanySymbols"):
+                for sym in part.get(sym_list_key) or []:
+                    if str(sym).upper() not in valid_symbols:
+                        raise ValueError(
+                            f"InteractiveAssembly {aid}.{part.get('id')}.{sym_list_key} unknown symbol '{sym}'"
+                        )
         for sp in asm.get("separatePaths") or []:
             if sp.get("targetThemeId") not in valid_theme_ids:
                 raise ValueError(f"InteractiveAssembly {aid}.{sp.get('id')} unknown targetThemeId '{sp.get('targetThemeId')}'")
@@ -1159,9 +1165,19 @@ def build_pwa_snapshot(
 
     compiled_companies_json: List[Dict[str, Any]] = []
     hero_insight_company_count = 0
+    profile_illus_bespoke = 0
+    profile_illus_matched = 0
+    profile_illus_omitted = 0
     for rc in raw_companies:
         c_copy = dict(rc)
         sym_up = str(c_copy["nseSymbol"]).upper()
+        p_illus = c_copy.get("profileIllustration")
+        if p_illus is None:
+            profile_illus_omitted += 1
+        elif "/illustrations/editorial/co_" in str(p_illus):
+            profile_illus_bespoke += 1
+        else:
+            profile_illus_matched += 1
         if sym_up in structured_fin_companies:
             sf_entry = structured_fin_companies[sym_up]
             c_copy["financialDisclosures"] = sf_entry
@@ -1202,6 +1218,9 @@ def build_pwa_snapshot(
             "structuredFinancialCompanyCount": len(structured_fin_companies),
             "structuredFinancialItemCount": structured_fin_item_count,
             "heroInsightCompanyCount": hero_insight_company_count,
+            "profileIllustrationBespokeCount": profile_illus_bespoke,
+            "profileIllustrationMatchedCount": profile_illus_matched,
+            "profileIllustrationOmittedCount": profile_illus_omitted,
             "companyCount": len(compiled_companies_json),
             "activeBusinessCoveredCount": coverage_stats["active_business_covered"],
             "activeMembershipCount": total_active_memberships,

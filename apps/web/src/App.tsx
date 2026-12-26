@@ -131,6 +131,9 @@ function LatticeRouter() {
         return (
           <CompanyProfileView
             symbol={route.symbol}
+            fromOrigin={route.fromOrigin}
+            fromLabel={route.fromLabel}
+            fromSearchQuery={route.fromSearchQuery}
             fromThemeId={route.fromThemeId}
             fromPartId={route.fromPartId}
             fromStageId={route.fromStageId}

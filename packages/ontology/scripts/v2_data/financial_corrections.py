@@ -233,12 +233,6 @@ LATTICE_SUMMARY_CITATION_CORRECTIONS: Dict[str, str] = {
 
 COMPANY_OVERVIEW_CORRECTIONS: Dict[str, str] = {
     "CUPID": (
-        "Cupid Limited manufactures male and female condoms, water-based personal lubricants, and rapid "
-        "in vitro diagnostic (IVD) test kits alongside its domestic Consumer Healthcare & FMCG portfolio "
-        "(fragrances, deodorants, personal care, wellness products, IVD kits, and lubricants). It makes "
-        "diagnostic test kits rather than operating pathology labs or fertility clinics. In H1 FY27, "
-        "consolidated operating income was ₹342.58 crore, split 67% domestic (₹224.64 crore, including "
-        "Consumer Healthcare & FMCG at ₹166.88 crore / 49% of sales) and 33% international business "
-        "(₹112.73 crore across WHO/UNFPA, PFSCM, and institutional tenders)."
+        "Manufactures male and female condoms, water-based lubricants, rapid diagnostic test kits, and domestic personal-care products."
     ),
 }

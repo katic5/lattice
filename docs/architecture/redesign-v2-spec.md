@@ -213,5 +213,35 @@ Section 9 locks the White-First visual tokens, macro-story separation, flagship 
 - **Store API:** `rememberViewContext(routeKey, patch)`, `getRememberedViewContext(routeKey)`, plus `navigate(next, { returnContext, fromScenarioDir, fromExpandedSymbol, fromPartId, fromStageId, fromScrollY })` and URL hash support (`?dir=rises|falls&exp=SYMBOL`). Restores cleanly across both `goBack()` and browser Back/Forward (`popstate`/`hashchange`).
 - **Indian Currency Utilities:** `formatIndianNumber`, `formatIndianCroreAmount`, and `normalizeIndianCurrencyDisplay` exported from `store.ts` (`₹13 bn` -> `₹1,300 crore`, `₹33,274 bn` -> `₹33.27 lakh crore`; display text ONLY — NEVER call on `VERIFIED_EXCERPT` quotes!).
 
+---
+
+## 10. V6 P0+P1 Trustworthy Company Sensitivities, 500-Company Illustration Accuracy, 4-Tier Search, Consolidated Row Citations & Split-Pane `Explore visually`
+
+### A. Strictly Company-Specific Economic Sensitivities (`getCompanyEconomicSensitivities(symbol)`)
+- **HARD RULE:** NEVER inherit business-theme `economicSensitivities` onto individual company profiles!
+- `useLattice().getCompanyEconomicSensitivities(symbolOrIsin)` returns `readonly CompanyEconomicSensitivity[]` populated **exclusively** from direct, active `MACRO_SCENARIO` memberships of THAT company (`{ scenarioId, scenarioTitle, scenarioSlug, whatChanges, companyImpact, quantSignal, polarity, citations }`).
+- If `[]`, omit the `Economic sensitivities` section on `CompanyProfileView` cleanly (`IRCTC` -> `[]`, `CUPID` -> `[]`, while `INDIGO` -> `[Crude Falls]` and `TITAN` -> `[Gold Prices Change]`).
+
+### B. Nullable 500-Company Audited Illustration Resolver (`getCompanyIllustration(symbol, primaryThemeId?)`)
+- Return type is **`CompanyIllustration | null`** (`#224`, `#225`).
+- Respects explicit `company.profileIllustration` (`string | null`) from `atlas-snapshot.json` first (honoring explicit `null` without fallback!), then falls back to the 500-company audited 3-tier allowlist (`COMPANY_EDITORIAL_ILLUSTRATION_MAP` -> `COMPANY_ACCURATE_ILLUSTRATION_OVERRIDES` -> `SAFE_COMPANY_INHERIT_THEME_IDS` minus `COMPANY_OMIT_ILLUSTRATION_SYMBOLS`, else `null`).
+- **UI builder note (`CompanyProfileView.tsx`):** Check `if (!illus)` and apply `.company-profile-hero--no-media` for a balanced full-width header (zero empty right column!).
+
+### C. 4-Tier Mutually Exclusive Search Classification & Matched Theme Tag First (`searchEngine.ts`)
+- `EnhancedSearchResult` adds `directExposure`, `emergingExposure`, `relatedBusinesses`, `formerExposure` (`readonly EnhancedSearchCompanyResult[]`), while retaining backward-compatible `directCompanies` & `relatedCompanies` aliases.
+- Every `EnhancedSearchCompanyResult` carries `exposureTier` (`"direct" | "emerging" | "related" | "former"`), `matchedThemeIds`, `orderedThemeBadges` (putting matched themes FIRST so `"Railway Braking Systems"` is never clipped on `Sona Comstar`), `exitDate`, and `exitReason`.
+- Searching `"robotics"` guarantees `directExposure.length + emergingExposure.length === 6` (exact reconciliation with `thm_robotics`), `ABB India` strictly under `formerExposure` (`"Exited robotics business in March 2026"`), and `Ramkrishna Forgings` strictly under `relatedBusinesses`.
+
+### D. Clear Company Counts, Search Back Origin & Consolidated Row Citations (`store.ts`)
+- `getThemeCompanyCountSummary(themeId)` returns `{ directCount, networkCount, subthemeCount, headerLabel, companiesSectionLabel }` (e.g., `thm_urbanisation`: `"109 companies across 12 subthemes"` vs `"24 directly associated companies"`).
+- `RouteState` (`company`) & `ReturnContext` track `fromOrigin: NavigationOrigin` (`"search" | "theme" | "supertheme" | ...`), `fromLabel`, and `fromSearchQuery` (auto-inferred inside `navigate()` so Search -> Company displays **`← Search`** and restores Search cleanly).
+- `consolidateCitationsByDocument(citations)` groups same-document citations (normalizing `#page=N` & NSE/BSE mirror filenames) into `ConsolidatedCitationGroup` (`{ docKey, title, publisher, filingDate, canonicalUrl, pages, pagesLabel, excerptCount, excerptCountLabel, hasVerbatimExcerpt, citations }`).
+
+### E. Split-Pane `Explore visually` & V6 Responsive CSS (`editorial.css`, `types.ts`, `store.ts`)
+- `InteractiveAssemblySpec` adds `interactionMode?: "cad_layers" | "hotspots"` (4 CAD assemblies + 4 hotspot domains: `thm_airlines_airports_travel`, `thm_transformer_grid_bottlenecks`, `thm_semiconductor_packaging_esdm`, `thm_industrial_machinery_automation`).
+- `InteractiveAssemblyPart` adds `demonstratedCompanySymbols` & `adjacentCompanySymbols` (separating filing-demonstrated participation from adjacent manufacturing capability).
+- CSS upgrades: 20% larger desktop homepage hero illustration (`320px`, `1fr 1.18fr`), side-by-side `92px` mobile `.theme-compact-header` (bringing mobile Airlines first company to ~`280–340px`), tighter mobile `.company-profile-hero` / `.company-hero-insight` / `.company-discovery-callout`, 320px search placeholder safety (`.home-search-field`, `.home-search-pill`, `.search-bar`), generous mobile floating bottom dock clearance (`calc(var(--dock-height) + 96px + env(safe-area-inset-bottom))`), desktop sticky 58%/42% `.explore-visually` split-pane with interactive `.explore-visually__hotspot` pins, `.consolidated-source-row`, and `.search-tier-section` / `.search-theme-tag--matched`.
+
+
 
 

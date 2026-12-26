@@ -31,6 +31,10 @@ _REPO_ROOT = _SCRIPT_DIR.parents[2]
 if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
+from v2_data.company_profiles_v6 import (  # noqa: E402
+    build_concise_company_overview,
+    resolve_company_profile_illustration,
+)
 from v2_data.financial_corrections import (  # noqa: E402
     COMPANY_OVERVIEW_CORRECTIONS,
     LATTICE_SUMMARY_CITATION_CORRECTIONS,
@@ -70,6 +74,37 @@ INR_SINGLE_UNIT_RE = re.compile(
     r"(?:₹|Rs\.?|INR)\s*(\d[\d,]*(?:\.\d+)?)\s*(bn|billion|mn|million)\b",
     re.I,
 )
+FORBIDDEN_ABBR_RE = re.compile(r"\b(OB|EBLR|MTM|HFCs|HFC|EOP|QAAUM)\b")
+
+_ABBR_EXPANSION_RULES: Tuple[Tuple[re.Pattern[str], str], ...] = (
+    # Chemical refrigerants first so HFC/HFO NEVER collides with housing finance!
+    (re.compile(r"\bHFC/HFO\b"), "hydrofluorocarbon and hydrofluoroolefin"),
+    # Avoid duplicate parentheticals
+    (re.compile(r"Housing finance companies\s*\(\s*HFCs\s*\)"), "Housing finance companies"),
+    (re.compile(r"External-benchmark\s*\(\s*EBLR\s*\)"), "Repo-linked"),
+    (re.compile(r"\bEBLR/MCLR\b"), "repo-linked and cost-of-funds lending rates"),
+    (re.compile(r"\bEBLR\s+loan\s+benchmarks\b"), "repo-linked loan benchmarks"),
+    (re.compile(r"\bEBLR\s+loan\s+shares\b"), "repo-linked loan shares"),
+    (re.compile(r"\bEBLR\s+loans\b"), "repo-linked loans"),
+    (re.compile(r"\bHFC\s+housing\s+entity\b"), "housing finance subsidiary"),
+    (re.compile(r"\bWholesale\s+HFC\b"), "Wholesale housing-finance"),
+    (re.compile(r"\bMF\s+QAAUM\b"), "mutual fund quarterly average AUM"),
+    (re.compile(r"\bQAAUM\b"), "quarterly average AUM"),
+    (re.compile(r"\bHFCs\b"), "housing finance companies"),
+    (re.compile(r"\bHFC\b"), "housing finance company"),
+    (re.compile(r"\bEBLR\b"), "repo-linked lending rate"),
+    (re.compile(r"\bEOP\b"), "period-end"),
+    (re.compile(r"\bMTM\b"), "mark-to-market"),
+    (re.compile(r"\bOB\b"), "order book"),
+)
+
+
+def _expand_abbreviations_text(text: str) -> str:
+    """Expand technical abbreviations across non-verbatim display strings (§10)."""
+    out = text
+    for pat, repl in _ABBR_EXPANSION_RULES:
+        out = pat.sub(repl, out)
+    return out
 
 # Explicit industry "How it works" & scenario story ownership (#165):
 # - Macro cause_and_effect stories attach STRICTLY to MACRO_SCENARIO themes (NEVER business themes!)
@@ -221,11 +256,17 @@ def _normalize_rupee_text(text: str) -> str:
     return out
 
 
-def _polish_editable_currency(obj: Any, *, is_verified_citation: bool = False) -> Any:
-    """Recursively normalize 'Rs ' -> '₹' across non-verbatim editable strings ONLY.
+def _polish_editable_currency(
+    obj: Any,
+    *,
+    is_verified_citation: bool = False,
+    skip_abbr_expansion: bool = False,
+) -> Any:
+    """Recursively normalize 'Rs ' -> '₹', Indian units, and §10 abbreviations across non-verbatim strings ONLY.
 
     Strictly skips `verbatimQuote`, `contextBefore`, `contextAfter`, `sourceUrl`, and
-    `verbatimVerification` on ANY VERIFIED_EXCERPT citation object!
+    `verbatimVerification` on ANY VERIFIED_EXCERPT citation object, and keeps `searchSynonyms`
+    abbreviations searchable (e.g. searching 'HFC' still finds Home Loans).
     """
     if isinstance(obj, dict):
         this_is_verified_cit = (
@@ -234,23 +275,37 @@ def _polish_editable_currency(obj: Any, *, is_verified_citation: bool = False) -
             or obj.get("verbatimVerification") is not None
         )
         protected_keys = (
-            {"verbatimQuote", "contextBefore", "contextAfter", "sourceUrl", "verbatimVerification"}
+            {"verbatimQuote", "contextBefore", "contextAfter", "sourceUrl", "verbatimVerification", "documentTitle"}
             if this_is_verified_cit
-            else {"sourceUrl", "verbatimVerification"}
+            else {"sourceUrl", "verbatimVerification", "documentTitle"}
         )
         out: Dict[str, Any] = {}
         for k, v in obj.items():
             if k in protected_keys:
                 out[k] = v
             else:
-                out[k] = _polish_editable_currency(v, is_verified_citation=this_is_verified_cit)
+                out[k] = _polish_editable_currency(
+                    v,
+                    is_verified_citation=this_is_verified_cit,
+                    skip_abbr_expansion=skip_abbr_expansion or k in ("searchSynonyms", "aliases", "historicalNames"),
+                )
         return out
     if isinstance(obj, list):
-        return [_polish_editable_currency(x, is_verified_citation=is_verified_citation) for x in obj]
+        return [
+            _polish_editable_currency(
+                x,
+                is_verified_citation=is_verified_citation,
+                skip_abbr_expansion=skip_abbr_expansion,
+            )
+            for x in obj
+        ]
     if isinstance(obj, str):
         if is_verified_citation:
             return obj
-        return _normalize_rupee_text(obj)
+        polished = _normalize_rupee_text(obj)
+        if not skip_abbr_expansion:
+            polished = _expand_abbreviations_text(polished)
+        return polished
     return obj
 
 
@@ -433,11 +488,53 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
                     if c.get("documentTitle"):
                         c["documentTitle"] = _normalize_rupee_text(c["documentTitle"])
 
-    # 3b. Apply primary-PDF verified company overview corrections (§8)
+    # 3b. Apply V6 500-company audited profile illustrations (#224) + crisp 1-sentence businessOverview (#223 §4)
+    theme_kind_lookup: Dict[str, str] = {
+        str(t["themeId"]): str(t.get("themeKind") or "BUSINESS_ACTIVITY")
+        for t in doc.get("themeCards") or []
+    }
+    profile_illus_counts = {"bespoke": 0, "matched": 0, "omitted": 0}
     for comp in doc.get("companies") or []:
         sym = str(comp.get("nseSymbol") or "").upper()
+        biz_tids = [
+            tid
+            for tid in (comp.get("activeThemeIds") or [])
+            if theme_kind_lookup.get(str(tid)) == "BUSINESS_ACTIVITY"
+        ]
+        primary_biz_tid = str(biz_tids[0]) if biz_tids else None
+        p_path, p_alt, p_cat = resolve_company_profile_illustration(sym, primary_biz_tid)
+        if p_path is not None:
+            if "/illustrations/3d/" in p_path:
+                raise ValueError(f"Superseded 3D path disallowed on company {sym}: {p_path}")
+            if not (pub_dir / p_path.lstrip("/")).exists():
+                raise ValueError(f"Company {sym} profileIllustration missing on disk: {p_path}")
+        comp["profileIllustration"] = p_path
+        comp["profileIllustrationAlt"] = p_alt
+        profile_illus_counts[p_cat] += 1
+
+        # Crisp one-sentence businessOverview (while preserving rich search keywords in businessEssence)
+        comp["businessOverview"] = build_concise_company_overview(
+            sym, comp.get("whatItDoes"), comp.get("businessOverview")
+        )
         if sym in COMPANY_OVERVIEW_CORRECTIONS:
             comp["businessOverview"] = COMPANY_OVERVIEW_CORRECTIONS[sym]
+
+    # Critical #224 P0 spot guards on company profile illustrations & #223 one-sentence descriptions
+    comp_by_sym_check = {str(c["nseSymbol"]).upper(): c for c in doc.get("companies") or []}
+    assert comp_by_sym_check["IRCTC"]["profileIllustration"] == "/illustrations/sketch_railway_modernisation.png"
+    assert comp_by_sym_check["BLS"]["profileIllustration"] is None
+    assert comp_by_sym_check["TBOTEK"]["profileIllustration"] is None
+    assert comp_by_sym_check["PVRINOX"]["profileIllustration"] == "/illustrations/editorial/ed_cinema_auditorium_section.png"
+    for sym_null in ("SUNTV", "ZEEL", "PFOCUS", "AFFLE", "REDINGTON", "ADANIENT", "BAJAJFINSV"):
+        assert comp_by_sym_check[sym_null]["profileIllustration"] is None, f"{sym_null} must emit null profileIllustration"
+    assert (
+        comp_by_sym_check["SONACOMS"]["businessOverview"]
+        == "Makes precision gears, EV motors, and railway braking systems, with an emerging robotics business."
+    )
+    assert (
+        comp_by_sym_check["TITAN"]["businessOverview"]
+        == "India's largest organised jewellery and watch retailer, operating Tanishq, CaratLane, Titan, and Eye+."
+    )
     for arch in doc.get("archetypes") or []:
         if arch.get("description"):
             arch["description"] = _clean_archetype_jargon(arch["description"])
@@ -496,11 +593,30 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
     if "thm_quick_commerce_food_delivery" in travel_all_tids:
         raise ValueError("thm_quick_commerce_food_delivery MUST NOT appear under sup_travel_leisure!")
 
-    # Validate 4 flagship Kevin-Hulsey / Manual-of-Section CAD Editorial Assemblies
+    # Validate Explore visually interactive assemblies (4 CAD layers + 4 hotspot assemblies = 8 in V6)
+    ed_explore_hotspots: Dict[str, Dict[str, Any]] = editorial_manifest.get("exploreVisuallyHotspots") or {}
     assembly_by_theme: Dict[str, str] = {}
+    cad_layer_count = 0
+    hotspot_asm_count = 0
     for asm in INTERACTIVE_ASSEMBLIES:
         aid = asm["assemblyId"]
         atid = asm["themeId"]
+        imode = asm.get("interactionMode") or "cad_layers"
+        if imode == "cad_layers":
+            cad_layer_count += 1
+        elif imode == "hotspots":
+            hotspot_asm_count += 1
+            # Cross-verify exact coordinates against editorial-manifest.json v6.0.0 (#233)
+            manifest_spec = ed_explore_hotspots.get(atid)
+            if manifest_spec:
+                manifest_anchors = {p["id"]: p["anchor"] for p in manifest_spec.get("parts") or []}
+                for part in asm.get("parts") or []:
+                    if part["id"] in manifest_anchors and part.get("anchor") != manifest_anchors[part["id"]]:
+                        raise ValueError(
+                            f"Anchor mismatch on {aid}.{part['id']}: {part.get('anchor')} != manifest {manifest_anchors[part['id']]}"
+                        )
+        else:
+            raise ValueError(f"InteractiveAssembly {aid} invalid interactionMode '{imode}'")
         if atid not in all_theme_ids:
             raise ValueError(f"InteractiveAssembly {aid} references unknown themeId {atid}")
         for img_field in ("overviewImage", "explodedImage"):
@@ -517,9 +633,10 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
                 raise ValueError(f"InteractiveAssembly {aid}.{part['id']} invalid or missing highlightImage: {hi}")
             if part.get("linkedThemeId") and part["linkedThemeId"] not in all_theme_ids:
                 raise ValueError(f"InteractiveAssembly {aid}.{part['id']} unknown linkedThemeId {part['linkedThemeId']}")
-            for sym in part.get("companySymbols") or []:
-                if sym.upper() not in all_symbols:
-                    raise ValueError(f"InteractiveAssembly {aid}.{part['id']} unknown symbol {sym}")
+            for sym_list_field in ("companySymbols", "demonstratedCompanySymbols", "adjacentCompanySymbols"):
+                for sym in part.get(sym_list_field) or []:
+                    if sym.upper() not in all_symbols:
+                        raise ValueError(f"InteractiveAssembly {aid}.{part['id']}.{sym_list_field} unknown symbol {sym}")
         for sp in asm.get("separatePaths") or []:
             if sp.get("targetThemeId") not in all_theme_ids:
                 raise ValueError(f"InteractiveAssembly {aid}.{sp.get('id')} unknown targetThemeId {sp.get('targetThemeId')}")
@@ -805,7 +922,9 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
     assert business_mapped_count == 90
     assert editorial_theme_count == 98
     assert typography_theme_count == 8
-    assert len(INTERACTIVE_ASSEMBLIES) == 4
+    assert len(INTERACTIVE_ASSEMBLIES) == 8
+    assert cad_layer_count == 4 and hotspot_asm_count == 4
+    assert sum(profile_illus_counts.values()) == 500
     assert "/illustrations/3d/" not in json.dumps(doc), "Superseded /illustrations/3d/ path leaked into atlas!"
 
     # Verify 100% symmetry of purified supply-chain edges across ALL themes
@@ -823,35 +942,42 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
     if sc_pairs_down != sc_pairs_up:
         raise RuntimeError(f"Asymmetric supply-chain pairs! diff={sc_pairs_down ^ sc_pairs_up}")
 
-    # Verify ZERO remaining editable 'Rs <digit>' or INR 'bn/billion/mn/million' outside VERIFIED_EXCERPT quotes
+    # Verify ZERO remaining editable 'Rs <digit>', INR 'bn/billion/mn/million', or §10 abbreviations outside VERIFIED_EXCERPT & searchSynonyms
     stray_rs: List[str] = []
     stray_inr_bn: List[str] = []
+    stray_abbrs: List[str] = []
 
-    def _scan_rs(obj: Any, p: str = "$", in_ver: bool = False) -> None:
+    def _scan_rs(obj: Any, p: str = "$", in_ver: bool = False, in_syn: bool = False) -> None:
         if isinstance(obj, dict):
             is_v = obj.get("citationMode") == "VERIFIED_EXCERPT" or obj.get("verifiedVerbatim") is True
             for k, v in obj.items():
-                sub_v = in_ver or (is_v and k in ("verbatimQuote", "contextBefore", "contextAfter"))
-                _scan_rs(v, f"{p}.{k}", sub_v)
+                sub_v = in_ver or (is_v and k in ("verbatimQuote", "contextBefore", "contextAfter")) or k in ("sourceUrl", "documentTitle")
+                sub_syn = in_syn or k in ("searchSynonyms", "aliases", "historicalNames")
+                _scan_rs(v, f"{p}.{k}", sub_v, sub_syn)
         elif isinstance(obj, list):
             for idx, v in enumerate(obj):
-                _scan_rs(v, f"{p}[{idx}]", in_ver)
+                _scan_rs(v, f"{p}[{idx}]", in_ver, in_syn)
         elif isinstance(obj, str) and not in_ver:
             if RS_BEFORE_DIGIT_RE.search(obj):
                 stray_rs.append(f"{p}: {obj[:80]}")
             if INR_SINGLE_UNIT_RE.search(obj):
                 stray_inr_bn.append(f"{p}: {obj[:90]}")
+            if not in_syn and FORBIDDEN_ABBR_RE.search(obj):
+                stray_abbrs.append(f"{p}: {obj[:90]}")
 
     _scan_rs(doc)
     if stray_rs:
         raise RuntimeError(f"Found {len(stray_rs)} remaining non-verbatim 'Rs ' strings: {stray_rs[:5]}")
     if stray_inr_bn:
         raise RuntimeError(f"Found {len(stray_inr_bn)} remaining non-verbatim INR bn/mn strings: {stray_inr_bn[:5]}")
+    if stray_abbrs:
+        raise RuntimeError(f"Found {len(stray_abbrs)} remaining non-verbatim §10 abbreviations: {stray_abbrs[:5]}")
 
     atlas_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     return {
         "companies": len(doc["companies"]),
+        "profileIllustrationAudit": profile_illus_counts,
         "themes": len(doc["themeCards"]),
         "businessThemesMapped": business_mapped_count,
         "editorialThemes": editorial_theme_count,
@@ -868,6 +994,7 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
         "adjacentThemeLinks": total_adjacent_links,
         "verifiedExcerptsByteLocked": len(after_verified_hashes),
         "strayNonVerbatimRs": len(stray_rs),
+        "strayNonVerbatimAbbreviations": len(stray_abbrs),
     }
 
 

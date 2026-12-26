@@ -12,11 +12,14 @@ import {
 } from "lucide-react";
 import {
   THEME_KIND_META,
+  type Citation,
   type CompanyArchetype,
+  type CompanyEconomicSensitivity,
   type CompanyHeroInsight,
   type CompanyProfile,
   type CompanyProfileViewProps,
   type CompanyThemeMembership,
+  type ConsolidatedCitationGroup,
   type ConsolidatedSourceDocument,
   type FinancialCompositionGroup,
   type FinancialDisclosureItem,
@@ -25,10 +28,10 @@ import {
   type ThemeKind,
 } from "../data/types";
 import {
+  consolidateCitationsByDocument,
   formatDayDelta,
   formatInrPrice,
   formatShortDate,
-  formatShortSourceLabel,
   formatSubindexLabel,
   isVerbatimVerified,
   normalizeIndianCurrencyDisplay,
@@ -37,17 +40,24 @@ import {
 import { CompanyLogo } from "../components/CompanyLogo";
 
 // ---------------------------------------------------------------------------
-// Editorial Copy & Indian Unit Display Helpers (Non-Verbatim Copy Only)
+// Editorial Copy, Abbreviation Expansion & Indian Unit Helpers (Non-Verbatim Only)
 // ---------------------------------------------------------------------------
 
-/** Normalizes non-verbatim display text to Indian currency units (`lakh`, `crore`, `lakh crore`). */
-function formatDisplayCurrency(text: string): string {
-  return normalizeIndianCurrencyDisplay(text);
+/** Normalizes non-verbatim display prose to Indian currency units and plain English. */
+function formatDisplayText(text: string): string {
+  const withIndianUnits = normalizeIndianCurrencyDisplay(text);
+  return withIndianUnits
+    .replace(/\bOB\b/g, "order book")
+    .replace(/\bEBLR\b/g, "repo-linked lending rate")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bEOP\b/g, "period-end");
 }
 
-/** Keeps Section B crisp at 1–2 plain-English sentences without repeating legal boilerplate. */
-function takeConciseSentences(text: string, maxSentences = 2): string {
-  const cleaned = formatDisplayCurrency(text).replace(/\s+/g, " ").trim();
+/** Keeps intros crisp at 1–2 plain-English sentences without repeating legal boilerplate. */
+function takeConciseSentences(text: string, maxSentences = 1): string {
+  const cleaned = formatDisplayText(text).replace(/\s+/g, " ").trim();
   if (!cleaned) return "";
 
   const sentences: string[] = [];
@@ -84,12 +94,11 @@ function isFinancialInstitutionIndustry(industry: string): boolean {
 }
 
 /**
- * Returns a genuinely disclosed quantitative figure from `plainShareSummary` ONLY when it
- * reports a real company number (excluding generic materiality bucket labels or caveats).
- * Never truncates monetary figures and normalizes to Indian units.
+ * Returns a genuinely disclosed quantitative figure ONLY when it reports a real company
+ * number (excluding generic materiality bucket labels or caveats).
  */
-function getCollapsedDisclosedFigure(member: CompanyThemeMembership): string | null {
-  const raw = member.plainShareSummary?.trim();
+function getDisclosedFigureFromString(rawInput?: string | null): string | null {
+  const raw = rawInput?.trim();
   if (!raw) return null;
 
   if (
@@ -108,7 +117,11 @@ function getCollapsedDisclosedFigure(member: CompanyThemeMembership): string | n
     return null;
   }
 
-  return formatDisplayCurrency(raw);
+  return formatDisplayText(raw);
+}
+
+function getCollapsedDisclosedFigure(member: CompanyThemeMembership): string | null {
+  return getDisclosedFigureFromString(member.plainShareSummary);
 }
 
 /** Rare clarifying flag shown on collapsed rows ONLY when needed to prevent misunderstanding. */
@@ -128,50 +141,214 @@ function getClarifyingStageFlag(
 }
 
 // ---------------------------------------------------------------------------
-// Split Header Editorial Artwork (Bespoke Company Plate -> Primary Theme Fallback)
+// Consolidated Expanded-Row Citations (V6 — Zero Duplicate Document Rows!)
 // ---------------------------------------------------------------------------
 
-function CompanyEditorialArtwork({
-  symbol,
-  primaryThemeId,
+function ConsolidatedRowCitations({
+  citations,
+  companyName,
+  nseSymbol,
+  themeName,
+  isin,
+  isRowOpen,
+  onOpenCitation,
 }: {
-  readonly symbol: string;
-  readonly primaryThemeId?: string | null;
+  readonly citations: readonly Citation[];
+  readonly companyName: string;
+  readonly nseSymbol: string;
+  readonly themeName: string;
+  readonly isin: string;
+  readonly isRowOpen: boolean;
+  readonly onOpenCitation: (cit: Citation) => void;
 }) {
-  const { getCompanyIllustration } = useLattice();
-  const illus = getCompanyIllustration(symbol, primaryThemeId);
-  const [activeSrc, setActiveSrc] = useState<string>(illus.src);
-  const [failed, setFailed] = useState<boolean>(false);
+  const groups = useMemo(() => consolidateCitationsByDocument(citations), [citations]);
+  const [expandedDocKey, setExpandedDocKey] = useState<string | null>(null);
 
-  useEffect(() => {
-    setActiveSrc(illus.src);
-    setFailed(false);
-  }, [illus.src, symbol, primaryThemeId]);
-
-  if (!activeSrc || failed) return null;
+  if (groups.length === 0) return null;
 
   return (
-    <div className="company-profile-hero__media" aria-hidden="true">
-      <img
-        src={activeSrc}
-        alt={illus.alt}
-        className="company-profile-hero__img"
-        loading="eager"
-        decoding="async"
-        onError={() => {
-          if (illus.fallbackSrc && activeSrc !== illus.fallbackSrc) {
-            setActiveSrc(illus.fallbackSrc);
-          } else {
-            setFailed(true);
-          }
-        }}
-      />
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      {groups.slice(0, 3).map((group: ConsolidatedCitationGroup) => {
+        if (group.citations.length === 1) {
+          const cit = group.citations[0];
+          const metaLine = [group.pagesLabel, group.filingDate ? formatShortDate(group.filingDate) : null]
+            .filter(Boolean)
+            .join(" · ");
+
+          return (
+            <button
+              key={group.docKey}
+              type="button"
+              tabIndex={isRowOpen ? 0 : -1}
+              className="source-link-row"
+              onClick={() => onOpenCitation(cit)}
+            >
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                  minWidth: 0,
+                  fontSize: "0.84rem",
+                  fontWeight: 500,
+                  color: "var(--ink-primary)",
+                }}
+              >
+                <FileText size={15} color="var(--accent-primary)" aria-hidden="true" />
+                <span className="no-truncate-prose">
+                  {group.title}
+                  {metaLine ? (
+                    <span style={{ color: "var(--ink-muted)", fontWeight: 400 }}>
+                      {" "}
+                      · {metaLine}
+                    </span>
+                  ) : null}
+                </span>
+              </span>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                  fontSize: "0.8125rem",
+                  color: "var(--accent-primary)",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <span>{isVerbatimVerified(cit) ? "Verified excerpt" : "Summary"}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </span>
+            </button>
+          );
+        }
+
+        const isGroupOpen = expandedDocKey === group.docKey;
+        const metaParts = [group.pagesLabel, group.excerptCountLabel].filter(Boolean);
+
+        return (
+          <div key={group.docKey} className="consolidated-source-row">
+            <button
+              type="button"
+              tabIndex={isRowOpen ? 0 : -1}
+              aria-expanded={isGroupOpen}
+              onClick={() =>
+                setExpandedDocKey((prev) => (prev === group.docKey ? null : group.docKey))
+              }
+              style={{
+                width: "100%",
+                textAlign: "left",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+                minHeight: 36,
+              }}
+            >
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="consolidated-source-row__head">
+                  <span
+                    className="consolidated-source-row__title no-truncate-prose"
+                    style={{ display: "inline-flex", alignItems: "center", gap: 7 }}
+                  >
+                    <FileText size={14} color="var(--accent-primary)" aria-hidden="true" />
+                    <span>{group.title}</span>
+                  </span>
+                </div>
+                {metaParts.length > 0 && (
+                  <p className="consolidated-source-row__meta no-truncate-prose">
+                    {metaParts.join(" · ")}
+                  </p>
+                )}
+              </div>
+
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  fontSize: "0.8125rem",
+                  fontWeight: 500,
+                  color: "var(--accent-primary)",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <span>{isGroupOpen ? "Hide" : "Excerpts"}</span>
+                {isGroupOpen ? (
+                  <ChevronUp size={14} aria-hidden="true" />
+                ) : (
+                  <ChevronDown size={14} aria-hidden="true" />
+                )}
+              </span>
+            </button>
+
+            {isGroupOpen && (
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                  paddingTop: 6,
+                  borderTop: "1px solid var(--border-subtle)",
+                }}
+                aria-label={`${companyName} (${nseSymbol}) supporting excerpts in ${themeName}`}
+                data-isin={isin}
+              >
+                {group.citations.map((cit, cIdx) => {
+                  const pageLabel =
+                    typeof cit.pageNumber === "number" && Number.isFinite(cit.pageNumber)
+                      ? `Page ${cit.pageNumber}`
+                      : cit.pageRef || `Excerpt ${cIdx + 1}`;
+                  return (
+                    <button
+                      key={cit.citationId}
+                      type="button"
+                      tabIndex={isRowOpen ? 0 : -1}
+                      className="source-link-row"
+                      style={{ minHeight: 40, padding: "6px 10px" }}
+                      onClick={() => onOpenCitation(cit)}
+                    >
+                      <span
+                        className="no-truncate-prose"
+                        style={{
+                          fontSize: "0.82rem",
+                          color: "var(--ink-secondary)",
+                        }}
+                      >
+                        <strong style={{ color: "var(--ink-primary)", fontWeight: 500 }}>
+                          {pageLabel}
+                        </strong>
+                        {cit.claimFacet ? ` · ${formatDisplayText(cit.claimFacet)}` : ""}
+                      </span>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          fontSize: "0.8rem",
+                          color: "var(--accent-primary)",
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <span>{isVerbatimVerified(cit) ? "Verified excerpt" : "Summary"}</span>
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Memorable Verified Hero Insight Card (Archetype-Aware — Never Forces Pie/Bar on Banks)
+// Compact Business Composition Visualisation (Archetype-Aware, Collapsed Notes)
 // ---------------------------------------------------------------------------
 
 function HeroInsightCard({
@@ -194,12 +371,27 @@ function HeroInsightCard({
       ? ` · p. ${insight.sourcePage}`
       : "";
 
+  const subtitleText = insight.subtitle ? formatDisplayText(insight.subtitle) : null;
+  const periodInSubtitle =
+    Boolean(subtitleText && insight.period) &&
+    subtitleText!.toLowerCase().includes(insight.period.trim().toLowerCase());
+
   const metaParts = [
-    insight.period,
+    !periodInSubtitle ? insight.period : null,
     insight.scope || null,
-    insight.isCalculated ? "Calculated from reported figures" : null,
-    insight.caveat ? formatDisplayCurrency(insight.caveat) : null,
   ].filter(Boolean);
+
+  // Tuck accounting qualifications / methodology caveats cleanly behind a collapsed Notes toggle
+  const noteLines: string[] = [];
+  if (insight.caveat && insight.caveat.trim().length > 0) {
+    noteLines.push(formatDisplayText(insight.caveat.trim()));
+  }
+  if (
+    insight.isCalculated &&
+    !noteLines.some((line) => /calculat/i.test(line))
+  ) {
+    noteLines.push("Calculated from reported company figures.");
+  }
 
   return (
     <section
@@ -209,22 +401,25 @@ function HeroInsightCard({
     >
       <div className="company-hero-insight__top">
         <p className="company-hero-insight__value">
-          {formatDisplayCurrency(insight.headlineValue)}
+          {formatDisplayText(insight.headlineValue)}
         </p>
         <p className="company-hero-insight__label no-truncate-prose">
-          {formatDisplayCurrency(insight.label)}
+          {formatDisplayText(insight.label)}
         </p>
-        {insight.subtitle && (
+        {subtitleText && (
           <p className="company-hero-insight__subtitle no-truncate-prose">
-            {formatDisplayCurrency(insight.subtitle)}
+            {subtitleText}
           </p>
         )}
       </div>
 
       {showBars && insight.proportionBars && (
-        <div className="company-hero-insight__bars">
+        <div className="company-hero-insight__bars" style={{ gap: 4, paddingTop: 4 }}>
           {insight.proportionBars.map((bar, idx) => {
-            const pctWidth = Math.max(0, Math.min(100, Number.isFinite(bar.valuePct) ? bar.valuePct : 0));
+            const pctWidth = Math.max(
+              0,
+              Math.min(100, Number.isFinite(bar.valuePct) ? bar.valuePct : 0)
+            );
             const fillMod =
               bar.accent === "secondary" || (bar.accent === undefined && idx === 1)
                 ? "company-hero-insight__bar-fill company-hero-insight__bar-fill--secondary"
@@ -233,16 +428,20 @@ function HeroInsightCard({
                   : "company-hero-insight__bar-fill";
 
             return (
-              <div key={`${bar.label}-${idx}`} className="company-hero-insight__bar-row">
+              <div
+                key={`${bar.label}-${idx}`}
+                className="company-hero-insight__bar-row"
+                style={{ gap: 2 }}
+              >
                 <div className="company-hero-insight__bar-head">
                   <span className="no-truncate-prose" style={{ fontWeight: idx === 0 ? 600 : 500 }}>
-                    {bar.label}
+                    {formatDisplayText(bar.label)}
                   </span>
                   <span className="tabular-nums" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-                    {formatDisplayCurrency(bar.formattedValue)}
+                    {formatDisplayText(bar.formattedValue)}
                   </span>
                 </div>
-                <div className="company-hero-insight__bar-track" aria-hidden="true">
+                <div className="company-hero-insight__bar-track" style={{ height: 6 }} aria-hidden="true">
                   <div className={fillMod} style={{ width: `${pctWidth}%` }} />
                 </div>
               </div>
@@ -251,38 +450,89 @@ function HeroInsightCard({
         </div>
       )}
 
-      {(metaParts.length > 0 || insight.sourceDocumentTitle) && (
-        <p className="company-hero-insight__meta no-truncate-prose">
-          {metaParts.join(" · ")}
-          {insight.sourceDocumentTitle && (
-            <>
-              {metaParts.length > 0 ? " · " : ""}
-              {insight.sourceUrl ? (
-                <a
-                  href={insight.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: "var(--accent-primary)" }}
-                >
-                  {insight.sourceDocumentTitle}
-                  {sourcePageSuffix} ↗
-                </a>
-              ) : (
-                <span>
-                  {insight.sourceDocumentTitle}
-                  {sourcePageSuffix}
-                </span>
+      {(metaParts.length > 0 || insight.sourceDocumentTitle || noteLines.length > 0) && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 6,
+          }}
+        >
+          {(metaParts.length > 0 || insight.sourceDocumentTitle) && (
+            <p className="company-hero-insight__meta no-truncate-prose">
+              {metaParts.join(" · ")}
+              {insight.sourceDocumentTitle && (
+                <>
+                  {metaParts.length > 0 ? " · " : ""}
+                  {insight.sourceUrl ? (
+                    <a
+                      href={insight.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "var(--accent-primary)" }}
+                    >
+                      {insight.sourceDocumentTitle}
+                      {sourcePageSuffix} ↗
+                    </a>
+                  ) : (
+                    <span>
+                      {insight.sourceDocumentTitle}
+                      {sourcePageSuffix}
+                    </span>
+                  )}
+                </>
               )}
-            </>
+            </p>
           )}
-        </p>
+
+          {noteLines.length > 0 && (
+            <details style={{ margin: 0 }}>
+              <summary
+                style={{
+                  cursor: "pointer",
+                  fontSize: "0.78rem",
+                  fontWeight: 500,
+                  color: "var(--ink-muted)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  listStyle: "none",
+                  paddingBlock: 2,
+                }}
+              >
+                <span>Notes</span>
+                <ChevronDown size={13} aria-hidden="true" />
+              </summary>
+              <div
+                style={{
+                  marginTop: 5,
+                  paddingTop: 5,
+                  borderTop: "1px solid var(--border-subtle)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 4,
+                }}
+              >
+                {noteLines.map((line, i) => (
+                  <p
+                    key={i}
+                    className="company-hero-insight__meta no-truncate-prose"
+                    style={{ color: "var(--ink-secondary)" }}
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
       )}
     </section>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Simplified Financial Disclosures Subcomponents (Zero Row-by-Row Repetition!)
+// Detailed Financial Disclosures Subcomponents (Zero Row-by-Row Repetition)
 // ---------------------------------------------------------------------------
 
 function HeadlineFactCard({ item }: { readonly item: FinancialDisclosureItem }) {
@@ -301,13 +551,15 @@ function HeadlineFactCard({ item }: { readonly item: FinancialDisclosureItem }) 
   return (
     <article className="financial-fact-card">
       <div className="financial-fact-card__value">
-        {formatDisplayCurrency(item.valueDisplay || item.formattedValue)}
+        {formatDisplayText(item.valueDisplay || item.formattedValue)}
       </div>
-      <div className="financial-fact-card__label no-truncate-prose">{item.reportedCategory}</div>
+      <div className="financial-fact-card__label no-truncate-prose">
+        {formatDisplayText(item.reportedCategory)}
+      </div>
       {(metaParts.length > 0 || showDenominator || item.isCalculated) && (
         <div className="financial-fact-card__meta no-truncate-prose">
           {[
-            showDenominator ? formatDisplayCurrency(item.denominator) : null,
+            showDenominator ? formatDisplayText(item.denominator) : null,
             ...metaParts,
             item.isCalculated && !/calc/i.test(item.note ?? "")
               ? "Calculated from reported figures"
@@ -322,7 +574,7 @@ function HeadlineFactCard({ item }: { readonly item: FinancialDisclosureItem }) 
           className="editorial-meta no-truncate-prose"
           style={{ marginTop: 4, color: "var(--ink-secondary)", lineHeight: 1.45 }}
         >
-          {formatDisplayCurrency(item.note)}
+          {formatDisplayText(item.note)}
         </p>
       )}
       {item.sourceDocumentTitle && (
@@ -352,25 +604,24 @@ function HeadlineFactCard({ item }: { readonly item: FinancialDisclosureItem }) 
 /**
  * Clean 3-column (`Category | Value | Share (calc.)`) or 2-column (`Category | Disclosed figure`)
  * table card. Prints period, denominator, methodology, and source ONCE beneath the table
- * (never repeated under every row!) and tucks longer notes into an expandable disclosure.
+ * and tucks longer notes into an expandable disclosure.
  */
 function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposureTable }) {
   const hasCalcShareCol = table.rows.some(
     (r) => typeof r.calculatedSharePct === "number" && Number.isFinite(r.calculatedSharePct)
   );
 
-  // Collect single table-level footnote parts (period, scope, denominator, methodology, source)
   const footnoteParts: string[] = [];
   const contextLine = [
     table.period,
     table.scope,
-    table.denominator ? formatDisplayCurrency(table.denominator) : null,
+    table.denominator ? formatDisplayText(table.denominator) : null,
   ]
     .filter((v) => v && v.trim().length > 0)
     .join(" · ");
   if (contextLine) footnoteParts.push(contextLine);
   if (table.methodologyNote && table.methodologyNote.trim()) {
-    footnoteParts.push(formatDisplayCurrency(table.methodologyNote.trim()));
+    footnoteParts.push(formatDisplayText(table.methodologyNote.trim()));
   }
 
   const firstRowSource = table.rows.find((r) => r.sourceDocumentTitle);
@@ -385,7 +636,6 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
       ? ` · p. ${docPage}`
       : "";
 
-  // Deduplicate row-level notes cleanly so repeated period/basis notes are NEVER printed per row
   const methodologyNorm = (table.methodologyNote ?? "").trim().toLowerCase();
   const tableNoteNorm = (table.note ?? "").trim().toLowerCase();
   const nonEmptyRowNotes = table.rows
@@ -397,7 +647,6 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
         x.note.toLowerCase() !== tableNoteNorm
     );
 
-  // If multiple rows share one identical note, consolidate it once rather than repeating per row
   const noteGroups = new Map<string, { note: string; categories: string[] }>();
   for (const entry of nonEmptyRowNotes) {
     const key = entry.note.toLowerCase();
@@ -412,7 +661,6 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
   }
   const consolidatedRowNotes = Array.from(noteGroups.values());
 
-  // If all rows share one short identical note and table.methodologyNote is absent, promote to bottom footnote
   const sharedSingleRowNote =
     !table.methodologyNote &&
     consolidatedRowNotes.length === 1 &&
@@ -422,11 +670,10 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
       : null;
 
   if (sharedSingleRowNote) {
-    footnoteParts.push(formatDisplayCurrency(sharedSingleRowNote));
+    footnoteParts.push(formatDisplayText(sharedSingleRowNote));
   }
 
   const detailsRowNotes = sharedSingleRowNote ? [] : consolidatedRowNotes;
-
   const hasExpandableNotes = Boolean(
     (table.note && table.note.trim().length > 0) || detailsRowNotes.length > 0
   );
@@ -434,7 +681,7 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
   return (
     <div className="financial-table-card">
       <h3 className="editorial-h3" style={{ fontSize: "1.02rem", fontWeight: 600 }}>
-        {table.groupTitle}
+        {formatDisplayText(table.groupTitle)}
       </h3>
 
       <div className="financial-exposure-table-wrap">
@@ -454,11 +701,11 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
           </thead>
           <tbody>
             {table.rows.map((row) => {
-              const valueCell = formatDisplayCurrency(row.valueDisplay || row.formattedValue);
+              const valueCell = formatDisplayText(row.valueDisplay || row.formattedValue);
               return (
                 <tr key={row.id}>
                   <td className="no-truncate-prose" style={{ fontWeight: 500 }}>
-                    {row.reportedCategory}
+                    {formatDisplayText(row.reportedCategory)}
                   </td>
                   <td style={{ fontWeight: 600 }}>{valueCell}</td>
                   {hasCalcShareCol && (
@@ -476,14 +723,13 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
         </table>
       </div>
 
-      {/* Single bottom footnote printed ONCE per table */}
       {(footnoteParts.length > 0 || table.sourceNote || docTitle) && (
         <p className="financial-table-footnote no-truncate-prose">
           {footnoteParts.join(". ")}
           {table.sourceNote ? (
             <>
               {footnoteParts.length > 0 ? " · " : ""}
-              {formatDisplayCurrency(table.sourceNote)}
+              {formatDisplayText(table.sourceNote)}
             </>
           ) : docTitle ? (
             <>
@@ -509,10 +755,11 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
         </p>
       )}
 
-      {/* Longer explanatory notes tucked cleanly behind expandable disclosure */}
       {hasExpandableNotes && (
         <details className="editorial-details" style={{ marginTop: 2 }}>
-          <summary style={{ padding: "10px 14px", minHeight: 42, fontSize: "0.84rem", fontWeight: 500 }}>
+          <summary
+            style={{ padding: "10px 14px", minHeight: 42, fontSize: "0.84rem", fontWeight: 500 }}
+          >
             <span>Notes &amp; methodology</span>
             <ChevronDown size={15} color="var(--ink-muted)" aria-hidden="true" />
           </summary>
@@ -526,7 +773,7 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
           >
             {table.note && (
               <p className="editorial-meta no-truncate-prose" style={{ color: "var(--ink-secondary)" }}>
-                {formatDisplayCurrency(table.note)}
+                {formatDisplayText(table.note)}
               </p>
             )}
             {detailsRowNotes.map((item, idx) => (
@@ -537,11 +784,13 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
               >
                 {item.categories.length === 1 ? (
                   <>
-                    <strong style={{ color: "var(--ink-primary)" }}>{item.categories[0]}:</strong>{" "}
-                    {formatDisplayCurrency(item.note)}
+                    <strong style={{ color: "var(--ink-primary)" }}>
+                      {formatDisplayText(item.categories[0])}:
+                    </strong>{" "}
+                    {formatDisplayText(item.note)}
                   </>
                 ) : (
-                  formatDisplayCurrency(item.note)
+                  formatDisplayText(item.note)
                 )}
               </p>
             ))}
@@ -554,7 +803,7 @@ function SelectedExposureTableBlock({ table }: { readonly table: FinancialExposu
 
 function CompositionChartBlock({ group }: { readonly group: FinancialCompositionGroup }) {
   const contextMeta = [
-    group.denominator ? formatDisplayCurrency(group.denominator) : null,
+    group.denominator ? formatDisplayText(group.denominator) : null,
     group.period,
     group.scope,
   ]
@@ -565,7 +814,7 @@ function CompositionChartBlock({ group }: { readonly group: FinancialComposition
     <div className="financial-table-card">
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <h3 className="editorial-h3" style={{ fontSize: "1.02rem", fontWeight: 600 }}>
-          {group.groupTitle}
+          {formatDisplayText(group.groupTitle)}
         </h3>
         {contextMeta && <p className="editorial-meta no-truncate-prose">{contextMeta}</p>}
       </div>
@@ -588,13 +837,13 @@ function CompositionChartBlock({ group }: { readonly group: FinancialComposition
                   className="no-truncate-prose"
                   style={{ fontSize: "0.9rem", fontWeight: 500, color: "var(--ink-primary)" }}
                 >
-                  {seg.reportedCategory}
+                  {formatDisplayText(seg.reportedCategory)}
                 </span>
                 <span
                   className="tabular-nums"
                   style={{ fontSize: "0.9rem", fontWeight: 600, color: "var(--ink-primary)" }}
                 >
-                  {formatDisplayCurrency(seg.valueDisplay || seg.formattedValue)}
+                  {formatDisplayText(seg.valueDisplay || seg.formattedValue)}
                 </span>
               </div>
 
@@ -620,7 +869,7 @@ function CompositionChartBlock({ group }: { readonly group: FinancialComposition
 
               {seg.note && (
                 <p className="editorial-meta no-truncate-prose" style={{ fontSize: "0.8rem" }}>
-                  {formatDisplayCurrency(seg.note)}
+                  {formatDisplayText(seg.note)}
                 </p>
               )}
             </div>
@@ -630,15 +879,33 @@ function CompositionChartBlock({ group }: { readonly group: FinancialComposition
 
       {group.note && (
         <p className="financial-table-footnote no-truncate-prose">
-          {formatDisplayCurrency(group.note)}
+          {formatDisplayText(group.note)}
         </p>
       )}
     </div>
   );
 }
 
+/** Returns true ONLY when a composition chart is an exact 1:1 duplicate of heroInsight.proportionBars. */
+function isDuplicateOfHeroBars(
+  group: FinancialCompositionGroup,
+  heroInsight: CompanyHeroInsight | null
+): boolean {
+  if (!heroInsight?.proportionBars || heroInsight.proportionBars.length < 2) return false;
+  if (group.segments.length !== heroInsight.proportionBars.length) return false;
+
+  return group.segments.every((seg, i) => {
+    const bar = heroInsight.proportionBars![i];
+    if (!bar) return false;
+    const sameLabel =
+      seg.reportedCategory.trim().toLowerCase() === bar.label.trim().toLowerCase();
+    const closePct = Math.abs(seg.value - bar.valuePct) < 0.25;
+    return sameLabel && closePct;
+  });
+}
+
 // ---------------------------------------------------------------------------
-// Related Companies & Economic Sensitivity Types
+// Related Companies Types
 // ---------------------------------------------------------------------------
 
 type ConnectionFilter = "all" | "shared" | "supply";
@@ -650,18 +917,14 @@ interface RelatedCompanyCard {
   readonly explanation: string;
 }
 
-interface CompanySensitivityLink {
-  readonly scenarioId: string;
-  readonly title: string;
-  readonly summary: string;
-}
-
 // ---------------------------------------------------------------------------
 // Main Component
 // ---------------------------------------------------------------------------
 
 export function CompanyProfileView({
   symbol,
+  fromOrigin,
+  fromLabel,
   fromThemeId,
   fromPartId,
   fromStageId,
@@ -674,11 +937,11 @@ export function CompanyProfileView({
     getTheme,
     getQuote,
     getCompanyLogoPath,
+    getCompanyIllustration,
     getCompanyMemberships,
+    getCompanyEconomicSensitivities,
     getCompanyFinancialDisclosures,
     getConsolidatedCompanySources,
-    getSupplyChainGraph,
-    getThemeEconomicSensitivities,
     getAssemblyForTheme,
     getVisualStoriesForTheme,
     resolveThemeId,
@@ -693,6 +956,9 @@ export function CompanyProfileView({
   const { active, exited } = getCompanyMemberships(symbol);
   const financialDisclosures = getCompanyFinancialDisclosures(symbol);
   const consolidatedSources = getConsolidatedCompanySources(symbol);
+  // V6 P0: Strictly company-specific economic sensitivities (ZERO business-theme inheritance!)
+  const companySensitivities: readonly CompanyEconomicSensitivity[] =
+    getCompanyEconomicSensitivities(symbol);
 
   const resolvedFromThemeId = fromThemeId ? resolveThemeId(fromThemeId) : undefined;
   const fromTheme = resolvedFromThemeId ? getTheme(resolvedFromThemeId) : undefined;
@@ -717,10 +983,34 @@ export function CompanyProfileView({
 
   const quote = company ? getQuote(company.nseSymbol, company.isin) : getQuote(symbol);
 
-  const [expandedThemeId, setExpandedThemeId] = useState<string | null>(null);
-  const [expandedSourceId, setExpandedSourceId] = useState<string | null>(null);
+  const [expandedThemeIds, setExpandedThemeIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [expandedSourceIds, setExpandedSourceIds] = useState<ReadonlySet<string>>(() => new Set());
   const [selectedTraitId, setSelectedTraitId] = useState<string | null>(null);
   const [connectionFilter, setConnectionFilter] = useState<ConnectionFilter>("all");
+
+  const toggleThemeRow = (themeId: string) => {
+    setExpandedThemeIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(themeId)) {
+        next.delete(themeId);
+      } else {
+        next.add(themeId);
+      }
+      return next;
+    });
+  };
+
+  const toggleSourceCard = (canonicalId: string) => {
+    setExpandedSourceIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(canonicalId)) {
+        next.delete(canonicalId);
+      } else {
+        next.add(canonicalId);
+      }
+      return next;
+    });
+  };
 
   // Resolve the arrival context theme (matches clicked component, stage, or ?from= theme/scenario)
   const arrivalThemeId = useMemo(() => {
@@ -792,7 +1082,7 @@ export function CompanyProfileView({
     return { business, financial, macro };
   }, [active, arrivalThemeId]);
 
-  // Contextual discovery callout text (#F7F4EE band right beneath split header when arriving via ?from=)
+  // Compact contextual discovery note (integrated neatly inside Business activities, zero hero bloat)
   const discoveryCallout = useMemo(() => {
     if (!fromTheme) return null;
     const matchedEntry =
@@ -801,29 +1091,44 @@ export function CompanyProfileView({
       exited.find((item) => item.theme.themeId === resolvedFromThemeId);
 
     const explanation = matchedEntry
-      ? formatDisplayCurrency(
-          matchedEntry.member.contextualThesis ||
-            matchedEntry.member.contextThesis ||
-            matchedEntry.member.economicRole ||
-            matchedEntry.member.roleSummary
+      ? formatDisplayText(
+          matchedEntry.member.economicRole ||
+            matchedEntry.member.roleSummary ||
+            matchedEntry.member.contextualThesis ||
+            matchedEntry.member.contextThesis
         )
-      : fromPart?.explanation || fromPart?.shortRole
-        ? formatDisplayCurrency(fromPart.explanation || fromPart.shortRole)
+      : fromPart?.shortRole || fromPart?.explanation
+        ? formatDisplayText(fromPart.shortRole || fromPart.explanation || "")
         : null;
 
     if (!explanation) return null;
 
     return {
       eyebrow: arrivalContextLabel || `From ${displayShortThemeName(fromTheme)}`,
-      body: takeConciseSentences(explanation, 2),
+      body: takeConciseSentences(explanation, 1),
     };
   }, [active, arrivalContextLabel, arrivalThemeId, exited, fromPart, fromTheme, resolvedFromThemeId]);
 
-  // Primary business theme ID (for fallback editorial illustration if no bespoke company plate exists)
+  // Primary business theme ID (passed to V6 nullable audited resolver)
   const primaryBusinessThemeId = useMemo(() => {
     const primary = groupedActive.business.find((item) => item.member.isPrimaryBusiness);
     return primary?.theme.themeId ?? groupedActive.business[0]?.theme.themeId ?? null;
   }, [groupedActive.business]);
+
+  // V6 P0: Audited nullable illustration resolver (returns null cleanly rather than a wrong picture!)
+  const companyIllus = company
+    ? getCompanyIllustration(company.nseSymbol, primaryBusinessThemeId)
+    : null;
+  const resolvedIllusSrc = companyIllus?.src ?? null;
+  const resolvedIllusFallback = companyIllus?.fallbackSrc ?? null;
+
+  const [activeIllusSrc, setActiveIllusSrc] = useState<string | null>(resolvedIllusSrc);
+  const [illusFailed, setIllusFailed] = useState<boolean>(false);
+
+  useEffect(() => {
+    setActiveIllusSrc(resolvedIllusSrc);
+    setIllusFailed(false);
+  }, [resolvedIllusSrc, symbol, primaryBusinessThemeId]);
 
   // §12 PERMANENT FIX + Default-Collapsed Rule:
   // Key initialization strictly on navigation identity via ref so every company visit starts
@@ -836,70 +1141,32 @@ export function CompanyProfileView({
     if (lastInitKeyRef.current === initKey) return;
     lastInitKeyRef.current = initKey;
 
-    setExpandedThemeId(null);
-    setExpandedSourceId(null);
+    setExpandedThemeIds(new Set());
+    setExpandedSourceIds(new Set());
     setSelectedTraitId(null);
     setConnectionFilter("all");
   }, [atlas, company, initKey]);
 
-  // Dedicated Economic Sensitivities (direct macro memberships + primary theme macro sensitivities)
-  const companySensitivities = useMemo<readonly CompanySensitivityLink[]>(() => {
-    const list: CompanySensitivityLink[] = [];
-    const seen = new Set<string>();
-
-    for (const { theme, member } of groupedActive.macro) {
-      if (seen.has(theme.themeId)) continue;
-      seen.add(theme.themeId);
-      list.push({
-        scenarioId: theme.themeId,
-        title: theme.name,
-        summary: takeConciseSentences(
-          member.economicRole || member.roleSummary || member.contextualThesis || theme.shortThesis || theme.oneLineThesis,
-          2
-        ),
-      });
-    }
-
-    for (const { theme } of groupedActive.business.slice(0, 3)) {
-      const links = getThemeEconomicSensitivities(theme.themeId);
-      for (const link of links) {
-        const scenarioId = link.scenarioId || link.targetThemeId;
-        if (!scenarioId || seen.has(scenarioId)) continue;
-        const target = link.targetTheme ?? getTheme(scenarioId);
-        if (!target || target.themeKind !== "MACRO_SCENARIO") continue;
-        seen.add(scenarioId);
-        list.push({
-          scenarioId,
-          title: target.name,
-          summary: takeConciseSentences(link.summary || target.shortThesis || target.oneLineThesis, 2),
-        });
-        if (list.length >= 4) break;
-      }
-      if (list.length >= 4) break;
-    }
-
-    return list;
-  }, [getTheme, getThemeEconomicSensitivities, groupedActive.business, groupedActive.macro]);
-
-  // Related companies (concrete shared activities + purified supply-chain peers only)
+  // Related companies (STRICTLY company-specific: shared active business themes + curated company neighbors ONLY;
+  // NEVER inherits broad theme-level supply-chain transferNotes onto individual sub-segment companies!)
   const relatedCompanies = useMemo<readonly RelatedCompanyCard[]>(() => {
     if (!atlas || !company) return [];
 
     const selfSym = company.nseSymbol.toUpperCase();
-    const companyThemeIds = new Set(groupedActive.business.map((item) => item.theme.themeId));
     const cards: RelatedCompanyCard[] = [];
     const seen = new Set<string>([selfSym]);
 
     const sharedCounts = new Map<
       string,
-      { profile: CompanyProfile; themeNames: string[]; isCuratedPeer: boolean }
+      { profile: CompanyProfile; themeNames: string[]; score: number; isCuratedPeer: boolean }
     >();
     const curatedPeers = new Set(
       (company.supplyChainNeighbors?.peers ?? []).map((s) => s.toUpperCase())
     );
 
-    for (const { theme } of groupedActive.business) {
+    for (const { theme, member } of groupedActive.business) {
       const label = displayShortThemeName(theme);
+      const themeWeight = member.isPrimaryBusiness ? 2 : 1;
       for (const m of theme.activeMembers) {
         const sym = m.nseSymbol.toUpperCase();
         if (sym === selfSym) continue;
@@ -907,11 +1174,15 @@ export function CompanyProfileView({
         if (!profile) continue;
         const existing = sharedCounts.get(sym);
         if (existing) {
-          if (!existing.themeNames.includes(label)) existing.themeNames.push(label);
+          if (!existing.themeNames.includes(label)) {
+            existing.themeNames.push(label);
+            existing.score += themeWeight;
+          }
         } else {
           sharedCounts.set(sym, {
             profile,
             themeNames: [label],
+            score: themeWeight + (curatedPeers.has(sym) ? 4 : 0),
             isCuratedPeer: curatedPeers.has(sym),
           });
         }
@@ -919,13 +1190,26 @@ export function CompanyProfileView({
     }
 
     const sortedShared = Array.from(sharedCounts.values()).sort((a, b) => {
-      if (a.isCuratedPeer !== b.isCuratedPeer) return a.isCuratedPeer ? -1 : 1;
+      if (b.score !== a.score) return b.score - a.score;
       if (b.themeNames.length !== a.themeNames.length)
         return b.themeNames.length - a.themeNames.length;
       return a.profile.companyName.localeCompare(b.profile.companyName);
     });
 
-    for (const entry of sortedShared.slice(0, 4)) {
+    const curatedSupplyEntries: { readonly symbol: string; readonly badgeLabel: string }[] = [
+      ...(company.supplyChainNeighbors?.upstream ?? []).map((s) => ({
+        symbol: s.toUpperCase(),
+        badgeLabel: "Adjacent upstream industry",
+      })),
+      ...(company.supplyChainNeighbors?.downstream ?? []).map((s) => ({
+        symbol: s.toUpperCase(),
+        badgeLabel: "Adjacent downstream industry",
+      })),
+    ];
+
+    const maxShared = curatedSupplyEntries.length > 0 ? 4 : 6;
+
+    for (const entry of sortedShared.slice(0, maxShared)) {
       const sym = entry.profile.nseSymbol.toUpperCase();
       if (seen.has(sym) || entry.themeNames.length === 0) continue;
       seen.add(sym);
@@ -942,42 +1226,29 @@ export function CompanyProfileView({
       });
     }
 
+    // Add ONLY explicitly curated company-level supply-chain neighbors using THAT company's own business summary
     let supplyAdded = 0;
-    for (const { theme } of groupedActive.business.slice(0, 2)) {
-      const graph = getSupplyChainGraph(theme.themeId);
-      const links = [
-        ...graph.upstream.map((l) => ({ link: l, dir: "Upstream industry" as const })),
-        ...graph.downstream.map((l) => ({ link: l, dir: "Downstream industry" as const })),
-      ];
-
-      for (const { link, dir } of links) {
-        if (companyThemeIds.has(link.targetThemeId)) continue;
-        if (!link.transferNote || link.transferNote.trim().length < 10) continue;
-        for (const m of link.targetTheme.activeMembers.slice(0, 1)) {
-          const sym = m.nseSymbol.toUpperCase();
-          if (seen.has(sym)) continue;
-          const profile = getCompany(sym);
-          if (!profile) continue;
-          seen.add(sym);
-          const cleanNote = link.transferNote.endsWith(".")
-            ? link.transferNote
-            : `${link.transferNote}.`;
-          cards.push({
-            company: profile,
-            category: "supply",
-            badgeLabel: dir,
-            explanation: `${displayShortThemeName(link.targetTheme)}: ${cleanNote}`,
-          });
-          supplyAdded += 1;
-          if (supplyAdded >= 4) break;
-        }
-        if (supplyAdded >= 4) break;
-      }
+    for (const entry of curatedSupplyEntries) {
+      if (seen.has(entry.symbol)) continue;
+      const profile = getCompany(entry.symbol);
+      if (!profile) continue;
+      seen.add(entry.symbol);
+      const neighborSummary = takeConciseSentences(
+        profile.whatItDoes || profile.businessEssence || profile.legacyNseIndustry,
+        1
+      );
+      cards.push({
+        company: profile,
+        category: "supply",
+        badgeLabel: entry.badgeLabel,
+        explanation: neighborSummary,
+      });
+      supplyAdded += 1;
       if (supplyAdded >= 4) break;
     }
 
     return cards;
-  }, [atlas, company, getCompany, getSupplyChainGraph, groupedActive.business]);
+  }, [atlas, company, getCompany, groupedActive.business]);
 
   if (!atlas || !company) {
     return (
@@ -995,6 +1266,7 @@ export function CompanyProfileView({
     );
   }
 
+  const hasArtwork = Boolean(companyIllus && activeIllusSrc && !illusFailed);
   const isSavedCompany = hasSavedNote(company.nseSymbol, undefined);
   const isPendingResearch =
     company.coverageStatus === "PENDING_RESEARCH" && active.length === 0;
@@ -1011,14 +1283,19 @@ export function CompanyProfileView({
           ? "quote-delta--negative"
           : "quote-delta--flat";
 
-  const backLabel = fromTheme
-    ? fromPart?.label
-      ? `${displayShortThemeName(fromTheme)} · ${fromPart.label}`
-      : fromStage?.label
-        ? `${displayShortThemeName(fromTheme)} · ${fromStage.label}`
-        : displayShortThemeName(fromTheme)
-    : "Back";
+  // V6 P0: Search -> Company ALWAYS displays "← Search" (never "← Railway Brakes")!
+  const backLabel =
+    fromOrigin === "search"
+      ? fromLabel?.trim() || "Search"
+      : fromTheme
+        ? fromPart?.label
+          ? `${displayShortThemeName(fromTheme)} · ${fromPart.label}`
+          : fromStage?.label
+            ? `${displayShortThemeName(fromTheme)} · ${fromStage.label}`
+            : displayShortThemeName(fromTheme)
+        : fromLabel?.trim() || "Back";
 
+  // V6 §4: Concise ONE-sentence plain-English business description
   const conciseSummary = takeConciseSentences(
     company.businessOverview ||
       company.whatItDoes ||
@@ -1029,7 +1306,7 @@ export function CompanyProfileView({
             .map((a) => displayShortThemeName(a.theme))
             .join(", ")}.`
         : `Listed NIFTY 500 company in ${company.legacyNseIndustry}.`),
-    2
+    1
   );
 
   const isBankOrFin = isFinancialInstitutionIndustry(company.legacyNseIndustry);
@@ -1048,25 +1325,34 @@ export function CompanyProfileView({
     company.archetype ?? financialDisclosures?.archetype ?? (isBankOrFin ? "bank" : "general");
   const heroInsight = company.heroInsight ?? financialDisclosures?.heroInsight ?? null;
 
+  // Deduplicate detailed financial disclosures against the top hero insight
   const dedupedHeadlineFacts = (() => {
     const facts = financialDisclosures?.headlineFacts ?? [];
     if (!heroInsight) return facts;
-    const heroValNorm = formatDisplayCurrency(heroInsight.headlineValue).trim().toLowerCase();
-    const heroLabelNorm = formatDisplayCurrency(heroInsight.label).trim().toLowerCase();
+    const heroValNorm = formatDisplayText(heroInsight.headlineValue).trim().toLowerCase();
+    const heroLabelNorm = formatDisplayText(heroInsight.label).trim().toLowerCase();
     return facts.filter((item) => {
-      const valNorm = formatDisplayCurrency(item.valueDisplay || item.formattedValue)
+      const valNorm = formatDisplayText(item.valueDisplay || item.formattedValue)
         .trim()
         .toLowerCase();
-      const labelNorm = formatDisplayCurrency(item.reportedCategory).trim().toLowerCase();
-      return !(valNorm === heroValNorm && labelNorm === heroLabelNorm);
+      const labelNorm = formatDisplayText(item.reportedCategory).trim().toLowerCase();
+      if (valNorm === heroValNorm && labelNorm === heroLabelNorm) return false;
+      if (valNorm === heroValNorm && facts.length === 1) return false;
+      return true;
     });
   })();
 
-  const hasStructuredFinancials = Boolean(
+  const dedupedCompositionCharts = (() => {
+    const charts = financialDisclosures?.compositionCharts ?? [];
+    if (companyArchetype === "bank") return [];
+    return charts.filter((group) => !isDuplicateOfHeroBars(group, heroInsight));
+  })();
+
+  const hasDetailedFinancials = Boolean(
     financialDisclosures &&
       (dedupedHeadlineFacts.length > 0 ||
         financialDisclosures.selectedExposureTables.length > 0 ||
-        (financialDisclosures.compositionCharts.length > 0 && companyArchetype !== "bank"))
+        dedupedCompositionCharts.length > 0)
   );
 
   const sharedCount = relatedCompanies.filter((c) => c.category === "shared").length;
@@ -1075,6 +1361,10 @@ export function CompanyProfileView({
     connectionFilter === "all"
       ? relatedCompanies
       : relatedCompanies.filter((c) => c.category === connectionFilter);
+
+  const arrivalRowInBusiness = Boolean(
+    arrivalThemeId && groupedActive.business.some((item) => item.theme.themeId === arrivalThemeId)
+  );
 
   const renderActivityList = (
     kind: ThemeKind,
@@ -1104,18 +1394,16 @@ export function CompanyProfileView({
 
         <div className="company-activity-list">
           {items.map(({ theme, member }) => {
-            const isOpen = expandedThemeId === theme.themeId;
+            const isOpen = expandedThemeIds.has(theme.themeId);
             const isArrivalRow = theme.themeId === arrivalThemeId;
             const triggerId = `company-theme-trigger-${theme.themeId}`;
             const panelId = `company-theme-panel-${theme.themeId}`;
             const disclosedFigure = getCollapsedDisclosedFigure(member);
             const clarifyingFlag = getClarifyingStageFlag(member);
-            const summaryText = formatDisplayCurrency(
+            const summaryText = formatDisplayText(
               member.contextualThesis || member.contextThesis
             );
-            const roleText = formatDisplayCurrency(
-              member.economicRole || member.roleSummary
-            );
+            const roleText = formatDisplayText(member.economicRole || member.roleSummary);
             const isSavedInTheme = hasSavedNote(company.nseSymbol, theme.themeId);
 
             return (
@@ -1131,21 +1419,17 @@ export function CompanyProfileView({
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   className="company-activity-row__trigger"
-                  onClick={() =>
-                    setExpandedThemeId((prev) =>
-                      prev === theme.themeId ? null : theme.themeId
-                    )
-                  }
+                  onClick={() => toggleThemeRow(theme.themeId)}
                 >
                   <div className="company-activity-row__content">
                     {isArrivalRow && arrivalContextLabel && (
-                      <span className="eyebrow eyebrow--accent" style={{ fontSize: "0.78rem" }}>
+                      <span className="eyebrow eyebrow--accent" style={{ fontSize: "0.76rem" }}>
                         {arrivalContextLabel}
                       </span>
                     )}
 
                     <div className="company-activity-row__title-line">
-                      <h4 className="editorial-h3" style={{ fontWeight: 600, fontSize: "1.08rem" }}>
+                      <h4 className="editorial-h3" style={{ fontWeight: 600, fontSize: "1.06rem" }}>
                         {theme.name}
                       </h4>
                       {member.isPrimaryBusiness && (
@@ -1206,15 +1490,14 @@ export function CompanyProfileView({
                       height: 28,
                       flexShrink: 0,
                       borderRadius: "50%",
-                      color: "var(--ink-muted)",
+                      color: isOpen ? "var(--accent-primary)" : "var(--ink-muted)",
                       marginTop: 2,
+                      transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+                      transition:
+                        "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease",
                     }}
                   >
-                    {isOpen ? (
-                      <ChevronUp size={18} strokeWidth={1.85} />
-                    ) : (
-                      <ChevronDown size={18} strokeWidth={1.85} />
-                    )}
+                    <ChevronDown size={18} strokeWidth={1.85} />
                   </span>
                 </button>
 
@@ -1231,62 +1514,23 @@ export function CompanyProfileView({
                       <p className="editorial-prose no-truncate-prose">{summaryText}</p>
 
                       {member.citations.length > 0 && (
-                        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                          {member.citations.slice(0, 2).map((cit) => (
-                            <button
-                              key={cit.citationId}
-                              type="button"
-                              tabIndex={isOpen ? 0 : -1}
-                              className="source-link-row"
-                              onClick={() =>
-                                openCitation({
-                                  citation: cit,
-                                  companyName: company.companyName,
-                                  nseSymbol: company.nseSymbol,
-                                  themeName: theme.name,
-                                  isin: company.isin,
-                                })
-                              }
-                            >
-                              <span
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 8,
-                                  minWidth: 0,
-                                  fontSize: "0.84rem",
-                                  fontWeight: 500,
-                                  color: "var(--ink-primary)",
-                                }}
-                              >
-                                <FileText
-                                  size={15}
-                                  color="var(--accent-primary)"
-                                  aria-hidden="true"
-                                />
-                                <span className="no-truncate-prose">
-                                  {formatShortSourceLabel(cit)}
-                                </span>
-                              </span>
-                              <span
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 5,
-                                  fontSize: "0.8125rem",
-                                  color: "var(--accent-primary)",
-                                  whiteSpace: "nowrap",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                <span>
-                                  {isVerbatimVerified(cit) ? "Verified excerpt" : "Summary"}
-                                </span>
-                                <ArrowUpRight size={14} aria-hidden="true" />
-                              </span>
-                            </button>
-                          ))}
-                        </div>
+                        <ConsolidatedRowCitations
+                          citations={member.citations}
+                          companyName={company.companyName}
+                          nseSymbol={company.nseSymbol}
+                          themeName={theme.name}
+                          isin={company.isin}
+                          isRowOpen={isOpen}
+                          onOpenCitation={(cit) =>
+                            openCitation({
+                              citation: cit,
+                              companyName: company.companyName,
+                              nseSymbol: company.nseSymbol,
+                              themeName: theme.name,
+                              isin: company.isin,
+                            })
+                          }
+                        />
                       )}
 
                       <div
@@ -1367,7 +1611,7 @@ export function CompanyProfileView({
   };
 
   const renderConsolidatedSourceCard = (doc: ConsolidatedSourceDocument) => {
-    const isExpanded = expandedSourceId === doc.canonicalId;
+    const isExpanded = expandedSourceIds.has(doc.canonicalId);
     const triggerId = `source-doc-trigger-${doc.canonicalId}`;
     const panelId = `source-doc-panel-${doc.canonicalId}`;
 
@@ -1444,22 +1688,21 @@ export function CompanyProfileView({
                 aria-controls={panelId}
                 className="btn-ghost"
                 style={{ fontSize: "0.82rem", color: "var(--ink-secondary)", paddingInline: 8 }}
-                onClick={() =>
-                  setExpandedSourceId((prev) =>
-                    prev === doc.canonicalId ? null : doc.canonicalId
-                  )
-                }
+                onClick={() => toggleSourceCard(doc.canonicalId)}
               >
                 <span>
                   {isExpanded
                     ? "Hide citations"
                     : `${doc.claims.length} ${doc.claims.length === 1 ? "citation" : "citations"}`}
                 </span>
-                {isExpanded ? (
-                  <ChevronUp size={15} aria-hidden="true" />
-                ) : (
-                  <ChevronDown size={15} aria-hidden="true" />
-                )}
+                <ChevronDown
+                  size={15}
+                  aria-hidden="true"
+                  style={{
+                    transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                    transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  }}
+                />
               </button>
             )}
           </div>
@@ -1541,8 +1784,8 @@ export function CompanyProfileView({
   };
 
   return (
-    <div className="reading-column" style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Quiet Navigation & Save Bar (Restores Exact ReturnContext & Scroll Position on Back) */}
+    <div className="reading-column" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      {/* Quiet Navigation & Save Bar (Restores Exact ReturnContext & Origin Label on Back) */}
       <div
         style={{
           display: "flex",
@@ -1586,10 +1829,16 @@ export function CompanyProfileView({
         </button>
       </div>
 
-      {/* 1. Split Editorial Header on Pure #FFFFFF with Right-Hand Technical Artwork */}
-      <header className="company-profile-hero">
+      {/* 1. Split Editorial Header on Pure #FFFFFF (Full-Width Balanced Layout When Illustration Is Null) */}
+      <header
+        className={
+          hasArtwork
+            ? "company-profile-hero"
+            : "company-profile-hero company-profile-hero--no-media"
+        }
+      >
         <div className="company-profile-hero__identity">
-          <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
             <CompanyLogo
               symbol={company.nseSymbol}
               name={company.companyName}
@@ -1598,7 +1847,7 @@ export function CompanyProfileView({
             />
             <div style={{ minWidth: 0 }}>
               <h1 className="editorial-h1">{company.companyName}</h1>
-              <p className="editorial-meta" style={{ marginTop: 4 }}>
+              <p className="editorial-meta" style={{ marginTop: 3 }}>
                 <span style={{ fontWeight: 600, color: "var(--ink-secondary)" }}>
                   {company.nseSymbol}
                 </span>
@@ -1615,18 +1864,18 @@ export function CompanyProfileView({
 
           {quote && (
             <div
-              aria-label="Latest end-of-day price"
+              aria-label="Latest stock close"
               style={{
                 display: "flex",
                 alignItems: "baseline",
                 flexWrap: "wrap",
-                gap: "4px 10px",
+                gap: "3px 9px",
                 fontVariantNumeric: "tabular-nums",
               }}
             >
               <span
                 style={{
-                  fontSize: "1.05rem",
+                  fontSize: "1.02rem",
                   fontWeight: 600,
                   color: "var(--ink-primary)",
                 }}
@@ -1638,7 +1887,7 @@ export function CompanyProfileView({
               </span>
               {quote.tradeDate && (
                 <span className="editorial-meta" style={{ fontSize: "0.78rem" }}>
-                  {formatShortDate(quote.tradeDate)}
+                  Stock close · {formatShortDate(quote.tradeDate)}
                 </span>
               )}
             </div>
@@ -1648,8 +1897,8 @@ export function CompanyProfileView({
             className="no-truncate-prose"
             style={{
               margin: 0,
-              fontSize: "0.96rem",
-              lineHeight: 1.56,
+              fontSize: "0.9375rem",
+              lineHeight: 1.5,
               color: "var(--ink-primary)",
             }}
           >
@@ -1657,34 +1906,34 @@ export function CompanyProfileView({
           </p>
         </div>
 
-        <CompanyEditorialArtwork
-          symbol={company.nseSymbol}
-          primaryThemeId={primaryBusinessThemeId}
-        />
+        {hasArtwork && activeIllusSrc && companyIllus && (
+          <div className="company-profile-hero__media" aria-hidden="true">
+            <img
+              src={activeIllusSrc}
+              alt={companyIllus.alt}
+              className="company-profile-hero__img"
+              loading="eager"
+              decoding="async"
+              onError={() => {
+                if (resolvedIllusFallback && activeIllusSrc !== resolvedIllusFallback) {
+                  setActiveIllusSrc(resolvedIllusFallback);
+                } else {
+                  setIllusFailed(true);
+                }
+              }}
+            />
+          </div>
+        )}
       </header>
 
-      {/* 2. Contextual Discovery Callout (#F7F4EE band when arriving from a theme or scenario) */}
-      {discoveryCallout && (
-        <aside className="company-discovery-callout" aria-label={discoveryCallout.eyebrow}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, flex: 1 }}>
-            <span className="eyebrow eyebrow--accent" style={{ fontSize: "0.78rem" }}>
-              {discoveryCallout.eyebrow}
-            </span>
-            <p className="company-discovery-callout__text no-truncate-prose">
-              {discoveryCallout.body}
-            </p>
-          </div>
-        </aside>
-      )}
-
-      {/* 3. One Memorable Verified Financial Insight (Archetype-Aware #F7F4EE Highlight) */}
+      {/* 2. Compact Business Composition Visualisation (Archetype-Aware, Collapsed Notes) */}
       {heroInsight && <HeroInsightCard insight={heroInsight} archetype={companyArchetype} />}
 
       {/* Honest Pending-Research State */}
       {isPendingResearch && (
         <section
           className="inset-well"
-          style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 6 }}
+          style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 6 }}
         >
           <p
             style={{
@@ -1704,18 +1953,33 @@ export function CompanyProfileView({
         </section>
       )}
 
-      {/* 4. Business activities (Full-Width Vertical Expandable List — All Collapsed by Default) */}
+      {/* 3. Business Activities and Thematic Exposure (Full-Width Vertical List — Collapsed by Default) */}
       {(groupedActive.business.length > 0 ||
         groupedActive.financial.length > 0 ||
         exited.length > 0 ||
-        traitItems.length > 0) && (
+        traitItems.length > 0 ||
+        Boolean(discoveryCallout && !arrivalRowInBusiness)) && (
         <section
           aria-labelledby="business-activities-heading"
-          style={{ display: "flex", flexDirection: "column", gap: 20 }}
+          style={{ display: "flex", flexDirection: "column", gap: 16 }}
         >
           <h2 id="business-activities-heading" className="editorial-h2">
             Business activities
           </h2>
+
+          {/* Compact 1-line contextual arrival note when arriving via ?from= (zero vertical bloat) */}
+          {discoveryCallout && !arrivalRowInBusiness && (
+            <aside className="company-discovery-callout" aria-label={discoveryCallout.eyebrow}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: 1 }}>
+                <span className="eyebrow eyebrow--accent" style={{ fontSize: "0.75rem" }}>
+                  {discoveryCallout.eyebrow}
+                </span>
+                <p className="company-discovery-callout__text no-truncate-prose">
+                  {discoveryCallout.body}
+                </p>
+              </div>
+            </aside>
+          )}
 
           {renderActivityList("BUSINESS_ACTIVITY", null, groupedActive.business)}
 
@@ -1735,7 +1999,7 @@ export function CompanyProfileView({
                     className="folio-card"
                     style={{
                       borderLeft: "3px solid var(--axis-maturity-divested-ink)",
-                      padding: "16px 18px",
+                      padding: "14px 16px",
                       display: "flex",
                       flexDirection: "column",
                       gap: 10,
@@ -1778,65 +2042,27 @@ export function CompanyProfileView({
                     </div>
 
                     <p className="editorial-prose no-truncate-prose">
-                      {formatDisplayCurrency(member.contextualThesis || member.contextThesis)}
+                      {formatDisplayText(member.contextualThesis || member.contextThesis)}
                     </p>
 
                     {member.citations.length > 0 && (
-                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        {member.citations.slice(0, 2).map((cit) => (
-                          <button
-                            key={cit.citationId}
-                            type="button"
-                            className="source-link-row"
-                            onClick={() =>
-                              openCitation({
-                                citation: cit,
-                                companyName: company.companyName,
-                                nseSymbol: company.nseSymbol,
-                                themeName: `${theme.name} (Exited)`,
-                                isin: company.isin,
-                              })
-                            }
-                          >
-                            <span
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 8,
-                                minWidth: 0,
-                                fontSize: "0.84rem",
-                                fontWeight: 500,
-                                color: "var(--ink-primary)",
-                              }}
-                            >
-                              <FileText
-                                size={15}
-                                color="var(--accent-primary)"
-                                aria-hidden="true"
-                              />
-                              <span className="no-truncate-prose">
-                                {formatShortSourceLabel(cit)}
-                              </span>
-                            </span>
-                            <span
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 5,
-                                fontSize: "0.8125rem",
-                                color: "var(--accent-primary)",
-                                whiteSpace: "nowrap",
-                                flexShrink: 0,
-                              }}
-                            >
-                              <span>
-                                {isVerbatimVerified(cit) ? "Verified excerpt" : "Summary"}
-                              </span>
-                              <ArrowUpRight size={14} aria-hidden="true" />
-                            </span>
-                          </button>
-                        ))}
-                      </div>
+                      <ConsolidatedRowCitations
+                        citations={member.citations}
+                        companyName={company.companyName}
+                        nseSymbol={company.nseSymbol}
+                        themeName={`${theme.name} (Exited)`}
+                        isin={company.isin}
+                        isRowOpen={true}
+                        onOpenCitation={(cit) =>
+                          openCitation({
+                            citation: cit,
+                            companyName: company.companyName,
+                            nseSymbol: company.nseSymbol,
+                            themeName: `${theme.name} (Exited)`,
+                            isin: company.isin,
+                          })
+                        }
+                      />
                     )}
 
                     {member.retainedThemeIds && member.retainedThemeIds.length > 0 && (
@@ -1867,7 +2093,14 @@ export function CompanyProfileView({
                                     themeId: tid,
                                     expandSymbol: company.nseSymbol,
                                   },
-                                  { recordTrail: true, viaSymbol: company.nseSymbol }
+                                  {
+                                    recordTrail: true,
+                                    viaSymbol: company.nseSymbol,
+                                    returnContext: {
+                                      selectedCompanySymbol: company.nseSymbol,
+                                      scrollY: typeof window !== "undefined" ? window.scrollY : 0,
+                                    },
+                                  }
                                 )
                               }
                             >
@@ -1913,7 +2146,7 @@ export function CompanyProfileView({
                 <div className="inset-well" style={{ padding: "12px 14px" }}>
                   <p className="editorial-prose no-truncate-prose" style={{ fontSize: "0.875rem" }}>
                     <strong style={{ color: "var(--ink-primary)" }}>{selectedTrait.label}:</strong>{" "}
-                    {selectedTrait.description}
+                    {formatDisplayText(selectedTrait.description)}
                   </p>
                 </div>
               )}
@@ -1922,43 +2155,7 @@ export function CompanyProfileView({
         </section>
       )}
 
-      {/* 5. Simplified Financial Disclosures (Clean 3-Col Tables, Single Footnote, Zero Regex Scraping) */}
-      {hasStructuredFinancials && financialDisclosures && (
-        <section
-          aria-labelledby="financial-disclosures-heading"
-          style={{ display: "flex", flexDirection: "column", gap: 18 }}
-        >
-          <h2 id="financial-disclosures-heading" className="editorial-h2">
-            Financial disclosures
-          </h2>
-
-          {dedupedHeadlineFacts.length > 0 && (
-            <div className="financial-facts-grid">
-              {dedupedHeadlineFacts.map((item) => (
-                <HeadlineFactCard key={item.id} item={item} />
-              ))}
-            </div>
-          )}
-
-          {financialDisclosures.selectedExposureTables.length > 0 && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              {financialDisclosures.selectedExposureTables.map((table) => (
-                <SelectedExposureTableBlock key={table.id} table={table} />
-              ))}
-            </div>
-          )}
-
-          {financialDisclosures.compositionCharts.length > 0 && companyArchetype !== "bank" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              {financialDisclosures.compositionCharts.map((group) => (
-                <CompositionChartBlock key={group.id} group={group} />
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* 6. Economic sensitivities (Concise links to dedicated scenario pages) */}
+      {/* 4. Economic Sensitivities (V6 P0: Strictly Company-Specific — Omitted Completely When Empty!) */}
       {companySensitivities.length > 0 && (
         <section
           aria-labelledby="company-sensitivities-heading"
@@ -1969,40 +2166,86 @@ export function CompanyProfileView({
           </h2>
 
           <div className="theme-sensitivity-strip">
-            {companySensitivities.map((item) => (
-              <div key={item.scenarioId} className="theme-sensitivity-item">
-                <div className="theme-sensitivity-item__body">
-                  <h3 className="theme-sensitivity-item__title">{item.title}</h3>
-                  <p className="theme-sensitivity-item__summary no-truncate-prose">
-                    {item.summary}
-                  </p>
+            {companySensitivities.map((item) => {
+              const quantDisplay = getDisclosedFigureFromString(item.quantSignal);
+              const firstCit = item.citations[0];
+
+              return (
+                <div key={item.scenarioId} className="theme-sensitivity-item">
+                  <div className="theme-sensitivity-item__body">
+                    <h3 className="theme-sensitivity-item__title">{item.scenarioTitle}</h3>
+                    {item.whatChanges &&
+                      item.whatChanges.trim().toLowerCase() !==
+                        item.scenarioTitle.trim().toLowerCase() && (
+                        <p
+                          className="editorial-meta no-truncate-prose"
+                          style={{ color: "var(--ink-muted)", fontSize: "0.8rem" }}
+                        >
+                          {formatDisplayText(item.whatChanges)}
+                        </p>
+                      )}
+                    <p className="theme-sensitivity-item__summary no-truncate-prose">
+                      {formatDisplayText(item.companyImpact)}
+                    </p>
+                    {quantDisplay && (
+                      <span
+                        className="company-activity-row__figure"
+                        style={{ marginTop: 2 }}
+                      >
+                        {quantDisplay}
+                      </span>
+                    )}
+                    {firstCit && (
+                      <div style={{ marginTop: 4 }}>
+                        <button
+                          type="button"
+                          className="text-link-btn text-link-btn--compact"
+                          style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}
+                          onClick={() =>
+                            openCitation({
+                              citation: firstCit,
+                              companyName: company.companyName,
+                              nseSymbol: company.nseSymbol,
+                              themeName: item.scenarioTitle,
+                              isin: company.isin,
+                            })
+                          }
+                        >
+                          <FileText size={13} aria-hidden="true" />
+                          <span>
+                            {isVerbatimVerified(firstCit) ? "Verified excerpt" : "Source summary"}
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="theme-sensitivity-item__cta"
+                    onClick={() =>
+                      navigate(
+                        { view: "theme", themeId: item.scenarioId },
+                        {
+                          recordTrail: true,
+                          returnContext: {
+                            selectedCompanySymbol: company.nseSymbol,
+                            scrollY: typeof window !== "undefined" ? window.scrollY : 0,
+                          },
+                        }
+                      )
+                    }
+                  >
+                    <span>Explore scenario</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="theme-sensitivity-item__cta"
-                  onClick={() =>
-                    navigate(
-                      { view: "theme", themeId: item.scenarioId },
-                      {
-                        recordTrail: true,
-                        returnContext: {
-                          selectedCompanySymbol: company.nseSymbol,
-                          scrollY: typeof window !== "undefined" ? window.scrollY : 0,
-                        },
-                      }
-                    )
-                  }
-                >
-                  <span>Explore scenario</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
 
-      {/* 7. Related companies */}
+      {/* 5. Related Companies */}
       {relatedCompanies.length > 0 && (
         <section
           aria-labelledby="related-companies-heading"
@@ -2077,6 +2320,7 @@ export function CompanyProfileView({
                       { view: "company", symbol: item.company.nseSymbol },
                       {
                         recordTrail: false,
+                        fromLabel: company.companyName,
                         returnContext: {
                           selectedCompanySymbol: company.nseSymbol,
                           scrollY: typeof window !== "undefined" ? window.scrollY : 0,
@@ -2161,7 +2405,43 @@ export function CompanyProfileView({
         </section>
       )}
 
-      {/* 8. Sources (Canonical Deduplicated Source Documents) */}
+      {/* 6. Detailed Financial Disclosures (Deduplicated from Hero Insight, Clean 3-Col Tables) */}
+      {hasDetailedFinancials && financialDisclosures && (
+        <section
+          aria-labelledby="financial-disclosures-heading"
+          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        >
+          <h2 id="financial-disclosures-heading" className="editorial-h2">
+            {heroInsight ? "Detailed financial disclosures" : "Financial disclosures"}
+          </h2>
+
+          {dedupedHeadlineFacts.length > 0 && (
+            <div className="financial-facts-grid">
+              {dedupedHeadlineFacts.map((item) => (
+                <HeadlineFactCard key={item.id} item={item} />
+              ))}
+            </div>
+          )}
+
+          {financialDisclosures.selectedExposureTables.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              {financialDisclosures.selectedExposureTables.map((table) => (
+                <SelectedExposureTableBlock key={table.id} table={table} />
+              ))}
+            </div>
+          )}
+
+          {dedupedCompositionCharts.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              {dedupedCompositionCharts.map((group) => (
+                <CompositionChartBlock key={group.id} group={group} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 7. Sources (Canonical Deduplicated Source Documents) */}
       {consolidatedSources.length > 0 && (
         <section
           aria-labelledby="company-sources-heading"
@@ -2169,7 +2449,7 @@ export function CompanyProfileView({
             display: "flex",
             flexDirection: "column",
             gap: 10,
-            paddingTop: 18,
+            paddingTop: 16,
             borderTop: "1px solid var(--border-subtle)",
           }}
         >

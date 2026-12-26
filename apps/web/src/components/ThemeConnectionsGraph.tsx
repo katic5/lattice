@@ -263,10 +263,25 @@ function ensureStylesInjected(): void {
   document.head.appendChild(el);
 }
 
+function expandProminentJargon(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/\bwholesale\s+HFCs\b/g, "wholesale housing lenders")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bEBLR\s+loan\s+benchmarks?\b/g, "external-benchmark lending rates")
+    .replace(/\bEBLR\s+loans?\b/g, "benchmark-linked loans")
+    .replace(/\bEBLR\b/g, "external-benchmark")
+    .replace(/\bQAAUM\b/g, "quarterly average assets under management")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bEOP\b/g, "period-end")
+    .replace(/\bOB\b/g, "order book");
+}
+
 /** Defense-in-depth cleaner removing any leaked internal implementation phrasing (§11, §14). */
 function cleanEditorialCopy(raw?: string | null): string | null {
   if (!raw) return null;
-  const stripped = normalizeIndianCurrencyDisplay(raw)
+  const stripped = expandProminentJargon(normalizeIndianCurrencyDisplay(raw))
     .replace(/\s*It supplies no component or service\.?/gi, "")
     .replace(/\s*Supplies no component or service\.?/gi, "")
     .replace(/\s*\(never a downstream customer relationship\)/gi, "")
@@ -550,7 +565,9 @@ export function ThemeConnectionsGraph({
       ? "supply-chain-flow--cols-3"
       : "supply-chain-flow--cols-2";
 
-  const currentRoleSummary = theme.shortThesis?.trim() || theme.oneLineThesis;
+  const currentRoleSummary = expandProminentJargon(
+    normalizeIndianCurrencyDisplay(theme.shortThesis?.trim() || theme.oneLineThesis || "")
+  );
 
   const listClassForCount = (count: number) =>
     count === 1

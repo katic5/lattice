@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
 import {
   THEME_KIND_META,
   type DirectoryViewProps,
@@ -11,6 +11,8 @@ import { useLattice } from "../data/store";
 export type ThemeDirectoryViewProps = DirectoryViewProps;
 
 type DirectoryLayoutMode = "supertheme" | "az";
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 const KIND_TABS: readonly { readonly id: ThemeKind | "ALL"; readonly label: string }[] = [
   { id: "ALL", label: "All themes" },
@@ -38,6 +40,208 @@ const CONCISE_SCENARIO_SUMMARIES: Readonly<Record<string, string>> = {
     "Electrification, AI, and digital shifts test legacy business lines alongside incumbent adaptation.",
 };
 
+const SCOPED_STYLE_ID = "lattice-theme-directory-v6-styles";
+
+const SCOPED_STYLES = `
+.dir-az-bar {
+  position: sticky;
+  top: var(--header-height, 50px);
+  z-index: 20;
+  background-color: var(--surface-canvas, #FFFFFF);
+  border-top: 1px solid var(--border-subtle, #E6E8EB);
+  border-bottom: 1px solid var(--border-subtle, #E6E8EB);
+  padding: 6px 0;
+  margin: -4px 0 4px;
+}
+
+.dir-az-bar__rail {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dir-az-bar__rail::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .dir-az-bar__rail {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+
+.dir-az-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 30px;
+  padding: 0 4px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-primary, #1C1F24);
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.dir-az-btn:hover:not(:disabled) {
+  background-color: var(--surface-editorial-highlight, #F7F4EE);
+  color: var(--accent-primary, #1E4466);
+}
+
+.dir-az-btn:disabled {
+  color: var(--ink-muted, #5A606A);
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Compact scannable rows on mobile (<720px), clean multi-column editorial grid on tablet/desktop */
+.dir-theme-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.dir-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 9px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle, #E6E8EB);
+  background-color: transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.dir-theme-row:hover {
+  background-color: var(--surface-editorial-highlight, #F7F4EE);
+}
+
+.dir-theme-row__thumb {
+  width: 44px;
+  height: 34px;
+  flex-shrink: 0;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.dir-theme-row__main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dir-theme-row__title {
+  font-family: var(--font-editorial-display);
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.24;
+  color: var(--ink-primary, #1C1F24);
+}
+
+.dir-theme-row__count {
+  font-size: 0.79rem;
+  line-height: 1.35;
+  color: var(--ink-muted, #5A606A);
+}
+
+.dir-theme-row__desc {
+  display: none;
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.44;
+  color: var(--ink-secondary, #3D434D);
+}
+
+.dir-theme-row__arrow {
+  flex-shrink: 0;
+  color: var(--ink-muted, #5A606A);
+  transition: transform 140ms ease, color 140ms ease;
+}
+
+.dir-theme-row:hover .dir-theme-row__arrow {
+  color: var(--accent-primary, #1E4466);
+  transform: translateX(2px);
+}
+
+@media (min-width: 720px) {
+  .dir-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .dir-theme-grid--1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dir-theme-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dir-theme-row {
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 1px solid var(--border-subtle, #E6E8EB);
+    border-radius: var(--radius-md, 12px);
+    background-color: var(--surface-card, #FFFFFF);
+    min-height: 106px;
+  }
+
+  .dir-theme-row:hover {
+    border-color: var(--accent-primary, #1E4466);
+    background-color: var(--surface-editorial-highlight, #F7F4EE);
+  }
+
+  .dir-theme-row__thumb {
+    width: 60px;
+    height: 46px;
+    order: 2;
+  }
+
+  .dir-theme-row__main {
+    order: 1;
+    gap: 3px;
+  }
+
+  .dir-theme-row__title {
+    font-size: 1.04rem;
+  }
+
+  .dir-theme-row__desc {
+    display: block;
+  }
+
+  .dir-theme-row__arrow {
+    display: none;
+  }
+}
+
+@media (min-width: 1040px) {
+  .dir-theme-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+`;
+
+function ensureScopedStyles() {
+  if (typeof document === "undefined") return;
+  if (document.getElementById(SCOPED_STYLE_ID)) return;
+  const el = document.createElement("style");
+  el.id = SCOPED_STYLE_ID;
+  el.textContent = SCOPED_STYLES;
+  document.head.appendChild(el);
+}
+
 interface DirectoryGroup {
   readonly id: string;
   readonly title: string;
@@ -45,12 +249,6 @@ interface DirectoryGroup {
   readonly superthemeSlug?: string | null;
   readonly themeKind: ThemeKind;
   readonly themes: readonly ThemeCard[];
-}
-
-function getAdaptiveDirectoryGrid(count: number): string {
-  if (count <= 1) return "adaptive-grid adaptive-grid--1";
-  if (count === 2) return "adaptive-grid adaptive-grid--2";
-  return "adaptive-grid adaptive-grid--3";
 }
 
 function getCleanThemeSummary(theme: ThemeCard): string {
@@ -62,6 +260,12 @@ function getCleanThemeSummary(theme: ThemeCard): string {
     }
   }
   return theme.shortThesis || theme.oneLineThesis;
+}
+
+function getLetterBucket(name: string): string {
+  const cleaned = name.trim().replace(/^The\s+/i, "");
+  const first = cleaned.charAt(0).toUpperCase();
+  return /^[A-Z]$/.test(first) ? first : "#";
 }
 
 function handleEditorialImageError(
@@ -78,10 +282,11 @@ function handleEditorialImageError(
 }
 
 /**
- * Lattice V5 White-First Theme Directory Index (#/themes & #/themes/:familyId):
- * - Pure-#FFFFFF editorial pen-and-ink plates for business themes & economic scenarios.
- * - Uses the visual 8-card `.scenario-directory-grid` / `.scenario-visual-card` layout for
- *   Economic scenarios; crisp typographic cards for Business characteristics.
+ * Lattice V6 Compact Theme Directory (#/themes & #/themes/:familyId):
+ * - Instant local filter input ("Filter 106 themes...") with clean 320px safety.
+ * - Sticky A–Z alphabetical jump bar highlighting only available starting letters.
+ * - Compact scannable theme rows on mobile slashing vertical scroll height dramatically,
+ *   paired with accurate getThemeCompanyCountSummary(themeId).headerLabel counts.
  */
 export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirectoryViewProps) {
   const {
@@ -90,13 +295,19 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
     navigate,
     getFamily,
     getThemesForSupertheme,
-    getDeduplicatedThemeCompanyCount,
+    getThemeCompanyCountSummary,
     getScenarioIllustration,
     getThemeSketch,
   } = useLattice();
 
   const [activeKind, setActiveKind] = useState<ThemeKind | "ALL">(kindFilter);
   const [layoutMode, setLayoutMode] = useState<DirectoryLayoutMode>("supertheme");
+  const [filterText, setFilterText] = useState("");
+  const [pendingLetterJump, setPendingLetterJump] = useState<string | null>(null);
+
+  useEffect(() => {
+    ensureScopedStyles();
+  }, []);
 
   useEffect(() => {
     setActiveKind(kindFilter);
@@ -109,6 +320,12 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
     return atlas.themes.filter((t) => t.status !== "REJECTED" && t.status !== "PENDING");
   }, [atlas]);
 
+  const superthemeTitleById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const sup of superthemes) map.set(sup.id, sup.title);
+    return map;
+  }, [superthemes]);
+
   const availableKindTabs = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const theme of liveThemes) {
@@ -119,18 +336,70 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
     );
   }, [liveThemes, activeKind]);
 
+  const normalizedFilter = filterText.trim().toLowerCase();
+
   const filteredThemes = useMemo(() => {
     return liveThemes.filter((t) => {
       if (selectedFamily && t.familyId !== selectedFamily.familyId) return false;
       if (activeKind !== "ALL" && t.themeKind !== activeKind) return false;
-      return true;
-    });
-  }, [activeKind, liveThemes, selectedFamily]);
+      if (!normalizedFilter) return true;
 
-  const alphabeticalThemes = useMemo(
-    () => [...filteredThemes].sort((a, b) => a.name.localeCompare(b.name)),
-    [filteredThemes]
-  );
+      const supTitle = t.primarySuperthemeId
+        ? superthemeTitleById.get(t.primarySuperthemeId) ?? ""
+        : "";
+      const haystack = [
+        t.name,
+        t.shortName ?? "",
+        t.shortThesis ?? "",
+        t.oneLineThesis ?? "",
+        supTitle,
+        ...(t.searchSynonyms ?? []),
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return normalizedFilter
+        .split(/\s+/)
+        .filter(Boolean)
+        .every((token) => haystack.includes(token));
+    });
+  }, [activeKind, liveThemes, normalizedFilter, selectedFamily, superthemeTitleById]);
+
+  const alphabeticalGroups = useMemo(() => {
+    const sorted = [...filteredThemes].sort((a, b) =>
+      a.name.replace(/^The\s+/i, "").localeCompare(b.name.replace(/^The\s+/i, ""))
+    );
+    const byLetter = new Map<string, ThemeCard[]>();
+    for (const theme of sorted) {
+      const letter = getLetterBucket(theme.name);
+      const bucket = byLetter.get(letter) ?? [];
+      bucket.push(theme);
+      byLetter.set(letter, bucket);
+    }
+    return Array.from(byLetter.entries()).map(([letter, themes]) => ({
+      letter,
+      themes,
+    }));
+  }, [filteredThemes]);
+
+  const availableLetters = useMemo(() => {
+    const set = new Set<string>();
+    for (const group of alphabeticalGroups) set.add(group.letter);
+    return set;
+  }, [alphabeticalGroups]);
+
+  useEffect(() => {
+    if (!pendingLetterJump || layoutMode !== "az") return;
+    const targetId = `dir-letter-${pendingLetterJump}`;
+    const frame = requestAnimationFrame(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      setPendingLetterJump(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [layoutMode, pendingLetterJump]);
 
   const groupedSections = useMemo<readonly DirectoryGroup[]>(() => {
     if (!atlas) return [];
@@ -147,6 +416,7 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
       ];
     }
 
+    const filteredIdSet = new Set(filteredThemes.map((t) => t.themeId));
     const groups: DirectoryGroup[] = [];
     const placedIds = new Set<string>();
 
@@ -155,6 +425,7 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
       for (const sup of orderedSupers) {
         const supThemes = getThemesForSupertheme(sup.id).filter(
           (t) =>
+            filteredIdSet.has(t.themeId) &&
             t.themeKind === "BUSINESS_ACTIVITY" &&
             (!t.primarySuperthemeId || t.primarySuperthemeId === sup.id) &&
             !placedIds.has(t.themeId)
@@ -216,9 +487,22 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
 
   if (!atlas) return null;
 
+  const handleJumpToLetter = (letter: string) => {
+    if (!availableLetters.has(letter)) return;
+    if (layoutMode !== "az") {
+      setLayoutMode("az");
+      setPendingLetterJump(letter);
+      return;
+    }
+    const el = document.getElementById(`dir-letter-${letter}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   const renderScenarioVisualCard = (scenario: ThemeCard) => {
     const illus = getScenarioIllustration(scenario.themeId);
-    const dedupCount = getDeduplicatedThemeCompanyCount(scenario.themeId);
+    const countSummary = getThemeCompanyCountSummary(scenario.themeId);
 
     return (
       <button
@@ -241,141 +525,61 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
           <p className="scenario-visual-card__summary no-truncate-prose">
             {getCleanThemeSummary(scenario)}
           </p>
-          <p className="scenario-visual-card__meta tabular-nums">
-            {dedupCount} {dedupCount === 1 ? "company" : "companies"}
-          </p>
+          <p className="scenario-visual-card__meta tabular-nums">{countSummary.headerLabel}</p>
         </div>
       </button>
     );
   };
 
-  const renderThemeCard = (theme: ThemeCard) => {
-    if (theme.themeKind === "MACRO_SCENARIO" && activeKind === "MACRO_SCENARIO") {
-      return renderScenarioVisualCard(theme);
-    }
-
+  const renderCompactThemeRow = (theme: ThemeCard) => {
     const sketch = getThemeSketch(theme);
-    const useTypography = sketch.mode === "typography" || !sketch.src;
-    const dedupCount = getDeduplicatedThemeCompanyCount(theme.themeId);
-
-    if (useTypography) {
-      const kindModifier =
-        theme.themeKind === "FINANCIAL_CHARACTERISTIC"
-          ? "theme-card--typography-financial"
-          : theme.themeKind === "MACRO_SCENARIO"
-            ? "theme-card--typography-macro"
-            : "";
-
-      return (
-        <button
-          key={theme.themeId}
-          type="button"
-          className={`theme-card--typography ${kindModifier}`}
-          style={{ minHeight: 126, padding: "15px 16px" }}
-          onClick={() => navigate({ view: "theme", themeId: theme.themeId })}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-            <span className="theme-card--typography__eyebrow tabular-nums">
-              {THEME_KIND_META[theme.themeKind].shortLabel} · {dedupCount}{" "}
-              {dedupCount === 1 ? "company" : "companies"}
-            </span>
-            <span className="theme-card--typography__title" style={{ fontSize: "1.08rem" }}>
-              {theme.name}
-            </span>
-            <p
-              className="theme-card--typography__desc no-truncate-prose"
-              style={{ fontSize: "0.86rem" }}
-            >
-              {getCleanThemeSummary(theme)}
-            </p>
-          </div>
-
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 4,
-              fontSize: "0.8125rem",
-              fontWeight: 500,
-              color: "var(--accent-primary)",
-            }}
-          >
-            <span>Explore</span>
-            <ArrowRight size={13} aria-hidden="true" />
-          </span>
-        </button>
-      );
-    }
+    const hasArt = sketch.mode !== "typography" && Boolean(sketch.src);
+    const countSummary = getThemeCompanyCountSummary(theme.themeId);
 
     return (
       <button
         key={theme.themeId}
         type="button"
-        className={`folio-card folio-card--interactive ${THEME_KIND_META[theme.themeKind].cardClass}`}
-        style={{
-          padding: "14px 16px",
-          textAlign: "left",
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-          minHeight: 118,
-        }}
+        className="dir-theme-row"
         onClick={() => navigate({ view: "theme", themeId: theme.themeId })}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
-            gap: 12,
-          }}
-        >
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div className="editorial-h3" style={{ fontSize: "1.04rem", fontWeight: 600 }}>
-              {theme.name}
-            </div>
-            <p className="editorial-meta tabular-nums" style={{ marginTop: 3 }}>
-              {dedupCount} {dedupCount === 1 ? "company" : "companies"}
-              {theme.subthemeIds && theme.subthemeIds.length > 0
-                ? ` · ${theme.subthemeIds.length} subthemes`
-                : ""}
-            </p>
-          </div>
+        {hasArt && (
           <img
             src={sketch.src}
             alt=""
             aria-hidden="true"
-            className="ink-sketch illustration-editorial"
-            style={{ width: 72, height: 54, flexShrink: 0 }}
+            className="dir-theme-row__thumb illustration-editorial"
             loading="lazy"
             onError={(e) => handleEditorialImageError(e, sketch.fallbackSrc)}
           />
+        )}
+
+        <div className="dir-theme-row__main">
+          <span className="dir-theme-row__title">{theme.name}</span>
+          <span className="dir-theme-row__count tabular-nums">{countSummary.headerLabel}</span>
+          <p className="dir-theme-row__desc no-truncate-prose">{getCleanThemeSummary(theme)}</p>
         </div>
 
-        <p className="editorial-prose no-truncate-prose" style={{ fontSize: "0.86rem" }}>
-          {getCleanThemeSummary(theme)}
-        </p>
-
-        <span
-          style={{
-            marginTop: "auto",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-            fontSize: "0.8125rem",
-            fontWeight: 500,
-            color: "var(--accent-primary)",
-          }}
-        >
-          <span>Explore</span>
-          <ArrowRight size={13} aria-hidden="true" />
-        </span>
+        <ArrowRight
+          size={15}
+          strokeWidth={1.8}
+          className="dir-theme-row__arrow"
+          aria-hidden="true"
+        />
       </button>
     );
   };
 
+  const getRowGridClass = (count: number) => {
+    if (count <= 1) return "dir-theme-grid dir-theme-grid--1";
+    if (count === 2) return "dir-theme-grid";
+    return "dir-theme-grid dir-theme-grid--3";
+  };
+
+  const showAzBar = !selectedFamily && activeKind !== "MACRO_SCENARIO" && filteredThemes.length > 0;
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <header style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div
           style={{
@@ -398,7 +602,9 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
             <span>{selectedFamily ? "Full theme directory" : "Explore the economy"}</span>
           </button>
           <span className="editorial-meta tabular-nums">
-            {filteredThemes.length} {filteredThemes.length === 1 ? "theme" : "themes"}
+            {normalizedFilter
+              ? `${filteredThemes.length} of ${liveThemes.length} themes`
+              : `${filteredThemes.length} ${filteredThemes.length === 1 ? "theme" : "themes"}`}
           </span>
         </div>
 
@@ -408,6 +614,37 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
         {selectedFamily?.discoveryQuestion && (
           <p className="editorial-prose no-truncate-prose">{selectedFamily.discoveryQuestion}</p>
         )}
+
+        {/* Instant Local Theme Filter Input */}
+        <div className="search-bar" style={{ maxWidth: 520 }}>
+          <Search
+            size={16}
+            strokeWidth={1.8}
+            color="var(--ink-muted)"
+            aria-hidden="true"
+            style={{ flexShrink: 0 }}
+          />
+          <input
+            type="search"
+            value={filterText}
+            onChange={(e) => setFilterText(e.target.value)}
+            placeholder={`Filter ${liveThemes.length} themes...`}
+            aria-label={`Filter ${liveThemes.length} themes`}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {filterText.length > 0 && (
+            <button
+              type="button"
+              className="icon-action-btn"
+              aria-label="Clear theme filter"
+              style={{ minWidth: 32, minHeight: 32, padding: 0, flexShrink: 0 }}
+              onClick={() => setFilterText("")}
+            >
+              <X size={15} strokeWidth={1.9} aria-hidden="true" />
+            </button>
+          )}
+        </div>
 
         {!selectedFamily && (
           <div
@@ -429,7 +666,7 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
                     role="tab"
                     aria-selected={isSelected}
                     className={isSelected ? "btn-primary" : "btn-secondary"}
-                    style={{ minHeight: 40, padding: "0 14px", fontSize: "0.84rem" }}
+                    style={{ minHeight: 38, padding: "0 13px", fontSize: "0.82rem" }}
                     onClick={() => {
                       setActiveKind(tab.id);
                       navigate({ view: "directory", kindFilter: tab.id }, { recordTrail: false });
@@ -465,23 +702,99 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
         )}
       </header>
 
-      {activeKind === "MACRO_SCENARIO" && !selectedFamily ? (
+      {/* Sticky A–Z Alphabetical Jump Bar */}
+      {showAzBar && (
+        <nav aria-label="Jump to themes by letter" className="dir-az-bar">
+          <div className="dir-az-bar__rail">
+            {ALPHABET.map((letter) => {
+              const hasMatches = availableLetters.has(letter);
+              return (
+                <button
+                  key={letter}
+                  type="button"
+                  className="dir-az-btn"
+                  disabled={!hasMatches}
+                  aria-label={`Jump to themes starting with ${letter}`}
+                  onClick={() => handleJumpToLetter(letter)}
+                >
+                  {letter}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+
+      {filteredThemes.length === 0 ? (
+        <section className="editorial-loading-card" style={{ padding: "28px 20px" }}>
+          <h2 className="editorial-h3">No matching themes</h2>
+          <p className="editorial-prose">
+            No themes matched &ldquo;{filterText.trim()}&rdquo;. Try clearing the filter or
+            searching across all 500 NIFTY 500 companies.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10 }}>
+            <button type="button" className="btn-secondary" onClick={() => setFilterText("")}>
+              Clear filter
+            </button>
+            {filterText.trim() && (
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() =>
+                  navigate({ view: "search", query: filterText.trim() }, { recordTrail: false })
+                }
+              >
+                <span>Search companies for &ldquo;{filterText.trim()}&rdquo;</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </section>
+      ) : activeKind === "MACRO_SCENARIO" && !selectedFamily ? (
         <section aria-label="Economic scenarios" className="scenario-directory-grid">
           {filteredThemes.map(renderScenarioVisualCard)}
         </section>
       ) : layoutMode === "az" && !selectedFamily ? (
-        <section
-          aria-label="Alphabetical theme index"
-          className={getAdaptiveDirectoryGrid(alphabeticalThemes.length)}
-        >
-          {alphabeticalThemes.map(renderThemeCard)}
-        </section>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          {alphabeticalGroups.map((group) => (
+            <section
+              key={group.letter}
+              id={`dir-letter-${group.letter}`}
+              aria-labelledby={`dir-letter-heading-${group.letter}`}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
+                scrollMarginTop: 112,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  justifyContent: "space-between",
+                  paddingBottom: 4,
+                  borderBottom: "1px solid var(--border-subtle)",
+                }}
+              >
+                <h2 id={`dir-letter-heading-${group.letter}`} className="editorial-h2">
+                  {group.letter}
+                </h2>
+                <span className="editorial-meta tabular-nums">{group.themes.length}</span>
+              </div>
+
+              <div className={getRowGridClass(group.themes.length)}>
+                {group.themes.map(renderCompactThemeRow)}
+              </div>
+            </section>
+          ))}
+        </div>
       ) : (
         groupedSections.map((group) => (
           <section
             key={group.id}
             aria-labelledby={`dir-group-${group.id}`}
-            style={{ display: "flex", flexDirection: "column", gap: 12 }}
+            style={{ display: "flex", flexDirection: "column", gap: 8 }}
           >
             <div
               style={{
@@ -520,26 +833,15 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
               </span>
             </div>
 
-            {group.subtitle && !selectedFamily && (
-              <p
-                className="editorial-meta no-truncate-prose"
-                style={{ color: "var(--ink-secondary)" }}
-              >
-                {group.subtitle}
-              </p>
+            {group.themeKind === "MACRO_SCENARIO" ? (
+              <div className="scenario-directory-grid">
+                {group.themes.map(renderScenarioVisualCard)}
+              </div>
+            ) : (
+              <div className={getRowGridClass(group.themes.length)}>
+                {group.themes.map(renderCompactThemeRow)}
+              </div>
             )}
-
-            <div
-              className={
-                group.themeKind === "MACRO_SCENARIO"
-                  ? "scenario-directory-grid"
-                  : getAdaptiveDirectoryGrid(group.themes.length)
-              }
-            >
-              {group.themeKind === "MACRO_SCENARIO"
-                ? group.themes.map(renderScenarioVisualCard)
-                : group.themes.map(renderThemeCard)}
-            </div>
           </section>
         ))
       )}

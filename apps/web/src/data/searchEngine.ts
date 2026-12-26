@@ -30,9 +30,15 @@ import {
 } from "@lattice/ontology/search";
 import type {
   AtlasSnapshot,
+  CompanyProfile,
+  CompanyThemeMembership,
+  EnhancedSearchCompanyResult,
   EnhancedSearchResult,
+  SearchExposureTier,
   SearchQueryIntent,
+  SearchThemeBadge,
   SuperthemeDefinition,
+  ThemeCard,
 } from "./types";
 
 export {
@@ -75,7 +81,142 @@ interface IndexedSuperthemeEntry {
   readonly keywords: readonly string[];
 }
 
+interface SearchAtlasLookup {
+  readonly themeById: ReadonlyMap<string, ThemeCard>;
+  readonly companyBySymbol: ReadonlyMap<string, CompanyProfile>;
+}
+
 const superthemeRegistry = new WeakMap<LatticeSearchIndex, readonly IndexedSuperthemeEntry[]>();
+const atlasLookupRegistry = new WeakMap<LatticeSearchIndex, SearchAtlasLookup>();
+
+const EMERGING_MATURITIES = new Set([
+  "PILOT_RND",
+  "PILOT",
+  "EXPLORATORY",
+  "EARLY_STAGE",
+]);
+
+function formatExitMonthYear(isoDate?: string | null): string | null {
+  if (!isoDate) return null;
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" }).format(parsed);
+}
+
+function buildFormerExitReason(theme: ThemeCard, exitedMember: CompanyThemeMembership): string {
+  const monthYear = formatExitMonthYear(exitedMember.exitEffectiveDate);
+  const themeShort = (theme.shortName || theme.name).toLowerCase();
+  if (monthYear) {
+    return `Exited ${themeShort} business in ${monthYear}`;
+  }
+  return (
+    exitedMember.conciseSummary ||
+    exitedMember.roleSummary ||
+    `Former ${themeShort} exposure (divested)`
+  );
+}
+
+function isEmergingMembership(member: CompanyThemeMembership): boolean {
+  const mat = (member.classification?.commercialMaturity ?? "").toUpperCase();
+  if (EMERGING_MATURITIES.has(mat)) return true;
+  const stage = (member.exposureStageLabel ?? "").toLowerCase();
+  if (
+    mat !== "AT_SCALE" &&
+    (stage.includes("pilot") || stage.includes("early") || stage.includes("emerging"))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function buildOrderedThemeBadges(
+  activeThemeIds: readonly string[],
+  matchedThemeIds: ReadonlySet<string>,
+  leadThemeId: string | null,
+  lookup: SearchAtlasLookup | undefined
+): readonly SearchThemeBadge[] {
+  if (!lookup) return [];
+  const seen = new Set<string>();
+  const matched: SearchThemeBadge[] = [];
+  const others: SearchThemeBadge[] = [];
+
+  // Put lead matched theme FIRST, then other matched themes, then remaining business themes
+  const orderedIds = [
+    ...(leadThemeId && activeThemeIds.includes(leadThemeId) ? [leadThemeId] : []),
+    ...activeThemeIds,
+  ];
+
+  for (const tid of orderedIds) {
+    if (seen.has(tid)) continue;
+    seen.add(tid);
+    const theme = lookup.themeById.get(tid);
+    if (!theme || theme.status === "REJECTED") continue;
+    const isMatched = matchedThemeIds.has(tid) || tid === leadThemeId;
+    const badge: SearchThemeBadge = {
+      themeId: theme.themeId,
+      themeName: theme.name,
+      isMatched,
+    };
+    if (isMatched) {
+      matched.push(badge);
+    } else if (theme.themeKind === "BUSINESS_ACTIVITY") {
+      others.push(badge);
+    }
+  }
+  return [...matched, ...others];
+}
+
+function createFormerHitFromExitedMember(
+  exitedMember: CompanyThemeMembership,
+  theme: ThemeCard,
+  lookup: SearchAtlasLookup | undefined,
+  matchedThemeIds: ReadonlySet<string>,
+  leadThemeId: string | null
+): EnhancedSearchCompanyResult {
+  const sym = exitedMember.nseSymbol.toUpperCase();
+  const profile = lookup?.companyBySymbol.get(sym);
+  const exitReason = buildFormerExitReason(theme, exitedMember);
+  const activeThemeIds = profile?.activeThemeIds ?? exitedMember.retainedThemeIds ?? [];
+
+  return {
+    companyId: exitedMember.companyId ?? profile?.companyId ?? `co_${exitedMember.isin || sym}`,
+    nseSymbol: sym,
+    isin: exitedMember.isin || profile?.isin || "",
+    series: profile?.series || "EQ",
+    displayName: exitedMember.companyName || profile?.companyName || sym,
+    registeredName: profile?.legalName || exitedMember.companyName || sym,
+    nseIndustry: profile?.legacyNseIndustry || "NIFTY 500",
+    membershipStatus: "ACTIVE",
+    researchStatus: "ACTIVE",
+    researchStatusLabel: "Active",
+    corporateActionNotes: null,
+    activeThemeIds: [...activeThemeIds],
+    activeThemes: [],
+    exitedThemes: [
+      {
+        themeId: theme.themeId,
+        themeName: theme.name,
+        exitEffectiveDate: exitedMember.exitEffectiveDate ?? null,
+        archiveBadge: exitedMember.archiveBadge ?? null,
+      },
+    ],
+    businessEssence: profile?.whatItDoes || profile?.businessEssence || exitReason,
+    matchedRole: exitReason,
+    matchReason: "ARCHIVED_EXIT",
+    matchTier: MATCH_TIER.ACTIVITY_OR_THEME,
+    score: 4800,
+    exposureTier: "former",
+    matchedThemeIds: [theme.themeId],
+    orderedThemeBadges: [
+      { themeId: theme.themeId, themeName: theme.name, isMatched: true },
+      ...buildOrderedThemeBadges(activeThemeIds, matchedThemeIds, leadThemeId, lookup).filter(
+        (b) => b.themeId !== theme.themeId
+      ),
+    ],
+    exitDate: exitedMember.exitEffectiveDate ?? null,
+    exitReason,
+  };
+}
 
 // ---------------------------------------------------------------------------
 // 1. Natural-Language Intent Stripping & Economic Concept Expansion (§2B)
@@ -462,6 +603,10 @@ export function buildBrowserSearchIndex(
 
   if (atlas) {
     superthemeRegistry.set(index, buildSuperthemeEntries(atlas));
+    atlasLookupRegistry.set(index, {
+      themeById: new Map(atlas.themes.map((t) => [t.themeId, t])),
+      companyBySymbol: new Map(atlas.companies.map((c) => [c.nseSymbol.toUpperCase(), c])),
+    });
   }
 
   return index;
@@ -526,7 +671,9 @@ export function searchLattice(
       ? matchSuperthemes(index, normStripped || normOriginal, matchedThemeIds, concept)
       : [];
 
-  // 6. Classify Search Intent & separate directCompanies vs relatedCompanies (§13)
+  // 6. Classify Search Intent & 4-Tier Mutually Exclusive Exposure Buckets (V6 #220)
+  //    directExposure | emergingExposure | relatedBusinesses | formerExposure
+  const lookup = index ? atlasLookupRegistry.get(index) : undefined;
   const hasExplicitCompanyIntent = EXPLICIT_COMPANY_INTENT_RE.test(trimmed);
   const isDirectCompanyMatch =
     result.leadResultKind === "COMPANY" &&
@@ -545,46 +692,219 @@ export function searchLattice(
     intent = "THEME_QUERY";
   }
 
-  // Separate directly supported company matches from broader ecosystem peers
+  // Resolve primary specific theme (e.g. thm_robotics for "robotics", thm_railway_braking_systems for "railway brakes")
   const leadThemeId = concept?.preferredThemeIds[0] ?? result.themes[0]?.themeId ?? null;
-  const queryTokens = (normStripped || normOriginal)
-    .split(" ")
-    .filter((tok) => tok.length >= 3);
+  const leadTheme = leadThemeId ? lookup?.themeById.get(leadThemeId) : undefined;
+  const normalizedTerm = normStripped || normOriginal;
+  const isLeadThemeDirectTopicMatch = Boolean(
+    leadTheme &&
+      leadTheme.themeKind === "BUSINESS_ACTIVITY" &&
+      (concept?.preferredThemeIds[0] === leadTheme.themeId ||
+        normalizeSearchText(leadTheme.name) === normalizedTerm ||
+        normalizeSearchText(leadTheme.shortName ?? "") === normalizedTerm ||
+        normalizeSearchText(leadTheme.name).includes(normalizedTerm) ||
+        (result.themes[0]?.themeId === leadTheme.themeId && result.themes[0].score >= 7000))
+  );
 
-  const directCompanies: SearchCompanyResult[] = [];
-  const relatedCompanies: SearchCompanyResult[] = [];
-
-  for (const company of result.companies) {
-    const isExactOrPrefix = company.matchTier <= MATCH_TIER.PREFIX;
-    const inLeadTheme = Boolean(leadThemeId && company.activeThemeIds.includes(leadThemeId));
-
-    const normRole = normalizeSearchText(
-      `${company.displayName} ${company.nseSymbol} ${company.matchedRole || ""} ${company.businessEssence || ""}`
-    );
-    const matchesAllQueryTokens =
-      queryTokens.length > 0 &&
-      queryTokens.every((tok) => {
-        const stem = tok.length > 4 && tok.endsWith("s") ? tok.slice(0, -1) : tok;
-        return normRole.includes(stem);
-      });
-
-    if (isExactOrPrefix || inLeadTheme || matchesAllQueryTokens) {
-      directCompanies.push(company);
-    } else {
-      relatedCompanies.push(company);
+  // Build active + exited membership maps for the lead specific theme (and matched themes)
+  const leadActiveBySym = new Map<string, CompanyThemeMembership>();
+  const leadExitedBySym = new Map<string, { member: CompanyThemeMembership; theme: ThemeCard }>();
+  if (leadTheme) {
+    for (const m of leadTheme.activeMembers) {
+      leadActiveBySym.set(m.nseSymbol.toUpperCase(), m);
+    }
+    for (const ex of leadTheme.exitedOrDivested) {
+      leadExitedBySym.set(ex.nseSymbol.toUpperCase(), { member: ex, theme: leadTheme });
+    }
+  }
+  // Also gather exited members on any other directly matched themes (when not active on lead theme)
+  for (const tRes of result.themes.slice(0, 3)) {
+    const t = lookup?.themeById.get(tRes.themeId);
+    if (!t) continue;
+    for (const ex of t.exitedOrDivested) {
+      const sym = ex.nseSymbol.toUpperCase();
+      if (!leadActiveBySym.has(sym) && !leadExitedBySym.has(sym)) {
+        leadExitedBySym.set(sym, { member: ex, theme: t });
+      }
     }
   }
 
-  // If no direct subset separated (e.g. broad macro query), treat leading companies cleanly
-  const finalDirect =
-    directCompanies.length > 0
-      ? directCompanies
-      : result.companies.slice(0, Math.min(8, result.companies.length));
-  const finalRelated =
-    directCompanies.length > 0
-      ? relatedCompanies
-      : result.companies.slice(finalDirect.length);
-  const orderedCompanies = [...finalDirect, ...finalRelated];
+  const queryTokens = normalizedTerm.split(" ").filter((tok) => tok.length >= 3);
+
+  const decorateCompany = (
+    company: SearchCompanyResult,
+    tier: SearchExposureTier,
+    extra?: { exitDate?: string | null; exitReason?: string | null; overrideRole?: string | null }
+  ): EnhancedSearchCompanyResult => {
+    const badges = buildOrderedThemeBadges(
+      company.activeThemeIds,
+      matchedThemeIds,
+      leadThemeId,
+      lookup
+    );
+    const hitMatchedIds = badges.filter((b) => b.isMatched).map((b) => b.themeId);
+    return {
+      ...company,
+      matchedRole: extra?.overrideRole ?? company.matchedRole,
+      exposureTier: tier,
+      matchedThemeIds: hitMatchedIds,
+      orderedThemeBadges: badges,
+      exitDate: extra?.exitDate ?? null,
+      exitReason: extra?.exitReason ?? null,
+    };
+  };
+
+  const directExposure: EnhancedSearchCompanyResult[] = [];
+  const emergingExposure: EnhancedSearchCompanyResult[] = [];
+  const relatedBusinesses: EnhancedSearchCompanyResult[] = [];
+  const formerExposure: EnhancedSearchCompanyResult[] = [];
+  const placedSymbols = new Set<string>();
+
+  // Step A: When querying a specific theme (e.g. "robotics", "Companies manufacturing railway brakes"),
+  // guarantee EVERY active member of that lead theme is placed in directExposure or emergingExposure
+  // so search counts ALWAYS reconcile 100% with the theme page!
+  if (isLeadThemeDirectTopicMatch && leadTheme) {
+    const resultBySym = new Map(result.companies.map((c) => [c.nseSymbol.toUpperCase(), c]));
+    for (const member of leadTheme.activeMembers) {
+      const sym = member.nseSymbol.toUpperCase();
+      if (placedSymbols.has(sym)) continue;
+      placedSymbols.add(sym);
+
+      const profile = lookup?.companyBySymbol.get(sym);
+      const existingHit = resultBySym.get(sym);
+      const baseHit: SearchCompanyResult = existingHit ?? {
+        companyId: member.companyId ?? profile?.companyId ?? `co_${member.isin || sym}`,
+        nseSymbol: sym,
+        isin: member.isin || profile?.isin || "",
+        series: profile?.series || "EQ",
+        displayName: member.companyName || profile?.companyName || sym,
+        registeredName: profile?.legalName || member.companyName || sym,
+        nseIndustry: profile?.legacyNseIndustry || "NIFTY 500",
+        membershipStatus: "ACTIVE",
+        researchStatus: "ACTIVE",
+        researchStatusLabel: "Active",
+        corporateActionNotes: null,
+        activeThemeIds: [...(profile?.activeThemeIds ?? [leadTheme.themeId])],
+        activeThemes: [],
+        exitedThemes: [],
+        businessEssence: profile?.whatItDoes || profile?.businessEssence || member.roleSummary,
+        matchedRole: member.conciseSummary || member.roleSummary,
+        matchReason: "THEME_MEMBER",
+        matchTier: MATCH_TIER.ACTIVITY_OR_THEME,
+        score: 7600,
+      };
+      const tier: SearchExposureTier = isEmergingMembership(member) ? "emerging" : "direct";
+      const decorated = decorateCompany(baseHit, tier, {
+        overrideRole: member.conciseSummary || member.economicRole || baseHit.matchedRole,
+      });
+      if (tier === "emerging") {
+        emergingExposure.push(decorated);
+      } else {
+        directExposure.push(decorated);
+      }
+    }
+
+    // Re-order direct/emerging members by keyword relevance (e.g. Copper -> HINDCOPPER/HINDALCO first!)
+    const rankBucket = (list: EnhancedSearchCompanyResult[]) => {
+      list.sort((a, b) => {
+        const boost = (c: EnhancedSearchCompanyResult): number => {
+          let sc = c.score;
+          const normName = normalizeSearchText(`${c.displayName} ${c.nseSymbol}`);
+          const normDesc = normalizeSearchText(`${c.matchedRole || ""} ${c.businessEssence || ""}`);
+          if (normalizedTerm.length >= 4) {
+            if (normName.includes(normalizedTerm)) sc += 600;
+            else if (normDesc.includes(normalizedTerm)) sc += 250;
+          }
+          return sc;
+        };
+        return boost(b) - boost(a);
+      });
+    };
+    rankBucket(directExposure);
+    rankBucket(emergingExposure);
+  }
+
+  // Step B: Classify remaining companies from base search cleanly into mutually exclusive tiers
+  for (const company of result.companies) {
+    const sym = company.nseSymbol.toUpperCase();
+    if (placedSymbols.has(sym)) continue;
+
+    // 1. Former / Exited exposure NEVER mixes into direct or related!
+    const exitedInfo = leadExitedBySym.get(sym);
+    if (exitedInfo && !company.activeThemeIds.includes(exitedInfo.theme.themeId)) {
+      placedSymbols.add(sym);
+      const reason = buildFormerExitReason(exitedInfo.theme, exitedInfo.member);
+      formerExposure.push(
+        decorateCompany(company, "former", {
+          exitDate: exitedInfo.member.exitEffectiveDate ?? null,
+          exitReason: reason,
+          overrideRole: reason,
+        })
+      );
+      continue;
+    }
+
+    // 2. Exact / prefix company identity hits (e.g. searching "Cupid", "Sona Comstar", "ABB")
+    const isExactOrPrefix = company.matchTier <= MATCH_TIER.PREFIX;
+    if (isExactOrPrefix) {
+      placedSymbols.add(sym);
+      directExposure.push(decorateCompany(company, "direct"));
+      continue;
+    }
+
+    // 3. When NOT already partitioned by a strict specific theme, promote direct active theme/text matches
+    if (!isLeadThemeDirectTopicMatch) {
+      const activeMember = leadActiveBySym.get(sym);
+      const inLeadTheme = Boolean(leadThemeId && company.activeThemeIds.includes(leadThemeId));
+      const normRole = normalizeSearchText(
+        `${company.displayName} ${company.nseSymbol} ${company.matchedRole || ""} ${company.businessEssence || ""}`
+      );
+      const matchesAllQueryTokens =
+        queryTokens.length > 0 &&
+        queryTokens.every((tok) => {
+          const stem = tok.length > 4 && tok.endsWith("s") ? tok.slice(0, -1) : tok;
+          return normRole.includes(stem);
+        });
+
+      if (activeMember && isEmergingMembership(activeMember)) {
+        placedSymbols.add(sym);
+        emergingExposure.push(decorateCompany(company, "emerging"));
+        continue;
+      }
+      if (inLeadTheme || matchesAllQueryTokens) {
+        placedSymbols.add(sym);
+        directExposure.push(decorateCompany(company, "direct"));
+        continue;
+      }
+    }
+
+    // 4. Everything else is an adjacent / related business (e.g. Ramkrishna Forgings on "robotics")
+    placedSymbols.add(sym);
+    relatedBusinesses.push(decorateCompany(company, "related"));
+  }
+
+  // Step C: Pull in any archived/exited companies on the matched theme(s) that weren't in result.companies
+  //         (e.g. ABB India exited Robotics in March 2026 -> strictly under formerExposure!)
+  if (isLeadThemeDirectTopicMatch || leadExitedBySym.size > 0) {
+    for (const [sym, { member, theme }] of leadExitedBySym.entries()) {
+      if (placedSymbols.has(sym)) continue;
+      // Only include if the theme actually matched the query
+      if (theme.themeId !== leadThemeId && !matchedThemeIds.has(theme.themeId)) continue;
+      placedSymbols.add(sym);
+      formerExposure.push(
+        createFormerHitFromExitedMember(member, theme, lookup, matchedThemeIds, leadThemeId)
+      );
+    }
+  }
+
+  // Keep backward-compatible directCompanies & relatedCompanies fields populated
+  const finalDirect: readonly EnhancedSearchCompanyResult[] = [...directExposure, ...emergingExposure];
+  const finalRelated: readonly EnhancedSearchCompanyResult[] = relatedBusinesses;
+  const orderedCompanies: readonly EnhancedSearchCompanyResult[] = [
+    ...directExposure,
+    ...emergingExposure,
+    ...relatedBusinesses,
+  ];
 
   // For explicit company-oriented queries (e.g. "Companies manufacturing railway brakes"),
   // promote leadResultKind to "COMPANY" so direct company matches lead above broader themes!
@@ -595,6 +915,10 @@ export function searchLattice(
       companies: orderedCompanies,
       superthemes,
       intent,
+      directExposure,
+      emergingExposure,
+      relatedBusinesses,
+      formerExposure,
       directCompanies: finalDirect,
       relatedCompanies: finalRelated,
     };
@@ -610,6 +934,10 @@ export function searchLattice(
       companies: orderedCompanies,
       superthemes,
       intent: "THEME_QUERY",
+      directExposure,
+      emergingExposure,
+      relatedBusinesses,
+      formerExposure,
       directCompanies: finalDirect,
       relatedCompanies: finalRelated,
     };
@@ -626,6 +954,10 @@ export function searchLattice(
       companies: orderedCompanies,
       superthemes,
       intent: "THEME_QUERY",
+      directExposure,
+      emergingExposure,
+      relatedBusinesses,
+      formerExposure,
       directCompanies: finalDirect,
       relatedCompanies: finalRelated,
     };
@@ -636,6 +968,10 @@ export function searchLattice(
     companies: orderedCompanies,
     superthemes,
     intent,
+    directExposure,
+    emergingExposure,
+    relatedBusinesses,
+    formerExposure,
     directCompanies: finalDirect,
     relatedCompanies: finalRelated,
   };

@@ -226,3 +226,22 @@ Every monetary string, `value`, `unit`, `denominator`, `note`, `methodologyNote`
 - **Conversion Standard:** `₹1 billion = ₹100 crore` (`₹1,00,000 crore` and above formatted cleanly in `lakh crore`, e.g., `₹33,274 bn` → `₹33.27 lakh crore`, `₹18,315.80 billion` → `₹18.32 lakh crore`, `₹9,691 billion` → `₹9.69 lakh crore`; balances under `₹1 lakh crore` formatted in `crore`, e.g., `₹251 billion` → `₹25,100 crore`, `₹13 bn` → `₹1,300 crore`, `₹484.5 bn` → `₹48,450 crore`, `₹96.9 bn` → `₹9,690 crore`); `₹1 million = ₹0.1 crore` (e.g., `₹67,137 million` → `₹6,713.7 crore`, `₹17,170 million` → `₹1,717 crore`, `₹6,061 million` → `₹606.1 crore`), removing all redundant `(₹... million)` / `(₹... billion)` parentheticals and changing all `unit: "₹ billion"` fields to `unit: "₹ crore"`.
 - **USD Retention Rule:** Genuine US-dollar company disclosures (`US$ ... million` / `US$ ... billion` on `TCS`, `SUNPHARMA`, `HCLTECH`, `AZAD`, `BBOX`, `NH`) remain accurately labelled in `US$`.
 - **Permanent Validator Gate:** Build validation enforces **0 matches** of `₹\s*~?[\d,.]*\s*(?:billions?|bn\.?|millions?|mn\.?)\b` across the entire serialized JSON file (`236+` legacy INR hits eliminated to **`0`**).
+
+---
+
+## 7. V6 Polish Addendum: Technical Abbreviation Expansion & Scannable Hero Insights (`schemaVersion: 1.2.0`)
+
+1. **Technical Abbreviation Expansion Across All Non-Verbatim Display Strings (§10):**
+   - Eliminated all **32** occurrences of technical jargon abbreviations across `packages/ontology/data/structured-financials.json` (while preserving all `sourceDocumentTitle` and `sourceUrl` strings untouched):
+     - `OB` → `order book` (`BHEL`)
+     - `EOP` → `period-end` (`HDFCBANK`)
+     - `QAAUM` → `quarterly average AUM` (`HDFCAMC`, `ICICIAMC`, `ABSLAMC`)
+     - `AAUM` → `average AUM` (`KFINTECH`)
+     - `EBLR` → `repo-linked lending rate`, `MTM` → `mark-to-market`, `HFC`/`HFCs` → `housing finance company`/`housing finance companies`
+   - Enforced permanently via build-time regex gate (`\b(OB|EBLR|MTM|HFCs?|QAAUM|AAUM|EOP)\b` = **0 hits**).
+2. **Elimination of Research-Report Bloat Across All 52 `heroInsight` Cards (§4):**
+   - Promoted **GMR Airports (`GMRAIRPORT`)** to Tier 1 (`₹4,188 crore` Q2 FY27 consolidated total income; `2.8 crore` passengers across owned airports, verified against `GMRINFRA_29102026000839_Press_Release.pdf#page=2`), bringing coverage to **306 companies**, **551 disclosure items**, and **52 `heroInsight` cards**.
+   - Tightened EVERY `heroInsight.subtitle` across all 52 companies (`TITAN`, `BHEL`, `SONACOMS`, `MUTHOOTFIN`, `INDIGO`, `ASIANPAINT`, `HDFCBANK`, `CUPID`, `GMRAIRPORT`, `IRCTC`, and all 42 other Tier-1 `heroInsight` cards) to a single crisp, scannable line (**maximum length `66` characters**; hard validator gate `<= 95` chars), with accounting qualifications, scope notes, and secondary ratios cleanly structured inside `caveat` for collapsed `"Notes"` display.
+   - **Titan (`TITAN`) verified:** `85.2%` — *Jewellery share of consolidated total income* · `₹17,495 crore of ₹20,533 crore · Q2 FY27`, with `"Calculated from reported figures; jewellery excludes bullion and digital gold..."` tucked cleanly in `caveat`.
+   - Also preserved converted Indian-unit totals inside denominators (`Total period-end deposits (₹33.27 lakh crore)`, `FY26 consolidated revenue (₹6,713.7 crore)`, `Q2 FY27 standalone segment revenue (₹1,717 crore)`) while stripping only redundant dual-unit parentheticals.
+   - **Validation Gates:** `0` schema/integrity errors, `0` INR `bn`/`mn` hits, `0` unexpanded target abbreviations, `0` bank `proportionBars`, and `npm run lint:lexicon` **0 violations**.

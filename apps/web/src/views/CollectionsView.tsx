@@ -81,7 +81,7 @@ export function CollectionsView({
     navigate,
     getTheme,
     getEconomicScenarios,
-    getDeduplicatedThemeCompanyCount,
+    getThemeCompanyCountSummary,
     getCollectionIllustration,
     getScenarioIllustration,
     getThemeSketch,
@@ -203,7 +203,7 @@ export function CollectionsView({
         <section aria-label="Economic scenarios" className="scenario-directory-grid">
           {scenarios.map((scenario, idx) => {
             const illus = getScenarioIllustration(scenario.themeId);
-            const companyCount = getDeduplicatedThemeCompanyCount(scenario.themeId);
+            const countSummary = getThemeCompanyCountSummary(scenario.themeId);
             const summary = getConciseScenarioSummary(scenario);
             const isHighlighted = activeScenarioId === scenario.themeId;
 
@@ -236,7 +236,7 @@ export function CollectionsView({
                   <h2 className="scenario-visual-card__title">{scenario.name}</h2>
                   <p className="scenario-visual-card__summary no-truncate-prose">{summary}</p>
                   <p className="scenario-visual-card__meta tabular-nums">
-                    {companyCount} {companyCount === 1 ? "company" : "companies"}
+                    {countSummary.headerLabel}
                   </p>
                 </div>
               </button>
@@ -357,7 +357,7 @@ export function CollectionsView({
                   {themes.map((theme) => {
                     const sketch = getThemeSketch(theme);
                     const useTypography = sketch.mode === "typography" || !sketch.src;
-                    const companyCount = getDeduplicatedThemeCompanyCount(theme.themeId);
+                    const countSummary = getThemeCompanyCountSummary(theme.themeId);
 
                     if (useTypography) {
                       return (
@@ -369,7 +369,7 @@ export function CollectionsView({
                         >
                           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                             <span className="theme-card--typography__eyebrow tabular-nums">
-                              {companyCount} {companyCount === 1 ? "company" : "companies"}
+                              {countSummary.headerLabel}
                             </span>
                             <span className="theme-card--typography__title">{theme.name}</span>
                             <p className="theme-card--typography__desc no-truncate-prose">
@@ -425,7 +425,7 @@ export function CollectionsView({
                               {theme.name}
                             </div>
                             <p className="editorial-meta tabular-nums" style={{ marginTop: 4 }}>
-                              {companyCount} {companyCount === 1 ? "company" : "companies"}
+                              {countSummary.headerLabel}
                             </p>
                           </div>
 

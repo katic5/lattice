@@ -251,11 +251,11 @@ const SCOPED_STYLES = `
 
 .nifty-indicator__provenance {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   font-size: 0.75rem;
-  line-height: 1.4;
+  line-height: 1.42;
   color: var(--ink-muted, #5A606A);
 }
 
@@ -505,6 +505,11 @@ export function NiftyIndicator({
     ensureScopedStyles();
   }, []);
 
+  // Automatically close popover on route transitions (programmatic navigate, hashchange, or Back/Forward)
+  useEffect(() => {
+    setIsOpen(false);
+  }, [lattice.route]);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -521,13 +526,21 @@ export function NiftyIndicator({
       }
     };
 
+    const handleNavigation = () => {
+      setIsOpen(false);
+    };
+
     document.addEventListener("mousedown", handlePointerDown);
     document.addEventListener("touchstart", handlePointerDown, { passive: true });
     document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("hashchange", handleNavigation);
+    window.addEventListener("popstate", handleNavigation);
     return () => {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("touchstart", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("hashchange", handleNavigation);
+      window.removeEventListener("popstate", handleNavigation);
     };
   }, [isOpen]);
 
@@ -548,6 +561,9 @@ export function NiftyIndicator({
   const compactFreshness = formatCompactFreshness(marketIndex);
   const popoverStatus = formatPopoverStatus(marketIndex);
   const fullDate = formatFullDate(marketIndex.asOfDate);
+  const stockCloseDate = lattice.quotes?.tradeDate
+    ? formatFullDate(lattice.quotes.tradeDate)
+    : null;
   const validSparkline = getValidSparklinePoints(marketIndex.sparkline);
   const hasSparkline = validSparkline.length >= 5;
 
@@ -560,7 +576,10 @@ export function NiftyIndicator({
       }
     : null;
 
-  const tooltipSummary = `${marketIndex.symbol}: ${formattedValue} (${formattedPctChange}) — ${popoverStatus}`;
+  const freshnessSummary = stockCloseDate
+    ? `Index close: ${fullDate} · Constituent stock prices: ${stockCloseDate}`
+    : `Index close: ${fullDate}`;
+  const tooltipSummary = `${marketIndex.symbol}: ${formattedValue} (${formattedPctChange}) — ${freshnessSummary}`;
 
   const ohlcItems = [
     Number.isFinite(marketIndex.previousClose)
@@ -589,7 +608,7 @@ export function NiftyIndicator({
         className="nifty-indicator nifty-indicator__trigger"
         aria-expanded={isOpen}
         aria-controls={popoverId}
-        aria-label={`${marketIndex.symbol} ${formattedValue}, ${formattedPctChange}, ${popoverStatus}. Toggle market details.`}
+        aria-label={`${marketIndex.symbol} ${formattedValue}, ${formattedPctChange}, ${freshnessSummary}. Toggle market details.`}
         title={tooltipSummary}
         onClick={() => setIsOpen((prev) => !prev)}
       >
@@ -683,9 +702,14 @@ export function NiftyIndicator({
 
           <div className="nifty-indicator__provenance">
             <span>
-              As of <strong>{fullDate}</strong>
+              Index close: <strong>{fullDate}</strong>
               {marketIndex.asOfTime ? ` · ${marketIndex.asOfTime}` : ""}
             </span>
+            {stockCloseDate && (
+              <span>
+                Constituent stock prices: <strong>{stockCloseDate}</strong>
+              </span>
+            )}
           </div>
         </div>
       )}

@@ -523,7 +523,7 @@ describe("@lattice/ontology — Phase 5 Complete 500-Company NIFTY 500 Atlas & C
     assert.equal(NIFTY500_ATLAS.superthemes.length, 12);
     assert.equal(NIFTY500_ATLAS.characteristicGroups.length, 4);
     assert.equal(NIFTY500_ATLAS.visualStories.length, 12);
-    assert.equal(NIFTY500_ATLAS.interactiveAssemblies.length, 4);
+    assert.equal(NIFTY500_ATLAS.interactiveAssemblies.length, 8);
     assert.equal(NIFTY500_ATLAS.heroIllustration, "/illustrations/editorial/hero_indian_economy.png");
 
     // Zero superseded /illustrations/3d/ paths anywhere in the atlas
@@ -614,21 +614,73 @@ describe("@lattice/ontology — Phase 5 Complete 500-Company NIFTY 500 Atlas & C
       )
     );
 
-    // 4 Flagship Kevin-Hulsey CAD Editorial Assemblies wired cleanly (pure #FFFFFF PNGs)
+    // 8 Explore visually Assemblies wired cleanly (4 cad_layers + 4 hotspots with demonstrated/adjacent split)
     const assemblyIds = new Set(NIFTY500_ATLAS.interactiveAssemblies.map((a) => a.assemblyId));
-    for (const aid of ["assembly_robotics", "assembly_metro", "assembly_ev", "assembly_datacentre"]) {
+    for (const aid of [
+      "assembly_robotics",
+      "assembly_metro",
+      "assembly_ev",
+      "assembly_datacentre",
+      "assembly_aircraft",
+      "assembly_power_transformers",
+      "assembly_semiconductor_fab",
+      "assembly_industrial_machinery",
+    ]) {
       assert.ok(assemblyIds.has(aid), `Missing interactive assembly '${aid}'`);
     }
+    assert.equal(
+      NIFTY500_ATLAS.interactiveAssemblies.filter((a) => a.interactionMode === "cad_layers").length,
+      4
+    );
+    assert.equal(
+      NIFTY500_ATLAS.interactiveAssemblies.filter((a) => a.interactionMode === "hotspots").length,
+      4
+    );
     for (const asm of NIFTY500_ATLAS.interactiveAssemblies) {
-      assert.ok(asm.overviewImage.startsWith("/illustrations/editorial/asm_"), `${asm.assemblyId} must use editorial CAD overview`);
+      if (asm.interactionMode === "cad_layers") {
+        assert.ok(asm.overviewImage.startsWith("/illustrations/editorial/asm_"), `${asm.assemblyId} must use editorial CAD overview`);
+        for (const part of asm.parts) {
+          assert.ok(part.highlightImage.startsWith("/illustrations/editorial/asm_"), `${asm.assemblyId}.${part.id} must use editorial CAD highlight`);
+        }
+      } else {
+        assert.ok(
+          asm.overviewImage.startsWith("/illustrations/editorial/") || asm.overviewImage.startsWith("/illustrations/sketch_"),
+          `${asm.assemblyId} invalid hotspot overviewImage`
+        );
+      }
       for (const part of asm.parts) {
-        assert.ok(part.highlightImage.startsWith("/illustrations/editorial/asm_"), `${asm.assemblyId}.${part.id} must use editorial CAD highlight`);
+        assert.ok(Array.isArray(part.demonstratedCompanySymbols), `${asm.assemblyId}.${part.id} missing demonstratedCompanySymbols`);
+        assert.ok(Array.isArray(part.adjacentCompanySymbols), `${asm.assemblyId}.${part.id} missing adjacentCompanySymbols`);
       }
     }
     assert.equal(getAtlasThemeCardById("thm_robotics").assemblyId, "assembly_robotics");
     assert.equal(getAtlasThemeCardById("thm_metro_urban_rail").assemblyId, "assembly_metro");
     assert.equal(getAtlasThemeCardById("thm_ev_components").assemblyId, "assembly_ev");
     assert.equal(getAtlasThemeCardById("thm_datacentre_cooling_power").assemblyId, "assembly_datacentre");
+    assert.equal(getAtlasThemeCardById("thm_airlines_airports_travel").assemblyId, "assembly_aircraft");
+    assert.equal(getAtlasThemeCardById("thm_transformer_grid_bottlenecks").assemblyId, "assembly_power_transformers");
+    assert.equal(getAtlasThemeCardById("thm_semiconductor_packaging_esdm").assemblyId, "assembly_semiconductor_fab");
+    assert.equal(getAtlasThemeCardById("thm_industrial_machinery_automation").assemblyId, "assembly_industrial_machinery");
+
+    // V6 P0 500-Company Profile Illustration Accuracy & Crisp 1-Sentence Descriptions (#223 & #224)
+    assert.equal(getAtlasCompanyBySymbol("IRCTC")?.profileIllustration, "/illustrations/sketch_railway_modernisation.png");
+    assert.equal(getAtlasCompanyBySymbol("GMRAIRPORT")?.profileIllustration, "/illustrations/editorial/super_travel_leisure.png");
+    assert.equal(getAtlasCompanyBySymbol("INDIGO")?.profileIllustration, "/illustrations/editorial/co_indigo.png");
+    assert.equal(getAtlasCompanyBySymbol("PVRINOX")?.profileIllustration, "/illustrations/editorial/ed_cinema_auditorium_section.png");
+    for (const omittedSym of ["BLS", "TBOTEK", "SUNTV", "ZEEL", "PFOCUS", "AFFLE", "REDINGTON", "CUPID", "ADANIENT", "BAJAJFINSV"]) {
+      assert.equal(getAtlasCompanyBySymbol(omittedSym)?.profileIllustration, null, `${omittedSym} must omit profileIllustration (null)`);
+    }
+    assert.equal(
+      getAtlasCompanyBySymbol("SONACOMS")?.businessOverview,
+      "Makes precision gears, EV motors, and railway braking systems, with an emerging robotics business."
+    );
+    assert.equal(
+      getAtlasCompanyBySymbol("TITAN")?.businessOverview,
+      "India's largest organised jewellery and watch retailer, operating Tanishq, CaratLane, Titan, and Eye+."
+    );
+    // V6 P0 Company-level macro purity: IRCTC and CUPID are strictly absent from thm_falling_crude_oil
+    assert.equal(isCompanyActiveInAtlasTheme("IRCTC", "thm_falling_crude_oil"), false);
+    assert.equal(isCompanyActiveInAtlasTheme("CUPID", "thm_falling_crude_oil"), false);
 
     // Supply-Chain Purity + 98 Editorial (90 business + 8 scenario) + 8 Typography (financial characteristics)
     const umbrellaTrends = new Set([

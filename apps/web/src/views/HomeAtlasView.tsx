@@ -118,13 +118,13 @@ export function HomeAtlasView(_props?: HomeAtlasViewOptionalProps) {
           <div
             ref={searchWrapRef}
             className="home-search-wrap"
-            style={{ marginTop: 2 }}
+            style={{ marginTop: 2, minWidth: 0 }}
             onBlur={handleSearchWrapBlur}
             onKeyDown={handleSearchWrapKeyDown}
           >
             <form onSubmit={handleSearchSubmit} role="search" className="home-search-field">
               <Search
-                size={17}
+                size={16}
                 strokeWidth={1.8}
                 color="var(--ink-muted)"
                 aria-hidden="true"
@@ -150,9 +150,10 @@ export function HomeAtlasView(_props?: HomeAtlasViewOptionalProps) {
                 className="icon-action-btn"
                 aria-label="Submit search"
                 style={{
-                  minWidth: 36,
-                  minHeight: 36,
+                  minWidth: 34,
+                  minHeight: 34,
                   padding: 0,
+                  flexShrink: 0,
                   color: query.trim() ? "var(--accent-primary)" : "var(--ink-muted)",
                 }}
               >

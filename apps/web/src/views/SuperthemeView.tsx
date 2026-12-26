@@ -12,7 +12,7 @@ export interface SuperthemeViewProps {
 
 interface ResolvedBranchItem {
   readonly theme: ThemeCard;
-  readonly companyCount: number;
+  readonly countLabel: string;
   readonly crossLinkPrimary: SuperthemeDefinition | null;
 }
 
@@ -65,7 +65,7 @@ export function SuperthemeView({ superthemeId, initialBranchId }: SuperthemeView
     getSupertheme,
     getTheme,
     getSuperthemesForTheme,
-    getDeduplicatedThemeCompanyCount,
+    getThemeCompanyCountSummary,
     getDeduplicatedSuperthemeCompanyCount,
     getVisualStoryForSupertheme,
     getVisualStory,
@@ -121,7 +121,7 @@ export function SuperthemeView({ superthemeId, initialBranchId }: SuperthemeView
 
           items.push({
             theme,
-            companyCount: getDeduplicatedThemeCompanyCount(theme.themeId),
+            countLabel: getThemeCompanyCountSummary(theme.themeId).headerLabel,
             crossLinkPrimary,
           });
         }
@@ -178,7 +178,7 @@ export function SuperthemeView({ superthemeId, initialBranchId }: SuperthemeView
     getTheme,
     getSupertheme,
     getSuperthemesForTheme,
-    getDeduplicatedThemeCompanyCount,
+    getThemeCompanyCountSummary,
   ]);
 
   // Distinct non-ecosystem visual story (financial flow, supply chain, product decomposition)
@@ -256,7 +256,7 @@ export function SuperthemeView({ superthemeId, initialBranchId }: SuperthemeView
   const totalChapters = String(orderedSuperthemes.length).padStart(2, "0");
 
   const renderDestinationCard = (
-    { theme, companyCount, crossLinkPrimary }: ResolvedBranchItem,
+    { theme, countLabel, crossLinkPrimary }: ResolvedBranchItem,
     isSingleFeature: boolean
   ) => {
     const sketch = getThemeSketch(theme);
@@ -285,9 +285,7 @@ export function SuperthemeView({ superthemeId, initialBranchId }: SuperthemeView
               gap: 8,
             }}
           >
-            <span className="editorial-meta tabular-nums">
-              {companyCount} {companyCount === 1 ? "company" : "companies"}
-            </span>
+            <span className="editorial-meta tabular-nums">{countLabel}</span>
             <ArrowRight
               size={15}
               strokeWidth={1.8}
@@ -367,9 +365,7 @@ export function SuperthemeView({ superthemeId, initialBranchId }: SuperthemeView
               gap: "2px 8px",
             }}
           >
-            <span className="editorial-meta tabular-nums">
-              {companyCount} {companyCount === 1 ? "company" : "companies"}
-            </span>
+            <span className="editorial-meta tabular-nums">{countLabel}</span>
 
             {crossLinkPrimary && (
               <span

@@ -18,6 +18,18 @@ import {
   normalizeIndianCurrencyDisplay,
 } from "../data/store";
 
+function formatPlainSummaryText(raw: string): string {
+  return normalizeIndianCurrencyDisplay(raw)
+    .replace(/\bHFC\s+housing\b/g, "housing finance")
+    .replace(/\bHFCs\b/g, "housing finance companies")
+    .replace(/\bHFC\b/g, "housing finance company")
+    .replace(/\bQAAUM\b/g, "quarterly average AUM")
+    .replace(/\bEBLR\b/g, "repo-linked lending rate")
+    .replace(/\bMTM\b/g, "mark-to-market")
+    .replace(/\bEOP\b/g, "period-end")
+    .replace(/\bOB\b/g, "order book");
+}
+
 function resolveDisplayPeriod(citation: CitationModalPayload["citation"]): string {
   const explicit = (citation as { fiscalPeriod?: string | null }).fiscalPeriod?.trim();
   if (explicit) return explicit;
@@ -143,7 +155,7 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
       citation.sourceUrl ? `Source: ${citation.sourceUrl}` : "",
       verbatimVerified
         ? `“${citation.verbatimQuote}”`
-        : `Summary: ${normalizeIndianCurrencyDisplay(citation.verbatimQuote)}`,
+        : `Summary: ${formatPlainSummaryText(citation.verbatimQuote)}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -385,7 +397,7 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                 </blockquote>
               ) : (
                 <div className="lattice-summary-box">
-                  {normalizeIndianCurrencyDisplay(active.citation.verbatimQuote)}
+                  {formatPlainSummaryText(active.citation.verbatimQuote)}
                 </div>
               )}
 
@@ -411,7 +423,7 @@ export function CitationReaderDialog({ payload, onClose }: CitationReaderDialogP
                 <strong style={{ color: "var(--ink-secondary)", fontWeight: 500 }}>
                   What could change this:
                 </strong>{" "}
-                {normalizeIndianCurrencyDisplay(active.citation.invalidationCondition)}
+                {formatPlainSummaryText(active.citation.invalidationCondition)}
               </p>
             )}
 

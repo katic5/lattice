@@ -268,11 +268,15 @@ export function MethodologyDialog({ isOpen, onClose }: MethodologyDialogProps) {
               Market Data &amp; Non-Advisory Notice
             </h3>
             <p className="editorial-prose">
-              The NIFTY 50 indicator ({marketIndex?.source ?? "Official NSE India index feed"}) and
-              end-of-day stock prices ({quotes?.source ?? "NSE India end-of-day feeds"}
-              {quotes?.tradeDate ? ` · ${formatShortDate(quotes.tradeDate)}` : ""}) are secondary
-              reference figures for personal educational use. Data freshness is always labelled and
-              prices are never simulated or used for ranking.
+              The NIFTY 50 indicator ({marketIndex?.source ?? "Official NSE India index feed"}
+              {marketIndex?.asOfDate
+                ? ` · Index close ${formatShortDate(marketIndex.asOfDate)}`
+                : ""}
+              ) and constituent stock prices ({quotes?.source ?? "NSE India closing feeds"}
+              {quotes?.tradeDate ? ` · Stock close ${formatShortDate(quotes.tradeDate)}` : ""}) are
+              secondary reference figures for personal educational use. Because index snapshots and
+              constituent closing feeds update on separate schedules, each date is labelled clearly
+              and prices are never simulated or used for ranking.
             </p>
             <p
               className="editorial-meta"
