@@ -116,6 +116,7 @@ lattice/
 - [Independent Second-Review Economic & Factual Audit (incl. Journey #6 Reader Test Script)](docs/audits/second-review-audit.md)
 - [Complete Plain-English Theme Catalogue (`106` LIVE · `15` Deferred · `8` Rejected)](docs/research/theme-catalogue.md)
 - [Multi-Viewport Live Browser UI QA Report (`360×800`, `390×844`, `768×1024`, `1440×900`)](docs/ux/ui-critic.md)
+- [`v0.5.0` (Phase 5) Desktop & Mobile Screenshot Gallery (`20` captures)](docs/screenshots/v0.5.0/README.md)
 
 ---
 
