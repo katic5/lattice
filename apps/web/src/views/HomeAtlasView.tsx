@@ -36,12 +36,11 @@ function handleEditorialImageError(
 
 /**
  * Lattice V5 White-First Editorial Homepage:
- * - Pure #FFFFFF canvas with compact split hero so more of "Explore the economy"
- *   is immediately visible above the fold on desktop and mobile.
- * - Restrained inline access to Economic scenarios & Business characteristics right
- *   beneath the search field (zero clutter, zero extra nav bars).
+ * - Pure #FFFFFF canvas with compact split hero (headline, subtitle, search bar,
+ *   and wide editorial illustration) so more of "Explore the economy" sits above the fold.
  * - 12 seamless pure-#FFFFFF technical pen-and-ink Supertheme plates.
  * - Unobtrusive "Continue exploring" strip (only when trail.length > 0).
+ * - "Alternative ways to explore" cards below the supertheme grid.
  */
 export function HomeAtlasView(_props?: HomeAtlasViewOptionalProps) {
   const {
@@ -181,43 +180,6 @@ export function HomeAtlasView(_props?: HomeAtlasViewOptionalProps) {
                 ))}
               </div>
             )}
-          </div>
-
-          {/* Restrained direct entry into Economic scenarios & Business characteristics */}
-          <div
-            aria-label="Explore by lens"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: "4px 12px",
-              paddingTop: 2,
-              fontSize: "0.84rem",
-            }}
-          >
-            <button
-              type="button"
-              className="text-link-btn text-link-btn--compact"
-              style={{ minHeight: 32, fontSize: "0.84rem" }}
-              onClick={() => navigate({ view: "scenarios" }, { recordTrail: false })}
-            >
-              <span>Economic scenarios</span>
-              <ArrowRight size={13} strokeWidth={1.9} aria-hidden="true" />
-            </button>
-
-            <span aria-hidden="true" style={{ color: "var(--border-strong)" }}>
-              ·
-            </span>
-
-            <button
-              type="button"
-              className="text-link-btn text-link-btn--compact"
-              style={{ minHeight: 32, fontSize: "0.84rem", color: "var(--ink-secondary)" }}
-              onClick={() => navigate({ view: "characteristics" }, { recordTrail: false })}
-            >
-              <span>Business characteristics</span>
-              <ArrowRight size={13} strokeWidth={1.8} aria-hidden="true" />
-            </button>
           </div>
         </div>
 
