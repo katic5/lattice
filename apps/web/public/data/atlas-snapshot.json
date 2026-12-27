@@ -3,7 +3,7 @@
   "redesignVersion": "2.0.0",
   "universe": "NIFTY_500_INDIA",
   "asOfDate": "2026-12-24",
-  "generatedAtIso": "2026-12-26T16:41:06Z",
+  "generatedAtIso": "2026-12-27T02:55:23Z",
   "auditSource": "Phase 5 Complete NIFTY 500 Atlas: Official Dec 23, 2026 NSE Roster (500/500) + Theme Catalogue v4.0 (106 LIVE themes) + 10 Researched Shards + Citation Integrity (#183) + Second-Review Audit (#192)",
   "rosterMeta": {
     "indexName": "NIFTY 500",
@@ -3215,7 +3215,7 @@
           "label": "Autonomous robot system",
           "shortCaption": "Physical AI & factory cells",
           "order": 1,
-          "group": "component",
+          "group": "primary",
           "illustration": "/illustrations/sketch_robotics.png",
           "whatItDoes": "Combines precision actuators, real-time control loops, sensors, and autonomy software to perform physical tasks.",
           "linkedThemeId": "thm_robotics"
@@ -3375,7 +3375,7 @@
           "label": "Electric vehicle",
           "shortCaption": "Cars, buses & e-scooters",
           "order": 1,
-          "group": "component",
+          "group": "primary",
           "illustration": "/illustrations/editorial/super_mobility_trade.png",
           "whatItDoes": "Replaces combustion engines and fuel tanks with high-voltage batteries, traction motors, and power electronics.",
           "linkedThemeId": "thm_passenger_commercial_vehicles",

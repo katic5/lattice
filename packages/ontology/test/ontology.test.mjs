@@ -598,6 +598,14 @@ describe("@lattice/ontology — Phase 5 Complete 500-Company NIFTY 500 Atlas & C
     );
     const powerStageImgs = powerStory.nodes.map((n) => n.illustration);
     assert.equal(new Set(powerStageImgs).size, powerStageImgs.length, "Electricity stages must use distinct illustrations");
+    assert.equal(
+      storyById.get("story_robotics_decomposition").nodes.find((n) => n.id === "rob_hub")?.group,
+      "primary"
+    );
+    assert.equal(
+      storyById.get("story_ev_decomposition").nodes.find((n) => n.id === "ev_hub")?.group,
+      "primary"
+    );
 
     // #165 Rates Fall vs Rates Remain High factual separation: distinct stories, zero "Surplus cash earns more" on Rates Fall!
     const ratesHigh = getAtlasThemeCardById("thm_rates_remain_high");

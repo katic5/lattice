@@ -300,15 +300,15 @@ const COMPONENT_CSS = `
 .lvs-decomp-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 14px;
   align-items: start;
 }
 
 @media (min-width: 820px) {
   .lvs-decomp-layout {
-    grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.25fr);
-    gap: 22px;
-    align-items: center;
+    grid-template-columns: minmax(250px, 0.82fr) minmax(0, 1.38fr);
+    gap: 18px;
+    align-items: stretch;
   }
 }
 
@@ -317,17 +317,34 @@ const COMPONENT_CSS = `
   background-color: var(--surface-canvas);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 16px;
-  aspect-ratio: 4 / 3;
+  padding: 12px;
+  aspect-ratio: 16 / 10;
+  max-height: 230px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: clip;
 }
 
+@media (min-width: 820px) {
+  .lvs-decomp-hub {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 236px;
+    max-height: none;
+    padding: 12px 14px;
+  }
+
+  .lvs-decomp-hub--pinned {
+    aspect-ratio: 4 / 3;
+    max-height: 310px;
+  }
+}
+
 .lvs-decomp-hero {
   width: 100%;
   height: 100%;
+  max-height: 286px;
   object-fit: contain;
   mix-blend-mode: multiply;
   filter: contrast(1.04);
@@ -353,37 +370,73 @@ const COMPONENT_CSS = `
 }
 
 .lvs-decomp-pin-dot {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background-color: var(--surface-card);
+  background-color: rgba(255, 255, 255, 0.96);
   border: 1.5px solid var(--accent-primary);
-  color: var(--accent-primary);
-  font-size: 0.72rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 0 0 3px rgba(30, 68, 102, 0.14);
 }
 
+.lvs-decomp-pin-dot::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+}
+
 .lvs-decomp-pin[aria-pressed="true"] .lvs-decomp-pin-dot {
   background-color: var(--accent-primary);
-  color: var(--ink-on-accent);
   box-shadow: 0 0 0 5px rgba(30, 68, 102, 0.22);
+}
+
+.lvs-decomp-pin[aria-pressed="true"] .lvs-decomp-pin-dot::after {
+  background-color: var(--ink-on-accent);
 }
 
 .lvs-decomp-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+  align-content: stretch;
 }
 
 @media (min-width: 520px) {
-  .lvs-decomp-grid {
+  .lvs-decomp-grid:not(.lvs-decomp-grid--single) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 12px;
   }
+}
+
+@media (min-width: 820px) {
+  .lvs-decomp-grid {
+    height: 100%;
+    grid-auto-rows: 1fr;
+  }
+}
+
+.lvs-decomp-btn {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 68px;
+  padding: 14px 16px;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.lvs-decomp-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.28;
+  text-wrap: balance;
 }
 
 .lvs-subcomp-rail {
@@ -396,7 +449,7 @@ const COMPONENT_CSS = `
 .lvs-subcomp-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 30px;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   background-color: var(--surface-card);
@@ -1238,11 +1291,12 @@ function NodeIllustration({
   }, [node.illustration]);
 
   if (node.illustration && !failed && !forceVignette) {
-    const useInkMultiply = isEditorialInkAsset(node.illustration) || !isBlender3dAsset(node.illustration);
+    const resolvedSrc = resolveAssetUrl(node.illustration);
+    const useInkMultiply = isEditorialInkAsset(resolvedSrc) || !isBlender3dAsset(resolvedSrc);
     return (
       <span className="lvs-node-visual">
         <img
-          src={node.illustration}
+          src={resolvedSrc}
           alt=""
           className={useInkMultiply ? "lvs-node-img" : "lvs-node-img lvs-node-img--3d illustration-3d"}
           loading="lazy"
@@ -1531,7 +1585,7 @@ function getGroupEyebrow(node: VisualStoryNode, paradigm: VisualStoryParadigm): 
     return "Exposed economic area";
   }
   if (paradigm === "product_decomposition") {
-    return node.parentNodeId ? "Sub-component" : "Product component";
+    return node.group === "subcomponent" ? "Sub-component" : "Product component";
   }
   if (paradigm === "business_lifecycle") {
     return node.order ? `Stage ${String(node.order).padStart(2, "0")} · Lifecycle` : "Lifecycle stage";
@@ -2171,16 +2225,35 @@ export function VisualStoryEngine({
   const financialOptional = orderedNodes.filter((n) => n.group === "optional");
 
   // Helper slices for Product Decomposition (Paradigm B)
-  // Supports both flat component lists AND explicit root hub -> component -> subcomponent trees
+  // Supports flat component lists AND explicit root hub -> component -> subcomponent trees
+  // (resilient whether the root hub uses group="primary" or group="component" parenting component children)
   const hasExplicitComponents = orderedNodes.some((n) => n.group === "component");
   const rootHubIds = new Set<string>();
   if (hasExplicitComponents) {
     for (const n of orderedNodes) {
-      if (n.group === "primary" && !n.parentNodeId) {
+      if (n.parentNodeId) continue;
+      const isPrimaryHub = n.group === "primary";
+      const parentsComponentChildren =
+        orderedNodes.some(
+          (child) =>
+            child.id !== n.id &&
+            child.group === "component" &&
+            child.parentNodeId === n.id
+        ) ||
+        edges.some((e) => {
+          if (e.kind !== "decomposition" || e.from !== n.id) return false;
+          const target = nodeById.get(e.to);
+          return Boolean(target && target.group === "component");
+        });
+      if (isPrimaryHub || parentsComponentChildren) {
         rootHubIds.add(n.id);
       }
     }
   }
+
+  const resolvedHeroSrc = resolvedStory.heroIllustration
+    ? resolveAssetUrl(resolvedStory.heroIllustration)
+    : null;
 
   const parentOfDecompNode = new Map<string, string>();
   for (const n of orderedNodes) {
@@ -2210,7 +2283,26 @@ export function VisualStoryEngine({
     list.push(n);
     subComponentsByParent.set(pid, list);
   }
-  const pinnedComponents = topComponents.filter(
+  const uniformDecompNodes: VisualStoryNode[] = [];
+  const seenDecompIds = new Set<string>();
+  for (const comp of topComponents) {
+    if (!seenDecompIds.has(comp.id)) {
+      seenDecompIds.add(comp.id);
+      uniformDecompNodes.push(comp);
+    }
+    for (const sub of subComponentsByParent.get(comp.id) ?? []) {
+      if (!seenDecompIds.has(sub.id)) {
+        seenDecompIds.add(sub.id);
+        uniformDecompNodes.push(sub);
+      }
+    }
+  }
+  for (const n of orderedNodes) {
+    if (rootHubIds.has(n.id) || seenDecompIds.has(n.id)) continue;
+    seenDecompIds.add(n.id);
+    uniformDecompNodes.push(n);
+  }
+  const pinnedComponents = uniformDecompNodes.filter(
     (n) => typeof n.x === "number" && typeof n.y === "number"
   );
 
@@ -2408,20 +2500,26 @@ export function VisualStoryEngine({
             =============================================================== */}
         {resolvedStory.paradigm === "product_decomposition" && (
           <div className="lvs-decomp-layout">
-            {resolvedStory.heroIllustration && !heroImgFailed && (
-              <div className="lvs-decomp-hub">
+            {resolvedHeroSrc && !heroImgFailed && (
+              <div
+                className={
+                  pinnedComponents.length > 0
+                    ? "lvs-decomp-hub lvs-decomp-hub--pinned"
+                    : "lvs-decomp-hub"
+                }
+              >
                 <img
-                  src={resolvedStory.heroIllustration}
+                  src={resolvedHeroSrc}
                   alt={resolvedStory.heroAlt || resolvedStory.title}
                   className={
-                    isEditorialInkAsset(resolvedStory.heroIllustration) ||
-                    !isBlender3dAsset(resolvedStory.heroIllustration)
+                    isEditorialInkAsset(resolvedHeroSrc) ||
+                    !isBlender3dAsset(resolvedHeroSrc)
                       ? "lvs-decomp-hero"
                       : "lvs-decomp-hero lvs-decomp-hero--3d illustration-3d"
                   }
                   onError={() => setHeroImgFailed(true)}
                 />
-                {pinnedComponents.map((comp, idx) => {
+                {pinnedComponents.map((comp) => {
                   const isSelected = selectedNodeId === comp.id;
                   return (
                     <button
@@ -2433,12 +2531,10 @@ export function VisualStoryEngine({
                         top: `${Math.max(10, Math.min(90, comp.y ?? 50))}%`,
                       }}
                       aria-pressed={isSelected}
-                      aria-label={`${idx + 1}. ${comp.label}`}
+                      aria-label={comp.label}
                       onClick={() => toggleNode(comp.id)}
                     >
-                      <span className="lvs-decomp-pin-dot" aria-hidden="true">
-                        {idx + 1}
-                      </span>
+                      <span className="lvs-decomp-pin-dot" aria-hidden="true" />
                     </button>
                   );
                 })}
@@ -2446,76 +2542,56 @@ export function VisualStoryEngine({
             )}
 
             <div
-              className="lvs-decomp-grid"
+              className={
+                uniformDecompNodes.length <= 1
+                  ? "lvs-decomp-grid lvs-decomp-grid--single"
+                  : "lvs-decomp-grid"
+              }
               role="group"
               aria-label={`Components of ${resolvedStory.title}`}
             >
-              {topComponents.map((comp, idx) => {
+              {uniformDecompNodes.map((comp) => {
                 const isSelected = selectedNodeId === comp.id;
-                const subItems = subComponentsByParent.get(comp.id) ?? [];
+                const matchesHeroArtwork = Boolean(
+                  resolvedHeroSrc &&
+                    comp.illustration &&
+                    resolveAssetUrl(comp.illustration) === resolvedHeroSrc
+                );
 
                 return (
-                  <div
+                  <button
                     key={comp.id}
-                    style={{ display: "flex", flexDirection: "column", minWidth: 0 }}
+                    type="button"
+                    className="lvs-node-btn lvs-decomp-btn"
+                    aria-pressed={isSelected}
+                    aria-controls={isSelected ? detailPanelId : undefined}
+                    onClick={() => toggleNode(comp.id)}
                   >
-                    <button
-                      type="button"
-                      className="lvs-node-btn"
-                      aria-pressed={isSelected}
-                      aria-controls={isSelected ? detailPanelId : undefined}
-                      onClick={() => toggleNode(comp.id)}
+                    <NodeIllustration
+                      node={comp}
+                      forceVignette={
+                        matchesHeroArtwork || duplicateIllustrationNodeIds.has(comp.id)
+                      }
+                    />
+                    <span
                       style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 11,
-                        width: "100%",
+                        minWidth: 0,
+                        flex: 1,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 3,
                       }}
                     >
-                      <NodeIllustration node={comp} />
-                      <span
-                        style={{
-                          minWidth: 0,
-                          flex: 1,
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 2,
-                        }}
-                      >
-                        <span className="lvs-step-num">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <span className="lvs-node-title">
-                          {normalizeRupeeText(comp.label)}
-                        </span>
-                        {comp.shortCaption && (
-                          <span className="lvs-node-caption">
-                            {normalizeRupeeText(comp.shortCaption)}
-                          </span>
-                        )}
+                      <span className="lvs-decomp-title">
+                        {normalizeRupeeText(comp.label)}
                       </span>
-                    </button>
-
-                    {subItems.length > 0 && (
-                      <div className="lvs-subcomp-rail">
-                        {subItems.map((sub) => {
-                          const subSelected = selectedNodeId === sub.id;
-                          return (
-                            <button
-                              key={sub.id}
-                              type="button"
-                              className="lvs-subcomp-chip"
-                              aria-pressed={subSelected}
-                              aria-controls={subSelected ? detailPanelId : undefined}
-                              onClick={() => toggleNode(sub.id)}
-                            >
-                              {normalizeRupeeText(sub.label)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
+                      {comp.shortCaption && (
+                        <span className="lvs-node-caption">
+                          {normalizeRupeeText(comp.shortCaption)}
+                        </span>
+                      )}
+                    </span>
+                  </button>
                 );
               })}
             </div>
