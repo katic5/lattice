@@ -1,31 +1,51 @@
-"""V6 500-Company Profile Illustration Audit & Crisp One-Sentence Overviews (#223 & #224).
+"""V7 500-Company Profile Illustration Audit & Crisp One-Sentence Overviews (#223, #224, #298).
 
-Guarantees TWO non-negotiable V6 quality invariants across ALL 500 NIFTY 500 companies:
-1. Profile Illustration Accuracy Audit (#224 — CRITICAL P0):
-   - NEVER blindly inherit a theme illustration onto a company!
+Guarantees TWO non-negotiable quality invariants across ALL 500 NIFTY 500 companies:
+1. Profile Illustration Accuracy Audit (#224 & #298):
+   - NEVER blindly inherit a misleading theme illustration onto a company!
    - 6 flagship companies use bespoke editorial plates (`co_*.png`).
-   - Companies whose specific business literally matches an available editorial/sketch
-     plate receive that verified plate and an accurate alt description.
-   - Companies in umbrella/holding themes, multi-subsector themes with no exact visual
-     match, or industries lacking an accurate plate receive EXPLICIT `None` (`null`),
-     so no company EVER displays a misleading drawing (e.g. IRCTC -> train, NEVER airplane;
-     BLS/TBOTEK -> null; broadcasters/VFX -> null; REDINGTON -> null; holding companies -> null).
+   - Companies whose specific business literally matches one of our 118 unique
+     technical editorial plates (including the 59 newly minted `ed_thm_*.png` plates)
+     receive that exact verified plate and canonical alt description.
+   - Companies in multi-subsector themes with no exact visual match (`BLS`, `TBOTEK`,
+     `SUNTV`, `ZEEL`, `PFOCUS`, `AFFLE`, `REDINGTON`, `AVANTIFEED`, `MMTC`, `CPPLUS`,
+     `URBANCO`, `DEVYANI`, `JUBLFOOD`, `GODFRYPHLP`, `ITC`, `FIRSTCRY`, `LENSKART`,
+     `GRASIM`, `NHPC`, `SJVN`, `HBLENGINE`, `CASTROLIND`, etc.) STILL emit explicit
+     `None` (`null`), guaranteeing ZERO misleading drawings.
 2. Crisp One-Sentence Business Overviews (#223 §4):
    - Every company profile receives a crisp, publication-grade one-sentence `businessOverview`
      describing what the business actually does — without duplicating order-book, revenue,
      or accounting numbers that live cleanly in `heroInsight` and `financialDisclosures`.
-   - Preserves rich searchability in `businessEssence` and active theme memberships.
 """
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Dict, Optional, Tuple
+
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+_REGISTRY_PATH = _REPO_ROOT / "packages" / "ontology" / "data" / "illustration-registry.json"
+
+
+def _load_registry_alts() -> Dict[str, str]:
+    reg = json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
+    alts: Dict[str, str] = {}
+    for bucket in ("superthemes", "themes"):
+        for entry in (reg.get(bucket) or {}).values():
+            p = str(entry.get("path") or "").strip()
+            a = str(entry.get("alt") or "").strip()
+            if p and a:
+                alts[p] = a
+    return alts
+
 
 # ---------------------------------------------------------------------------
 # 1. Exact Alt Descriptions for Every Plate Used on Company Profiles
 # ---------------------------------------------------------------------------
 
 PLATE_ALT_BY_PATH: Dict[str, str] = {
+    **_load_registry_alts(),
     # 6 flagship bespoke plates
     "/illustrations/editorial/co_titan.png": (
         "Technical exploded line drawing of a mechanical watch movement beside a jeweller's loupe and faceted diamond"
@@ -45,36 +65,9 @@ PLATE_ALT_BY_PATH: Dict[str, str] = {
     "/illustrations/editorial/co_asianpaint.png": (
         "Technical drawing of automated paint tinting cylinders and mixing vessels beside a layered decorative masonry wall section"
     ),
-    # Verified editorial & sketch plates for accurate company matches
-    "/illustrations/editorial/super_travel_leisure.png": (
-        "Architectural ink drawing of a contemporary Indian international airport terminal canopy and glass aerobridges"
-    ),
-    "/illustrations/sketch_railway_modernisation.png": (
-        "Technical pen-and-ink drawing of a streamlined modern electric passenger train gliding along an elevated rail viaduct"
-    ),
-    "/illustrations/editorial/ed_railway_braking_assembly.png": (
-        "Technical mechanical cutaway of a railway wheelset, ventilated brake disc, forged caliper housing, and pneumatic actuator"
-    ),
-    "/illustrations/editorial/ed_cinema_auditorium_section.png": (
-        "Architectural section cutaway of a modern multiplex cinema auditorium with raked seating, acoustic baffles, and screen"
-    ),
-    "/illustrations/editorial/ed_hotel_courtyard_section.png": (
-        "Architectural cutaway of an Indian heritage sandstone courtyard hotel with arches, pavilions, and reflection pool"
-    ),
-    "/illustrations/editorial/ed_housing_construction_section.png": (
-        "Architectural cutaway of an Indian multi-storey residential apartment tower under construction beside a tower crane"
-    ),
+    # Additional curated editorial & sketch plates not directly listed as a theme/supertheme primary
     "/illustrations/editorial/ed_hv_transmission_corridor.png": (
         "Technical perspective drawing of extra-high-voltage electricity transmission towers along a power corridor"
-    ),
-    "/illustrations/editorial/ed_power_generation_turbine.png": (
-        "Technical mechanical cutaway of a multi-stage utility steam turbine coupled to a synchronous electrical generator"
-    ),
-    "/illustrations/editorial/ed_power_distribution_switchgear.png": (
-        "Technical cutaway of an electrical switchgear cabinet, copper busbars, vacuum circuit breakers, and power cable"
-    ),
-    "/illustrations/editorial/ed_oil_refinery_distillation.png": (
-        "Technical architectural elevation of fractional distillation towers, pipe racks, and industrial heat exchangers"
     ),
     "/illustrations/editorial/ed_gold_lenders_vault.png": (
         "Technical pen-and-ink drawing of Indian gold jewellery on an appraisal tray beside a bolted steel vault door"
@@ -82,98 +75,8 @@ PLATE_ALT_BY_PATH: Dict[str, str] = {
     "/illustrations/editorial/ed_gold_jewellers_scale.png": (
         "Technical pen-and-ink drawing of a precision jeweller's two-pan balance weighing gold ornaments against gram weights"
     ),
-    "/illustrations/editorial/ed_scen_public_capex_slows.png": (
-        "Technical civil-engineering drawing of an elevated concrete viaduct pier under construction with launching girder and crane"
-    ),
-    "/illustrations/editorial/super_banking_credit.png": (
-        "Architectural elevation and cutaway of a classical Indian sandstone banking hall and subterranean vault"
-    ),
-    "/illustrations/editorial/super_savings_markets.png": (
-        "Architectural elevation and sectional cutaway of a landmark Indian stock exchange tower and financial gallery"
-    ),
-    "/illustrations/editorial/super_digital_india.png": (
-        "Architectural cutaway down a hyperscale data-centre server aisle exposing compute racks and optical fibre trays"
-    ),
-    "/illustrations/editorial/super_energy_power.png": (
-        "Technical perspective of utility-scale solar arrays, hillside wind turbine, and high-voltage substation yard"
-    ),
-    "/illustrations/editorial/super_farm_to_shelf.png": (
-        "Technical landscape drawing of an Indian utility tractor, irrigated farmland, steel grain silos, and agro-processing intake"
-    ),
-    "/illustrations/editorial/super_healthcare_longevity.png": (
-        "Technical cutaway of a binocular clinical microscope beside an automated benchtop diagnostic biochemistry analyser"
-    ),
-    "/illustrations/editorial/super_indian_consumer.png": (
-        "Architectural elevation and shallow cutaway of a contemporary Indian urban high-street retail storefront"
-    ),
-    "/illustrations/editorial/super_industrial_materials.png": (
-        "Architectural cutaway of an Indian steel hot-strip rolling mill hall showing roll stands, roller tables, and finished coils"
-    ),
-    "/illustrations/editorial/super_making_in_india.png": (
-        "Architectural cutaway of a modern Indian automated production hall with CNC machining centre and robotic manufacturing cell"
-    ),
-    "/illustrations/sketch_building_materials.png": (
-        "Technical pen-and-ink drawing of a rotary cement kiln, structural steel I-beams, ceramic tiles, and flanged pipes"
-    ),
-    "/illustrations/sketch_chemicals_plant.png": (
-        "Technical pen-and-ink drawing of chemical synthesis reactors, fractionating towers, condenser, and process piping"
-    ),
-    "/illustrations/sketch_china_plus_one.png": (
-        "Technical drawing of an intermodal freight depot alongside a rail-mounted container gantry crane"
-    ),
-    "/illustrations/sketch_defence_aerospace.png": (
-        "Technical engineering drawing of a naval frigate with phased-array radar mast and cutaway jet turbine engine"
-    ),
-    "/illustrations/sketch_diagnostics_health.png": (
-        "Technical pen-and-ink drawing of a rapid lateral-flow diagnostic test cassette, petri dish, and optical lens"
-    ),
-    "/illustrations/sketch_grid_transformers.png": (
-        "Technical pen-and-ink drawing of high-voltage porcelain transformer bushings alongside a lattice transmission pylon"
-    ),
-    "/illustrations/sketch_hospitals_care.png": (
-        "Architectural cutaway of a modern hospital surgical operating theatre and clinical patient ward"
-    ),
-    "/illustrations/sketch_jewellery_gold.png": (
-        "Technical pen-and-ink drawing of a gemological loupe, orthographic diamond cut geometry, and gold bar"
-    ),
-    "/illustrations/sketch_oil_gas_pipelines.png": (
-        "Technical pen-and-ink drawing of an offshore gas rig, spherical LNG storage tank, and high-pressure pipeline valve"
-    ),
-    "/illustrations/sketch_payments_cards.png": (
-        "Technical pen-and-ink drawing of a contactless merchant POS terminal, chip payment card, and receipt roll"
-    ),
-    "/illustrations/sketch_pharma_molecules.png": (
-        "Technical pen-and-ink drawing of a jacketed pharmaceutical reactor vessel, rotary tablet press, and molecular lattice"
-    ),
-    "/illustrations/sketch_ports_shipping.png": (
-        "Isometric technical drawing of a container vessel berthed beneath twin rail-mounted port gantry cranes"
-    ),
-    "/illustrations/sketch_precision_engineering.png": (
-        "Technical engineering drawing of precision helical and spiral bevel gears with blueprint pitch circles and caliper"
-    ),
-    "/illustrations/sketch_retail_commerce.png": (
-        "Technical pen-and-ink drawing of stocked retail shelving aisles with consumer goods and checkout scanner"
-    ),
     "/illustrations/sketch_semiconductor_osat.png": (
         "Technical pen-and-ink drawing of an open-cavity wire-bonded semiconductor chip package"
-    ),
-    "/illustrations/sketch_sip_economy.png": (
-        "Technical pen-and-ink geometric study of systematic household inflow rings and stepped compounding blocks"
-    ),
-    "/illustrations/sketch_software_ai.png": (
-        "Technical exploded illustration of a multi-layer cloud compute server blade, logic schematic, and engineering workstation"
-    ),
-    "/illustrations/sketch_solar_wind.png": (
-        "Technical pen-and-ink drawing of photovoltaic solar panels wired to a utility wind turbine and battery unit"
-    ),
-    "/illustrations/sketch_steel_metals.png": (
-        "Technical pen-and-ink drawing of an overhead foundry ladle pouring molten metal into ingot moulds beside rolled coils"
-    ),
-    "/illustrations/sketch_super_savings_markets.png": (
-        "Technical pen-and-ink drawing of a bound securities registry ledger, fountain pen, and share certificates"
-    ),
-    "/illustrations/sketch_telecom_fibre.png": (
-        "Technical pen-and-ink drawing of a telecom lattice mast with microwave dishes and cutaway armoured optical fibre cable"
     ),
 }
 
@@ -209,51 +112,43 @@ COMPANY_ILLUSTRATION_OVERRIDES: Dict[str, Optional[str]] = {
     "SUNTV": None,
     "ZEEL": None,
 
-    # --- thm_rail_express_freight_distribution (CRITICAL P0 #224: REDINGTON != shipping!) ---
-    "CONCOR": "/illustrations/sketch_china_plus_one.png",
-    "DELHIVERY": None,
+    # --- thm_rail_express_freight_distribution (CRITICAL P0 #224: REDINGTON != freight!) ---
+    "CONCOR": "/illustrations/editorial/ed_thm_rail_express_freight_distribution.png",
+    "DELHIVERY": "/illustrations/editorial/ed_thm_rail_express_freight_distribution.png",
     "REDINGTON": None,
 
     # --- thm_agri_processing_staples ---
-    "AWL": "/illustrations/editorial/super_farm_to_shelf.png",
-    "BALRAMCHIN": "/illustrations/editorial/super_farm_to_shelf.png",
-    "EIDPARRY": "/illustrations/editorial/super_farm_to_shelf.png",
-    "LTFOODS": "/illustrations/editorial/super_farm_to_shelf.png",
-    "PATANJALI": "/illustrations/editorial/super_farm_to_shelf.png",
-    "AVANTIFEED": None,  # Shrimp feed & aquaculture — NOT grain silos/tractor!
+    "AWL": "/illustrations/editorial/ed_thm_agri_processing_staples.png",
+    "BALRAMCHIN": "/illustrations/editorial/ed_thm_agri_processing_staples.png",
+    "EIDPARRY": "/illustrations/editorial/ed_thm_agri_processing_staples.png",
+    "LTFOODS": "/illustrations/editorial/ed_thm_agri_processing_staples.png",
+    "PATANJALI": "/illustrations/editorial/ed_thm_agri_processing_staples.png",
+    "AVANTIFEED": None,  # Shrimp feed & aquaculture — NOT grain/sugar mill!
 
-    # --- thm_apparel_footwear_textiles ---
-    "BATAINDIA": "/illustrations/editorial/super_indian_consumer.png",
-    "PAGEIND": "/illustrations/editorial/super_indian_consumer.png",
-    "KPRMILL": None,
-    "TRIDENT": None,
-    "VTL": None,
-    "WELSPUNLIV": None,
-
-    # --- thm_auto_parts_tyres_batteries (23 cos: only precision forged/machined drivetrain gets gears!) ---
+    # --- thm_auto_parts_tyres_batteries (23 cos: tyres/batteries/suspension vs forged gears vs omitted) ---
     "BELRISE": "/illustrations/sketch_precision_engineering.png",
     "CIEINDIA": "/illustrations/sketch_precision_engineering.png",
     "ENDURANCE": "/illustrations/sketch_precision_engineering.png",
     "RKFORGE": "/illustrations/sketch_precision_engineering.png",
     "SHRIPISTON": "/illustrations/sketch_precision_engineering.png",
-    "APOLLOTYRE": None,
-    "ARE&M": None,
-    "ASAHIINDIA": None,
-    "BALKRISIND": None,
+    "APOLLOTYRE": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+    "ARE&M": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+    "BALKRISIND": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+    "CEATLTD": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+    "EXIDEIND": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+    "GABRIEL": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+    "JKTYRE": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+    "MRF": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+    "ZFCVINDIA": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+    "ASAHIINDIA": None,  # Automotive/architectural glass
     "BOSCHLTD": None,
-    "CEATLTD": None,
-    "EXIDEIND": None,
-    "GABRIEL": None,
     "JBMA": None,
-    "JKTYRE": None,
     "MINDACORP": None,
     "MOTHERSON": None,
-    "MRF": None,
     "MSUMI": None,
     "TENNIND": None,
     "TIINDIA": None,
     "UNOMINDA": None,
-    "ZFCVINDIA": None,
 
     # --- thm_building_materials ---
     "ACC": "/illustrations/sketch_building_materials.png",
@@ -268,13 +163,21 @@ COMPANY_ILLUSTRATION_OVERRIDES: Dict[str, Optional[str]] = {
     "RAMCOCEM": "/illustrations/sketch_building_materials.png",
     "SHREECEM": "/illustrations/sketch_building_materials.png",
     "ULTRACEMCO": "/illustrations/sketch_building_materials.png",
-    "GRASIM": None,
-    "PIDILITIND": None,
+    "PIDILITIND": "/illustrations/editorial/ed_thm_housing_aftercare.png",
+    "GRASIM": None,  # Diversified fibres/chemicals/paints/cement parent
 
     # --- thm_cards_consumer_credit ---
     "SBICARD": "/illustrations/sketch_payments_cards.png",
     "BAJFINANCE": "/illustrations/editorial/super_banking_credit.png",
     "POONAWALLA": "/illustrations/editorial/super_banking_credit.png",
+
+    # --- thm_coal_mining_engineering ---
+    "BHARATCOAL": "/illustrations/editorial/ed_thm_coal_mining_engineering.png",
+    "CMPDI": "/illustrations/editorial/ed_thm_coal_mining_engineering.png",
+    "COALINDIA": "/illustrations/editorial/ed_thm_coal_mining_engineering.png",
+    "GMDCLTD": "/illustrations/editorial/ed_thm_coal_mining_engineering.png",
+    "NMDC": "/illustrations/editorial/ed_thm_coal_mining_engineering.png",
+    "MMTC": None,  # Winding-down minerals trader
 
     # --- thm_defence_aerospace_shipbuilding ---
     "BEL": "/illustrations/sketch_defence_aerospace.png",
@@ -288,72 +191,77 @@ COMPANY_ILLUSTRATION_OVERRIDES: Dict[str, Optional[str]] = {
     "SWANCORP": None,
     "ZENTEC": None,
 
-    # --- thm_drug_outsourcing_cdmo_apis ---
-    "ANTHEM": "/illustrations/sketch_pharma_molecules.png",
-    "BIOCON": "/illustrations/sketch_pharma_molecules.png",
-    "GLAND": "/illustrations/sketch_pharma_molecules.png",
-    "ONESOURCE": "/illustrations/sketch_pharma_molecules.png",
-    "PPLPHARMA": "/illustrations/sketch_pharma_molecules.png",
-    "SAILIFE": "/illustrations/sketch_pharma_molecules.png",
-    "SYNGENE": "/illustrations/sketch_pharma_molecules.png",
-    "ACUTAAS": "/illustrations/sketch_chemicals_plant.png",
-    "COHANCE": "/illustrations/sketch_chemicals_plant.png",
-    "CONCORDBIO": "/illustrations/sketch_chemicals_plant.png",
-    "DIVISLAB": "/illustrations/sketch_chemicals_plant.png",
-    "LAURUSLABS": "/illustrations/sketch_chemicals_plant.png",
-    "NEULANDLAB": "/illustrations/sketch_chemicals_plant.png",
-
     # --- thm_exchanges_clearing ---
-    "BSE": "/illustrations/editorial/super_savings_markets.png",
-    "MCX": "/illustrations/editorial/super_savings_markets.png",
-    "IEX": None,
+    "BSE": "/illustrations/sketch_stock_exchange.png",
+    "MCX": "/illustrations/sketch_stock_exchange.png",
+    "IEX": None,  # Electronic electricity/gas exchange
 
     # --- thm_gold_backed_lending ---
-    "MANAPPURAM": "/illustrations/editorial/ed_gold_lenders_vault.png",
-    "IIFL": "/illustrations/editorial/super_banking_credit.png",
+    "MANAPPURAM": "/illustrations/editorial/ed_thm_gold_backed_lending.png",
+    "IIFL": "/illustrations/editorial/ed_thm_gold_backed_lending.png",
+
+    # --- thm_healthcare_enterprise_bpm ---
+    "FSL": "/illustrations/editorial/ed_thm_healthcare_enterprise_bpm.png",
+    "IKS": "/illustrations/editorial/ed_thm_healthcare_enterprise_bpm.png",
+    "SAGILITY": "/illustrations/editorial/ed_thm_healthcare_enterprise_bpm.png",
+    "ECLERX": None,  # Banking/media/tech ops outsourcing — not clinical medical claims
 
     # --- thm_heavy_civil_epc_roads ---
-    "AFCONS": "/illustrations/editorial/ed_scen_public_capex_slows.png",
-    "CEMPRO": "/illustrations/editorial/ed_scen_public_capex_slows.png",
-    "IRB": "/illustrations/editorial/ed_scen_public_capex_slows.png",
-    "LT": "/illustrations/editorial/ed_scen_public_capex_slows.png",
-    "NCC": "/illustrations/editorial/ed_scen_public_capex_slows.png",
+    "AFCONS": "/illustrations/editorial/ed_thm_heavy_civil_epc_roads.png",
+    "CEMPRO": "/illustrations/editorial/ed_thm_heavy_civil_epc_roads.png",
+    "IRB": "/illustrations/editorial/ed_thm_heavy_civil_epc_roads.png",
+    "LT": "/illustrations/editorial/ed_thm_heavy_civil_epc_roads.png",
+    "NCC": "/illustrations/editorial/ed_thm_heavy_civil_epc_roads.png",
     "KEC": "/illustrations/editorial/ed_hv_transmission_corridor.png",
     "KPIL": "/illustrations/editorial/ed_hv_transmission_corridor.png",
     "TECHNOE": "/illustrations/editorial/ed_hv_transmission_corridor.png",
     "ENGINERSIN": "/illustrations/editorial/ed_oil_refinery_distillation.png",
     "NBCC": "/illustrations/editorial/ed_housing_construction_section.png",
 
-    # --- thm_housing_aftercare ---
-    "BERGEPAINT": None,
-    "URBANCO": None,
+    # --- thm_holding_companies_investment_groups ---
+    "ABCAPITAL": "/illustrations/editorial/ed_thm_holding_companies_investment_groups.png",
+    "ADANIENT": "/illustrations/editorial/ed_thm_holding_companies_investment_groups.png",
+    "BAJAJFINSV": "/illustrations/editorial/ed_thm_holding_companies_investment_groups.png",
+    "BAJAJHLDNG": "/illustrations/editorial/ed_thm_holding_companies_investment_groups.png",
+    "CHOLAHLDNG": "/illustrations/editorial/ed_thm_holding_companies_investment_groups.png",
+    "GODREJIND": "/illustrations/editorial/ed_thm_holding_companies_investment_groups.png",
+    "JIOFIN": "/illustrations/editorial/ed_thm_holding_companies_investment_groups.png",
+    "TATAINVEST": "/illustrations/editorial/ed_thm_holding_companies_investment_groups.png",
+    "AIIL": None,  # Distressed-credit & listed equity investment firm
 
-    # --- thm_industrial_gases_cryogenics ---
-    "LINDEINDIA": "/illustrations/editorial/ed_oil_refinery_distillation.png",
-    "INOXINDIA": None,
+    # --- thm_home_appliances_electronics ---
+    "CROMPTON": "/illustrations/editorial/ed_thm_home_appliances_electronics.png",
+    "DIXON": "/illustrations/editorial/ed_thm_home_appliances_electronics.png",
+    "LGEINDIA": "/illustrations/editorial/ed_thm_home_appliances_electronics.png",
+    "WHIRLPOOL": "/illustrations/editorial/ed_thm_home_appliances_electronics.png",
+    "CPPLUS": None,  # CCTV video surveillance cameras — not washers/fans/TVs
+
+    # --- thm_housing_aftercare ---
+    "BERGEPAINT": "/illustrations/editorial/ed_thm_housing_aftercare.png",
+    "URBANCO": None,  # Home-services marketplace
 
     # --- thm_industrial_machinery_automation ---
     "ABB": "/illustrations/editorial/ed_power_distribution_switchgear.png",
-    "JYOTICNC": "/illustrations/editorial/super_making_in_india.png",
-    "SIEMENS": "/illustrations/editorial/super_making_in_india.png",
+    "ELGIEQUIP": "/illustrations/editorial/ed_thm_industrial_machinery_automation.png",
+    "HONAUT": "/illustrations/editorial/ed_thm_industrial_machinery_automation.png",
+    "JYOTICNC": "/illustrations/editorial/ed_thm_industrial_machinery_automation.png",
+    "SIEMENS": "/illustrations/editorial/ed_thm_industrial_machinery_automation.png",
     "TDPOWERSYS": "/illustrations/editorial/ed_power_generation_turbine.png",
     "TRITURBINE": "/illustrations/editorial/ed_power_generation_turbine.png",
     "ACE": None,
     "CUMMINSIND": None,
-    "ELGIEQUIP": None,
-    "HONAUT": None,
     "KIRLOSBROS": None,
     "KIRLOSENG": None,
     "KSB": None,
     "THERMAX": None,
 
     # --- thm_infrastructure_power_finance ---
-    "PFC": "/illustrations/editorial/ed_hv_transmission_corridor.png",
-    "RECLTD": "/illustrations/editorial/ed_hv_transmission_corridor.png",
+    "HUDCO": "/illustrations/editorial/ed_thm_infrastructure_power_finance.png",
+    "IFCI": "/illustrations/editorial/ed_thm_infrastructure_power_finance.png",
+    "PFC": "/illustrations/editorial/ed_thm_infrastructure_power_finance.png",
+    "RECLTD": "/illustrations/editorial/ed_thm_infrastructure_power_finance.png",
     "IREDA": "/illustrations/sketch_solar_wind.png",
     "IRFC": "/illustrations/sketch_railway_modernisation.png",
-    "HUDCO": "/illustrations/editorial/super_banking_credit.png",
-    "IFCI": None,
 
     # --- thm_jewellery_watches_grading ---
     "IGIL": "/illustrations/sketch_jewellery_gold.png",
@@ -370,15 +278,7 @@ COMPANY_ILLUSTRATION_OVERRIDES: Dict[str, Optional[str]] = {
     "ONGC": "/illustrations/editorial/ed_oil_refinery_distillation.png",
     "RELIANCE": "/illustrations/editorial/ed_oil_refinery_distillation.png",
     "VOGL": "/illustrations/sketch_oil_gas_pipelines.png",
-    "CASTROLIND": None,
-
-    # --- thm_packaged_foods_beverages ---
-    "BRITANNIA": "/illustrations/sketch_retail_commerce.png",
-    "NESTLEIND": "/illustrations/sketch_retail_commerce.png",
-    "TATACONSUM": "/illustrations/sketch_retail_commerce.png",
-    "VBL": "/illustrations/sketch_retail_commerce.png",
-    "ZYDUSWELL": "/illustrations/sketch_retail_commerce.png",
-    "CCL": None,
+    "CASTROLIND": None,  # Automotive lubricants & EV fluids blender
 
     # --- thm_power_generation_utilities ---
     "ADANIENSOL": "/illustrations/editorial/ed_hv_transmission_corridor.png",
@@ -397,6 +297,12 @@ COMPANY_ILLUSTRATION_OVERRIDES: Dict[str, Optional[str]] = {
     "NHPC": None,  # Hydroelectric dams — NOT coal steam turbine!
     "SJVN": None,  # Hydroelectric dams — NOT coal steam turbine!
 
+    # --- thm_quick_commerce_food_delivery ---
+    "ETERNAL": "/illustrations/editorial/ed_thm_quick_commerce_food_delivery.png",
+    "SWIGGY": "/illustrations/editorial/ed_thm_quick_commerce_food_delivery.png",
+    "DEVYANI": None,  # QSR restaurant chain (KFC/Pizza Hut)
+    "JUBLFOOD": None,  # QSR restaurant chain (Domino's)
+
     # --- thm_railway_modernisation ---
     "BEML": "/illustrations/sketch_railway_modernisation.png",
     "IRCON": "/illustrations/sketch_railway_modernisation.png",
@@ -406,28 +312,24 @@ COMPANY_ILLUSTRATION_OVERRIDES: Dict[str, Optional[str]] = {
     "JWL": "/illustrations/editorial/ed_railway_braking_assembly.png",
     "HBLENGINE": None,  # Kavach electronics & batteries — NOT rolling stock!
 
-    # --- thm_rental_offices_retail_space ---
-    "PHOENIXLTD": "/illustrations/editorial/super_indian_consumer.png",
-    "BAGMANE": None,
-    "BIRET": None,
-    "EMBASSY": None,
-
     # --- thm_semiconductor_packaging_esdm ---
     "KAYNES": "/illustrations/sketch_semiconductor_osat.png",
     "SYRMA": None,
 
-    # --- thm_stockbroking_margin_funding ---
-    "MOTILALOFS": "/illustrations/editorial/super_savings_markets.png",
-    "ANGELONE": None,
-    "CHOICEIN": None,
-    "GROWW": None,
+    # --- thm_spirits_beer_tobacco ---
+    "ABDL": "/illustrations/editorial/ed_thm_spirits_beer_tobacco.png",
+    "RADICO": "/illustrations/editorial/ed_thm_spirits_beer_tobacco.png",
+    "UBL": "/illustrations/editorial/ed_thm_spirits_beer_tobacco.png",
+    "UNITDSPR": "/illustrations/editorial/ed_thm_spirits_beer_tobacco.png",
+    "GODFRYPHLP": None,  # Cigarettes & tobacco — NOT copper whisky stills!
+    "ITC": None,  # Cigarettes/FMCG/paperboards — NOT copper whisky stills!
 
     # --- thm_supermarkets_modern_retail ---
-    "DMART": "/illustrations/sketch_retail_commerce.png",
-    "VMM": "/illustrations/sketch_retail_commerce.png",
+    "DMART": "/illustrations/editorial/ed_thm_supermarkets_modern_retail.png",
+    "VMM": "/illustrations/editorial/ed_thm_supermarkets_modern_retail.png",
     "TRENT": "/illustrations/editorial/super_indian_consumer.png",
-    "FIRSTCRY": None,
-    "LENSKART": None,
+    "FIRSTCRY": None,  # Baby/kids products
+    "LENSKART": None,  # Prescription eyeglasses & optical retail
 }
 
 # ---------------------------------------------------------------------------
@@ -435,67 +337,66 @@ COMPANY_ILLUSTRATION_OVERRIDES: Dict[str, Optional[str]] = {
 # ---------------------------------------------------------------------------
 
 SAFE_UNIFORM_THEME_PLATES: Dict[str, str] = {
-    "thm_aluminium_copper_zinc": "/illustrations/sketch_steel_metals.png",
+    "thm_aluminium_copper_zinc": "/illustrations/editorial/ed_thm_aluminium_copper_zinc.png",
+    "thm_apparel_footwear_textiles": "/illustrations/editorial/ed_thm_apparel_footwear_textiles.png",
     "thm_branded_generic_medicines": "/illustrations/sketch_pharma_molecules.png",
-    "thm_datacentre_cooling_power": "/illustrations/editorial/super_digital_india.png",
-    "thm_demat_securities_records": "/illustrations/sketch_super_savings_markets.png",
-    "thm_deposits_everyday_banking": "/illustrations/editorial/super_banking_credit.png",
-    "thm_diagnostic_labs": "/illustrations/editorial/super_healthcare_longevity.png",
-    "thm_engineering_rd_embedded_software": "/illustrations/sketch_software_ai.png",
-    "thm_fertilisers_crop_protection": "/illustrations/sketch_chemicals_plant.png",
-    "thm_financial_software_infrastructure": "/illustrations/sketch_software_ai.png",
-    "thm_fund_recordkeeping": "/illustrations/sketch_super_savings_markets.png",
+    "thm_cooling_heat_resilience": "/illustrations/editorial/ed_thm_cooling_heat_resilience.png",
+    "thm_credit_ratings_bond_markets": "/illustrations/editorial/ed_thm_credit_ratings_bond_markets.png",
+    "thm_datacentre_cooling_power": "/illustrations/sketch_datacentre_power.png",
+    "thm_demat_securities_records": "/illustrations/editorial/ed_thm_demat_securities_records.png",
+    "thm_deposits_everyday_banking": "/illustrations/editorial/ed_thm_deposits_everyday_banking.png",
+    "thm_diagnostic_labs": "/illustrations/sketch_diagnostics_health.png",
+    "thm_drug_outsourcing_cdmo_apis": "/illustrations/editorial/ed_thm_drug_outsourcing_cdmo_apis.png",
+    "thm_education_stationery": "/illustrations/editorial/ed_thm_education_stationery.png",
+    "thm_engineering_rd_embedded_software": "/illustrations/editorial/ed_thm_engineering_rd_embedded_software.png",
+    "thm_fertilisers_crop_protection": "/illustrations/editorial/ed_thm_fertilisers_crop_protection.png",
+    "thm_financial_software_infrastructure": "/illustrations/editorial/ed_thm_financial_software_infrastructure.png",
+    "thm_fund_recordkeeping": "/illustrations/editorial/ed_thm_fund_recordkeeping.png",
     "thm_gas_pipelines_city_gas": "/illustrations/sketch_oil_gas_pipelines.png",
-    "thm_home_loans": "/illustrations/editorial/super_banking_credit.png",
+    "thm_health_motor_insurance": "/illustrations/sketch_insurance_protection.png",
+    "thm_home_loans": "/illustrations/editorial/ed_thm_home_loans.png",
     "thm_hospitals_clinical_care": "/illustrations/sketch_hospitals_care.png",
     "thm_hotels_hospitality": "/illustrations/editorial/ed_hotel_courtyard_section.png",
     "thm_housing_development": "/illustrations/editorial/ed_housing_construction_section.png",
-    "thm_ipos_capital_raising": "/illustrations/editorial/super_savings_markets.png",
+    "thm_industrial_consumables_materials": "/illustrations/editorial/ed_thm_industrial_consumables_materials.png",
+    "thm_industrial_gases_cryogenics": "/illustrations/editorial/ed_thm_industrial_gases_cryogenics.png",
+    "thm_insurance_distribution": "/illustrations/editorial/ed_thm_insurance_distribution.png",
+    "thm_ipos_capital_raising": "/illustrations/editorial/ed_thm_ipos_capital_raising.png",
     "thm_it_consulting_cloud_services": "/illustrations/sketch_software_ai.png",
-    "thm_merchant_payments": "/illustrations/sketch_payments_cards.png",
-    "thm_personal_home_care": "/illustrations/sketch_retail_commerce.png",
+    "thm_life_insurance_retirement": "/illustrations/editorial/ed_thm_life_insurance_retirement.png",
+    "thm_medical_devices_consumables": "/illustrations/editorial/ed_thm_medical_devices_consumables.png",
+    "thm_merchant_payments": "/illustrations/editorial/ed_thm_merchant_payments.png",
+    "thm_microfinance_rural_credit": "/illustrations/editorial/ed_thm_microfinance_rural_credit.png",
+    "thm_online_marketplaces_classifieds": "/illustrations/editorial/ed_thm_online_marketplaces_classifieds.png",
+    "thm_packaged_foods_beverages": "/illustrations/editorial/ed_thm_packaged_foods_beverages.png",
+    "thm_passenger_commercial_vehicles": "/illustrations/editorial/ed_thm_passenger_commercial_vehicles.png",
+    "thm_personal_home_care": "/illustrations/editorial/ed_thm_personal_home_care.png",
+    "thm_plumbing_sanitation": "/illustrations/editorial/ed_thm_plumbing_sanitation.png",
     "thm_ports_maritime_shipping": "/illustrations/sketch_ports_shipping.png",
     "thm_precision_engineering": "/illustrations/sketch_precision_engineering.png",
-    "thm_renewable_power_developers": "/illustrations/editorial/super_energy_power.png",
+    "thm_reinsurance": "/illustrations/editorial/ed_thm_reinsurance.png",
+    "thm_renewable_power_developers": "/illustrations/editorial/ed_thm_renewable_power_developers.png",
+    "thm_rental_offices_retail_space": "/illustrations/editorial/ed_thm_rental_offices_retail_space.png",
+    "thm_sexual_reproductive_health": "/illustrations/editorial/ed_thm_sexual_reproductive_health.png",
     "thm_sip_economy": "/illustrations/sketch_sip_economy.png",
-    "thm_small_business_invoice_finance": "/illustrations/editorial/super_banking_credit.png",
+    "thm_small_business_invoice_finance": "/illustrations/editorial/ed_thm_small_business_invoice_finance.png",
     "thm_solar_wind_equipment": "/illustrations/sketch_solar_wind.png",
     "thm_specialty_industrial_chemicals": "/illustrations/sketch_chemicals_plant.png",
-    "thm_steel_ferrous_pipes": "/illustrations/editorial/super_industrial_materials.png",
-    "thm_tractors_farm_machinery": "/illustrations/editorial/super_farm_to_shelf.png",
+    "thm_steel_ferrous_pipes": "/illustrations/sketch_steel_metals.png",
+    "thm_stockbroking_margin_funding": "/illustrations/editorial/ed_thm_stockbroking_margin_funding.png",
+    "thm_tractors_farm_machinery": "/illustrations/sketch_agri_food.png",
     "thm_transformer_grid_bottlenecks": "/illustrations/sketch_grid_transformers.png",
+    "thm_two_wheelers_electric_mobility": "/illustrations/editorial/ed_thm_two_wheelers_electric_mobility.png",
     "thm_urban_connectivity": "/illustrations/sketch_telecom_fibre.png",
-    "thm_waste_collection_recycling": "/illustrations/sketch_steel_metals.png",
+    "thm_vehicle_equipment_finance": "/illustrations/editorial/ed_thm_vehicle_equipment_finance.png",
+    "thm_waste_collection_recycling": "/illustrations/editorial/ed_thm_waste_collection_recycling.png",
+    "thm_wealth_management": "/illustrations/editorial/ed_thm_wealth_management.png",
     "thm_wiring_power_distribution": "/illustrations/editorial/ed_power_distribution_switchgear.png",
 }
 
-# Themes where NO available plate accurately represents the subsector/business -> intentional `None`
+# Umbrella themes — NEVER force a single plate
 INTENTIONALLY_OMITTED_THEMES = frozenset(
     {
-        "thm_coal_mining_engineering",
-        "thm_cooling_heat_resilience",
-        "thm_credit_ratings_bond_markets",
-        "thm_education_stationery",
-        "thm_health_motor_insurance",
-        "thm_healthcare_enterprise_bpm",
-        "thm_holding_companies_investment_groups",
-        "thm_home_appliances_electronics",
-        "thm_industrial_consumables_materials",
-        "thm_insurance_distribution",
-        "thm_life_insurance_retirement",
-        "thm_medical_devices_consumables",
-        "thm_microfinance_rural_credit",
-        "thm_online_marketplaces_classifieds",
-        "thm_passenger_commercial_vehicles",
-        "thm_plumbing_sanitation",
-        "thm_quick_commerce_food_delivery",
-        "thm_reinsurance",
-        "thm_sexual_reproductive_health",
-        "thm_spirits_beer_tobacco",
-        "thm_two_wheelers_electric_mobility",
-        "thm_vehicle_equipment_finance",
-        "thm_wealth_management",
-        # Umbrella themes — NEVER force a single plate
         "thm_urbanisation",
         "thm_china_plus_one",
     }

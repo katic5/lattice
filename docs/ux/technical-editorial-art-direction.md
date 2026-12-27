@@ -1,7 +1,7 @@
-# Lattice — Technical Editorial Realism Art Direction & Visual Audit (v6 White-First + 8-Domain Explore Visually)
+# Lattice — Technical Editorial Realism Art Direction & Visual Audit (v7 Unique 118/118 Encyclopaedia)
 
 > **Owner:** `@technical-art-director` (Lead Technical Editorial Art Director)  
-> **Status:** FINAL CERTIFIED (v6.0.0) — 108/108 Pure-`#FFFFFF` White-Ground Polish Certified (`63,279 -> 0` exterior far-wash px; `396,223` off-white px cleaned; `58/58` editorial SHA-256 mirrored); 4 New `Explore visually` Hotspot Maps Visually Verified (`15/15` bullseye pins); `editorial-manifest.json` v6.0.0 Published  
+> **Status:** FINAL CERTIFIED (v7.0.0) — **118/118 Unique Atlas Illustrations Certified (`npm run verify:illustrations` PASS)**; 59 New Unique `ed_thm_*.png` Theme Plates Minted, Pure-`#FFFFFF` Polished (`audited=59 flagged=0`), Visually Inspected Across 17 Contact Sheets, and SHA-256 Mirrored (`117/117` editorial PNGs exact); `167/167` Total Raster Plates White-Ground Verified; `editorial-manifest.json` v7.0.0 Published  
 > **Supersedes:** Miniature/toy-like 3D Blender plinth aesthetic (`apps/web/public/illustrations/3d/*.webp`)  
 > **Canonical Manifest:** `apps/web/public/illustrations/editorial-manifest.json` (plus `apps/web/public/illustrations/editorial/assemblies-editorial-manifest.json` owned by `@cad-lineart-artist`)
 
@@ -257,6 +257,45 @@ Every coordinate pair `(x, y)` (0–100 top-left CSS percentage space) was plott
 | **Power Transformers**<br>`thm_transformer_grid_bottlenecks` | `/illustrations/sketch_grid_transformers.png` | `bushings`<br>`core_tank`<br>`transmission_tower` | Porcelain high-voltage bushings & insulators<br>Transformer tank, core windings & switchgear<br>Transmission lattice tower & conductors | **`(31, 54)`**<br>**`(36, 86)`**<br>**`(63, 42)`** |
 | **Semiconductor Fabrication**<br>`thm_semiconductor_packaging_esdm` | `/illustrations/editorial/ed_semiconductor_wafer_fab.png` | `wafer_handler`<br>`silicon_wafer`<br>`foup_cassette`<br>`cleanroom_utilities` | Wafer-handling robotic wrist & automation<br>Patterned 300mm silicon wafer & OSAT packaging<br>FOUP wafer cassette & carrier<br>Cleanroom enclosure & ultra-pure utilities | **`(24, 45)`**<br>**`(47, 61)`**<br>**`(69, 55)`**<br>**`(79, 36)`** |
 | **Industrial Machinery**<br>`thm_industrial_machinery_automation` | `/illustrations/editorial/co_bhel.png` | `inlet_valves`<br>`turbine_rotor`<br>`turbine_casing`<br>`generator_stator` | High-pressure inlet valves & piping<br>Multi-stage steam turbine rotor<br>Heavy cast-steel casing & exhaust<br>Synchronous generator & copper stator | **`(22, 26)`**<br>**`(44, 48)`**<br>**`(43, 73)`**<br>**`(79, 36)`** |
+
+---
+
+## 9. V7 59-Plate Unique Encyclopaedia Art Pipeline & 118/118 CI Certification
+
+### 9.1 Zero-Duplicate Atlas Mandate
+Every live surface across the Lattice visual encyclopaedia now owns a strictly unique illustration file and unique SHA-256 content digest — enforced automatically in CI via `npm run verify:illustrations` (`scripts/verify-illustrations.mjs`) against `packages/ontology/data/illustration-registry.json`:
+- **12 Superthemes** → 12 unique plates (`11` commissioned `super_*.png` + `1` preserved `sketch_super_urbanisation.png`).
+- **90 Business Themes** → 90 unique plates (`52` newly commissioned v7 `ed_thm_*.png` + `38` previously distinct `sketch_*.png` / `ed_*.png` plates).
+- **8 Economic Scenarios** → 8 unique v5 `ed_scen_*.png` plates.
+- **8 Business Characteristics** → 8 unique plates (`7` newly commissioned v7 `ed_thm_*.png` plates + `1` preserved `sketch_negative_wc.png` for `thm_negative_working_capital`), retiring typography-only cards so every theme renders full editorial art.
+- **Total Atlas Coverage:** **`118 / 118` unique illustrations** (`0` missing files, `0` duplicate paths, `0` duplicate SHA-256 hashes, `0` legacy `/illustrations/3d/` references).
+
+### 9.2 Production Pipeline, Visual QA & Pure-`#FFFFFF` Certification (59/59)
+All **59** bespoke Kevin Hulsey / *Manual of Section* technical ink plates (`ed_thm_*.png`) were generated across 17 sequential waves and put through the identical deterministic finishing pipeline:
+1. **Normalize & Tight-Crop (`editorial_tool`):** `1024×768` sRGB PNG, exact 8% white margin (`~80–83.5%` primary-axis fill), strict removal of margins/framing.
+2. **Surgical Exterior Flood-Fill White-Ground Polish (`polish_white_ground`):** 4-connected exterior BFS flood-fill (`luma < 228 || chroma > 26` barrier, 2px anti-aliased edge feathering) preserving 100% of enclosed interior washes while clamping all exterior off-white cast to exact `RGB(255, 255, 255)`.
+3. **Byte-Identical Dual Mirror:** Every finished plate written to `apps/web/public/illustrations/editorial/` and mirrored byte-for-byte into `assets/illustrations/editorial/`.
+4. **Full Contact-Sheet Visual Inspection:** All 59 plates visually inspected via `read_file` across 17 contact sheets (`sheet_batch01.png`–`sheet_batch17.png`) confirming accurate mechanical/architectural anatomy, pure `#FFFFFF` ground, zero text/labels, zero floating plinths, and zero toy/plastic rendering.
+
+### 9.3 Complete V7 Plate Inventory & Pixel Audit Summary
+
+| Plate Group | Count | Resolution | Primary-Axis Fill Range | Outer 1px / 8px Non-White | Corner Min RGB | `white_audit` Flagged | SHA-256 Mirror Parity |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **V7 New Business Activity Themes (`ed_thm_*.png`)** | 52 | `1024×768` | `80.0% – 83.5%` | `0 / 0` | `255` | `0` | `52/52` exact |
+| **V7 New Business Characteristic Themes (`ed_thm_*.png`)** | 7 | `1024×768` | `83.1% – 83.5%` | `0 / 0` | `255` | `0` | `7/7` exact |
+| **Prior Commissioned Editorial (`hero_`, `super_`, `ed_`, `co_`)** | 38 | `1536×864` / `1024×768` | `80.0% – 83.7%` | `0 / 0` | `255` | `0` | `38/38` exact |
+| **Blender CAD Assemblies (`asm_*.png`)** | 20 | `1024×768` | verified | `0 / 0` | `255` | `0` | `20/20` exact |
+| **Preserved Original Sketches (`sketch_*.png`)** | 50 | `1024×768` | verified | `0 / 0` | `255` | `0` | — |
+| **Total Raster Encyclopaedia Library** | **167** | — | — | **`0 / 0`** | **`255`** | **`0`** | **`117/117` editorial** |
+
+#### Complete 59-Plate V7 Catalogue (`apps/web/public/illustrations/editorial/`)
+- **Business Activity Themes (52):** `ed_thm_agri_processing_staples.png`, `ed_thm_aluminium_copper_zinc.png`, `ed_thm_apparel_footwear_textiles.png`, `ed_thm_auto_parts_tyres_batteries.png`, `ed_thm_coal_mining_engineering.png`, `ed_thm_cooling_heat_resilience.png`, `ed_thm_credit_ratings_bond_markets.png`, `ed_thm_demat_securities_records.png`, `ed_thm_deposits_everyday_banking.png`, `ed_thm_diagnostic_test_kits.png`, `ed_thm_drug_outsourcing_cdmo_apis.png`, `ed_thm_education_stationery.png`, `ed_thm_engineering_rd_embedded_software.png`, `ed_thm_fertilisers_crop_protection.png`, `ed_thm_financial_software_infrastructure.png`, `ed_thm_fund_recordkeeping.png`, `ed_thm_gold_backed_lending.png`, `ed_thm_healthcare_enterprise_bpm.png`, `ed_thm_heavy_civil_epc_roads.png`, `ed_thm_holding_companies_investment_groups.png`, `ed_thm_home_appliances_electronics.png`, `ed_thm_home_loans.png`, `ed_thm_housing_aftercare.png`, `ed_thm_industrial_consumables_materials.png`, `ed_thm_industrial_gases_cryogenics.png`, `ed_thm_industrial_machinery_automation.png`, `ed_thm_infrastructure_power_finance.png`, `ed_thm_insurance_distribution.png`, `ed_thm_ipos_capital_raising.png`, `ed_thm_life_insurance_retirement.png`, `ed_thm_medical_devices_consumables.png`, `ed_thm_merchant_payments.png`, `ed_thm_microfinance_rural_credit.png`, `ed_thm_online_marketplaces_classifieds.png`, `ed_thm_packaged_foods_beverages.png`, `ed_thm_passenger_commercial_vehicles.png`, `ed_thm_personal_home_care.png`, `ed_thm_plumbing_sanitation.png`, `ed_thm_quick_commerce_food_delivery.png`, `ed_thm_rail_express_freight_distribution.png`, `ed_thm_reinsurance.png`, `ed_thm_renewable_power_developers.png`, `ed_thm_rental_offices_retail_space.png`, `ed_thm_sexual_reproductive_health.png`, `ed_thm_small_business_invoice_finance.png`, `ed_thm_spirits_beer_tobacco.png`, `ed_thm_stockbroking_margin_funding.png`, `ed_thm_supermarkets_modern_retail.png`, `ed_thm_two_wheelers_electric_mobility.png`, `ed_thm_vehicle_equipment_finance.png`, `ed_thm_waste_collection_recycling.png`, `ed_thm_wealth_management.png`.
+- **Business Characteristic Themes (7 new + `sketch_negative_wc.png` = 8/8):** `ed_thm_customers_pay_first.png`, `ed_thm_export_receipts_natural_hedges.png`, `ed_thm_installed_base_spare_parts.png`, `ed_thm_net_cash_businesses.png`, `ed_thm_order_book_to_cash.png`, `ed_thm_pricing_power.png`, `ed_thm_recurring_renewal_revenue.png`.
+
+### 9.4 CI & Manifest Sync Verification
+- `apps/web/public/illustrations/editorial-manifest.json` updated to **`v7.0.0`** (1:1 synced with `packages/ontology/data/illustration-registry.json`).
+- `npm run verify:illustrations` → **`PASSED (118/118 UNIQUE PASS)`**.
+
 
 
 

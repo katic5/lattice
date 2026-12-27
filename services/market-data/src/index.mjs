@@ -46,6 +46,16 @@ export {
 } from "./adapters/nse-bhavcopy-csv.mjs";
 
 export {
+  NSE_ARCHIVE_CM_BASE_URL,
+  NSE_ARCHIVE_INDICES_BASE_URL,
+  buildRecentIstWeekdayCandidates,
+  extractSingleCsvFromZip,
+  parseNseIndexCloseCsv,
+  fetchLatestNseUdiffBhavcopyCsv,
+  fetchLatestNseIndexCloseCsv,
+} from "./adapters/nse-archive-fallback.mjs";
+
+export {
   DEFAULT_FIXTURE_TRADE_DATE,
   DEFAULT_FIXTURE_QUOTES,
   FixtureMarketDataAdapter,

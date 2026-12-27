@@ -1,0 +1,1068 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAtIso": "2026-12-27T09:14:00Z",
+  "owner": "architect",
+  "description": "Single canonical illustration registry for Lattice: 12 unique supertheme plates + 106 unique LIVE theme plates (90 business activities, 8 economic scenarios, 8 business characteristics) = 118 strictly unique assets with zero duplicate paths, zero duplicate SHA-256 hashes, and zero legacy 3D paths.",
+  "invariants": {
+    "superthemeCount": 12,
+    "liveThemeCount": 106,
+    "totalUniqueAssets": 118,
+    "forbidLegacy3dPaths": true,
+    "forbidDuplicatePaths": true,
+    "forbidDuplicateSha256": true
+  },
+  "superthemes": {
+    "sup_urbanisation": {
+      "id": "sup_urbanisation",
+      "title": "Urbanisation",
+      "path": "/illustrations/sketch_super_urbanisation.png",
+      "alt": "Technical pen-and-ink isometric architectural cutaway of Indian apartment towers with rooftop chillers, elevated metro viaduct, underground water treatment basins, and electrical substation",
+      "visualSubject": "Isometric urban architecture cutaway combining residential towers, elevated metro rail, rooftop chillers, water basins, and substation",
+      "status": "READY"
+    },
+    "sup_making_in_india": {
+      "id": "sup_making_in_india",
+      "title": "Making in India",
+      "path": "/illustrations/editorial/super_making_in_india.png",
+      "alt": "Manual-of-Section architectural cutaway of a modern Indian robotic production hall with 6-axis industrial robotic arm cell, CNC machining centre, metrology table, overhead bridge crane, and assembly conveyor",
+      "visualSubject": "Cutaway modern Indian factory hall with industrial robotic arm cell, CNC machining centre, bridge crane, and conveyor",
+      "status": "READY"
+    },
+    "sup_savings_markets": {
+      "id": "sup_savings_markets",
+      "title": "Savings & Capital Markets",
+      "path": "/illustrations/editorial/super_savings_markets.png",
+      "alt": "Architectural elevation and sectional cutaway of a landmark Indian stock exchange tower with sandstone colonnade podium and multi-level glazed financial gallery",
+      "visualSubject": "Architectural elevation and cutaway of a landmark Indian stock exchange tower with colonnade podium and financial gallery",
+      "status": "READY"
+    },
+    "sup_mobility_trade": {
+      "id": "sup_mobility_trade",
+      "title": "Mobility & Trade",
+      "path": "/illustrations/editorial/super_mobility_trade.png",
+      "alt": "Unified architectural perspective of an Indian multimodal transport corridor featuring an electric train on an elevated viaduct, an electric vehicle on an expressway, and coastal container port gantry cranes loading a vessel",
+      "visualSubject": "Multimodal Indian transport corridor linking elevated electric rail, expressway electric vehicle, and container port cranes",
+      "status": "READY"
+    },
+    "sup_energy_power": {
+      "id": "sup_energy_power",
+      "title": "Energy & Power",
+      "path": "/illustrations/editorial/super_energy_power.png",
+      "alt": "Cohesive technical engineering perspective of an Indian high-voltage electrical substation with oil-filled power transformer, 765kV lattice transmission pylons, ground-mounted solar arrays, and hillside wind turbine",
+      "visualSubject": "High-voltage electrical substation with oil-filled power transformer, 765kV pylons, solar arrays, and wind turbine",
+      "status": "READY"
+    },
+    "sup_digital_india": {
+      "id": "sup_digital_india",
+      "title": "Digital India",
+      "path": "/illustrations/editorial/super_digital_india.png",
+      "alt": "Manual-of-Section one-point architectural cutaway down an Indian hyperscale data-centre server aisle exposing a semiconductor compute rack, raised-floor optical fibre trays, and server rows with overhead busways",
+      "visualSubject": "One-point cutaway down a hyperscale data-centre server aisle showing compute racks, overhead power busways, and fibre trays",
+      "status": "READY"
+    },
+    "sup_healthcare_longevity": {
+      "id": "sup_healthcare_longevity",
+      "title": "Healthcare & Longevity",
+      "path": "/illustrations/editorial/super_healthcare_longevity.png",
+      "alt": "Kevin Hulsey technical cutaway illustration of a binocular clinical research microscope beside an automated benchtop diagnostic biochemistry analyser",
+      "visualSubject": "Binocular clinical microscope alongside an automated benchtop diagnostic biochemistry analyser",
+      "status": "READY"
+    },
+    "sup_banking_credit": {
+      "id": "sup_banking_credit",
+      "title": "Banking, Credit & Insurance",
+      "path": "/illustrations/editorial/super_banking_credit.png",
+      "alt": "Manual-of-Section architectural elevation and cutaway of a classical Indian sandstone institutional banking hall revealing public teller galleries and a subterranean steel treasury vault",
+      "visualSubject": "Classical Indian sandstone banking hall cutaway revealing teller galleries and subterranean steel treasury vault",
+      "status": "READY"
+    },
+    "sup_farm_to_shelf": {
+      "id": "sup_farm_to_shelf",
+      "title": "Farm to Shelf",
+      "path": "/illustrations/editorial/super_farm_to_shelf.png",
+      "alt": "Unified perspective technical landscape drawing of an Indian utility tractor working contoured irrigated farmland leading toward steel grain storage silos and an agro-processing intake facility",
+      "visualSubject": "Indian utility tractor on irrigated farmland leading toward steel grain silos and agro-processing intake facility",
+      "status": "READY"
+    },
+    "sup_indian_consumer": {
+      "id": "sup_indian_consumer",
+      "title": "Changing Indian Consumer",
+      "path": "/illustrations/editorial/super_indian_consumer.png",
+      "alt": "Manual-of-Section architectural elevation and shallow retail cutaway of a contemporary Indian urban high-street commercial building with striped awning, shaded colonnade, and stone jaali balconies",
+      "visualSubject": "Contemporary Indian urban high-street retail facade cutaway with shaded colonnade, striped awning, and stone jaali balconies",
+      "status": "READY"
+    },
+    "sup_industrial_materials": {
+      "id": "sup_industrial_materials",
+      "title": "Industrial Materials",
+      "path": "/illustrations/editorial/super_industrial_materials.png",
+      "alt": "Manual-of-Section architectural cutaway of an Indian steel hot-strip rolling mill hall showing four-high roll stands, glowing strip roller tables, overhead bridge crane, and finished steel coils",
+      "visualSubject": "Steel hot-strip rolling mill cutaway with four-high roll stands, strip roller tables, overhead bridge crane, and steel coils",
+      "status": "READY"
+    },
+    "sup_travel_leisure": {
+      "id": "sup_travel_leisure",
+      "title": "Travel, Experiences & Leisure",
+      "path": "/illustrations/editorial/super_travel_leisure.png",
+      "alt": "Architectural perspective ink study of a contemporary Indian international airport terminal with sweeping curved steel-and-glass canopy, stone piers, glass aerobridges, and docked commercial airliner",
+      "visualSubject": "Indian international airport terminal with curved steel-and-glass canopy, glass aerobridges, and docked airliner",
+      "status": "READY"
+    }
+  },
+  "themes": {
+    "thm_urbanisation": {
+      "themeId": "thm_urbanisation",
+      "name": "Urbanisation",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_urbanisation.png",
+      "alt": "Pen-and-ink architectural drawing of expanding Indian apartment blocks, elevated transit viaduct, and municipal civic utilities",
+      "visualSubject": "Growing Indian city district with residential towers, elevated viaduct, and municipal utilities",
+      "status": "READY"
+    },
+    "thm_housing_development": {
+      "themeId": "thm_housing_development",
+      "name": "Housing Development",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_housing_construction_section.png",
+      "alt": "Manual-of-Section architectural cutaway of an Indian multi-storey residential apartment tower under construction alongside a lattice tower crane",
+      "visualSubject": "Multi-storey Indian residential apartment tower under construction beside a lattice tower crane",
+      "status": "READY"
+    },
+    "thm_building_materials": {
+      "themeId": "thm_building_materials",
+      "name": "Building Materials",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_building_materials.png",
+      "alt": "Technical pen-and-ink drawing of a rotary cement kiln, structural steel I-beams, ceramic tiles, and flanged building pipes",
+      "visualSubject": "Rotary cement kiln, structural steel I-beams, vitrified tiles, and structural building materials",
+      "status": "READY"
+    },
+    "thm_plumbing_sanitation": {
+      "themeId": "thm_plumbing_sanitation",
+      "name": "Plumbing & Sanitation",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_plumbing_sanitation.png",
+      "alt": "Technical pen-and-ink cutaway of residential CPVC plumbing risers, brass manifold valves, overhead water tank, and ceramic sanitaryware",
+      "visualSubject": "Residential CPVC pipe risers, brass plumbing manifold valves, overhead tank, and ceramic bathware cutaway",
+      "status": "READY"
+    },
+    "thm_wiring_power_distribution": {
+      "themeId": "thm_wiring_power_distribution",
+      "name": "Wiring & Power Distribution",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_power_distribution_switchgear.png",
+      "alt": "Kevin Hulsey technical cutaway of an urban electrical ring-main switchgear cabinet, copper busbars, vacuum circuit breakers, and armoured underground cable",
+      "visualSubject": "Electrical switchgear cabinet cutaway with copper busbars, circuit breakers, and armoured power cables",
+      "status": "READY"
+    },
+    "thm_water_wastewater": {
+      "themeId": "thm_water_wastewater",
+      "name": "Water & Wastewater",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_water_wastewater.png",
+      "alt": "Technical engineering manual drawing of a circular municipal clarifier basin with rotating skimmer bridge and twin pressure sand filters",
+      "visualSubject": "Circular water clarifier basin with rotating bridge and twin pressure filtration vessels",
+      "status": "READY"
+    },
+    "thm_metro_urban_rail": {
+      "themeId": "thm_metro_urban_rail",
+      "name": "Metro & Urban Rail",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_metro_urban_rail.png",
+      "alt": "Architectural engineering perspective of an Indian rapid-transit metro trainset gliding over a precast concrete box-girder viaduct",
+      "visualSubject": "Rapid-transit urban metro trainset on an elevated concrete box-girder viaduct",
+      "status": "READY"
+    },
+    "thm_cooling_heat_resilience": {
+      "themeId": "thm_cooling_heat_resilience",
+      "name": "Cooling & Heat Resilience",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_cooling_heat_resilience.png",
+      "alt": "Kevin Hulsey mechanical cutaway of an inverter split air conditioner condenser, copper heat-exchanger fin coil, and rotary compressor alongside a commercial HVAC chiller",
+      "visualSubject": "Cutaway inverter air conditioner outdoor condenser, copper heat-exchanger coils, compressor, and commercial chiller",
+      "status": "READY"
+    },
+    "thm_waste_collection_recycling": {
+      "themeId": "thm_waste_collection_recycling",
+      "name": "Waste Collection & Recycling",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_waste_collection_recycling.png",
+      "alt": "Technical pen-and-ink engineering cutaway of a material recovery conveyor, optical sorting drum, rotary smelting furnace, and compacted recycled metal bales",
+      "visualSubject": "Industrial recycling sorting conveyor, rotary recovery drum, and compacted scrap metal and polymer bales",
+      "status": "READY"
+    },
+    "thm_urban_connectivity": {
+      "themeId": "thm_urban_connectivity",
+      "name": "Urban Connectivity",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_telecom_fibre.png",
+      "alt": "Technical pen-and-ink drawing of a cellular telecom lattice mast with microwave dishes and a cutaway armoured optical fibre cable",
+      "visualSubject": "Cellular telecom lattice tower with microwave antennas and cutaway armoured optical fibre cable",
+      "status": "READY"
+    },
+    "thm_rental_offices_retail_space": {
+      "themeId": "thm_rental_offices_retail_space",
+      "name": "Rental Offices & Retail Space",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_rental_offices_retail_space.png",
+      "alt": "Manual-of-Section architectural cutaway of a Grade-A glazed Indian business park office tower and multi-level retail atrium with central escalators",
+      "visualSubject": "Cutaway Grade-A commercial office tower floorplates and multi-level retail mall atrium",
+      "status": "READY"
+    },
+    "thm_housing_aftercare": {
+      "themeId": "thm_housing_aftercare",
+      "name": "Housing Aftercare",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_housing_aftercare.png",
+      "alt": "Technical pen-and-ink study of architectural paint tinting cans, waterproofing trowel, brass door hardware, and residential interior wall renovation tools",
+      "visualSubject": "Architectural paint cans, waterproofing coating tools, tinting swatches, and home maintenance fittings",
+      "status": "READY"
+    },
+    "thm_sip_economy": {
+      "themeId": "thm_sip_economy",
+      "name": "The SIP Economy",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_sip_economy.png",
+      "alt": "Technical pen-and-ink geometric study of systematic monthly household inflow rings and stepped compounding blocks",
+      "visualSubject": "Geometric study of recurring monthly savings inflows and stepped compounding pillars",
+      "status": "READY"
+    },
+    "thm_fund_recordkeeping": {
+      "themeId": "thm_fund_recordkeeping",
+      "name": "Fund Recordkeeping",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_fund_recordkeeping.png",
+      "alt": "Technical pen-and-ink isometric study of indexed investor folio cabinets, automated ledger reconciliation punch-registers, and server tape archives",
+      "visualSubject": "Indexed mutual-fund investor folio archives, automated reconciliation ledger, and registrar processing terminal",
+      "status": "READY"
+    },
+    "thm_wealth_management": {
+      "themeId": "thm_wealth_management",
+      "name": "Wealth Management",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_wealth_management.png",
+      "alt": "Technical editorial pen-and-ink still life of a private banking portfolio binder, brass drafting dividers, asset allocation ledger, and fountain pen",
+      "visualSubject": "Private wealth portfolio allocation folio, brass drafting dividers, fiduciary ledger, and fountain pen",
+      "status": "READY"
+    },
+    "thm_stockbroking_margin_funding": {
+      "themeId": "thm_stockbroking_margin_funding",
+      "name": "Stockbroking & Margin Funding",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_stockbroking_margin_funding.png",
+      "alt": "Technical pen-and-ink study of a dual-screen equity order-book trading workstation, mechanical order ticket punch, and collateral margin ledger",
+      "visualSubject": "Equity order-book trading terminal, execution feed schematic, and margin collateral ledger",
+      "status": "READY"
+    },
+    "thm_exchanges_clearing": {
+      "themeId": "thm_exchanges_clearing",
+      "name": "Exchanges & Clearing",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_stock_exchange.png",
+      "alt": "Technical pen-and-ink study of a classical stock exchange trading clock, matching order book, and clearing house seal",
+      "visualSubject": "Stock exchange trading clock, central matching order book, and clearing vault",
+      "status": "READY"
+    },
+    "thm_demat_securities_records": {
+      "themeId": "thm_demat_securities_records",
+      "name": "Demat & Securities Records",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_demat_securities_records.png",
+      "alt": "Technical pen-and-ink cutaway of an electronic central securities depository vault transitioning paper share certificates into encrypted digital custody racks",
+      "visualSubject": "Central securities depository custody vault converting share certificates into electronic ledger racks",
+      "status": "READY"
+    },
+    "thm_ipos_capital_raising": {
+      "themeId": "thm_ipos_capital_raising",
+      "name": "IPOs & Capital Raising",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_ipos_capital_raising.png",
+      "alt": "Technical pen-and-ink drawing of a brass exchange listing bell mounted beside a bound red-herring draft prospectus and institutional book-building ledger",
+      "visualSubject": "Brass exchange listing bell, bound draft prospectus, and equity book-building allocation ledger",
+      "status": "READY"
+    },
+    "thm_credit_ratings_bond_markets": {
+      "themeId": "thm_credit_ratings_bond_markets",
+      "name": "Credit Ratings & Bond Markets",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_credit_ratings_bond_markets.png",
+      "alt": "Technical pen-and-ink illustration of engraved corporate debenture bond coupons weighed beside an analytical vernier caliper and sovereign yield curve plate",
+      "visualSubject": "Corporate bond certificates, credit risk grading calipers, and fixed-income coupon ledger",
+      "status": "READY"
+    },
+    "thm_merchant_payments": {
+      "themeId": "thm_merchant_payments",
+      "name": "Merchant Payments",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_merchant_payments.png",
+      "alt": "Kevin Hulsey technical pen-and-ink cutaway of a countertop Indian QR payment soundbox speaker, contactless NFC tap terminal, and thermal receipt printer",
+      "visualSubject": "Countertop QR payment soundbox cutaway, NFC contactless terminal, and merchant receipt roll",
+      "status": "READY"
+    },
+    "thm_cards_consumer_credit": {
+      "themeId": "thm_cards_consumer_credit",
+      "name": "Cards & Consumer Credit",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_payments_cards.png",
+      "alt": "Technical pen-and-ink drawing of an EMV chip payment card and electronic point-of-sale credit terminal",
+      "visualSubject": "EMV chip credit card and electronic point-of-sale terminal",
+      "status": "READY"
+    },
+    "thm_home_loans": {
+      "themeId": "thm_home_loans",
+      "name": "Home Loans",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_home_loans.png",
+      "alt": "Technical pen-and-ink architectural drawing of a residential house blueprint rolled beside brass house keys and a long-tenor mortgage amortisation schedule",
+      "visualSubject": "Residential house blueprint, brass home keys, and long-tenor housing mortgage deed",
+      "status": "READY"
+    },
+    "thm_vehicle_equipment_finance": {
+      "themeId": "thm_vehicle_equipment_finance",
+      "name": "Vehicle & Equipment Finance",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_vehicle_equipment_finance.png",
+      "alt": "Technical pen-and-ink orthographic elevation of a commercial haulage truck and hydraulic excavator paired with a collateralised instalment schedule ledger",
+      "visualSubject": "Commercial cargo truck and excavator paired with an asset-backed hire-purchase ledger",
+      "status": "READY"
+    },
+    "thm_gold_backed_lending": {
+      "themeId": "thm_gold_backed_lending",
+      "name": "Gold-Backed Lending",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_gold_backed_lending.png",
+      "alt": "Technical pen-and-ink cutaway of a branch gold-collateral strongroom vault door, assaying touchstone and precision beam balance weighing sealed ornament packets",
+      "visualSubject": "Gold-loan branch strongroom vault, assaying precision scale, and sealed gold ornament pledge trays",
+      "status": "READY"
+    },
+    "thm_small_business_invoice_finance": {
+      "themeId": "thm_small_business_invoice_finance",
+      "name": "Small-Business & Invoice Finance",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_small_business_invoice_finance.png",
+      "alt": "Technical pen-and-ink study of a small workshop lathe and stacked shipping crates bridged by stamped commercial trade invoices and working-capital ledger",
+      "visualSubject": "MSME workshop machinery and trade dispatch invoices linked to a working-capital credit ledger",
+      "status": "READY"
+    },
+    "thm_microfinance_rural_credit": {
+      "themeId": "thm_microfinance_rural_credit",
+      "name": "Microfinance & Rural Credit",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_microfinance_rural_credit.png",
+      "alt": "Technical pen-and-ink drawing of a rural small-enterprise sewing machine, dairy churn, passbook collection register, and handheld biometric field terminal",
+      "visualSubject": "Rural livelihood tools, community passbook collection register, and handheld biometric micro-loan terminal",
+      "status": "READY"
+    },
+    "thm_deposits_everyday_banking": {
+      "themeId": "thm_deposits_everyday_banking",
+      "name": "Deposits & Everyday Banking",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_deposits_everyday_banking.png",
+      "alt": "Technical pen-and-ink cutaway of a commercial bank branch teller counter, brass pneumatic deposit tube, passbook printer, and bolted cash safe",
+      "visualSubject": "Commercial bank branch teller counter, savings passbook ledger, and bolted deposit vault",
+      "status": "READY"
+    },
+    "thm_infrastructure_power_finance": {
+      "themeId": "thm_infrastructure_power_finance",
+      "name": "Infrastructure & Power Finance",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_infrastructure_power_finance.png",
+      "alt": "Technical pen-and-ink drawing of a long-span highway viaduct pier and high-voltage substation blueprint weighted by a long-maturity project finance bond folio",
+      "visualSubject": "Power substation and highway viaduct blueprint anchored to a long-tenor project finance ledger",
+      "status": "READY"
+    },
+    "thm_life_insurance_retirement": {
+      "themeId": "thm_life_insurance_retirement",
+      "name": "Life Insurance & Retirement",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_life_insurance_retirement.png",
+      "alt": "Technical pen-and-ink study of a precision brass hourglass, multi-decade actuarial mortality table, and sealed family annuity policy folio",
+      "visualSubject": "Brass hourglass, multi-decade actuarial annuity chart, and sealed life-protection policy folio",
+      "status": "READY"
+    },
+    "thm_health_motor_insurance": {
+      "themeId": "thm_health_motor_insurance",
+      "name": "Health & Motor Insurance",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_insurance_protection.png",
+      "alt": "Technical pen-and-ink drawing of a classical keystone shield and protective canopy emblem representing general insurance underwriting",
+      "visualSubject": "Architectural keystone shield and protective canopy emblem for general insurance",
+      "status": "READY"
+    },
+    "thm_reinsurance": {
+      "themeId": "thm_reinsurance",
+      "name": "Reinsurance",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_reinsurance.png",
+      "alt": "Technical pen-and-ink isometric diagram of nested concentric stone retaining arches absorbing storm-surge wave pressure with layered treaty risk tranches",
+      "visualSubject": "Nested concentric architectural arches absorbing catastrophe pressure to represent layered reinsurance treaties",
+      "status": "READY"
+    },
+    "thm_insurance_distribution": {
+      "themeId": "thm_insurance_distribution",
+      "name": "Insurance Distribution",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_insurance_distribution.png",
+      "alt": "Technical pen-and-ink drawing of a multi-carrier policy comparison ledger arrayed in a clean fan beside a digital advisory tablet and claim-check seal",
+      "visualSubject": "Side-by-side multi-insurer policy comparison sheets and digital brokerage terminal",
+      "status": "READY"
+    },
+    "thm_financial_software_infrastructure": {
+      "themeId": "thm_financial_software_infrastructure",
+      "name": "Financial Software & Infrastructure",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_financial_software_infrastructure.png",
+      "alt": "Kevin Hulsey technical exploded drawing of a core-banking mainframe server rack connected via optical payment-switch buses to clearing terminals",
+      "visualSubject": "Core-banking server rack cutaway linked by high-speed payment-switch rails to clearing nodes",
+      "status": "READY"
+    },
+    "thm_hospitals_clinical_care": {
+      "themeId": "thm_hospitals_clinical_care",
+      "name": "Hospitals & Clinical Care",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_hospitals_care.png",
+      "alt": "Manual-of-Section architectural cutaway of a modern hospital surgical operating theatre and clinical patient ward",
+      "visualSubject": "Hospital operating theatre and clinical care ward architectural cutaway",
+      "status": "READY"
+    },
+    "thm_diagnostic_labs": {
+      "themeId": "thm_diagnostic_labs",
+      "name": "Diagnostic Labs",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_diagnostics_health.png",
+      "alt": "Technical pen-and-ink drawing of pathology laboratory glassware, centrifuge sample tubes, and optical microscope",
+      "visualSubject": "Pathology laboratory microscope, test-tube racks, and analytical glassware",
+      "status": "READY"
+    },
+    "thm_diagnostic_test_kits": {
+      "themeId": "thm_diagnostic_test_kits",
+      "name": "Diagnostic Test Kits",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_diagnostic_test_kits.png",
+      "alt": "Kevin Hulsey exploded technical illustration of a lateral-flow rapid in vitro diagnostic cassette, reagent buffer dropper vial, and micropipette tip",
+      "visualSubject": "Exploded rapid in vitro diagnostic test cassette, reagent dropper vial, and sterile micropipette",
+      "status": "READY"
+    },
+    "thm_sexual_reproductive_health": {
+      "themeId": "thm_sexual_reproductive_health",
+      "name": "Sexual & Reproductive Health",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_sexual_reproductive_health.png",
+      "alt": "Technical pen-and-ink engineering study of a sterile medical-grade latex dipping former line, electronic pinhole testing wheel, and maternal-care clinical ultrasound monitor",
+      "visualSubject": "Sterile medical barrier-protection testing line, foil-sealed healthcare packs, and maternal wellness clinical instrument",
+      "status": "READY"
+    },
+    "thm_medical_devices_consumables": {
+      "themeId": "thm_medical_devices_consumables",
+      "name": "Medical Devices & Consumables",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_medical_devices_consumables.png",
+      "alt": "Kevin Hulsey precision technical drawing of a sterile intravenous infusion catheter set, dialyser hollow-fibre cartridge cutaway, and stainless surgical forceps",
+      "visualSubject": "Cutaway dialysis hollow-fibre cartridge, sterile IV infusion catheter assembly, and surgical instruments",
+      "status": "READY"
+    },
+    "thm_branded_generic_medicines": {
+      "themeId": "thm_branded_generic_medicines",
+      "name": "Branded & Generic Medicines",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_pharma_molecules.png",
+      "alt": "Technical pen-and-ink drawing of a jacketed pharmaceutical reactor vessel, rotary tablet press, and molecular lattice",
+      "visualSubject": "Pharmaceutical reactor vessel, rotary tablet press, and molecular structure",
+      "status": "READY"
+    },
+    "thm_drug_outsourcing_cdmo_apis": {
+      "themeId": "thm_drug_outsourcing_cdmo_apis",
+      "name": "Drug Outsourcing, APIs & Biologics",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_drug_outsourcing_cdmo_apis.png",
+      "alt": "Kevin Hulsey cutaway of a stainless-steel cGMP bioreactor fermenter with agitator impellers, chromatography purification column, and peptide synthesis manifold",
+      "visualSubject": "Cutaway stainless cGMP biologics bioreactor, chromatography purification column, and API synthesis piping",
+      "status": "READY"
+    },
+    "thm_fertilisers_crop_protection": {
+      "themeId": "thm_fertilisers_crop_protection",
+      "name": "Fertilisers & Crop Protection",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_fertilisers_crop_protection.png",
+      "alt": "Technical pen-and-ink drawing of an ammonia-urea prilling tower, granular fertiliser sacks, and precision agricultural boom sprayer over furrowed soil",
+      "visualSubject": "Urea prilling tower, granular soil nutrient crystals, and precision crop-protection sprayer boom",
+      "status": "READY"
+    },
+    "thm_tractors_farm_machinery": {
+      "themeId": "thm_tractors_farm_machinery",
+      "name": "Tractors & Farm Machinery",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_agri_food.png",
+      "alt": "Technical pen-and-ink drawing of an Indian agricultural tractor, tilling implements, and rural farm machinery",
+      "visualSubject": "Agricultural utility tractor, tilling implements, and farm irrigation machinery",
+      "status": "READY"
+    },
+    "thm_agri_processing_staples": {
+      "themeId": "thm_agri_processing_staples",
+      "name": "Agri Processing & Sugar",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_agri_processing_staples.png",
+      "alt": "Manual-of-Section cutaway of a sugarcane crushing roller mill and grain dehulling tower connected to stainless edible-oil extraction vessels and ethanol stills",
+      "visualSubject": "Cutaway sugar roller mill, basmati grain separator silo, and stainless edible-oil refining tanks",
+      "status": "READY"
+    },
+    "thm_packaged_foods_beverages": {
+      "themeId": "thm_packaged_foods_beverages",
+      "name": "Packaged Foods & Beverages",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_packaged_foods_beverages.png",
+      "alt": "Technical pen-and-ink engineering study of a rotary biscuit baking conveyor, stainless beverage bottling carousel, and vacuum-sealed tea and coffee canisters",
+      "visualSubject": "Automated biscuit conveyor, stainless beverage bottling line, and sealed food and tea canisters",
+      "status": "READY"
+    },
+    "thm_spirits_beer_tobacco": {
+      "themeId": "thm_spirits_beer_tobacco",
+      "name": "Spirits, Beer & Tobacco",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_spirits_beer_tobacco.png",
+      "alt": "Kevin Hulsey cutaway of twin copper pot distillation stills, oak maturation casks, and stainless brewing fermentation vats",
+      "visualSubject": "Copper pot distillation stills, stainless brewing fermentation vessels, and oak maturation barrels",
+      "status": "READY"
+    },
+    "thm_personal_home_care": {
+      "themeId": "thm_personal_home_care",
+      "name": "Personal & Home Care",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_personal_home_care.png",
+      "alt": "Technical pen-and-ink architectural still life of an apothecary soap press, glass serum dropper bottles, botanical extract mortar, and household detergent dispenser",
+      "visualSubject": "Soap moulding press, skincare glass vessels, grooming formulations, and household care dispensers",
+      "status": "READY"
+    },
+    "thm_home_appliances_electronics": {
+      "themeId": "thm_home_appliances_electronics",
+      "name": "Home Appliances & Electronics",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_home_appliances_electronics.png",
+      "alt": "Kevin Hulsey cutaway of a front-load washing machine stainless drum, brushless ceiling fan stator, and flat-panel television circuit chassis",
+      "visualSubject": "Cutaway front-load washing machine drum, brushless ceiling fan motor, and consumer television chassis",
+      "status": "READY"
+    },
+    "thm_apparel_footwear_textiles": {
+      "themeId": "thm_apparel_footwear_textiles",
+      "name": "Apparel, Footwear & Textiles",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_apparel_footwear_textiles.png",
+      "alt": "Technical pen-and-ink drawing of an industrial ring-spinning textile loom with cotton yarn bobbins beside a tailor's wooden shoe last and stitched leather sole",
+      "visualSubject": "Industrial textile spinning loom, woven yarn bobbins, tailored garment pattern, and footwear last",
+      "status": "READY"
+    },
+    "thm_jewellery_watches_grading": {
+      "themeId": "thm_jewellery_watches_grading",
+      "name": "Jewellery, Watches & Gem Grading",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_jewellery_gold.png",
+      "alt": "Technical pen-and-ink drawing of a 10x jeweller's loupe, orthographic diamond facet geometry, and hallmarked gold bar",
+      "visualSubject": "Jeweller's 10x loupe, orthographic diamond cut geometry, and hallmarked gold bullion bar",
+      "status": "READY"
+    },
+    "thm_supermarkets_modern_retail": {
+      "themeId": "thm_supermarkets_modern_retail",
+      "name": "Supermarkets & Modern Retail",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_supermarkets_modern_retail.png",
+      "alt": "Manual-of-Section cutaway of an organised supermarket aisle with stacked pallet racking, refrigerated produce bay, barcode checkout belt, and shopping trolley",
+      "visualSubject": "Organised supermarket aisle cutaway with pallet shelving, chilled produce cases, and barcode checkout counter",
+      "status": "READY"
+    },
+    "thm_quick_commerce_food_delivery": {
+      "themeId": "thm_quick_commerce_food_delivery",
+      "name": "Quick Commerce & Food Delivery",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_quick_commerce_food_delivery.png",
+      "alt": "Manual-of-Section cutaway of a neighbourhood micro-fulfilment dark store with high-density picking bins opening onto an electric delivery scooter with insulated dispatch box",
+      "visualSubject": "Neighbourhood dark-store picking racks dispatching to an electric two-wheeler with insulated delivery crate",
+      "status": "READY"
+    },
+    "thm_online_marketplaces_classifieds": {
+      "themeId": "thm_online_marketplaces_classifieds",
+      "name": "Online Marketplaces & Classifieds",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_online_marketplaces_classifieds.png",
+      "alt": "Technical pen-and-ink isometric study of an electronic catalogue hub connecting independent merchant storefronts, parcel sorting chutes, and search directory index cards",
+      "visualSubject": "Digital marketplace platform hub bridging multiple seller storefronts, classified listings, and parcel dispatch",
+      "status": "READY"
+    },
+    "thm_hotels_hospitality": {
+      "themeId": "thm_hotels_hospitality",
+      "name": "Hotels & Hospitality",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_hotel_courtyard_section.png",
+      "alt": "Manual-of-Section symmetrical architectural cutaway of an Indian heritage sandstone courtyard hotel with cusped arches, chhatri pavilions, date palms, and reflection pool",
+      "visualSubject": "Symmetrical architectural cutaway of an Indian sandstone heritage courtyard hotel and guest suites",
+      "status": "READY"
+    },
+    "thm_airlines_airports_travel": {
+      "themeId": "thm_airlines_airports_travel",
+      "name": "Airlines, Airports & Travel Services",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_aviation_airports.png",
+      "alt": "Technical pen-and-ink drawing of a commercial turbofan passenger aircraft parked beside an airport boarding bridge and air-traffic control tower",
+      "visualSubject": "Commercial passenger jetliner at an airport boarding bridge beside an air-traffic control tower",
+      "status": "READY"
+    },
+    "thm_media_cinemas_vfx": {
+      "themeId": "thm_media_cinemas_vfx",
+      "name": "Media, Cinemas & Visual Effects",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_cinema_auditorium_section.png",
+      "alt": "Manual-of-Section architectural cutaway of a modern multiplex cinema auditorium showing tiered raked seating, acoustic ceiling baffles, projection booth, and curved screen",
+      "visualSubject": "Architectural cutaway of a multiplex cinema auditorium with raked seating, projection booth, and curved screen",
+      "status": "READY"
+    },
+    "thm_education_stationery": {
+      "themeId": "thm_education_stationery",
+      "name": "Education & Stationery",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_education_stationery.png",
+      "alt": "Technical pen-and-ink study of a precision geometry compass, wooden drafting pencils, bound lecture notebooks, and a tiered classroom desk with digital study screen",
+      "visualSubject": "Precision drafting compass, wooden pencils, bound notebooks, and study desk for education and stationery",
+      "status": "READY"
+    },
+    "thm_transformer_grid_bottlenecks": {
+      "themeId": "thm_transformer_grid_bottlenecks",
+      "name": "Power Grid Bottlenecks",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_grid_transformers.png",
+      "alt": "Technical pen-and-ink drawing of high-voltage porcelain power transformer bushings alongside a galvanized steel lattice transmission pylon",
+      "visualSubject": "High-voltage power transformer bushings and galvanized steel lattice transmission pylon",
+      "status": "READY"
+    },
+    "thm_power_generation_utilities": {
+      "themeId": "thm_power_generation_utilities",
+      "name": "Power Generation & Grid Utilities",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_power_generation_turbine.png",
+      "alt": "Kevin Hulsey mechanical cutaway of a multi-stage utility steam turbine coupled to a copper-wound synchronous electrical generator",
+      "visualSubject": "Cutaway multi-stage utility steam turbine coupled to a synchronous electrical generator",
+      "status": "READY"
+    },
+    "thm_renewable_power_developers": {
+      "themeId": "thm_renewable_power_developers",
+      "name": "Renewable Power Developers",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_renewable_power_developers.png",
+      "alt": "Architectural perspective drawing of an expansive utility-scale solar park with tracker rows, hillside wind turbines, and a grid-tied pooling substation",
+      "visualSubject": "Utility-scale solar park with tracking rows, hillside wind turbines, and grid pooling substation",
+      "status": "READY"
+    },
+    "thm_solar_wind_equipment": {
+      "themeId": "thm_solar_wind_equipment",
+      "name": "Solar & Wind Equipment",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_solar_wind.png",
+      "alt": "Technical pen-and-ink drawing of photovoltaic solar modules wired to a utility wind turbine nacelle and battery energy storage unit",
+      "visualSubject": "Photovoltaic solar modules, utility wind turbine nacelle, and battery storage equipment",
+      "status": "READY"
+    },
+    "thm_oil_gas_exploration_refining": {
+      "themeId": "thm_oil_gas_exploration_refining",
+      "name": "Oil, Gas & Refining",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_oil_refinery_distillation.png",
+      "alt": "Technical architectural elevation of a modern petroleum refinery fractional distillation tower complex, pipe racks, and heat exchangers",
+      "visualSubject": "Petroleum refinery fractional distillation towers, overhead pipe racks, and heat exchangers",
+      "status": "READY"
+    },
+    "thm_gas_pipelines_city_gas": {
+      "themeId": "thm_gas_pipelines_city_gas",
+      "name": "Gas Pipelines, LNG & City Gas",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_oil_gas_pipelines.png",
+      "alt": "Technical pen-and-ink drawing of an offshore gas rig, spherical LNG storage tank, and flanged high-pressure city-gas pipeline valve",
+      "visualSubject": "Spherical LNG storage vessel, offshore gas platform, and flanged high-pressure pipeline valve",
+      "status": "READY"
+    },
+    "thm_coal_mining_engineering": {
+      "themeId": "thm_coal_mining_engineering",
+      "name": "Coal & Mineral Mining",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_coal_mining_engineering.png",
+      "alt": "Manual-of-Section geological cutaway of a terraced open-cast mineral mine showing a bucket-wheel excavator, overland conveyor belt, and ore-crushing hopper",
+      "visualSubject": "Terraced open-cast mine cutaway with bucket-wheel excavator, overland ore conveyor, and crushing plant",
+      "status": "READY"
+    },
+    "thm_steel_ferrous_pipes": {
+      "themeId": "thm_steel_ferrous_pipes",
+      "name": "Steel, Alloys & Industrial Pipes",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_steel_metals.png",
+      "alt": "Technical pen-and-ink drawing of a molten steel foundry ladle pouring into continuous moulds beside rolled steel coils and seamless industrial pipes",
+      "visualSubject": "Molten steel foundry ladle, rolled steel coils, and seamless heavy industrial pipes",
+      "status": "READY"
+    },
+    "thm_aluminium_copper_zinc": {
+      "themeId": "thm_aluminium_copper_zinc",
+      "name": "Aluminium, Copper & Zinc",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_aluminium_copper_zinc.png",
+      "alt": "Kevin Hulsey cutaway of an electrolytic aluminium smelter potline with carbon anodes alongside stacked copper cathode plates and cast zinc ingots",
+      "visualSubject": "Electrolytic aluminium potline cutaway with copper cathode plates and stacked non-ferrous metal ingots",
+      "status": "READY"
+    },
+    "thm_specialty_industrial_chemicals": {
+      "themeId": "thm_specialty_industrial_chemicals",
+      "name": "Specialty & Industrial Chemicals",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_chemicals_plant.png",
+      "alt": "Technical pen-and-ink drawing of specialty chemical fractionating towers, glass spiral condenser, and jacketed industrial reactors",
+      "visualSubject": "Specialty chemical distillation column, spiral glass condenser, and jacketed reactors",
+      "status": "READY"
+    },
+    "thm_industrial_gases_cryogenics": {
+      "themeId": "thm_industrial_gases_cryogenics",
+      "name": "Industrial Gases & Cryogenics",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_industrial_gases_cryogenics.png",
+      "alt": "Kevin Hulsey cutaway of a vacuum-insulated vertical cryogenic liquid-oxygen tank, finned ambient vaporiser array, and air-separation cold-box tower",
+      "visualSubject": "Double-walled cryogenic liquid gas tank cutaway, finned vaporisers, and air-separation cold box",
+      "status": "READY"
+    },
+    "thm_robotics": {
+      "themeId": "thm_robotics",
+      "name": "Robotics",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_robotics.png",
+      "alt": "Technical pen-and-ink drawing of an articulated 6-axis industrial robotic arm wrist and bolted actuator assembly",
+      "visualSubject": "Articulated 6-axis industrial robotic arm wrist and precision actuator joint",
+      "status": "READY"
+    },
+    "thm_precision_engineering": {
+      "themeId": "thm_precision_engineering",
+      "name": "Precision Engineering",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_precision_engineering.png",
+      "alt": "Technical engineering drawing of meshing helical and spiral bevel gears with blueprint pitch circles and a machinist vernier caliper",
+      "visualSubject": "Meshing helical and spiral bevel gears with blueprint pitch circles and vernier caliper",
+      "status": "READY"
+    },
+    "thm_industrial_machinery_automation": {
+      "themeId": "thm_industrial_machinery_automation",
+      "name": "Industrial Machinery & Automation",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_industrial_machinery_automation.png",
+      "alt": "Kevin Hulsey mechanical cutaway of a multi-axis CNC machining centre spindle, rotary screw air compressor, and programmable industrial PLC control cabinet",
+      "visualSubject": "Cutaway CNC machine tool spindle, industrial screw compressor, and PLC automation cabinet",
+      "status": "READY"
+    },
+    "thm_industrial_consumables_materials": {
+      "themeId": "thm_industrial_consumables_materials",
+      "name": "Industrial Consumables & Refractories",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_industrial_consumables_materials.png",
+      "alt": "Technical pen-and-ink engineering study of graphite arc-furnace electrodes, interlocking refractory furnace bricks, high-chrome grinding balls, and bonded abrasive wheels",
+      "visualSubject": "Graphite electrodes, interlocking refractory furnace bricks, mill grinding balls, and abrasive wheels",
+      "status": "READY"
+    },
+    "thm_heavy_civil_epc_roads": {
+      "themeId": "thm_heavy_civil_epc_roads",
+      "name": "Heavy Civil Engineering & Roads",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_heavy_civil_epc_roads.png",
+      "alt": "Manual-of-Section engineering drawing of a cable-stayed highway bridge deck under segmental cantilever erection alongside a rock tunnel-boring machine shield",
+      "visualSubject": "Segmental cable-stayed highway bridge erection alongside a cutaway rock tunnel-boring machine",
+      "status": "READY"
+    },
+    "thm_defence_aerospace_shipbuilding": {
+      "themeId": "thm_defence_aerospace_shipbuilding",
+      "name": "Defence, Aerospace & Shipbuilding",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_defence_aerospace.png",
+      "alt": "Kevin Hulsey technical drawing of a naval frigate hull with callout details of phased-array radar mast and cutaway aero turbine",
+      "visualSubject": "Naval frigate hull with phased-array radar mast and cutaway aerospace jet turbine",
+      "status": "READY"
+    },
+    "thm_china_plus_one": {
+      "themeId": "thm_china_plus_one",
+      "name": "Export Manufacturing & China+1",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_china_plus_one.png",
+      "alt": "Technical architectural drawing of a sawtooth Indian export manufacturing plant alongside a maritime container port gantry crane",
+      "visualSubject": "Sawtooth export manufacturing hall linked directly to a container shipping gantry crane",
+      "status": "READY"
+    },
+    "thm_passenger_commercial_vehicles": {
+      "themeId": "thm_passenger_commercial_vehicles",
+      "name": "Passenger & Commercial Vehicles",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_passenger_commercial_vehicles.png",
+      "alt": "Kevin Hulsey technical orthographic cutaway of a modern Indian passenger SUV chassis beside a heavy multi-axle commercial freight truck",
+      "visualSubject": "Cutaway passenger SUV chassis paired with a heavy multi-axle commercial freight truck",
+      "status": "READY"
+    },
+    "thm_two_wheelers_electric_mobility": {
+      "themeId": "thm_two_wheelers_electric_mobility",
+      "name": "Two-Wheelers & Electric Mobility",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_two_wheelers_electric_mobility.png",
+      "alt": "Kevin Hulsey technical cutaway of an electric commuter scooter showing floorboard lithium battery pack and hub motor beside a classic twin-shock Indian motorcycle frame",
+      "visualSubject": "Cutaway electric scooter with floorboard battery pack beside a tubular-frame commuter motorcycle",
+      "status": "READY"
+    },
+    "thm_ev_components": {
+      "themeId": "thm_ev_components",
+      "name": "EV Components",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_ev_components.png",
+      "alt": "Technical pen-and-ink drawing of an electric vehicle copper-wound traction stator and helical differential gear assembly",
+      "visualSubject": "Electric vehicle copper-wound traction motor stator and helical differential assembly",
+      "status": "READY"
+    },
+    "thm_rare_earth_critical_derisking": {
+      "themeId": "thm_rare_earth_critical_derisking",
+      "name": "Rare-Earth-Free Motors",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_rare_earth_motors.png",
+      "alt": "Technical engineering drawing of a rare-earth-free synchronous reluctance motor rotor lamination showing flux-barrier air slots",
+      "visualSubject": "Rare-earth-free synchronous reluctance rotor lamination cross-section with flux-barrier slots",
+      "status": "READY"
+    },
+    "thm_auto_parts_tyres_batteries": {
+      "themeId": "thm_auto_parts_tyres_batteries",
+      "name": "Auto Parts, Tyres & Batteries",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_auto_parts_tyres_batteries.png",
+      "alt": "Kevin Hulsey exploded technical assembly of a steel-belted radial tyre cross-section, cutaway lead-acid starter battery, coil-over strut suspension, and disc brake rotor",
+      "visualSubject": "Cutaway radial tyre ply layers, automotive starter battery, suspension coil strut, and brake assembly",
+      "status": "READY"
+    },
+    "thm_railway_modernisation": {
+      "themeId": "thm_railway_modernisation",
+      "name": "Railways & Metros",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_railway_modernisation.png",
+      "alt": "Technical pen-and-ink drawing of a streamlined modern Indian electric passenger train gliding along an elevated rail viaduct",
+      "visualSubject": "Streamlined electric Indian passenger train on an elevated railway viaduct",
+      "status": "READY"
+    },
+    "thm_railway_braking_systems": {
+      "themeId": "thm_railway_braking_systems",
+      "name": "Railway Braking Systems",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_railway_braking_assembly.png",
+      "alt": "Kevin Hulsey mechanical engineering cutaway of a railway wheelset, ventilated cast-iron brake disc, forged caliper housing, pneumatic actuator cylinder, and braided air line",
+      "visualSubject": "Cutaway railway wheelset with ventilated brake disc, forged caliper housing, and pneumatic actuator",
+      "status": "READY"
+    },
+    "thm_ports_maritime_shipping": {
+      "themeId": "thm_ports_maritime_shipping",
+      "name": "Ports & Maritime Trade",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_ports_shipping.png",
+      "alt": "Isometric technical drawing of a deep-water container vessel berthed beneath twin rail-mounted port gantry cranes",
+      "visualSubject": "Deep-water container ship berthed beneath twin rail-mounted port gantry cranes",
+      "status": "READY"
+    },
+    "thm_rail_express_freight_distribution": {
+      "themeId": "thm_rail_express_freight_distribution",
+      "name": "Freight, Parcels & Tech Distribution",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_rail_express_freight_distribution.png",
+      "alt": "Manual-of-Section isometric drawing of a double-stack intermodal container rail flatcar beside an automated cross-belt parcel sorting hub and palletised cargo dock",
+      "visualSubject": "Double-stack container railcar alongside an automated parcel sorting conveyor and logistics dock",
+      "status": "READY"
+    },
+    "thm_semiconductor_packaging_esdm": {
+      "themeId": "thm_semiconductor_packaging_esdm",
+      "name": "Semiconductor Packaging",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
+      "alt": "Kevin Hulsey precision engineering drawing of a cleanroom robotic wafer-handling gripper holding a patterned 300mm silicon wafer beside a FOUP cassette",
+      "visualSubject": "Cleanroom robotic gripper holding a patterned 300mm silicon wafer beside a FOUP carrier",
+      "status": "READY"
+    },
+    "thm_datacentre_cooling_power": {
+      "themeId": "thm_datacentre_cooling_power",
+      "name": "Data-Centre Power & Cooling",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_datacentre_power.png",
+      "alt": "Technical pen-and-ink drawing of modular data-centre power switchgear cabinets, backup UPS racks, and liquid-cooling manifolds",
+      "visualSubject": "Modular data-centre switchgear cabinets, backup power racks, and liquid-cooling manifolds",
+      "status": "READY"
+    },
+    "thm_it_consulting_cloud_services": {
+      "themeId": "thm_it_consulting_cloud_services",
+      "name": "IT Services & Cloud Engineering",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/sketch_software_ai.png",
+      "alt": "Kevin Hulsey exploded technical illustration of a multi-layer cloud compute server blade, logic schematic, and engineering workstation",
+      "visualSubject": "Exploded cloud compute server blade, architecture logic schematic, and software workstation",
+      "status": "READY"
+    },
+    "thm_engineering_rd_embedded_software": {
+      "themeId": "thm_engineering_rd_embedded_software",
+      "name": "Engineering R&D & Embedded Software",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_engineering_rd_embedded_software.png",
+      "alt": "Kevin Hulsey technical study of an automotive LiDAR sensor and embedded electronic control unit circuit board wired to a CAD wireframe vehicle telemetry oscilloscope",
+      "visualSubject": "Embedded automotive ECU circuit board, LiDAR sensor cutaway, and CAD telemetry workstation",
+      "status": "READY"
+    },
+    "thm_healthcare_enterprise_bpm": {
+      "themeId": "thm_healthcare_enterprise_bpm",
+      "name": "Healthcare & Business Outsourcing",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_healthcare_enterprise_bpm.png",
+      "alt": "Technical pen-and-ink drawing of a structured clinical coding and insurance claims workflow desk with dual audit monitors, indexed dossier trays, and headset",
+      "visualSubject": "Clinical claims processing workstation with dual audit monitors, coded medical dossiers, and operations headset",
+      "status": "READY"
+    },
+    "thm_holding_companies_investment_groups": {
+      "themeId": "thm_holding_companies_investment_groups",
+      "name": "Holding Companies & Investment Groups",
+      "themeKind": "BUSINESS_ACTIVITY",
+      "path": "/illustrations/editorial/ed_thm_holding_companies_investment_groups.png",
+      "alt": "Architectural pen-and-ink schematic of a classical central headquarters pediment branching neatly via structural tie-lines to miniature industrial factory, bank, and utility pavilions",
+      "visualSubject": "Central corporate holding house linked architecturally to subsidiary factory, bank, and utility pavilions",
+      "status": "READY"
+    },
+    "thm_customers_pay_first": {
+      "themeId": "thm_customers_pay_first",
+      "name": "Customers Pay First",
+      "themeKind": "FINANCIAL_CHARACTERISTIC",
+      "path": "/illustrations/editorial/ed_thm_customers_pay_first.png",
+      "alt": "Technical pen-and-ink cutaway of an elevated water reservoir filling first through an intake sluice before feeding metered downstream delivery pipes",
+      "visualSubject": "Elevated cash-inflow reservoir filling ahead of metered downstream production delivery",
+      "status": "READY"
+    },
+    "thm_negative_operating_wc": {
+      "themeId": "thm_negative_operating_wc",
+      "name": "Negative Operating Working Capital",
+      "themeKind": "FINANCIAL_CHARACTERISTIC",
+      "path": "/illustrations/sketch_negative_wc.png",
+      "alt": "Pen-and-ink technical drawing of a precision laboratory balance scale in equilibrium illustrating self-funding negative operating working capital",
+      "visualSubject": "Precision brass laboratory balance scale illustrating negative operating working-capital float",
+      "status": "READY"
+    },
+    "thm_net_cash_businesses": {
+      "themeId": "thm_net_cash_businesses",
+      "name": "Net Cash Businesses",
+      "themeKind": "FINANCIAL_CHARACTERISTIC",
+      "path": "/illustrations/editorial/ed_thm_net_cash_businesses.png",
+      "alt": "Technical pen-and-ink architectural drawing of a solid masonry treasury vault filled with stacked liquid reserve canisters resting free of external debt counterweights",
+      "visualSubject": "Unencumbered masonry reserve vault holding stacked liquid treasury canisters with zero debt counterweight",
+      "status": "READY"
+    },
+    "thm_pricing_power": {
+      "themeId": "thm_pricing_power",
+      "name": "Pricing Power",
+      "themeKind": "FINANCIAL_CHARACTERISTIC",
+      "path": "/illustrations/editorial/ed_thm_pricing_power.png",
+      "alt": "Technical pen-and-ink engineering study of a heavy granite keystone arch holding level under fluctuating external pressure gauges without deflection",
+      "visualSubject": "Heavy stone keystone arch remaining level against external input-cost pressure gauges",
+      "status": "READY"
+    },
+    "thm_recurring_renewal_revenue": {
+      "themeId": "thm_recurring_renewal_revenue",
+      "name": "Recurring & Renewal Revenue",
+      "themeKind": "FINANCIAL_CHARACTERISTIC",
+      "path": "/illustrations/editorial/ed_thm_recurring_renewal_revenue.png",
+      "alt": "Kevin Hulsey mechanical study of a precision Swiss-style perpetual calendar clockwork escapement with continuous interlocking brass gear rings",
+      "visualSubject": "Perpetual calendar clockwork escapement and interlocking annual-renewal brass gear train",
+      "status": "READY"
+    },
+    "thm_installed_base_spare_parts": {
+      "themeId": "thm_installed_base_spare_parts",
+      "name": "Installed Base & Spare Parts",
+      "themeKind": "FINANCIAL_CHARACTERISTIC",
+      "path": "/illustrations/editorial/ed_thm_installed_base_spare_parts.png",
+      "alt": "Kevin Hulsey exploded mechanical plate of an installed industrial turbine casing surrounded by neatly arrayed replacement seals, bearings, impellers, and service wrenches",
+      "visualSubject": "Installed industrial machine housing encircled by replacement wear-parts, seals, bearings, and service tools",
+      "status": "READY"
+    },
+    "thm_order_book_to_cash": {
+      "themeId": "thm_order_book_to_cash",
+      "name": "Order Book to Cash",
+      "themeKind": "FINANCIAL_CHARACTERISTIC",
+      "path": "/illustrations/editorial/ed_thm_order_book_to_cash.png",
+      "alt": "Technical pen-and-ink schematic of a staged canal lock system advancing contracted project barges smoothly through numbered execution gates into a downstream treasury basin",
+      "visualSubject": "Staged canal lock mechanism converting contracted multi-year order backlog into milestone cash receipts",
+      "status": "READY"
+    },
+    "thm_export_receipts_natural_hedges": {
+      "themeId": "thm_export_receipts_natural_hedges",
+      "name": "Export Receipts & Natural Hedges",
+      "themeKind": "FINANCIAL_CHARACTERISTIC",
+      "path": "/illustrations/editorial/ed_thm_export_receipts_natural_hedges.png",
+      "alt": "Technical pen-and-ink study of a balanced maritime compass rose and double-pan trade beam aligning outgoing export cargo crates with incoming foreign-exchange receipts",
+      "visualSubject": "Maritime compass rose and twin-pan trade balance aligning export shipments with foreign-currency receipts",
+      "status": "READY"
+    },
+    "thm_falling_crude_oil": {
+      "themeId": "thm_falling_crude_oil",
+      "name": "Crude Falls",
+      "themeKind": "MACRO_SCENARIO",
+      "path": "/illustrations/editorial/ed_scen_crude_falls.png",
+      "alt": "Technical pen-and-ink illustration of an oil barrel, refinery valve, and falling crude fuel pressure gauge",
+      "visualSubject": "Crude oil drum, refinery control valve, and downward-pointing fuel pressure gauge",
+      "status": "READY"
+    },
+    "thm_rates_remain_high": {
+      "themeId": "thm_rates_remain_high",
+      "name": "Rates Remain High",
+      "themeKind": "MACRO_SCENARIO",
+      "path": "/illustrations/editorial/ed_scen_rates_high.png",
+      "alt": "Technical pen-and-ink architectural drawing of a central bank facade with elevated interest-rate dial",
+      "visualSubject": "Central bank architectural facade paired with an elevated interest-rate dial gauge",
+      "status": "READY"
+    },
+    "thm_rates_fall": {
+      "themeId": "thm_rates_fall",
+      "name": "Rates Fall",
+      "themeKind": "MACRO_SCENARIO",
+      "path": "/illustrations/editorial/ed_scen_rates_fall.png",
+      "alt": "Technical pen-and-ink drawing of an easing credit gauge linked to residential housing and borrowing",
+      "visualSubject": "Easing interest-rate dial linked to residential housing and credit flow",
+      "status": "READY"
+    },
+    "thm_rupee_weakens": {
+      "themeId": "thm_rupee_weakens",
+      "name": "The Rupee Weakens",
+      "themeKind": "MACRO_SCENARIO",
+      "path": "/illustrations/editorial/ed_scen_rupee_weakens.png",
+      "alt": "Technical pen-and-ink drawing of maritime export containers and currency exchange balance",
+      "visualSubject": "Export shipping containers balanced against an international currency exchange scale",
+      "status": "READY"
+    },
+    "thm_gold_prices_change": {
+      "themeId": "thm_gold_prices_change",
+      "name": "Gold Prices Change",
+      "themeKind": "MACRO_SCENARIO",
+      "path": "/illustrations/editorial/ed_scen_gold_prices.png",
+      "alt": "Technical pen-and-ink study of gold bullion bars, hallmarking loupe, and apothecary balance scale",
+      "visualSubject": "Gold bullion bars, assaying loupe, and precision apothecary balance scale",
+      "status": "READY"
+    },
+    "thm_trading_activity_cools": {
+      "themeId": "thm_trading_activity_cools",
+      "name": "Trading Activity Cools",
+      "themeKind": "MACRO_SCENARIO",
+      "path": "/illustrations/editorial/ed_scen_trading_cools.png",
+      "alt": "Technical pen-and-ink study of a quiet stock exchange clock and settlement ledger",
+      "visualSubject": "Quiet stock exchange wall clock and resting market settlement ledger",
+      "status": "READY"
+    },
+    "thm_public_investment_slows": {
+      "themeId": "thm_public_investment_slows",
+      "name": "Public Investment Slows",
+      "themeKind": "MACRO_SCENARIO",
+      "path": "/illustrations/editorial/ed_scen_public_capex_slows.png",
+      "alt": "Technical pen-and-ink drawing of an idle civil infrastructure gantry and steel viaduct pier",
+      "visualSubject": "Idle civil infrastructure bridge gantry crane beside a concrete viaduct pier",
+      "status": "READY"
+    },
+    "thm_disruption_ai_ev_digital": {
+      "themeId": "thm_disruption_ai_ev_digital",
+      "name": "Transition Watch",
+      "themeKind": "MACRO_SCENARIO",
+      "path": "/illustrations/editorial/ed_scen_transition_watch.png",
+      "alt": "Technical pen-and-ink drawing contrasting a legacy mechanical gear with a modern silicon wafer and electric stator",
+      "visualSubject": "Legacy mechanical gear contrasted with a patterned silicon wafer and electric motor stator",
+      "status": "READY"
+    }
+  }
+}

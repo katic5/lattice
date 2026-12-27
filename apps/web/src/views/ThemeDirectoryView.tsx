@@ -500,16 +500,19 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
     }
   };
 
-  const renderScenarioVisualCard = (scenario: ThemeCard) => {
-    const illus = getScenarioIllustration(scenario.themeId);
-    const countSummary = getThemeCompanyCountSummary(scenario.themeId);
+  const renderVisualCollectionCard = (theme: ThemeCard) => {
+    const illus =
+      theme.themeKind === "MACRO_SCENARIO"
+        ? getScenarioIllustration(theme.themeId)
+        : getThemeSketch(theme);
+    const countSummary = getThemeCompanyCountSummary(theme.themeId);
 
     return (
       <button
-        key={scenario.themeId}
+        key={theme.themeId}
         type="button"
         className="scenario-visual-card"
-        onClick={() => navigate({ view: "theme", themeId: scenario.themeId })}
+        onClick={() => navigate({ view: "theme", themeId: theme.themeId })}
       >
         <div className="scenario-visual-card__media">
           <img
@@ -521,9 +524,9 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
           />
         </div>
         <div className="scenario-visual-card__body">
-          <span className="scenario-visual-card__title">{scenario.name}</span>
+          <span className="scenario-visual-card__title">{theme.name}</span>
           <p className="scenario-visual-card__summary no-truncate-prose">
-            {getCleanThemeSummary(scenario)}
+            {getCleanThemeSummary(theme)}
           </p>
           <p className="scenario-visual-card__meta tabular-nums">{countSummary.headerLabel}</p>
         </div>
@@ -533,7 +536,7 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
 
   const renderCompactThemeRow = (theme: ThemeCard) => {
     const sketch = getThemeSketch(theme);
-    const hasArt = sketch.mode !== "typography" && Boolean(sketch.src);
+    const hasArt = Boolean(sketch.src);
     const countSummary = getThemeCompanyCountSummary(theme.themeId);
 
     return (
@@ -576,7 +579,9 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
     return "dir-theme-grid dir-theme-grid--3";
   };
 
-  const showAzBar = !selectedFamily && activeKind !== "MACRO_SCENARIO" && filteredThemes.length > 0;
+  const isVisualCollectionTab =
+    activeKind === "MACRO_SCENARIO" || activeKind === "FINANCIAL_CHARACTERISTIC";
+  const showAzBar = !selectedFamily && !isVisualCollectionTab && filteredThemes.length > 0;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -678,7 +683,7 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
               })}
             </div>
 
-            {activeKind !== "MACRO_SCENARIO" && (
+            {!isVisualCollectionTab && (
               <div className="segmented-control" role="group" aria-label="Directory grouping">
                 <button
                   type="button"
@@ -750,9 +755,14 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
             )}
           </div>
         </section>
-      ) : activeKind === "MACRO_SCENARIO" && !selectedFamily ? (
-        <section aria-label="Economic scenarios" className="scenario-directory-grid">
-          {filteredThemes.map(renderScenarioVisualCard)}
+      ) : isVisualCollectionTab && !selectedFamily ? (
+        <section
+          aria-label={
+            activeKind === "MACRO_SCENARIO" ? "Economic scenarios" : "Business characteristics"
+          }
+          className="scenario-directory-grid"
+        >
+          {filteredThemes.map(renderVisualCollectionCard)}
         </section>
       ) : layoutMode === "az" && !selectedFamily ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -833,9 +843,10 @@ export function ThemeDirectoryView({ familyId, kindFilter = "ALL" }: ThemeDirect
               </span>
             </div>
 
-            {group.themeKind === "MACRO_SCENARIO" ? (
+            {group.themeKind === "MACRO_SCENARIO" ||
+            group.themeKind === "FINANCIAL_CHARACTERISTIC" ? (
               <div className="scenario-directory-grid">
-                {group.themes.map(renderScenarioVisualCard)}
+                {group.themes.map(renderVisualCollectionCard)}
               </div>
             ) : (
               <div className={getRowGridClass(group.themes.length)}>

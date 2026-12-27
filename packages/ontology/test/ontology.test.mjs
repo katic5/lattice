@@ -670,12 +670,17 @@ describe("@lattice/ontology — Phase 5 Complete 500-Company NIFTY 500 Atlas & C
     assert.equal(getAtlasThemeCardById("thm_semiconductor_packaging_esdm").assemblyId, "assembly_semiconductor_fab");
     assert.equal(getAtlasThemeCardById("thm_industrial_machinery_automation").assemblyId, "assembly_industrial_machinery");
 
-    // V6 P0 500-Company Profile Illustration Accuracy & Crisp 1-Sentence Descriptions (#223 & #224)
+    // V6/V7 P0 500-Company Profile Illustration Accuracy & Crisp 1-Sentence Descriptions (#223, #224, #298)
     assert.equal(getAtlasCompanyBySymbol("IRCTC")?.profileIllustration, "/illustrations/sketch_railway_modernisation.png");
     assert.equal(getAtlasCompanyBySymbol("GMRAIRPORT")?.profileIllustration, "/illustrations/editorial/super_travel_leisure.png");
     assert.equal(getAtlasCompanyBySymbol("INDIGO")?.profileIllustration, "/illustrations/editorial/co_indigo.png");
     assert.equal(getAtlasCompanyBySymbol("PVRINOX")?.profileIllustration, "/illustrations/editorial/ed_cinema_auditorium_section.png");
-    for (const omittedSym of ["BLS", "TBOTEK", "SUNTV", "ZEEL", "PFOCUS", "AFFLE", "REDINGTON", "CUPID", "ADANIENT", "BAJAJFINSV"]) {
+    assert.equal(getAtlasCompanyBySymbol("CUPID")?.profileIllustration, "/illustrations/editorial/ed_thm_sexual_reproductive_health.png");
+    assert.equal(getAtlasCompanyBySymbol("COALINDIA")?.profileIllustration, "/illustrations/editorial/ed_thm_coal_mining_engineering.png");
+    assert.equal(getAtlasCompanyBySymbol("MARUTI")?.profileIllustration, "/illustrations/editorial/ed_thm_passenger_commercial_vehicles.png");
+    assert.equal(getAtlasCompanyBySymbol("AMBER")?.profileIllustration, "/illustrations/editorial/ed_thm_cooling_heat_resilience.png");
+    assert.equal(getAtlasCompanyBySymbol("ASTRAL")?.profileIllustration, "/illustrations/editorial/ed_thm_plumbing_sanitation.png");
+    for (const omittedSym of ["BLS", "TBOTEK", "SUNTV", "ZEEL", "PFOCUS", "AFFLE", "REDINGTON", "AVANTIFEED", "MMTC", "GODFRYPHLP"]) {
       assert.equal(getAtlasCompanyBySymbol(omittedSym)?.profileIllustration, null, `${omittedSym} must omit profileIllustration (null)`);
     }
     assert.equal(
@@ -690,7 +695,23 @@ describe("@lattice/ontology — Phase 5 Complete 500-Company NIFTY 500 Atlas & C
     assert.equal(isCompanyActiveInAtlasTheme("IRCTC", "thm_falling_crude_oil"), false);
     assert.equal(isCompanyActiveInAtlasTheme("CUPID", "thm_falling_crude_oil"), false);
 
-    // Supply-Chain Purity + 98 Editorial (90 business + 8 scenario) + 8 Typography (financial characteristics)
+    // Supply-Chain Purity + 118/118 Strictly Unique Technical Editorial Illustrations (12 superthemes + 106 LIVE themes)
+    const illustrationRegistry = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "packages/ontology/data/illustration-registry.json"), "utf8")
+    );
+    const seenAtlasIllustrationPaths = new Map();
+    for (const sup of NIFTY500_ATLAS.superthemes) {
+      const regSup = illustrationRegistry.superthemes[sup.id];
+      assert.ok(regSup, `Supertheme ${sup.id} missing in illustration-registry.json`);
+      assert.equal(sup.heroIllustration, regSup.path, `Supertheme ${sup.id} heroIllustration must match registry 1:1`);
+      assert.equal(
+        seenAtlasIllustrationPaths.has(sup.heroIllustration),
+        false,
+        `Duplicate illustration path ${sup.heroIllustration}`
+      );
+      seenAtlasIllustrationPaths.set(sup.heroIllustration, `supertheme:${sup.id}`);
+    }
+
     const umbrellaTrends = new Set([
       "thm_urbanisation",
       "thm_china_plus_one",
@@ -715,19 +736,22 @@ describe("@lattice/ontology — Phase 5 Complete 500-Company NIFTY 500 Atlas & C
         }
       }
 
-      if (card.themeKind === "BUSINESS_ACTIVITY" || card.themeKind === "MACRO_SCENARIO") {
-        editorialCount += 1;
-        assert.equal(card.illustrationMode, "editorial", `${card.themeId} must use illustrationMode="editorial"`);
-        assert.ok(
-          card.sketchImage?.startsWith("/illustrations/editorial/") ||
-            card.sketchImage?.startsWith("/illustrations/sketch_"),
-          `${card.themeId} invalid editorial sketchImage: ${card.sketchImage}`
-        );
-      } else {
-        typographyCount += 1;
-        assert.equal(card.illustrationMode, "typography", `${card.themeId} must use illustrationMode="typography"`);
-        assert.equal(card.sketchImage, null, `${card.themeId} abstract characteristic must have sketchImage=null`);
-      }
+      const regTheme = illustrationRegistry.themes[card.themeId];
+      assert.ok(regTheme, `Theme ${card.themeId} missing in illustration-registry.json`);
+      editorialCount += 1;
+      assert.equal(card.illustrationMode, "editorial", `${card.themeId} must use illustrationMode="editorial"`);
+      assert.equal(card.sketchImage, regTheme.path, `${card.themeId} sketchImage must match illustration-registry.json 1:1`);
+      assert.ok(
+        card.sketchImage?.startsWith("/illustrations/editorial/") ||
+          card.sketchImage?.startsWith("/illustrations/sketch_"),
+        `${card.themeId} invalid editorial sketchImage: ${card.sketchImage}`
+      );
+      assert.equal(
+        seenAtlasIllustrationPaths.has(card.sketchImage),
+        false,
+        `Duplicate illustration path ${card.sketchImage} shared with ${seenAtlasIllustrationPaths.get(card.sketchImage)}`
+      );
+      seenAtlasIllustrationPaths.set(card.sketchImage, `theme:${card.themeId}`);
 
       if (card.themeKind !== "BUSINESS_ACTIVITY") {
         assert.equal(card.valueChainEdges.length, 0, `${card.themeId} non-business theme must have 0 supply-chain edges`);
@@ -770,8 +794,9 @@ describe("@lattice/ontology — Phase 5 Complete 500-Company NIFTY 500 Atlas & C
         }
       }
     }
-    assert.equal(editorialCount, 98);
-    assert.equal(typographyCount, 8);
+    assert.equal(editorialCount, 106);
+    assert.equal(typographyCount, 0);
+    assert.equal(seenAtlasIllustrationPaths.size, 118);
     assert.equal(scDown.size, scUp.size);
     for (const pair of scDown) {
       assert.ok(scUp.has(pair), `Asymmetric supply-chain pair: ${pair}`);

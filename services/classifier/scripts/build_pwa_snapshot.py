@@ -970,6 +970,7 @@ def build_pwa_snapshot(
     three_d_theme_count = 0
     typography_theme_count = 0
     single_card_branch_count = 0
+    atlas_illustration_path_owners: Dict[str, str] = {}
 
     valid_theme_ids = {str(t["themeId"]) for t in compiled_themes_json}
     theme_kind_by_id = {
@@ -984,6 +985,18 @@ def build_pwa_snapshot(
         imode = theme.get("illustrationMode")
         if imode == "editorial":
             editorial_theme_count += 1
+            t_sketch = str(theme.get("sketchImage") or "").strip()
+            if expect_full_500:
+                if not t_sketch:
+                    raise ValueError(f"Editorial theme {tid} missing non-empty sketchImage")
+                if "/illustrations/3d/" in t_sketch:
+                    raise ValueError(f"Legacy 3D path disallowed on theme {tid}: {t_sketch}")
+                if t_sketch in atlas_illustration_path_owners:
+                    raise ValueError(
+                        f"Duplicate theme illustration path '{t_sketch}' shared by "
+                        f"{atlas_illustration_path_owners[t_sketch]} and theme:{tid}"
+                    )
+                atlas_illustration_path_owners[t_sketch] = f"theme:{tid}"
         elif imode == "3d":
             three_d_theme_count += 1
         elif imode == "typography":
@@ -1051,6 +1064,15 @@ def build_pwa_snapshot(
         for sup in raw_superthemes:
             if sup.get("presentationMode") not in ("spatial_scene", "independent_collection"):
                 raise ValueError(f"Supertheme {sup['id']} missing valid presentationMode")
+            s_hero = str(sup.get("heroIllustration") or "").strip()
+            if not s_hero or "/illustrations/3d/" in s_hero:
+                raise ValueError(f"Supertheme {sup['id']} invalid heroIllustration: {s_hero!r}")
+            if s_hero in atlas_illustration_path_owners:
+                raise ValueError(
+                    f"Duplicate supertheme illustration path '{s_hero}' shared by "
+                    f"{atlas_illustration_path_owners[s_hero]} and supertheme:{sup['id']}"
+                )
+            atlas_illustration_path_owners[s_hero] = f"supertheme:{sup['id']}"
             for br in sup.get("branches") or []:
                 if len(br.get("themeIds") or []) < 2:
                     single_card_branch_count += 1
@@ -1214,6 +1236,7 @@ def build_pwa_snapshot(
             "editorialThemeCount": editorial_theme_count,
             "threeDThemeCount": three_d_theme_count,
             "typographyThemeCount": typography_theme_count,
+            "uniqueAtlasIllustrationPathCount": len(atlas_illustration_path_owners),
             "singleCardBranchCount": single_card_branch_count,
             "structuredFinancialCompanyCount": len(structured_fin_companies),
             "structuredFinancialItemCount": structured_fin_item_count,

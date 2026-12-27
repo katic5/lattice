@@ -428,14 +428,15 @@ export class NseMcpIndexAdapter {
       bhavcopyError = err;
     }
 
-    // 2. Fetch verified daily EOD close history for tiny sparkline (only if >=5 real points).
+    // 2. Fetch verified daily EOD close history anchored to the authoritative tradeDate
+    //    (prevents rolling 1-month window drift on market holidays/weekends).
     let sparkline;
     let sparklineCaption;
     if (includeSparkline) {
       try {
         const history = await this.bhavcopyAdapter.fetchIndexHistory(indexName, {
           months: sparklineMonths,
-          endDate: options.tradeDate || "today",
+          endDate: options.tradeDate || eodSnapshot?.asOfDate || "today",
         });
         sparkline = buildVerifiedSparkline(history.data, { maxPoints: 30, minPoints: 5 });
         if (sparkline && sparkline.length >= 5) {

@@ -174,7 +174,7 @@ function buildSourceLabel(metadata, usedFallback) {
  * @param {{
  *   datasetPath?: string,
  *   sqlitePath?: string,
- *   outputPath?: string,
+ *   outputPath?: string | null,
  *   providerId?: "nse-mcp" | "bhavcopy-csv" | "fixture" | "commercial",
  *   deploymentMode?: "personal" | "commercial",
  *   env?: Record<string, string | undefined>,
@@ -183,7 +183,12 @@ function buildSourceLabel(metadata, usedFallback) {
  *   requestDelayMs?: number,
  *   timeoutMs?: number,
  *   allowOfflineFallback?: boolean,
- *   enableCorporateActionCheck?: boolean
+ *   allowFixtureFallback?: boolean,
+ *   enableCorporateActionCheck?: boolean,
+ *   csvContent?: string,
+ *   csvFilePath?: string,
+ *   csvDir?: string,
+ *   fallbackSeries?: readonly string[]
  * }} [options]
  */
 export async function syncLaunchEodQuotes(options = {}) {
@@ -195,8 +200,10 @@ export async function syncLaunchEodQuotes(options = {}) {
       ? DEFAULT_NIFTY500_ROSTER_PATH
       : DEFAULT_LAUNCH_DATASET_PATH);
   const sqlitePath = options.sqlitePath || DEFAULT_SQLITE_CACHE_PATH;
-  const outputPath = options.outputPath || DEFAULT_PWA_QUOTES_OUTPUT_PATH;
+  const outputPath =
+    options.outputPath === undefined ? DEFAULT_PWA_QUOTES_OUTPUT_PATH : options.outputPath;
   const allowOfflineFallback = options.allowOfflineFallback ?? true;
+  const allowFixtureFallback = options.allowFixtureFallback ?? allowOfflineFallback;
 
   if (!fs.existsSync(datasetPath)) {
     throw new Error(`Instrument dataset not found at ${datasetPath}`);
@@ -224,6 +231,10 @@ export async function syncLaunchEodQuotes(options = {}) {
       requestDelayMs: options.requestDelayMs ?? 1000,
       timeoutMs: options.timeoutMs ?? 15000,
       enableCorporateActionCheck: options.enableCorporateActionCheck ?? true,
+      csvContent: options.csvContent,
+      csvFilePath: options.csvFilePath,
+      csvDir: options.csvDir,
+      fallbackSeries: options.fallbackSeries,
     });
 
     const refs = instruments.map((item) => ({ isin: item.isin, symbol: item.symbol, series: item.series }));
@@ -238,7 +249,8 @@ export async function syncLaunchEodQuotes(options = {}) {
       if (
         err instanceof CommercialLicenseRequiredError ||
         deploymentMode === DEPLOYMENT_MODES.COMMERCIAL ||
-        !allowOfflineFallback
+        !allowOfflineFallback ||
+        !allowFixtureFallback
       ) {
         cache.recordSyncRun({
           startedAtIso,

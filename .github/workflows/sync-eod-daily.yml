@@ -1,0 +1,115 @@
+name: Sync Daily NSE EOD Data
+
+on:
+  schedule:
+    # 19:00 IST (13:30 UTC) Mon-Fri — primary post-Bhavcopy EOD window
+    - cron: "30 13 * * 1-5"
+    # 21:30 IST (16:00 UTC) Mon-Fri — idempotent catch-up if NSE Bhavcopy published late
+    - cron: "0 16 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force_deploy:
+        description: "Force GitHub Pages rebuild & deploy even if EOD data is unchanged"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: sync-eod-daily
+  cancel-in-progress: false
+
+jobs:
+  sync-eod:
+    name: Sync NIFTY 50 & NIFTY 500 EOD Snapshots
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      index_date: ${{ steps.sync.outputs.index_date }}
+      stocks_date: ${{ steps.sync.outputs.stocks_date }}
+      commit_sha: ${{ steps.commit.outputs.commit_sha }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Sync daily NSE EOD data (NIFTY 50 + NIFTY 500)
+        id: sync
+        env:
+          LATTICE_DEPLOYMENT_MODE: personal
+        run: npm run sync:eod:daily -- --github-output
+
+      - name: Verify diff allowlist, commit & push EOD update
+        id: commit
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          INDEX_DATE: ${{ steps.sync.outputs.index_date }}
+          STOCKS_DATE: ${{ steps.sync.outputs.stocks_date }}
+        run: |
+          set -euo pipefail
+          ALLOWED_1="apps/web/public/data/market-index.json"
+          ALLOWED_2="apps/web/public/data/quotes-latest.json"
+
+          CHANGED_FILES="$(git diff --name-only)"
+          UNTRACKED_FILES="$(git ls-files --others --exclude-standard)"
+
+          if [ -n "$UNTRACKED_FILES" ]; then
+            echo "ERROR: Unexpected untracked files produced during EOD sync:" >&2
+            echo "$UNTRACKED_FILES" >&2
+            exit 1
+          fi
+
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "No working-tree diff detected despite changed=true; skipping commit."
+            echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            if [ "$file" != "$ALLOWED_1" ] && [ "$file" != "$ALLOWED_2" ]; then
+              echo "ERROR: Disallowed file modified during EOD sync: $file" >&2
+              exit 1
+            fi
+          done <<< "$CHANGED_FILES"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- "$ALLOWED_1" "$ALLOWED_2"
+          git commit -m "chore(market-data): daily EOD sync (NIFTY 50 ${INDEX_DATE}, stocks ${STOCKS_DATE})"
+
+          git pull --rebase origin main
+          git push origin main
+
+          NEW_SHA="$(git rev-parse HEAD)"
+          echo "commit_sha=$NEW_SHA" >> "$GITHUB_OUTPUT"
+          echo "Pushed daily EOD sync commit $NEW_SHA"
+
+  deploy-pages:
+    name: Redeploy GitHub Pages
+    needs: sync-eod
+    if: needs.sync-eod.outputs.changed == 'true' || inputs.force_deploy == true
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml
+    with:
+      ref: ${{ needs.sync-eod.outputs.commit_sha || 'main' }}

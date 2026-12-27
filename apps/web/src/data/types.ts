@@ -237,6 +237,44 @@ export type SuperthemePresentationMode = "spatial_scene" | "independent_collecti
 
 export type ThemeIllustrationMode = "editorial" | "3d" | "typography";
 
+export type IllustrationRegistryStatus = "READY" | "PENDING_ART";
+
+export interface IllustrationRegistrySuperthemeEntry {
+  readonly id: SuperthemeId;
+  readonly title: string;
+  readonly path: string;
+  readonly alt: string;
+  readonly visualSubject: string;
+  readonly status: IllustrationRegistryStatus;
+}
+
+export interface IllustrationRegistryThemeEntry {
+  readonly themeId: string;
+  readonly name: string;
+  readonly themeKind: ThemeKind;
+  readonly path: string;
+  readonly alt: string;
+  readonly visualSubject: string;
+  readonly status: IllustrationRegistryStatus;
+}
+
+export interface IllustrationRegistry {
+  readonly schemaVersion: string;
+  readonly updatedAtIso: string;
+  readonly owner: string;
+  readonly description: string;
+  readonly invariants: {
+    readonly superthemeCount: number;
+    readonly liveThemeCount: number;
+    readonly totalUniqueAssets: number;
+    readonly forbidLegacy3dPaths: boolean;
+    readonly forbidDuplicatePaths: boolean;
+    readonly forbidDuplicateSha256: boolean;
+  };
+  readonly superthemes: Readonly<Record<string, IllustrationRegistrySuperthemeEntry>>;
+  readonly themes: Readonly<Record<string, IllustrationRegistryThemeEntry>>;
+}
+
 export interface SuperthemeDefinition {
   readonly id: SuperthemeId;
   readonly order: number;

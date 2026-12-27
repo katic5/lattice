@@ -47,5 +47,8 @@ jobs:
       - name: Verify citation integrity & UI honesty contract
         run: npm run verify:citations
 
+      - name: Verify 118/118 unique editorial illustrations (registry, atlas, disk, dist & SHA-256)
+        run: npm run verify:illustrations -- --check-dist
+
       - name: Verify neutral editorial lexicon
         run: npm run lint:lexicon

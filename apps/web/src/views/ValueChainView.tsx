@@ -109,26 +109,19 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
     return getThemeSketch(centerTheme);
   }, [centerTheme, getScenarioIllustration, getThemeSketch]);
 
-  const isTypographyMode = Boolean(
-    centerTheme &&
-      centerTheme.themeKind !== "MACRO_SCENARIO" &&
-      (resolvedSketch?.mode === "typography" ||
-        centerTheme.illustrationMode === "typography" ||
-        !resolvedSketch?.src)
-  );
   const fallbackSketch = getFallbackSketchForFamily(
     centerTheme?.familyId,
     centerTheme?.themeKind
   );
   const [sketchSrc, setSketchSrc] = useState<string | null>(
-    isTypographyMode ? null : resolvedSketch?.src || fallbackSketch
+    resolvedSketch?.src || fallbackSketch
   );
   const [sketchFailed, setSketchFailed] = useState(false);
 
   useEffect(() => {
-    setSketchSrc(isTypographyMode ? null : resolvedSketch?.src || fallbackSketch);
+    setSketchSrc(resolvedSketch?.src || fallbackSketch);
     setSketchFailed(false);
-  }, [resolvedId, isTypographyMode, resolvedSketch?.src, fallbackSketch]);
+  }, [resolvedId, resolvedSketch?.src, fallbackSketch]);
 
   const displaySteps: readonly TrailStep[] = useMemo(() => {
     if (!centerTheme) return trail;
@@ -201,7 +194,7 @@ export function ValueChainView({ themeId }: ValueChainViewProps) {
         supplyChain.adjacentThemes.length > 0)
   );
   const isHeaderLegacy3d = isBlender3dAsset(sketchSrc);
-  const showHeaderArtwork = !isTypographyMode && Boolean(sketchSrc) && !sketchFailed;
+  const showHeaderArtwork = Boolean(sketchSrc) && !sketchFailed;
   const headerEyebrow =
     centerTheme.themeKind === "BUSINESS_ACTIVITY"
       ? "Supply chain & sensitivities"

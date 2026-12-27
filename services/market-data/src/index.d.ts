@@ -173,6 +173,40 @@ export declare function parseUdiffBhavcopyCsv(
   readonly fallbackQuotes: readonly { quote: SecondaryEodQuote; series: string }[];
 };
 
+export declare const NSE_ARCHIVE_CM_BASE_URL: string;
+export declare const NSE_ARCHIVE_INDICES_BASE_URL: string;
+export declare function buildRecentIstWeekdayCandidates(
+  now?: Date | number,
+  lookbackDays?: number
+): readonly Readonly<{ isoDate: string; yyyymmdd: string; ddmmyyyy: string }>[];
+export declare function extractSingleCsvFromZip(
+  rawBytes: Uint8Array
+): { fileName: string; csvText: string };
+export declare function parseNseIndexCloseCsv(
+  csvText: string,
+  indexName?: string
+): Readonly<Record<string, unknown>>;
+export declare function fetchLatestNseUdiffBhavcopyCsv(options?: {
+  deploymentMode?: DeploymentMode;
+  env?: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+  nowProvider?: () => Date;
+  lookbackDays?: number;
+  timeoutMs?: number;
+  baseUrl?: string;
+}): Promise<Readonly<{ tradeDate: string; fileName: string; csvText: string; sourceUrl: string }>>;
+export declare function fetchLatestNseIndexCloseCsv(options?: {
+  indexName?: string;
+  existingSparkline?: readonly MarketIndexSparklinePoint[];
+  deploymentMode?: DeploymentMode;
+  env?: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+  nowProvider?: () => Date;
+  lookbackDays?: number;
+  timeoutMs?: number;
+  baseUrl?: string;
+}): Promise<MarketIndexSnapshot>;
+
 export declare class NsePublicBhavcopyCsvAdapter implements MarketDataProvider {
   readonly metadata: ReturnType<MarketDataProvider["getProviderMetadata"]>;
   constructor(options?: {

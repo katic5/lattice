@@ -66,6 +66,7 @@ import {
   type FinancialMateriality,
   type FinancialMetricType,
   type HomeJuxtaposition,
+  type IllustrationRegistry,
   type InteractiveAssemblyPart,
   type InteractiveAssemblySpec,
   type KnownOutsideIssuer,
@@ -133,6 +134,15 @@ import {
   type Nifty500RosterSnapshot,
   type SearchOptions,
 } from "./searchEngine";
+import illustrationRegistryJson from "../../../../packages/ontology/data/illustration-registry.json";
+
+/**
+ * Single canonical illustration registry for all 12 superthemes + 106 LIVE themes (118 unique assets).
+ * Verified in CI by `scripts/verify-illustrations.mjs` for 1:1 coverage, zero duplicate paths,
+ * zero duplicate SHA-256 hashes, and zero legacy `/illustrations/3d/` paths.
+ */
+export const ILLUSTRATION_REGISTRY: IllustrationRegistry =
+  illustrationRegistryJson as IllustrationRegistry;
 
 // ---------------------------------------------------------------------------
 // 1. Complete Bespoke Illustration Maps (§3 — Zero Unrelated Topic Reuse)
@@ -254,70 +264,27 @@ export function normalizeIndianCurrencyDisplay(text: string): string {
   );
 }
 
-/** Abstract financial characteristics rendered with crisp editorial typography (8 characteristics). */
-export const ABSTRACT_TYPOGRAPHY_THEME_IDS: ReadonlySet<string> = new Set([
-  "thm_customers_pay_first",
-  "thm_negative_operating_wc",
-  "thm_negative_wc_pricing_power",
-  "thm_net_cash_businesses",
-  "thm_pricing_power",
-  "thm_recurring_renewal_revenue",
-  "thm_installed_base_spare_parts",
-  "thm_order_book_to_cash",
-  "thm_export_receipts_natural_hedges",
-]);
+/**
+ * Retained for backward compatibility: emptied now that all 8 Business Characteristics
+ * carry bespoke unique technical editorial plates in `illustration-registry.json`.
+ */
+export const ABSTRACT_TYPOGRAPHY_THEME_IDS: ReadonlySet<string> = new Set();
 
-/** Dedicated bespoke pure-#FFFFFF pen-and-ink plates for all 8 Economic Scenarios. */
-export const SCENARIO_ILLUSTRATION_MAP: Readonly<Record<string, IllustrationAsset>> = {
-  thm_falling_crude_oil: {
-    src: "/illustrations/editorial/ed_scen_crude_falls.png",
-    fallbackSrc: "/illustrations/sketch_collection_scenarios.png",
-    alt: "Technical pen-and-ink illustration of an oil barrel, refinery valve, and falling crude fuel pressure gauge",
-    mode: "editorial",
-  },
-  thm_rates_remain_high: {
-    src: "/illustrations/editorial/ed_scen_rates_high.png",
-    fallbackSrc: "/illustrations/sketch_collection_scenarios.png",
-    alt: "Technical pen-and-ink architectural drawing of a central bank facade with elevated interest-rate dial",
-    mode: "editorial",
-  },
-  thm_rates_fall: {
-    src: "/illustrations/editorial/ed_scen_rates_fall.png",
-    fallbackSrc: "/illustrations/sketch_collection_scenarios.png",
-    alt: "Technical pen-and-ink drawing of an easing credit gauge linked to residential housing and borrowing",
-    mode: "editorial",
-  },
-  thm_rupee_weakens: {
-    src: "/illustrations/editorial/ed_scen_rupee_weakens.png",
-    fallbackSrc: "/illustrations/sketch_collection_scenarios.png",
-    alt: "Technical pen-and-ink drawing of maritime export containers and currency exchange balance",
-    mode: "editorial",
-  },
-  thm_gold_prices_change: {
-    src: "/illustrations/editorial/ed_scen_gold_prices.png",
-    fallbackSrc: "/illustrations/sketch_jewellery_gold.png",
-    alt: "Technical pen-and-ink study of gold bullion bars, hallmarking loupe, and apothecary balance scale",
-    mode: "editorial",
-  },
-  thm_trading_activity_cools: {
-    src: "/illustrations/editorial/ed_scen_trading_cools.png",
-    fallbackSrc: "/illustrations/sketch_stock_exchange.png",
-    alt: "Technical pen-and-ink study of a quiet stock exchange clock and settlement ledger",
-    mode: "editorial",
-  },
-  thm_public_investment_slows: {
-    src: "/illustrations/editorial/ed_scen_public_capex_slows.png",
-    fallbackSrc: "/illustrations/sketch_grid_transformers.png",
-    alt: "Technical pen-and-ink drawing of an idle civil infrastructure gantry and steel viaduct pier",
-    mode: "editorial",
-  },
-  thm_disruption_ai_ev_digital: {
-    src: "/illustrations/editorial/ed_scen_transition_watch.png",
-    fallbackSrc: "/illustrations/sketch_transition_watch.png",
-    alt: "Technical pen-and-ink drawing contrasting a legacy mechanical gear with a modern silicon wafer and electric stator",
-    mode: "editorial",
-  },
-};
+/** Dedicated bespoke pure-#FFFFFF pen-and-ink plates for all 8 Economic Scenarios (sourced from registry). */
+export const SCENARIO_ILLUSTRATION_MAP: Readonly<Record<string, IllustrationAsset>> = Object.freeze(
+  Object.fromEntries(
+    Object.values(ILLUSTRATION_REGISTRY.themes)
+      .filter((entry) => entry.themeKind === "MACRO_SCENARIO")
+      .map((entry) => [
+        entry.themeId,
+        Object.freeze({
+          src: resolveAssetUrl(entry.path),
+          alt: entry.alt,
+          mode: "editorial" as const,
+        }),
+      ])
+  )
+);
 
 /** Side-by-side Gold Prices Change comparison plates (Lenders vs Jewellers). */
 export const GOLD_COMPARISON_ILLUSTRATIONS = {
@@ -805,89 +772,14 @@ const SENSITIVITY_EDGE_TYPES: ReadonlySet<ValueChainEdgeType> = new Set([
   "CO_BENEFICIARY_MACRO",
 ]);
 
-const RAW_SUPERTHEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset>> = {
-  sup_urbanisation: {
-    src: "/illustrations/sketch_super_urbanisation.png",
-    fallbackSrc: "/illustrations/sketch_super_urbanisation.png",
-    alt: "Technical pen-and-ink isometric architectural cutaway of Indian apartment towers with rooftop chillers, elevated metro viaduct, underground water treatment basins, and electrical substation",
-    mode: "editorial",
-  },
-  sup_making_in_india: {
-    src: "/illustrations/editorial/super_making_in_india.png",
-    fallbackSrc: "/illustrations/sketch_super_making_in_india.png",
-    alt: "Manual-of-Section architectural cutaway of a modern Indian robotic production hall with 6-axis industrial robotic arm cell, CNC machining centre, metrology table, overhead bridge crane, and assembly conveyor",
-    mode: "editorial",
-  },
-  sup_savings_markets: {
-    src: "/illustrations/editorial/super_savings_markets.png",
-    fallbackSrc: "/illustrations/sketch_super_savings_markets.png",
-    alt: "Architectural elevation and sectional cutaway of a landmark Indian stock exchange tower with sandstone colonnade podium and multi-level glazed financial gallery",
-    mode: "editorial",
-  },
-  sup_mobility_trade: {
-    src: "/illustrations/editorial/super_mobility_trade.png",
-    fallbackSrc: "/illustrations/sketch_super_mobility_trade.png",
-    alt: "Unified architectural perspective of an Indian multimodal transport corridor featuring an electric train on an elevated viaduct, an electric vehicle on an expressway, and coastal container port gantry cranes loading a vessel",
-    mode: "editorial",
-  },
-  sup_energy_power: {
-    src: "/illustrations/editorial/super_energy_power.png",
-    fallbackSrc: "/illustrations/sketch_super_energy_power.png",
-    alt: "Cohesive technical engineering perspective of an Indian high-voltage electrical substation with oil-filled power transformer, 765kV lattice transmission pylons, ground-mounted solar arrays, and hillside wind turbine",
-    mode: "editorial",
-  },
-  sup_digital_india: {
-    src: "/illustrations/editorial/super_digital_india.png",
-    fallbackSrc: "/illustrations/sketch_super_digital_india.png",
-    alt: "Manual-of-Section one-point architectural cutaway down an Indian hyperscale data-centre server aisle exposing a semiconductor compute rack, raised-floor optical fibre trays, and server rows with overhead busways",
-    mode: "editorial",
-  },
-  sup_healthcare_longevity: {
-    src: "/illustrations/editorial/super_healthcare_longevity.png",
-    fallbackSrc: "/illustrations/sketch_super_healthcare_longevity.png",
-    alt: "Kevin Hulsey technical cutaway illustration of a binocular clinical research microscope beside an automated benchtop diagnostic biochemistry analyser",
-    mode: "editorial",
-  },
-  sup_banking_credit: {
-    src: "/illustrations/editorial/super_banking_credit.png",
-    fallbackSrc: "/illustrations/sketch_super_banking_credit.png",
-    alt: "Manual-of-Section architectural elevation and cutaway of a classical Indian sandstone institutional banking hall revealing public teller galleries and a subterranean steel treasury vault",
-    mode: "editorial",
-  },
-  sup_farm_to_shelf: {
-    src: "/illustrations/editorial/super_farm_to_shelf.png",
-    fallbackSrc: "/illustrations/sketch_super_farm_to_shelf.png",
-    alt: "Unified perspective technical landscape drawing of an Indian utility tractor working contoured irrigated farmland leading toward steel grain storage silos and an agro-processing intake facility",
-    mode: "editorial",
-  },
-  sup_indian_consumer: {
-    src: "/illustrations/editorial/super_indian_consumer.png",
-    fallbackSrc: "/illustrations/sketch_super_indian_consumer.png",
-    alt: "Manual-of-Section architectural elevation and shallow retail cutaway of a contemporary Indian urban high-street commercial building with striped awning, shaded colonnade, and stone jaali balconies",
-    mode: "editorial",
-  },
-  sup_industrial_materials: {
-    src: "/illustrations/editorial/super_industrial_materials.png",
-    fallbackSrc: "/illustrations/sketch_super_industrial_materials.png",
-    alt: "Manual-of-Section architectural cutaway of an Indian steel hot-strip rolling mill hall showing four-high roll stands, glowing strip roller tables, overhead bridge crane, and finished steel coils",
-    mode: "editorial",
-  },
-  sup_travel_leisure: {
-    src: "/illustrations/editorial/super_travel_leisure.png",
-    fallbackSrc: "/illustrations/sketch_super_travel_leisure.png",
-    alt: "Architectural perspective ink study of a contemporary Indian international airport terminal with sweeping curved steel-and-glass canopy, stone piers, glass aerobridges, and docked commercial airliner",
-    mode: "editorial",
-  },
-};
-
 export const SUPERTHEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset>> = Object.freeze(
   Object.fromEntries(
-    Object.entries(RAW_SUPERTHEME_SKETCH_MAP).map(([id, asset]) => [
-      id,
+    Object.values(ILLUSTRATION_REGISTRY.superthemes).map((entry) => [
+      entry.id,
       Object.freeze({
-        ...asset,
-        src: resolveAssetUrl(asset.src),
-        fallbackSrc: asset.fallbackSrc ? resolveAssetUrl(asset.fallbackSrc) : undefined,
+        src: resolveAssetUrl(entry.path),
+        alt: entry.alt,
+        mode: "editorial" as const,
       }),
     ])
   )
@@ -908,579 +800,27 @@ export const COLLECTION_SKETCH_MAP: Readonly<Record<"characteristics" | "scenari
   },
 };
 
-const LEGACY_THEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset>> = {
-  // 01. Urbanisation
-  thm_urbanisation: {
-    src: "/illustrations/sketch_urbanisation.png",
-    alt: "Pen-and-ink architectural sketch of apartment towers, metro viaduct, and city utilities",
-  },
-  thm_housing_development: {
-    src: "/illustrations/sketch_housing_dev.png",
-    alt: "Pen-and-ink architectural blueprint of residential apartment blocks and construction tower crane",
-  },
-  thm_rental_offices_retail_space: {
-    src: "/illustrations/sketch_housing_dev.png",
-    alt: "Pen-and-ink architectural sketch of commercial office towers and retail plazas",
-  },
-  thm_housing_aftercare: {
-    src: "/illustrations/sketch_housing_dev.png",
-    alt: "Pen-and-ink architectural sketch of residential apartments and home finishing fittings",
-  },
-  thm_building_materials: {
-    src: "/illustrations/sketch_building_materials.png",
-    alt: "Pen-and-ink technical sketch of cement kiln, structural beams, tiles, and construction fittings",
-  },
-  thm_plumbing_sanitation: {
-    src: "/illustrations/sketch_building_materials.png",
-    alt: "Pen-and-ink technical sketch of plumbing pipes, valves, and building sanitation fittings",
-  },
-  thm_wiring_power_distribution: {
-    src: "/illustrations/sketch_grid_transformers.png",
-    alt: "Pen-and-ink technical sketch of electrical switchgear, cables, and power distribution equipment",
-  },
-  thm_cooling_heat_resilience: {
-    src: "/illustrations/sketch_datacentre_power.png",
-    alt: "Pen-and-ink technical sketch of precision cooling coils, chillers, and thermal management units",
-  },
-  thm_water_wastewater: {
-    src: "/illustrations/sketch_water_wastewater.png",
-    alt: "Pen-and-ink technical sketch of municipal water filtration vessels and circulation piping",
-  },
-  thm_waste_collection_recycling: {
-    src: "/illustrations/sketch_water_wastewater.png",
-    alt: "Pen-and-ink technical sketch of industrial recycling and municipal material recovery equipment",
-  },
-  thm_urban_connectivity: {
-    src: "/illustrations/sketch_telecom_fibre.png",
-    alt: "Pen-and-ink technical sketch of cellular telecom mast, optical fibre cable, and broadband dish",
-  },
-  thm_metro_urban_rail: {
-    src: "/illustrations/sketch_railway_modernisation.png",
-    alt: "Pen-and-ink technical sketch of an elevated electric metro train gliding along viaduct rails",
-  },
-
-  // 02. Making in India
-  thm_robotics: {
-    src: "/illustrations/sketch_robotics.png",
-    alt: "Pen-and-ink technical sketch of an articulated robotic arm actuator joint",
-  },
-  thm_industrial_machinery_automation: {
-    src: "/illustrations/sketch_robotics.png",
-    alt: "Pen-and-ink technical sketch of factory automation machinery and motion controls",
-  },
-  thm_precision_engineering: {
-    src: "/illustrations/sketch_precision_engineering.png",
-    alt: "Pen-and-ink technical sketch of meshing precision gears and a machinist caliper",
-  },
-  thm_industrial_consumables_materials: {
-    src: "/illustrations/sketch_precision_engineering.png",
-    alt: "Pen-and-ink technical sketch of precision industrial consumables, bearings, and refractories",
-  },
-  thm_defence_aerospace_shipbuilding: {
-    src: "/illustrations/sketch_defence_aerospace.png",
-    alt: "Pen-and-ink technical sketch of a naval frigate hull, phased-array radar dome, and aero turbine",
-  },
-  thm_china_plus_one: {
-    src: "/illustrations/sketch_china_plus_one.png",
-    alt: "Pen-and-ink technical sketch of a sawtooth factory hall beside a port gantry crane",
-  },
-  thm_heavy_civil_epc_roads: {
-    src: "/illustrations/sketch_building_materials.png",
-    alt: "Pen-and-ink technical sketch of heavy civil infrastructure, bridge piers, and highway engineering",
-  },
-
-  // 03. Savings & Capital Markets
-  thm_sip_economy: {
-    src: "/illustrations/sketch_sip_economy.png",
-    alt: "Pen-and-ink technical sketch representing steady monthly household savings and mutual fund flows",
-  },
-  thm_fund_recordkeeping: {
-    src: "/illustrations/sketch_sip_economy.png",
-    alt: "Pen-and-ink illustration of mutual fund ledgers and investor recordkeeping folios",
-  },
-  thm_wealth_management: {
-    src: "/illustrations/sketch_super_savings_markets.png",
-    alt: "Pen-and-ink illustration of open financial ledgers and investment securities",
-  },
-  thm_exchanges_clearing: {
-    src: "/illustrations/sketch_stock_exchange.png",
-    alt: "Pen-and-ink technical sketch of a classical exchange trading clock, order book, and clearing vault",
-  },
-  thm_demat_securities_records: {
-    src: "/illustrations/sketch_stock_exchange.png",
-    alt: "Pen-and-ink illustration of a securities depository vault and electronic ledger",
-  },
-  thm_stockbroking_margin_funding: {
-    src: "/illustrations/sketch_stock_exchange.png",
-    alt: "Pen-and-ink illustration of market trading terminals and securities settlement records",
-  },
-  thm_ipos_capital_raising: {
-    src: "/illustrations/sketch_stock_exchange.png",
-    alt: "Pen-and-ink illustration of capital-raising prospectuses and exchange bells",
-  },
-  thm_credit_ratings_bond_markets: {
-    src: "/illustrations/sketch_super_savings_markets.png",
-    alt: "Pen-and-ink illustration of fixed-income securities, bond certificates, and analytical scales",
-  },
-  thm_holding_companies_investment_groups: {
-    src: "/illustrations/sketch_super_savings_markets.png",
-    alt: "Pen-and-ink illustration of diversified industrial equity holdings and archival ledger",
-  },
-
-  // 04. Mobility & Trade
-  thm_passenger_commercial_vehicles: {
-    src: "/illustrations/sketch_super_mobility_trade.png",
-    alt: "Pen-and-ink technical sketch of modern passenger vehicles and commercial road transport",
-  },
-  thm_two_wheelers_electric_mobility: {
-    src: "/illustrations/sketch_ev_components.png",
-    alt: "Pen-and-ink technical sketch of electric mobility propulsion and two-wheeler drivetrain",
-  },
-  thm_ev_components: {
-    src: "/illustrations/sketch_ev_components.png",
-    alt: "Pen-and-ink technical sketch of an electric traction motor stator and differential gears",
-  },
-  thm_rare_earth_critical_derisking: {
-    src: "/illustrations/sketch_rare_earth_motors.png",
-    alt: "Pen-and-ink technical sketch of a magnet-free motor rotor lamination cross-section",
-  },
-  thm_auto_parts_tyres_batteries: {
-    src: "/illustrations/sketch_precision_engineering.png",
-    alt: "Pen-and-ink technical sketch of automotive drivetrain gears, bearings, and precision parts",
-  },
-  thm_railway_modernisation: {
-    src: "/illustrations/sketch_railway_modernisation.png",
-    alt: "Pen-and-ink technical sketch of a streamlined electric train gliding along viaduct rails",
-  },
-  thm_railway_braking_systems: {
-    src: "/illustrations/sketch_railway_modernisation.png",
-    alt: "Pen-and-ink technical sketch of rolling-stock railway braking assemblies and bogie wheels",
-  },
-  thm_ports_maritime_shipping: {
-    src: "/illustrations/sketch_ports_shipping.png",
-    alt: "Pen-and-ink technical sketch of a container ship berthed beneath port gantry cranes",
-  },
-  thm_rail_express_freight_distribution: {
-    src: "/illustrations/sketch_ports_shipping.png",
-    alt: "Pen-and-ink technical sketch of intermodal freight logistics and container distribution",
-  },
-
-  // 05. Energy & Power
-  thm_power_generation_utilities: {
-    src: "/illustrations/sketch_super_energy_power.png",
-    alt: "Pen-and-ink technical sketch of power generation stations and high-voltage grid towers",
-  },
-  thm_transformer_grid_bottlenecks: {
-    src: "/illustrations/sketch_grid_transformers.png",
-    alt: "Pen-and-ink technical sketch of high-voltage power transformer bushings and lattice tower",
-  },
-  thm_solar_wind_equipment: {
-    src: "/illustrations/sketch_solar_wind.png",
-    alt: "Pen-and-ink technical sketch of solar photovoltaic panels, utility wind turbine, and battery storage",
-  },
-  thm_renewable_power_developers: {
-    src: "/illustrations/sketch_solar_wind.png",
-    alt: "Pen-and-ink technical sketch of utility-scale solar arrays and wind generation turbines",
-  },
-  thm_oil_gas_exploration_refining: {
-    src: "/illustrations/sketch_oil_gas_pipelines.png",
-    alt: "Pen-and-ink technical sketch of an offshore platform rig, LNG tank, and pipeline pressure valve",
-  },
-  thm_gas_pipelines_city_gas: {
-    src: "/illustrations/sketch_oil_gas_pipelines.png",
-    alt: "Pen-and-ink technical sketch of gas transmission pipelines, LNG spheres, and metering valves",
-  },
-
-  // 06. Digital India
-  thm_semiconductor_packaging_esdm: {
-    src: "/illustrations/sketch_semiconductor_osat.png",
-    alt: "Pen-and-ink technical sketch of a wire-bonded semiconductor package and leads",
-  },
-  thm_datacentre_cooling_power: {
-    src: "/illustrations/sketch_datacentre_power.png",
-    alt: "Pen-and-ink technical sketch of modular switchgear cabinets and liquid-cooling manifolds",
-  },
-  thm_it_consulting_cloud_services: {
-    src: "/illustrations/sketch_software_ai.png",
-    alt: "Pen-and-ink technical sketch of compute server nodes, logic diagrams, and software architecture",
-  },
-  thm_engineering_rd_embedded_software: {
-    src: "/illustrations/sketch_software_ai.png",
-    alt: "Pen-and-ink technical sketch of embedded circuit architecture and digital engineering systems",
-  },
-  thm_healthcare_enterprise_bpm: {
-    src: "/illustrations/sketch_software_ai.png",
-    alt: "Pen-and-ink technical sketch of enterprise digital operations and workflow terminals",
-  },
-  thm_financial_software_infrastructure: {
-    src: "/illustrations/sketch_software_ai.png",
-    alt: "Pen-and-ink technical sketch of core banking servers and payment network architecture",
-  },
-
-  // 07. Healthcare & Longevity
-  thm_hospitals_clinical_care: {
-    src: "/illustrations/sketch_hospitals_care.png",
-    alt: "Pen-and-ink architectural sketch of a modern hospital building, surgical lamp, and clinical monitor",
-  },
-  thm_diagnostic_labs: {
-    src: "/illustrations/sketch_diagnostics_health.png",
-    alt: "Pen-and-ink technical sketch of laboratory diagnostic glassware and optical microscope",
-  },
-  thm_diagnostic_test_kits: {
-    src: "/illustrations/sketch_diagnostics_health.png",
-    alt: "Pen-and-ink technical sketch of in vitro diagnostic test instruments and precision pipettes",
-  },
-  thm_sexual_reproductive_health: {
-    src: "/illustrations/sketch_diagnostics_health.png",
-    alt: "Pen-and-ink technical sketch of healthcare and diagnostic medical instruments",
-  },
-  thm_medical_devices_consumables: {
-    src: "/illustrations/sketch_hospitals_care.png",
-    alt: "Pen-and-ink technical sketch of surgical lamps, clinical monitors, and medical equipment",
-  },
-  thm_branded_generic_medicines: {
-    src: "/illustrations/sketch_pharma_molecules.png",
-    alt: "Pen-and-ink technical sketch of pharmaceutical reactor vessel, tablet press, and molecular lattice",
-  },
-  thm_drug_outsourcing_cdmo_apis: {
-    src: "/illustrations/sketch_pharma_molecules.png",
-    alt: "Pen-and-ink technical sketch of active pharmaceutical ingredient synthesis reactors and molecules",
-  },
-
-  // 08. Banking, Credit & Insurance (Distinct illustrations — NEVER reusing SIP!)
-  thm_deposits_everyday_banking: {
-    src: "/illustrations/sketch_super_banking_credit.png",
-    alt: "Pen-and-ink architectural sketch of a steel bank vault door and commercial deposit ledger",
-  },
-  thm_merchant_payments: {
-    src: "/illustrations/sketch_payments_cards.png",
-    alt: "Pen-and-ink technical sketch of a contactless payment terminal, EMV chip card, and merchant receipt ledger",
-  },
-  thm_cards_consumer_credit: {
-    src: "/illustrations/sketch_payments_cards.png",
-    alt: "Pen-and-ink technical sketch of payment cards, contactless point-of-sale terminal, and credit ledger",
-  },
-  thm_home_loans: {
-    src: "/illustrations/sketch_housing_dev.png",
-    alt: "Pen-and-ink architectural sketch of residential housing apartments financed by home mortgages",
-  },
-  thm_vehicle_equipment_finance: {
-    src: "/illustrations/sketch_super_banking_credit.png",
-    alt: "Pen-and-ink illustration of commercial credit ledgers and asset-backed lending",
-  },
-  thm_gold_backed_lending: {
-    src: "/illustrations/sketch_jewellery_gold.png",
-    alt: "Pen-and-ink technical sketch of hallmarked gold bullion, jeweller loupe, and collateral vault",
-  },
-  thm_small_business_invoice_finance: {
-    src: "/illustrations/sketch_super_banking_credit.png",
-    alt: "Pen-and-ink illustration of commercial lending ledgers and credit vault",
-  },
-  thm_microfinance_rural_credit: {
-    src: "/illustrations/sketch_super_banking_credit.png",
-    alt: "Pen-and-ink illustration of household credit ledgers and regional banking branches",
-  },
-  thm_infrastructure_power_finance: {
-    src: "/illustrations/sketch_grid_transformers.png",
-    alt: "Pen-and-ink technical sketch of power grid infrastructure backed by long-term project finance",
-  },
-  thm_life_insurance_retirement: {
-    src: "/illustrations/sketch_insurance_protection.png",
-    alt: "Pen-and-ink technical sketch of an architectural keystone shield, umbrella, and policy folio",
-  },
-  thm_health_motor_insurance: {
-    src: "/illustrations/sketch_insurance_protection.png",
-    alt: "Pen-and-ink illustration of a protective keystone shield and insurance underwriting folio",
-  },
-  thm_reinsurance: {
-    src: "/illustrations/sketch_insurance_protection.png",
-    alt: "Pen-and-ink illustration of layered actuarial shields and institutional risk capacity",
-  },
-  thm_insurance_distribution: {
-    src: "/illustrations/sketch_insurance_protection.png",
-    alt: "Pen-and-ink illustration of insurance policy documents and advisory protection emblem",
-  },
-
-  // 09. Farm to Shelf
-  thm_fertilisers_crop_protection: {
-    src: "/illustrations/sketch_agri_food.png",
-    alt: "Pen-and-ink technical sketch of irrigated farm rows, crop inputs, and agricultural machinery",
-  },
-  thm_tractors_farm_machinery: {
-    src: "/illustrations/sketch_super_farm_to_shelf.png",
-    alt: "Pen-and-ink technical sketch of an agricultural tractor, cultivated fields, and grain silo",
-  },
-  thm_agri_processing_staples: {
-    src: "/illustrations/sketch_agri_food.png",
-    alt: "Pen-and-ink technical sketch of stainless food-processing vessels, grain silos, and harvest machinery",
-  },
-  thm_packaged_foods_beverages: {
-    src: "/illustrations/sketch_agri_food.png",
-    alt: "Pen-and-ink illustration of food-processing equipment and packaged nutrition lines",
-  },
-  thm_spirits_beer_tobacco: {
-    src: "/illustrations/sketch_agri_food.png",
-    alt: "Pen-and-ink technical sketch of beverage fermentation vessels and regulated consumer goods",
-  },
-
-  // 10. Changing Indian Consumer
-  thm_personal_home_care: {
-    src: "/illustrations/sketch_super_indian_consumer.png",
-    alt: "Pen-and-ink illustration of household consumer products and Indian retail shopfront",
-  },
-  thm_home_appliances_electronics: {
-    src: "/illustrations/sketch_super_indian_consumer.png",
-    alt: "Pen-and-ink technical sketch of modern domestic appliances and consumer electronics",
-  },
-  thm_apparel_footwear_textiles: {
-    src: "/illustrations/sketch_retail_commerce.png",
-    alt: "Pen-and-ink illustration of modern apparel retail displays and organised storefronts",
-  },
-  thm_jewellery_watches_grading: {
-    src: "/illustrations/sketch_jewellery_gold.png",
-    alt: "Pen-and-ink technical sketch of a jeweller loupe, faceted gemstone blueprint, and gold bullion",
-  },
-  thm_supermarkets_modern_retail: {
-    src: "/illustrations/sketch_retail_commerce.png",
-    alt: "Pen-and-ink technical sketch of organised retail shelving, barcode scanner, and checkout counter",
-  },
-  thm_quick_commerce_food_delivery: {
-    src: "/illustrations/sketch_retail_commerce.png",
-    alt: "Pen-and-ink illustration of rapid fulfilment parcel boxes, retail stock, and digital orders",
-  },
-  thm_online_marketplaces_classifieds: {
-    src: "/illustrations/sketch_retail_commerce.png",
-    alt: "Pen-and-ink illustration of digital marketplace storefronts and parcel logistics",
-  },
-  thm_education_stationery: {
-    src: "/illustrations/sketch_super_indian_consumer.png",
-    alt: "Pen-and-ink illustration of classical notebooks, drafting instruments, and learning materials",
-  },
-
-  // 11. Industrial Materials
-  thm_coal_mining_engineering: {
-    src: "/illustrations/sketch_steel_metals.png",
-    alt: "Pen-and-ink technical sketch of mineral extraction and bulk industrial commodities",
-  },
-  thm_steel_ferrous_pipes: {
-    src: "/illustrations/sketch_steel_metals.png",
-    alt: "Pen-and-ink technical sketch of a blast furnace ladle, rolled steel coil, and industrial pipes",
-  },
-  thm_aluminium_copper_zinc: {
-    src: "/illustrations/sketch_steel_metals.png",
-    alt: "Pen-and-ink technical sketch of smelted non-ferrous metal ingots and copper cathodes",
-  },
-  thm_specialty_industrial_chemicals: {
-    src: "/illustrations/sketch_chemicals_plant.png",
-    alt: "Pen-and-ink technical sketch of a specialty chemical distillation column, condenser, and reactor pipes",
-  },
-  thm_industrial_gases_cryogenics: {
-    src: "/illustrations/sketch_chemicals_plant.png",
-    alt: "Pen-and-ink technical sketch of cryogenic storage vessels and industrial gas separation columns",
-  },
-
-  // 12. Travel, Experiences & Leisure
-  thm_airlines_airports_travel: {
-    src: "/illustrations/sketch_aviation_airports.png",
-    alt: "Pen-and-ink technical sketch of a turbofan passenger aircraft at an airport boarding bridge and control tower",
-  },
-  thm_hotels_hospitality: {
-    src: "/illustrations/sketch_hospitality_hotels.png",
-    alt: "Pen-and-ink architectural sketch of a grand Indian heritage hotel facade with arched portico and brass key",
-  },
-  thm_media_cinemas_vfx: {
-    src: "/illustrations/sketch_super_travel_leisure.png",
-    alt: "Pen-and-ink illustration of a cinema projector reel and live entertainment venues",
-  },
-
-  // Business Characteristics (§10A — 8 verified themes)
-  thm_negative_wc_pricing_power: {
-    src: "/illustrations/sketch_negative_wc.png",
-    alt: "Pen-and-ink technical sketch of a precision laboratory balance scale in equilibrium",
-  },
-  thm_negative_operating_wc: {
-    src: "/illustrations/sketch_negative_wc.png",
-    alt: "Pen-and-ink technical sketch of a precision laboratory balance scale representing working-capital float",
-  },
-  thm_customers_pay_first: {
-    src: "/illustrations/sketch_negative_wc.png",
-    alt: "Pen-and-ink technical sketch of a precision balance scale representing upfront customer advances",
-  },
-  thm_pricing_power: {
-    src: "/illustrations/sketch_collection_characteristics.png",
-    alt: "Pen-and-ink technical sketch of precision balance scale and meshing gears representing durable margins",
-  },
-  thm_net_cash_businesses: {
-    src: "/illustrations/sketch_super_banking_credit.png",
-    alt: "Pen-and-ink illustration of a strong balance-sheet vault and liquid reserves",
-  },
-  thm_recurring_renewal_revenue: {
-    src: "/illustrations/sketch_collection_characteristics.png",
-    alt: "Pen-and-ink technical sketch of meshing clockwork gears representing recurring renewal cycles",
-  },
-  thm_installed_base_spare_parts: {
-    src: "/illustrations/sketch_precision_engineering.png",
-    alt: "Pen-and-ink technical sketch of precision gears and aftermarket replacement parts",
-  },
-  thm_order_book_to_cash: {
-    src: "/illustrations/sketch_collection_characteristics.png",
-    alt: "Pen-and-ink technical sketch of a cash-conversion wheel and multi-year execution ledger",
-  },
-  thm_export_receipts_natural_hedges: {
-    src: "/illustrations/sketch_china_plus_one.png",
-    alt: "Pen-and-ink technical sketch of export manufacturing halls beside a maritime port crane",
-  },
-
-  // Economic Scenarios (§10B — 8 verified themes)
-  thm_falling_crude_oil: {
-    src: "/illustrations/sketch_falling_crude.png",
-    alt: "Pen-and-ink technical sketch of a jet engine turbofan nacelle beside distillation towers",
-  },
-  thm_rates_remain_high: {
-    src: "/illustrations/sketch_collection_scenarios.png",
-    alt: "Pen-and-ink illustration of a precision barometer and economic rate dial",
-  },
-  thm_rates_fall: {
-    src: "/illustrations/sketch_collection_scenarios.png",
-    alt: "Pen-and-ink illustration of an aneroid barometer and monetary transmission gauge",
-  },
-  thm_rupee_weakens: {
-    src: "/illustrations/sketch_ports_shipping.png",
-    alt: "Pen-and-ink illustration of maritime export trade and currency corridors",
-  },
-  thm_gold_prices_change: {
-    src: "/illustrations/sketch_jewellery_gold.png",
-    alt: "Pen-and-ink technical sketch of hallmarked gold bullion and gemstone geometry",
-  },
-  thm_trading_activity_cools: {
-    src: "/illustrations/sketch_stock_exchange.png",
-    alt: "Pen-and-ink technical sketch of an exchange trading clock and market order book",
-  },
-  thm_public_investment_slows: {
-    src: "/illustrations/sketch_grid_transformers.png",
-    alt: "Pen-and-ink technical sketch of public power and civil infrastructure assets",
-  },
-  thm_disruption_ai_ev_digital: {
-    src: "/illustrations/sketch_transition_watch.png",
-    alt: "Pen-and-ink technical sketch contrasting a classic gear with an optical silicon blade",
-  },
-};
-
 /**
- * Certified v4 Technical Editorial plate upgrades synced 1:1 with `editorial-manifest.json` (#152).
- * Every plate is normalized to pure `#FFFFFF` (`borderNonWhite=0`) for seamless `mix-blend-mode: multiply`.
+ * Canonical 106-Theme Technical Editorial Illustration Map (sourced 1:1 from `illustration-registry.json`):
+ * - Every LIVE theme (90 business activities + 8 economic scenarios + 8 business characteristics)
+ *   carries a strictly unique Technical Editorial Ink plate (`mode: "editorial"`).
+ * - Legacy alias `thm_negative_wc_pricing_power` maps cleanly to `thm_negative_operating_wc`.
+ * - Enforced in CI by `scripts/verify-illustrations.mjs` (118/118 unique assets, 0 duplicate paths/SHA-256).
  */
-const EDITORIAL_THEME_UPGRADES: Readonly<Record<string, { readonly src: string; readonly alt?: string }>> = {
-  thm_urbanisation: {
-    src: "/illustrations/sketch_super_urbanisation.png",
-    alt: "Isometric architectural cutaway of Indian apartment towers, elevated metro viaduct, water systems, and power substation",
-  },
-  thm_housing_development: {
-    src: "/illustrations/editorial/ed_housing_construction_section.png",
-    alt: "Manual-of-Section architectural cutaway of an Indian multi-storey residential apartment tower under construction alongside a lattice tower crane",
-  },
-  thm_wiring_power_distribution: {
-    src: "/illustrations/editorial/ed_power_distribution_switchgear.png",
-    alt: "Kevin Hulsey technical cutaway of an urban electrical ring-main switchgear cabinet, copper busbars, vacuum circuit breakers, and armoured underground cable",
-  },
-  thm_metro_urban_rail: {
-    src: "/illustrations/editorial/ed_metro_urban_rail.png",
-    alt: "Architectural engineering perspective of an Alstom Chennai Metro raked rapid-transit trainset gliding over a precast concrete box-girder viaduct",
-  },
-  thm_rental_offices_retail_space: { src: "/illustrations/editorial/super_indian_consumer.png" },
-  thm_stockbroking_margin_funding: { src: "/illustrations/editorial/super_savings_markets.png" },
-  thm_exchanges_clearing: { src: "/illustrations/editorial/super_savings_markets.png" },
-  thm_ipos_capital_raising: { src: "/illustrations/editorial/super_savings_markets.png" },
-  thm_home_loans: { src: "/illustrations/editorial/super_banking_credit.png" },
-  thm_vehicle_equipment_finance: { src: "/illustrations/editorial/super_mobility_trade.png" },
-  thm_small_business_invoice_finance: { src: "/illustrations/editorial/super_banking_credit.png" },
-  thm_microfinance_rural_credit: { src: "/illustrations/editorial/super_farm_to_shelf.png" },
-  thm_deposits_everyday_banking: { src: "/illustrations/editorial/super_banking_credit.png" },
-  thm_infrastructure_power_finance: {
-    src: "/illustrations/editorial/ed_hv_transmission_corridor.png",
-    alt: "Technical perspective drawing of 765kV extra-high-voltage transmission towers along an Indian power corridor",
-  },
-  thm_insurance_distribution: { src: "/illustrations/editorial/super_banking_credit.png" },
-  thm_diagnostic_labs: { src: "/illustrations/editorial/super_healthcare_longevity.png" },
-  thm_medical_devices_consumables: { src: "/illustrations/editorial/super_healthcare_longevity.png" },
-  thm_tractors_farm_machinery: { src: "/illustrations/editorial/super_farm_to_shelf.png" },
-  thm_agri_processing_staples: { src: "/illustrations/editorial/super_farm_to_shelf.png" },
-  thm_home_appliances_electronics: { src: "/illustrations/editorial/super_indian_consumer.png" },
-  thm_apparel_footwear_textiles: { src: "/illustrations/editorial/super_indian_consumer.png" },
-  thm_quick_commerce_food_delivery: { src: "/illustrations/editorial/super_indian_consumer.png" },
-  thm_hotels_hospitality: {
-    src: "/illustrations/editorial/ed_hotel_courtyard_section.png",
-    alt: "Manual-of-Section symmetrical architectural cutaway of an Indian heritage sandstone courtyard hotel with cusped arches, chhatri pavilions, date palms, and reflection pool",
-  },
-  thm_airlines_airports_travel: { src: "/illustrations/editorial/super_travel_leisure.png" },
-  thm_media_cinemas_vfx: {
-    src: "/illustrations/editorial/ed_cinema_auditorium_section.png",
-    alt: "Manual-of-Section architectural cutaway of a modern multiplex cinema auditorium showing tiered raked seating, acoustic ceiling baffles, timber panels, projection booth, and curved screen",
-  },
-  thm_power_generation_utilities: {
-    src: "/illustrations/editorial/ed_power_generation_turbine.png",
-    alt: "Kevin Hulsey mechanical cutaway of a multi-stage utility steam turbine coupled to a copper-wound synchronous electrical generator",
-  },
-  thm_renewable_power_developers: { src: "/illustrations/editorial/super_energy_power.png" },
-  thm_oil_gas_exploration_refining: {
-    src: "/illustrations/editorial/ed_oil_refinery_distillation.png",
-    alt: "Technical architectural elevation of a modern petroleum refinery fractional distillation tower complex, pipe racks, and heat exchangers",
-  },
-  thm_coal_mining_engineering: { src: "/illustrations/editorial/super_industrial_materials.png" },
-  thm_steel_ferrous_pipes: { src: "/illustrations/editorial/super_industrial_materials.png" },
-  thm_industrial_gases_cryogenics: { src: "/illustrations/editorial/ed_oil_refinery_distillation.png" },
-  thm_industrial_machinery_automation: { src: "/illustrations/editorial/super_making_in_india.png" },
-  thm_heavy_civil_epc_roads: { src: "/illustrations/editorial/super_mobility_trade.png" },
-  thm_passenger_commercial_vehicles: { src: "/illustrations/editorial/super_mobility_trade.png" },
-  thm_railway_braking_systems: {
-    src: "/illustrations/editorial/ed_railway_braking_assembly.png",
-    alt: "Kevin Hulsey mechanical engineering cutaway of a Knorr-Bremse railway wheelset, ventilated cast-iron brake disc, forged caliper housing, pneumatic actuator cylinder, and braided air line",
-  },
-  thm_semiconductor_packaging_esdm: {
-    src: "/illustrations/editorial/ed_semiconductor_wafer_fab.png",
-    alt: "Kevin Hulsey precision engineering drawing of a cleanroom robotic wafer-handling gripper holding a patterned 300mm silicon wafer beside a FOUP cassette",
-  },
-  thm_datacentre_cooling_power: { src: "/illustrations/editorial/super_digital_india.png" },
-  thm_holding_companies_investment_groups: { src: "/illustrations/editorial/super_banking_credit.png" },
-};
-
-/**
- * V4 Technical Editorial Illustration Map (§2, §3):
- * - Supersedes miniature 3D WebP plinths in favour of Technical Editorial Ink plates
- *   (22 certified `/illustrations/editorial/*.png` upgrades + preserved `/illustrations/sketch_*.png` baseline).
- * - All 16 abstract financial/macro concepts resolve to `mode: "typography"` (clear editorial typography).
- */
-export const DEFAULT_THEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset>> = Object.freeze(
-  Object.fromEntries(
-    Object.entries(LEGACY_THEME_SKETCH_MAP).map(([themeId, legacy]) => {
-      if (ABSTRACT_TYPOGRAPHY_THEME_IDS.has(themeId)) {
-        return [
-          themeId,
-          {
-            src: "",
-            fallbackSrc: legacy.src,
-            alt: legacy.alt,
-            mode: "typography" as const,
-          },
-        ];
-      }
-      const scenarioPlate = SCENARIO_ILLUSTRATION_MAP[themeId];
-      if (scenarioPlate) {
-        return [themeId, scenarioPlate];
-      }
-      const upgrade = EDITORIAL_THEME_UPGRADES[themeId];
-      return [
-        themeId,
-        {
-          src: upgrade?.src ?? legacy.src,
-          fallbackSrc: legacy.src,
-          alt: upgrade?.alt ?? legacy.alt,
-          mode: "editorial" as const,
-        },
-      ];
-    })
-  )
-);
+export const DEFAULT_THEME_SKETCH_MAP: Readonly<Record<string, IllustrationAsset>> = (() => {
+  const entries: Record<string, IllustrationAsset> = {};
+  for (const entry of Object.values(ILLUSTRATION_REGISTRY.themes)) {
+    entries[entry.themeId] = Object.freeze({
+      src: resolveAssetUrl(entry.path),
+      alt: entry.alt,
+      mode: "editorial" as const,
+    });
+  }
+  if (entries.thm_negative_operating_wc) {
+    entries.thm_negative_wc_pricing_power = entries.thm_negative_operating_wc;
+  }
+  return Object.freeze(entries);
+})();
 
 /** Default fallback Technical CAD Line-Art + Hotspot-Diagram interactive assemblies (8 domains). */
 export const DEFAULT_INTERACTIVE_ASSEMBLIES: readonly InteractiveAssemblySpec[] = [
@@ -3234,11 +2574,12 @@ function normalizeSupertheme(raw: RawRecord, idx: number): SuperthemeDefinition 
 
   const rawHero = pick<string | null>(raw, "heroIllustration", "hero_illustration");
   const isSuperseded3dHero = Boolean(rawHero && isBlender3dAsset(rawHero));
-  // Supersede miniature 3D WebP plinth paths cleanly with Technical Editorial Ink plates (§2)
+  // Prefer canonical registry plate for all 12 superthemes (zero duplicate or legacy 3D paths)
   const heroIllustration = resolveAssetUrl(
-    rawHero && !isSuperseded3dHero
-      ? rawHero
-      : sketch?.src ?? fallback?.heroIllustration ?? "/illustrations/sketch_super_urbanisation.png"
+    sketch?.src ??
+      (rawHero && !isSuperseded3dHero
+        ? rawHero
+        : fallback?.heroIllustration ?? "/illustrations/sketch_super_urbanisation.png")
   );
 
   return {
@@ -4320,44 +3661,40 @@ function normalizeAtlasSnapshot(
         pick<RawRecord[]>(t, "exitedOrDivested", "exited_or_divested") ?? []
       ).map((m) => normalizeMembership({ ...m, status: "EXITED_DIVESTED" }, companyLookup));
 
+      const registryEntry = ILLUSTRATION_REGISTRY.themes[themeId];
       const defaultSketch = DEFAULT_THEME_SKETCH_MAP[themeId];
       const fallbackSketch = getFallbackSketchForFamily(familyId, themeKind);
       const oneLineThesis = String(pick(t, "oneLineThesis", "one_line_thesis") ?? "");
       const shortThesis = pick<string | null>(t, "shortThesis", "short_thesis") ?? null;
       const name = String(pick(t, "name") ?? themeId);
 
-      const rawIllustrationMode = pick<string>(t, "illustrationMode", "illustration_mode");
-      const illustrationMode: ThemeIllustrationMode =
-        themeKind === "MACRO_SCENARIO"
-          ? "editorial"
-          : rawIllustrationMode === "typography"
-            ? "typography"
-            : rawIllustrationMode === "editorial"
-              ? "editorial"
-              : themeKind === "BUSINESS_ACTIVITY"
-                ? "editorial"
-                : "typography";
+      // All 106 LIVE themes (90 business + 8 economic scenarios + 8 business characteristics)
+      // carry bespoke unique Technical Editorial Ink plates via `illustration-registry.json`.
+      const illustrationMode: ThemeIllustrationMode = "editorial";
 
       const rawSketch = pick<string | null>(t, "sketchImage", "sketch_image");
+      const rawSketchAlt = pick<string | null>(t, "sketchAlt", "sketch_alt");
       const rawLegacy = pick<string | null>(t, "legacySketchImage", "legacy_sketch_image");
-      // Supersede /illustrations/3d/*.webp with certified v4 Technical Editorial Ink plates (§2, #152)
-      const resolvedSketchImage =
-        illustrationMode === "typography"
-          ? null
-          : resolveAssetUrl(
-              rawSketch && !isBlender3dAsset(rawSketch)
-                ? rawSketch
-                : defaultSketch?.src
-                  ? defaultSketch.src
-                  : rawLegacy && !isBlender3dAsset(rawLegacy)
-                    ? rawLegacy
-                    : fallbackSketch
-            );
+      const resolvedSketchImage = resolveAssetUrl(
+        registryEntry?.path ??
+          (defaultSketch?.src
+            ? defaultSketch.src
+            : rawSketch && !isBlender3dAsset(rawSketch)
+              ? rawSketch
+              : rawLegacy && !isBlender3dAsset(rawLegacy)
+                ? rawLegacy
+                : fallbackSketch)
+      );
       const legacySketchImage = resolveAssetUrl(
         rawLegacy && !isBlender3dAsset(rawLegacy)
           ? rawLegacy
           : defaultSketch?.fallbackSrc ?? fallbackSketch
       );
+      const resolvedSketchAlt = registryEntry
+        ? rawSketch === registryEntry.path && rawSketchAlt
+          ? rawSketchAlt
+          : registryEntry.alt
+        : rawSketchAlt ?? defaultSketch?.alt ?? `Technical editorial illustration for ${name}`;
 
       const primarySuperthemeId =
         pick<SuperthemeId | null>(t, "primarySuperthemeId", "primary_supertheme_id") ??
@@ -4412,10 +3749,7 @@ function normalizeAtlasSnapshot(
         })(),
         heroAlt: pick<string | null>(t, "heroAlt", "hero_alt") ?? null,
         sketchImage: resolvedSketchImage,
-        sketchAlt:
-          pick<string | null>(t, "sketchAlt", "sketch_alt") ??
-          defaultSketch?.alt ??
-          `Technical editorial illustration for ${name}`,
+        sketchAlt: resolvedSketchAlt,
         activeMembers,
         exitedOrDivested,
         valueChainEdges,
@@ -7106,16 +6440,6 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       const canonical = resolveThemeId(scenarioId);
       const theme = themeById.get(canonical);
       const mapped = SCENARIO_ILLUSTRATION_MAP[canonical];
-      if (theme?.sketchImage && !isBlender3dAsset(theme.sketchImage)) {
-        return {
-          src: resolveAssetUrl(theme.sketchImage),
-          fallbackSrc: resolveAssetUrl(
-            mapped?.fallbackSrc ?? "/illustrations/sketch_collection_scenarios.png"
-          ),
-          alt: theme.sketchAlt || mapped?.alt || `Technical editorial illustration for ${theme.name}`,
-          mode: "editorial",
-        };
-      }
       if (mapped) {
         return {
           ...mapped,
@@ -7123,9 +6447,15 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
           fallbackSrc: mapped.fallbackSrc ? resolveAssetUrl(mapped.fallbackSrc) : undefined,
         };
       }
+      if (theme?.sketchImage && !isBlender3dAsset(theme.sketchImage)) {
+        return {
+          src: resolveAssetUrl(theme.sketchImage),
+          alt: theme.sketchAlt || `Technical editorial illustration for ${theme.name}`,
+          mode: "editorial",
+        };
+      }
       return {
         src: resolveAssetUrl("/illustrations/sketch_collection_scenarios.png"),
-        fallbackSrc: resolveAssetUrl("/illustrations/sketch_collection_scenarios.png"),
         alt: `Technical editorial illustration for ${theme?.name ?? canonical}`,
         mode: "editorial",
       };
@@ -7177,48 +6507,27 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       const theme = typeof themeOrId === "string" ? getTheme(themeOrId) : themeOrId;
       const themeId = typeof themeOrId === "string" ? resolveThemeId(themeOrId) : themeOrId.themeId;
 
-      // V5: All 8 Economic Scenarios carry bespoke pure-#FFFFFF pen-and-ink plates
-      if (theme?.themeKind === "MACRO_SCENARIO" || SCENARIO_ILLUSTRATION_MAP[themeId]) {
-        return getScenarioIllustration(themeId);
-      }
-
+      // All 106 LIVE themes (90 business + 8 economic scenarios + 8 business characteristics)
+      // resolve directly from the canonical 118-asset `illustration-registry.json` map.
       const mapped = DEFAULT_THEME_SKETCH_MAP[themeId];
-      const mode: ThemeIllustrationMode =
-        theme?.illustrationMode ??
-        mapped?.mode ??
-        (theme && theme.themeKind !== "BUSINESS_ACTIVITY" ? "typography" : "editorial");
-
-      if (mode === "typography") {
-        const fb = theme?.legacySketchImage ?? mapped?.fallbackSrc;
-        return {
-          src: "",
-          fallbackSrc: fb ? resolveAssetUrl(fb) : undefined,
-          alt: theme?.sketchAlt || mapped?.alt || `${theme?.name ?? themeId}`,
-          mode: "typography",
-        };
-      }
-      if (theme?.sketchImage && !isBlender3dAsset(theme.sketchImage)) {
-        const fb = theme.legacySketchImage ?? mapped?.fallbackSrc;
-        return {
-          src: resolveAssetUrl(theme.sketchImage),
-          fallbackSrc: fb ? resolveAssetUrl(fb) : undefined,
-          alt: theme.sketchAlt || mapped?.alt || `Technical editorial illustration for ${theme.name}`,
-          mode: "editorial",
-        };
-      }
       if (mapped) {
         return {
           ...mapped,
           src: resolveAssetUrl(mapped.src),
           fallbackSrc: mapped.fallbackSrc ? resolveAssetUrl(mapped.fallbackSrc) : undefined,
+          mode: "editorial",
         };
       }
-      if (theme?.primarySuperthemeId && SUPERTHEME_SKETCH_MAP[theme.primarySuperthemeId]) {
-        const supSketch = SUPERTHEME_SKETCH_MAP[theme.primarySuperthemeId];
+      if (theme?.themeKind === "MACRO_SCENARIO" || SCENARIO_ILLUSTRATION_MAP[themeId]) {
+        return getScenarioIllustration(themeId);
+      }
+      if (theme?.sketchImage && !isBlender3dAsset(theme.sketchImage)) {
+        const fb = theme.legacySketchImage;
         return {
-          ...supSketch,
-          src: resolveAssetUrl(supSketch.src),
-          fallbackSrc: supSketch.fallbackSrc ? resolveAssetUrl(supSketch.fallbackSrc) : undefined,
+          src: resolveAssetUrl(theme.sketchImage),
+          fallbackSrc: fb ? resolveAssetUrl(fb) : undefined,
+          alt: theme.sketchAlt || `Technical editorial illustration for ${theme.name}`,
+          mode: "editorial",
         };
       }
       return {

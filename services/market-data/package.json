@@ -21,6 +21,7 @@
     "./adapters/nse-mcp-bhavcopy": "./src/adapters/nse-mcp-bhavcopy.mjs",
     "./adapters/nse-mcp-index": "./src/adapters/nse-mcp-index.mjs",
     "./adapters/nse-bhavcopy-csv": "./src/adapters/nse-bhavcopy-csv.mjs",
+    "./adapters/nse-archive-fallback": "./src/adapters/nse-archive-fallback.mjs",
     "./adapters/fixture-provider": "./src/adapters/fixture-provider.mjs",
     "./adapters/commercial-stub": "./src/adapters/commercial-stub.mjs"
   },
@@ -28,6 +29,7 @@
     "test": "node --test test/*.test.mjs",
     "test:live": "LATTICE_RUN_LIVE_MCP_TEST=1 node --test test/*.test.mjs",
     "sync:eod": "node scripts/sync-eod.mjs",
-    "sync:index": "node scripts/sync-index.mjs"
+    "sync:index": "node scripts/sync-index.mjs",
+    "sync:eod:daily": "node scripts/sync-daily-eod.mjs"
   }
 }

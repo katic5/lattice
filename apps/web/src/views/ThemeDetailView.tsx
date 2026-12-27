@@ -119,8 +119,7 @@ function SubthemeIllustratedCard({
   const sketch = getThemeSketch(subtheme);
   const countSummary = getThemeCompanyCountSummary(subtheme.themeId);
   const fallback = getFallbackSketchForFamily(subtheme.familyId, subtheme.themeKind);
-  const isTypography =
-    sketch.mode === "typography" || subtheme.illustrationMode === "typography" || !sketch.src;
+  const isTypography = !sketch.src;
 
   const [src, setSrc] = useState(sketch.src);
   const [failed, setFailed] = useState(false);
@@ -336,6 +335,7 @@ export function ThemeDetailView({
   );
 
   // Decoupled editorial artwork state (never touches accordion expansion state — §12)
+  // All 106 LIVE themes — including all 8 Business Characteristics & 8 Scenarios — render unique editorial plates
   const resolvedSketch = useMemo(() => {
     if (!theme) return null;
     if (theme.themeKind === "MACRO_SCENARIO") {
@@ -345,23 +345,16 @@ export function ThemeDetailView({
     return getThemeSketch(theme);
   }, [theme, getScenarioIllustration, getThemeSketch]);
 
-  const isTypographyMode = Boolean(
-    theme &&
-      theme.themeKind !== "MACRO_SCENARIO" &&
-      (resolvedSketch?.mode === "typography" ||
-        theme.illustrationMode === "typography" ||
-        !resolvedSketch?.src)
-  );
   const fallbackSketch = getFallbackSketchForFamily(theme?.familyId, theme?.themeKind);
   const [sketchSrc, setSketchSrc] = useState<string | null>(
-    isTypographyMode ? null : resolvedSketch?.src || fallbackSketch
+    resolvedSketch?.src || fallbackSketch
   );
   const [sketchFailed, setSketchFailed] = useState(false);
 
   useEffect(() => {
-    setSketchSrc(isTypographyMode ? null : resolvedSketch?.src || fallbackSketch);
+    setSketchSrc(resolvedSketch?.src || fallbackSketch);
     setSketchFailed(false);
-  }, [resolvedId, isTypographyMode, resolvedSketch?.src, fallbackSketch]);
+  }, [resolvedId, resolvedSketch?.src, fallbackSketch]);
 
   // Route-entry restoration ONLY (decoupled from manual row toggles so clicks never trigger scroll jumps)
   const getEntryRestoreTarget = (
@@ -636,9 +629,8 @@ export function ThemeDetailView({
     (!primarySupertheme ||
       parentTheme.name.trim().toLowerCase() !== primarySupertheme.title.trim().toLowerCase());
 
-  // Compact side-by-side editorial illustration for all concrete themes (Explore visually sits
-  // below Companies; typography-only financial characteristics cleanly omit header media)
-  const showHeroMedia = !isTypographyMode && Boolean(sketchSrc) && !sketchFailed;
+  // Compact side-by-side editorial illustration for all 106 themes (business, scenarios & characteristics)
+  const showHeroMedia = Boolean(sketchSrc) && !sketchFailed;
   const themeBackLabel = theme.shortName?.trim() || theme.name;
 
   // Check whether ThemeConnectionsGraph will render anything (avoid empty wrapper)
@@ -890,20 +882,7 @@ export function ThemeDetailView({
             ? "theme-compact-header"
             : "theme-compact-header theme-compact-header--no-media"
         }
-        data-illustration-mode={
-          isTypographyMode ? "typography" : assembly ? "assembly" : "editorial"
-        }
-        style={
-          showHeroMedia
-            ? undefined
-            : {
-                borderTop:
-                  isTypographyMode && theme.themeKind === "FINANCIAL_CHARACTERISTIC"
-                    ? "3px solid var(--kind-financial-accent)"
-                    : undefined,
-                paddingTop: isTypographyMode ? 12 : undefined,
-              }
-        }
+        data-illustration-mode={assembly ? "assembly" : "editorial"}
       >
         <div className="theme-compact-header__copy">
           <div

@@ -54,6 +54,9 @@ LATTICE_DEPLOYMENT_MODE=personal npm run sync:eod --workspace=@lattice/market-da
 # Sync verified NIFTY 50 index snapshot + 21-session EOD trend -> apps/web/public/data/market-index.json
 LATTICE_DEPLOYMENT_MODE=personal npm run sync:index --workspace=@lattice/market-data
 
+# Unified strict daily EOD sync (NIFTY 50 + all 500 NIFTY 500 stocks, semantic diffing, no fixtures)
+LATTICE_DEPLOYMENT_MODE=personal npm run sync:eod:daily -- --github-output
+
 # Offline deterministic test suite (CI default)
 npm test --workspace=@lattice/market-data
 

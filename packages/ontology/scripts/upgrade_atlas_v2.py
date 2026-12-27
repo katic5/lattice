@@ -403,9 +403,20 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
     doc = json.loads(atlas_path.read_text(encoding="utf-8"))
     editorial_manifest_path = _REPO_ROOT / "apps" / "web" / "public" / "illustrations" / "editorial-manifest.json"
     editorial_manifest = json.loads(editorial_manifest_path.read_text(encoding="utf-8"))
+    illustration_registry_path = _REPO_ROOT / "packages" / "ontology" / "data" / "illustration-registry.json"
+    illustration_registry = json.loads(illustration_registry_path.read_text(encoding="utf-8"))
     pub_dir = _REPO_ROOT / "apps" / "web" / "public"
 
-    # Build editorial-manifest lookups (Technical Editorial Realism — supersedes /illustrations/3d/*.webp!)
+    # Canonical 118-asset Central Illustration Registry (#275 / #283 — 12 superthemes + 106 LIVE themes)
+    reg_super_by_id: Dict[str, Dict[str, Any]] = illustration_registry.get("superthemes") or {}
+    reg_themes_by_id: Dict[str, Dict[str, Any]] = illustration_registry.get("themes") or {}
+    if len(reg_super_by_id) != 12 or len(reg_themes_by_id) != 106:
+        raise ValueError(
+            f"illustration-registry.json must define 12 superthemes and 106 themes, "
+            f"got {len(reg_super_by_id)} and {len(reg_themes_by_id)}"
+        )
+
+    # Build editorial-manifest lookups (spatial hotspots, visual stories, hero & collections)
     ed_super_by_id: Dict[str, Dict[str, Any]] = {
         s["id"]: s for s in editorial_manifest.get("superthemes") or []
     }
@@ -413,7 +424,6 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
         sup_id: {hs["id"]: hs for hs in hs_list}
         for sup_id, hs_list in (editorial_manifest.get("spatialHotspotsBySuperthemeId") or {}).items()
     }
-    ed_themes_by_id: Dict[str, Dict[str, Any]] = editorial_manifest.get("themes") or {}
     ed_stories_by_id: Dict[str, Dict[str, Any]] = editorial_manifest.get("visualStories") or {}
     ed_collections = editorial_manifest.get("collections") or {}
     resolved_collection_illustrations: Dict[str, str] = {
@@ -428,18 +438,39 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
     }
     hero_meta = editorial_manifest.get("hero") or {}
 
-    # Merge editorial-manifest supertheme artwork & visually verified spatial hotspot coordinates
+    # Merge canonical registry supertheme artwork & visually verified spatial hotspot coordinates
     resolved_superthemes: List[Dict[str, Any]] = []
+    registry_paths_seen: Dict[str, str] = {}
+    registry_on_disk_count = 0
+    registry_pending_disk_count = 0
     for sup_raw in SUPERTHEMES:
         sup = json.loads(json.dumps(sup_raw))
         sup_id = sup["id"]
-        ed_sup = ed_super_by_id.get(sup_id)
-        if ed_sup:
-            sup["heroIllustration"] = ed_sup["path"]
-            sup["heroFallbackIllustration"] = ed_sup.get("fallbackPath") or sup.get("heroFallbackIllustration")
-            sup["legacyHeroIllustration"] = ed_sup.get("fallbackPath") or sup.get("legacyHeroIllustration")
-            if ed_sup.get("alt"):
-                sup["heroAlt"] = ed_sup["alt"]
+        reg_sup = reg_super_by_id.get(sup_id)
+        if not reg_sup:
+            raise ValueError(f"Supertheme '{sup_id}' missing from illustration-registry.json!")
+        ed_sup = ed_super_by_id.get(sup_id) or {}
+        sup_path = str(reg_sup["path"]).strip()
+        if "/illustrations/3d/" in sup_path:
+            raise ValueError(f"Legacy 3D path disallowed on supertheme {sup_id}: {sup_path}")
+        if sup_path in registry_paths_seen:
+            raise ValueError(
+                f"Duplicate illustration path '{sup_path}' shared by {registry_paths_seen[sup_path]} and supertheme:{sup_id}"
+            )
+        registry_paths_seen[sup_path] = f"supertheme:{sup_id}"
+        sup["heroIllustration"] = sup_path
+        sup["heroFallbackIllustration"] = ed_sup.get("fallbackPath") or sup.get("heroFallbackIllustration")
+        sup["legacyHeroIllustration"] = ed_sup.get("fallbackPath") or sup.get("legacyHeroIllustration")
+        if reg_sup.get("alt"):
+            sup["heroAlt"] = reg_sup["alt"]
+        elif ed_sup.get("alt"):
+            sup["heroAlt"] = ed_sup["alt"]
+        if (pub_dir / sup_path.lstrip("/")).exists():
+            registry_on_disk_count += 1
+        elif reg_sup.get("status") == "READY":
+            raise ValueError(f"READY supertheme '{sup_id}' illustration missing on disk: {sup_path}")
+        else:
+            registry_pending_disk_count += 1
         ed_hs_map = ed_hotspots_by_super.get(sup_id) or {}
         for hs in sup.get("hotspots") or []:
             ed_hs = ed_hs_map.get(hs["id"])
@@ -519,13 +550,18 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
         if sym in COMPANY_OVERVIEW_CORRECTIONS:
             comp["businessOverview"] = COMPANY_OVERVIEW_CORRECTIONS[sym]
 
-    # Critical #224 P0 spot guards on company profile illustrations & #223 one-sentence descriptions
+    # Critical #224/#298 P0 spot guards on company profile illustrations & #223 one-sentence descriptions
     comp_by_sym_check = {str(c["nseSymbol"]).upper(): c for c in doc.get("companies") or []}
     assert comp_by_sym_check["IRCTC"]["profileIllustration"] == "/illustrations/sketch_railway_modernisation.png"
     assert comp_by_sym_check["BLS"]["profileIllustration"] is None
     assert comp_by_sym_check["TBOTEK"]["profileIllustration"] is None
     assert comp_by_sym_check["PVRINOX"]["profileIllustration"] == "/illustrations/editorial/ed_cinema_auditorium_section.png"
-    for sym_null in ("SUNTV", "ZEEL", "PFOCUS", "AFFLE", "REDINGTON", "ADANIENT", "BAJAJFINSV"):
+    assert comp_by_sym_check["CUPID"]["profileIllustration"] == "/illustrations/editorial/ed_thm_sexual_reproductive_health.png"
+    assert comp_by_sym_check["COALINDIA"]["profileIllustration"] == "/illustrations/editorial/ed_thm_coal_mining_engineering.png"
+    assert comp_by_sym_check["MARUTI"]["profileIllustration"] == "/illustrations/editorial/ed_thm_passenger_commercial_vehicles.png"
+    assert comp_by_sym_check["AMBER"]["profileIllustration"] == "/illustrations/editorial/ed_thm_cooling_heat_resilience.png"
+    assert comp_by_sym_check["ASTRAL"]["profileIllustration"] == "/illustrations/editorial/ed_thm_plumbing_sanitation.png"
+    for sym_null in ("SUNTV", "ZEEL", "PFOCUS", "AFFLE", "REDINGTON", "AVANTIFEED", "MMTC", "GODFRYPHLP"):
         assert comp_by_sym_check[sym_null]["profileIllustration"] is None, f"{sym_null} must emit null profileIllustration"
     assert (
         comp_by_sym_check["SONACOMS"]["businessOverview"]
@@ -718,29 +754,34 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
             card["secondarySuperthemeIds"] = []
             card["characteristicGroupId"] = None
 
-        # 5b. Technical Editorial Ink vs Typography Mode (§2, §3, V5 — supersedes /illustrations/3d/*.webp!)
-        # All 90 BUSINESS_ACTIVITY themes + all 8 MACRO_SCENARIO themes use Technical Editorial Ink plates;
-        # all 8 FINANCIAL_CHARACTERISTIC themes use crisp pure typography.
+        # 5b. Canonical 118-Asset Central Illustration Registry (#275 / #283)
+        # ALL 106 LIVE themes (90 business + 8 economic scenarios + 8 business characteristics)
+        # receive strictly unique technical editorial pen-and-ink illustrations (0 duplicates, 0 typography bypass).
         if tid not in THEME_SKETCH_MAP:
             raise ValueError(f"Theme '{tid}' missing from THEME_SKETCH_MAP!")
-        card["legacySketchImage"] = THEME_SKETCH_MAP[tid]
-        if kind in ("BUSINESS_ACTIVITY", "MACRO_SCENARIO"):
-            ed_t = ed_themes_by_id.get(tid) or {}
-            ed_path = str(ed_t.get("path") or THEME_SKETCH_MAP[tid])
-            if "/illustrations/3d/" in ed_path:
-                raise ValueError(f"Superseded 3D path disallowed on theme '{tid}': {ed_path}")
-            if not (pub_dir / ed_path.lstrip("/")).exists():
-                raise ValueError(f"Theme '{tid}' editorial illustration missing on disk: {ed_path}")
-            card["illustrationMode"] = "editorial"
-            card["sketchImage"] = ed_path
-            if ed_t.get("alt"):
-                card["sketchAlt"] = ed_t["alt"]
-            editorial_theme_count += 1
+        reg_t = reg_themes_by_id.get(tid)
+        if not reg_t:
+            raise ValueError(f"Theme '{tid}' missing from illustration-registry.json!")
+        ed_path = str(reg_t["path"]).strip()
+        if "/illustrations/3d/" in ed_path:
+            raise ValueError(f"Superseded 3D path disallowed on theme '{tid}': {ed_path}")
+        if ed_path in registry_paths_seen:
+            raise ValueError(
+                f"Duplicate illustration path '{ed_path}' shared by {registry_paths_seen[ed_path]} and theme:{tid}"
+            )
+        registry_paths_seen[ed_path] = f"theme:{tid}"
+        if (pub_dir / ed_path.lstrip("/")).exists():
+            registry_on_disk_count += 1
+        elif reg_t.get("status") == "READY":
+            raise ValueError(f"READY theme '{tid}' editorial illustration missing on disk: {ed_path}")
         else:
-            # All 8 abstract financial characteristics use pure editorial typography
-            card["illustrationMode"] = "typography"
-            card["sketchImage"] = None
-            typography_theme_count += 1
+            registry_pending_disk_count += 1
+        card["legacySketchImage"] = THEME_SKETCH_MAP[tid]
+        card["illustrationMode"] = "editorial"
+        card["sketchImage"] = ed_path
+        if reg_t.get("alt"):
+            card["sketchAlt"] = reg_t["alt"]
+        editorial_theme_count += 1
 
         # 5b-ii. Interactive 3D Mechanical Assembly link (Pages 3 & 6)
         card["assemblyId"] = assembly_by_theme.get(tid)
@@ -920,8 +961,9 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
     assert sum(len(t.get("activeMembers") or []) for t in doc["themeCards"]) == before_active_count == 1061
     assert sum(len(t.get("exitedOrDivested") or []) for t in doc["themeCards"]) == before_exited_count == 2
     assert business_mapped_count == 90
-    assert editorial_theme_count == 98
-    assert typography_theme_count == 8
+    assert editorial_theme_count == 106
+    assert typography_theme_count == 0
+    assert len(registry_paths_seen) == 118
     assert len(INTERACTIVE_ASSEMBLIES) == 8
     assert cad_layer_count == 4 and hotspot_asm_count == 4
     assert sum(profile_illus_counts.values()) == 500
@@ -982,6 +1024,9 @@ def upgrade_atlas(atlas_path: Path) -> Dict[str, Any]:
         "businessThemesMapped": business_mapped_count,
         "editorialThemes": editorial_theme_count,
         "typographyThemes": typography_theme_count,
+        "uniqueAtlasIllustrations": len(registry_paths_seen),
+        "registryPlatesOnDisk": registry_on_disk_count,
+        "registryPlatesPendingDisk": registry_pending_disk_count,
         "superthemes": len(doc["superthemes"]),
         "characteristicGroups": len(doc["characteristicGroups"]),
         "visualStories": len(doc["visualStories"]),

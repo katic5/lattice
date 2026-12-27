@@ -62,12 +62,12 @@ function handleEditorialImageError(
 }
 
 /**
- * Lattice V5 Collections View:
+ * Lattice Collections View (118-Plate Unique Illustration Encyclopaedia):
  * - mode="scenarios": Compact, visual 8-card Economic Scenario Directory on pure #FFFFFF —
- *   zero large barometer banner, zero nested badge/mechanism clutter; every card displays ONLY
- *   its bespoke pen-and-ink illustration, title, one short consequence sentence, and company count.
- * - mode="characteristics": Business characteristics organised cleanly into 4 intuitive groups
- *   with adaptive grids and crisp typographic cards.
+ *   every card displays its unique pen-and-ink plate, title, concise consequence sentence, and count.
+ * - mode="characteristics": Business characteristics organised into 4 intuitive groups on pure #FFFFFF,
+ *   showcasing each characteristic's unique technical editorial pen-and-ink illustration in
+ *   adaptive .scenario-visual-card grids (horizontal feature split for 1-item groups).
  */
 export function CollectionsView({
   mode,
@@ -142,11 +142,7 @@ export function CollectionsView({
   if (!atlas) return null;
 
   const isCharacteristics = mode === "characteristics";
-  const characteristicsIllus = getCollectionIllustration("characteristics");
-  const totalLiveCharacteristics = resolvedCharacteristicGroups.reduce(
-    (sum, item) => sum + item.themes.length,
-    0
-  );
+  const characteristicsFallback = getCollectionIllustration("characteristics").src;
 
   // MODE B: Visual, Low-Text 8-Card Economic Scenario Directory
   if (!isCharacteristics) {
@@ -247,9 +243,9 @@ export function CollectionsView({
     );
   }
 
-  // MODE A: Business Characteristics (4 Intuitive Groups, Adaptive Grids, Typography Cards)
+  // MODE A: Visual Illustrated Business Characteristics (4 Groups, Unique Pen-and-Ink Plates)
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div
         style={{
           display: "flex",
@@ -279,35 +275,27 @@ export function CollectionsView({
         </button>
       </div>
 
-      <header className="theme-v2-header">
-        <div className="theme-v2-header__media">
-          <img
-            src={characteristicsIllus.src}
-            alt={characteristicsIllus.alt}
-            className="theme-v2-header__img illustration-editorial"
-            loading="eager"
-            onError={(e) => handleEditorialImageError(e, characteristicsIllus.fallbackSrc)}
-          />
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <span className="eyebrow eyebrow--accent">
-            Financial patterns · {totalLiveCharacteristics}{" "}
-            {totalLiveCharacteristics === 1 ? "theme" : "themes"}
-          </span>
-
-          <h1 className="editorial-h1">Business characteristics</h1>
-
-          <p className="editorial-prose no-truncate-prose" style={{ maxWidth: "56ch" }}>
-            Cross-industry financial and operating patterns grounded in multi-year audited accounts
-            — how businesses earn, collect cash, finance growth, and trade globally.
-          </p>
-        </div>
+      {/* Compact White-First Header so Illustrated Characteristic Plates Lead Immediately */}
+      <header
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 6,
+          paddingBottom: 14,
+          borderBottom: "1px solid var(--border-subtle)",
+        }}
+      >
+        <h1 className="editorial-h1">Business characteristics</h1>
+        <p className="editorial-prose no-truncate-prose" style={{ maxWidth: "58ch" }}>
+          Cross-industry financial and operating patterns grounded in multi-year audited accounts —
+          how businesses earn, collect cash, finance growth, and trade globally.
+        </p>
       </header>
 
       <div className="characteristics-groups">
-        {resolvedCharacteristicGroups.map(({ group, themes }) => {
+        {resolvedCharacteristicGroups.map(({ group, themes }, groupIdx) => {
           const isHighlighted = activeGroupId === group.id;
+          const isSingleFeature = themes.length === 1;
           const gridClassName = getAdaptiveCharacteristicsGrid(themes.length);
 
           return (
@@ -356,112 +344,54 @@ export function CollectionsView({
                 <div className={gridClassName}>
                   {themes.map((theme) => {
                     const sketch = getThemeSketch(theme);
-                    const useTypography = sketch.mode === "typography" || !sketch.src;
                     const countSummary = getThemeCompanyCountSummary(theme.themeId);
-
-                    if (useTypography) {
-                      return (
-                        <button
-                          key={theme.themeId}
-                          type="button"
-                          className="theme-card--typography theme-card--typography-financial"
-                          onClick={() => navigate({ view: "theme", themeId: theme.themeId })}
-                        >
-                          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                            <span className="theme-card--typography__eyebrow tabular-nums">
-                              {countSummary.headerLabel}
-                            </span>
-                            <span className="theme-card--typography__title">{theme.name}</span>
-                            <p className="theme-card--typography__desc no-truncate-prose">
-                              {theme.shortThesis || theme.oneLineThesis}
-                            </p>
-                          </div>
-
-                          <span
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 5,
-                              fontSize: "0.84rem",
-                              fontWeight: 500,
-                              color: "var(--accent-primary)",
-                            }}
-                          >
-                            <span>Explore companies</span>
-                            <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
-                          </span>
-                        </button>
-                      );
-                    }
+                    const cardClassName = isSingleFeature
+                      ? "scenario-visual-card editorial-feature-card"
+                      : "scenario-visual-card";
 
                     return (
                       <button
                         key={theme.themeId}
                         type="button"
-                        className="folio-card folio-card--interactive theme-kind-financial"
-                        style={{
-                          textAlign: "left",
-                          padding: "16px 18px",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 10,
-                          minHeight: 152,
-                        }}
+                        className={cardClassName}
                         onClick={() => navigate({ view: "theme", themeId: theme.themeId })}
                       >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "flex-start",
-                            justifyContent: "space-between",
-                            gap: 12,
-                          }}
-                        >
-                          <div style={{ minWidth: 0, flex: 1 }}>
-                            <div
-                              className="editorial-h3"
-                              style={{ fontWeight: 600, fontSize: "1.08rem" }}
-                            >
-                              {theme.name}
-                            </div>
-                            <p className="editorial-meta tabular-nums" style={{ marginTop: 4 }}>
-                              {countSummary.headerLabel}
-                            </p>
-                          </div>
-
+                        <div className="scenario-visual-card__media">
                           <img
-                            src={sketch.src}
-                            alt=""
-                            aria-hidden="true"
-                            className="ink-sketch illustration-editorial"
-                            style={{ width: 68, height: 52, flexShrink: 0 }}
-                            loading="lazy"
-                            onError={(e) => handleEditorialImageError(e, sketch.fallbackSrc)}
+                            src={sketch.src || characteristicsFallback}
+                            alt={sketch.alt || `Technical editorial illustration for ${theme.name}`}
+                            className="scenario-visual-card__img illustration-editorial"
+                            loading={groupIdx === 0 ? "eager" : "lazy"}
+                            onError={(e) =>
+                              handleEditorialImageError(
+                                e,
+                                sketch.fallbackSrc || characteristicsFallback
+                              )
+                            }
                           />
                         </div>
 
-                        <p
-                          className="editorial-prose no-truncate-prose"
-                          style={{ fontSize: "0.88rem" }}
+                        <div
+                          className="scenario-visual-card__body"
+                          style={
+                            isSingleFeature
+                              ? { justifyContent: "center", gap: 6, padding: "4px 6px" }
+                              : undefined
+                          }
                         >
-                          {theme.shortThesis || theme.oneLineThesis}
-                        </p>
-
-                        <span
-                          style={{
-                            marginTop: "auto",
-                            paddingTop: 4,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 5,
-                            fontSize: "0.84rem",
-                            fontWeight: 500,
-                            color: "var(--accent-primary)",
-                          }}
-                        >
-                          <span>Explore companies</span>
-                          <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
-                        </span>
+                          <h3
+                            className="scenario-visual-card__title"
+                            style={isSingleFeature ? { fontSize: "1.16rem" } : undefined}
+                          >
+                            {theme.name}
+                          </h3>
+                          <p className="scenario-visual-card__summary no-truncate-prose">
+                            {theme.shortThesis || theme.oneLineThesis}
+                          </p>
+                          <p className="scenario-visual-card__meta tabular-nums">
+                            {countSummary.headerLabel}
+                          </p>
+                        </div>
                       </button>
                     );
                   })}

@@ -14,6 +14,11 @@
   "disclaimer": "Official NSE MCP index data for personal educational use only. Not investment advice; commercial redistribution and AI/ML training prohibited.",
   "sparkline": [
     {
+      "label": "25 Nov",
+      "value": 25819.25,
+      "date": "2026-11-25"
+    },
+    {
       "label": "26 Nov",
       "value": 25884.5,
       "date": "2026-11-26"
@@ -119,11 +124,11 @@
       "date": "2026-12-24"
     }
   ],
-  "sparklineCaption": "21-session EOD close trend",
+  "sparklineCaption": "22-session EOD close trend",
   "open": 25490.45,
   "high": 25496.25,
   "low": 25253,
-  "generatedAtIso": "2026-12-26T04:32:30.538Z",
+  "generatedAtIso": "2026-12-27T03:55:26.388Z",
   "licenseScope": "PERSONAL_NON_COMMERCIAL",
   "commercialPermitted": false,
   "aiTrainingPermitted": false,

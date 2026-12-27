@@ -261,7 +261,7 @@ export function SuperthemeView({ superthemeId, initialBranchId }: SuperthemeView
   ) => {
     const sketch = getThemeSketch(theme);
 
-    if (sketch.mode === "typography" || !sketch.src) {
+    if (!sketch.src) {
       return (
         <button
           key={theme.themeId}
