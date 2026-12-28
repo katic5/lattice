@@ -4577,6 +4577,53 @@ function runWithViewTransition(update: () => void): void {
   }
 }
 
+const DEFAULT_CLOUDFLARE_EOD_API_URL = "https://lattice-eod-worker.katic5.workers.dev";
+const REMOTE_EOD_TIMEOUT_MS = 4500;
+
+function resolveMarketDataApiBaseUrl(): string | null {
+  const importMetaEnv =
+    typeof import.meta !== "undefined"
+      ? (import.meta as ImportMeta & {
+          readonly env?: { readonly VITE_MARKET_DATA_API_URL?: string };
+        }).env
+      : undefined;
+  const configured =
+    typeof importMetaEnv?.VITE_MARKET_DATA_API_URL === "string"
+      ? importMetaEnv.VITE_MARKET_DATA_API_URL.trim()
+      : "";
+  if (configured.toLowerCase() === "local" || configured.toLowerCase() === "none") {
+    return null;
+  }
+  const base = configured || DEFAULT_CLOUDFLARE_EOD_API_URL;
+  return base.replace(/\/+$/, "");
+}
+
+function isNewerOrEqualIsoDate(
+  candidate: string | null | undefined,
+  current: string | null | undefined
+): boolean {
+  if (!candidate) return false;
+  if (!current) return true;
+  return candidate >= current;
+}
+
+async function fetchJsonWithTimeout(url: string, timeoutMs = REMOTE_EOD_TIMEOUT_MS): Promise<RawRecord | null> {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(url, {
+      cache: "no-cache",
+      signal: controller?.signal,
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as RawRecord;
+  } catch {
+    return null;
+  } finally {
+    if (timer !== null) window.clearTimeout(timer);
+  }
+}
+
 async function loadOfficialRoster(): Promise<Nifty500RosterSnapshot | null> {
   try {
     const res = await fetch(resolveAssetUrl("/data/nifty500-roster.json"), { cache: "no-cache" });
@@ -4666,18 +4713,65 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
       setLoading(true);
       setError(null);
 
-      // Fire strictly non-blocking ancillary loads (market-index & logo manifest) independently
+      const eodApiBase = resolveMarketDataApiBaseUrl();
+
+      // Fire strictly non-blocking ancillary loads (static fallback + live Cloudflare EOD edge API)
       fetch(resolveAssetUrl("/data/market-index.json"), { cache: "no-cache" })
         .then((res) => (res.ok ? res.json() : null))
         .then((raw) => {
           if (!cancelled && raw) {
             const parsed = normalizeMarketIndexSnapshot(raw as RawRecord);
-            if (parsed) setMarketIndex(parsed);
+            if (parsed) {
+              setMarketIndex((prev) =>
+                prev && !isNewerOrEqualIsoDate(parsed.asOfDate, prev.asOfDate) ? prev : parsed
+              );
+            }
           }
         })
         .catch(() => {
-          // Missing/unavailable market index NEVER blocks render
+          // Missing/unavailable static market index NEVER blocks render
         });
+
+      if (eodApiBase) {
+        fetchJsonWithTimeout(`${eodApiBase}/v1/market-index.json`)
+          .then((raw) => {
+            if (!cancelled && raw) {
+              const parsed = normalizeMarketIndexSnapshot(raw);
+              if (parsed) {
+                setMarketIndex((prev) =>
+                  isNewerOrEqualIsoDate(parsed.asOfDate, prev?.asOfDate) ? parsed : prev
+                );
+              }
+            }
+          })
+          .catch(() => {
+            // Remote Cloudflare edge failure degrades silently to static snapshot
+          });
+
+        fetchJsonWithTimeout(`${eodApiBase}/v1/quotes-latest.json`)
+          .then((raw) => {
+            if (!cancelled && raw) {
+              const parsed = normalizeQuotesSnapshot(raw);
+              const parsedCount = Object.keys(parsed.quotesBySymbol).length;
+              if (parsedCount > 0) {
+                setQuotes((prev) => {
+                  if (!prev) return parsed;
+                  const prevCount = Object.keys(prev.quotesBySymbol).length;
+                  if (
+                    isNewerOrEqualIsoDate(parsed.tradeDate, prev.tradeDate) &&
+                    parsedCount >= Math.min(450, prevCount)
+                  ) {
+                    return parsed;
+                  }
+                  return prev;
+                });
+              }
+            }
+          })
+          .catch(() => {
+            // Remote Cloudflare edge failure degrades silently to static snapshot
+          });
+      }
 
       fetch(resolveAssetUrl("/logos/manifest.json"), { cache: "no-cache" })
         .then((res) => (res.ok ? res.json() : null))
@@ -4719,7 +4813,13 @@ export function LatticeProvider({ children }: { readonly children: React.ReactNo
         if (quotesRes && quotesRes.ok) {
           try {
             const rawQuotes = (await quotesRes.json()) as RawRecord;
-            setQuotes(normalizeQuotesSnapshot(rawQuotes));
+            const parsedQuotes = normalizeQuotesSnapshot(rawQuotes);
+            setQuotes((prev) => {
+              if (!prev) return parsedQuotes;
+              return isNewerOrEqualIsoDate(prev.tradeDate, parsedQuotes.tradeDate)
+                ? prev
+                : parsedQuotes;
+            });
           } catch {
             // Malformed EOD quotes never block discovery
           }

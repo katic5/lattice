@@ -1,11 +1,12 @@
-name: Sync Daily NSE EOD Data
+name: Sync Static NSE EOD Fallback Snapshot
 
 on:
   schedule:
-    # 19:00 IST (13:30 UTC) Mon-Fri — primary post-Bhavcopy EOD window
-    - cron: "30 13 * * 1-5"
-    # 21:30 IST (16:00 UTC) Mon-Fri — idempotent catch-up if NSE Bhavcopy published late
-    - cron: "0 16 * * 1-5"
+    # Daily market-day EOD updates are served live by Cloudflare Worker `lattice-eod-worker`
+    # (cron "0,30 12-16 * * 1-5" -> every 30 min 17:30-22:00 IST Mon-Fri into Workers KV).
+    # This GitHub workflow only refreshes the bundled offline fallback JSONs once a week on Sundays
+    # (20:30 IST / 15:00 UTC) and remains available on-demand via workflow_dispatch.
+    - cron: "0 15 * * 0"
   workflow_dispatch:
     inputs:
       force_deploy:

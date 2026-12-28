@@ -11,6 +11,7 @@
   "workspaces": [
     "packages/*",
     "services/market-data",
+    "services/eod-worker",
     "apps/web"
   ],
   "scripts": {
