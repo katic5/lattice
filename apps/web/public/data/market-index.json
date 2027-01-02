@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "symbol": "NIFTY 50",
-  "value": 25280.4,
-  "change": -245.6,
-  "changePct": -0.96,
-  "previousClose": 25526,
-  "asOfDate": "2026-12-24",
+  "value": 25275.5,
+  "change": -34.4,
+  "changePct": -0.14,
+  "previousClose": 25309.9,
+  "asOfDate": "2027-01-01",
   "asOfTime": "15:30 IST",
   "dataKind": "EOD",
   "marketStatus": "Market closed · EOD",
@@ -13,26 +13,6 @@
   "sourceUrl": "https://mcp.nseindia.in/bhavcopy/cm/mcp",
   "disclaimer": "Official NSE MCP index data for personal educational use only. Not investment advice; commercial redistribution and AI/ML training prohibited.",
   "sparkline": [
-    {
-      "label": "25 Nov",
-      "value": 25819.25,
-      "date": "2026-11-25"
-    },
-    {
-      "label": "26 Nov",
-      "value": 25884.5,
-      "date": "2026-11-26"
-    },
-    {
-      "label": "27 Nov",
-      "value": 25607.2,
-      "date": "2026-11-27"
-    },
-    {
-      "label": "30 Nov",
-      "value": 26150.55,
-      "date": "2026-11-30"
-    },
     {
       "label": "1 Dec",
       "value": 25893.25,
@@ -122,13 +102,38 @@
       "label": "24 Dec",
       "value": 25280.4,
       "date": "2026-12-24"
+    },
+    {
+      "label": "28 Dec",
+      "value": 25390.65,
+      "date": "2026-12-28"
+    },
+    {
+      "label": "29 Dec",
+      "value": 25274.85,
+      "date": "2026-12-29"
+    },
+    {
+      "label": "30 Dec",
+      "value": 25078.65,
+      "date": "2026-12-30"
+    },
+    {
+      "label": "31 Dec",
+      "value": 25309.9,
+      "date": "2026-12-31"
+    },
+    {
+      "label": "1 Jan",
+      "value": 25275.5,
+      "date": "2027-01-01"
     }
   ],
-  "sparklineCaption": "22-session EOD close trend",
-  "open": 25490.45,
-  "high": 25496.25,
-  "low": 25253,
-  "generatedAtIso": "2026-12-27T03:55:26.388Z",
+  "sparklineCaption": "23-session EOD close trend",
+  "open": 25206.3,
+  "high": 25339.95,
+  "low": 25138.8,
+  "generatedAtIso": "2027-01-02T10:20:56.472Z",
   "licenseScope": "PERSONAL_NON_COMMERCIAL",
   "commercialPermitted": false,
   "aiTrainingPermitted": false,

@@ -1036,18 +1036,32 @@ export async function syncNseEodToKv(env, options = {}) {
   const client = new EdgeNseMcpClient({ endpointUrl, fetchImpl, timeoutMs: options.timeoutMs ?? 15000 });
   const warnings = [];
 
-  // 0. Fast idempotent short-circuit via `get_cache_status` (1 tiny RPC call, 0 KV writes)
+  // 0. Fast idempotent short-circuit via `get_cache_status` (1 tiny RPC call, 0 KV writes).
+  // Retry once on transient edge network / MCP blips before falling back to NSE public archives.
   let mcpLatestDate = null;
   let mcpReachable = true;
-  try {
-    const statusText = await client.callTool("get_cache_status", {});
-    const parsed = JSON.parse(statusText);
-    if (isIsoTradeDate(parsed?.cache_to)) {
-      mcpLatestDate = parsed.cache_to.trim();
+  const probeRetryDelayMs = options.probeRetryDelayMs ?? 500;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const statusText = await client.callTool("get_cache_status", {});
+      const parsed = JSON.parse(statusText);
+      if (isIsoTradeDate(parsed?.cache_to)) {
+        mcpLatestDate = parsed.cache_to.trim();
+      }
+      mcpReachable = true;
+      break;
+    } catch (err) {
+      if (attempt === 1) {
+        client.initialized = false;
+        client.sessionId = null;
+        if (probeRetryDelayMs > 0) {
+          await new Promise((resolve) => setTimeout(resolve, probeRetryDelayMs));
+        }
+        continue;
+      }
+      mcpReachable = false;
+      warnings.push(`NSE MCP cache_status probe failed: ${err?.message || String(err)}`);
     }
-  } catch (err) {
-    mcpReachable = false;
-    warnings.push(`NSE MCP cache_status probe failed: ${err?.message || String(err)}`);
   }
 
   if (

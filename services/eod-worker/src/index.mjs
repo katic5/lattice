@@ -1,9 +1,10 @@
 /**
  * Lattice EOD Cloudflare Worker (`lattice-eod-worker`)
  *
- * - `scheduled()`: Runs every market day (Mon–Fri, 17:30–22:00 IST every 30 min via a single
- *   Cron Trigger `"0,30 12-16 * * 1-5"`), syncing Official NSE Bhavcopy EOD data into Workers KV
- *   within seconds of publication (zero GitHub Actions queue delay, zero full-site rebuild).
+ * - `scheduled()`: Runs every market day (Mon–Fri 17:30–00:00 IST every 30 min via
+ *   `"0,30 12-18 * * mon-fri"`, plus `"0 3 * * sat"` 08:30 IST Saturday catch-up — using
+ *   explicit 3-letter weekdays because Cloudflare Cron numbers 1=SUN..7=SAT), syncing Official
+ *   NSE Bhavcopy EOD data into Workers KV within seconds of publication.
  * - `fetch()`: Serves CORS-enabled, ETag-cached edge JSON directly from KV streams (zero
  *   re-parse CPU on reads) plus a timing-safe authenticated `POST /v1/sync` manual trigger.
  */
@@ -138,8 +139,8 @@ export default {
           {
             service: "lattice-eod-worker",
             status: meta ? "ready" : "awaiting_first_sync",
-            scheduleUtc: "0,30 12-16 * * 1-5",
-            scheduleIst: "Every 30 min, 17:30-22:00 IST (Mon-Fri)",
+            scheduleUtc: "0,30 12-18 * * mon-fri; 0 3 * * sat",
+            scheduleIst: "Every 30 min, 17:30-00:00 IST (Mon-Fri) + 08:30 IST Sat catch-up",
             endpoints: {
               health: "/v1/health",
               marketIndex: "/v1/market-index.json",

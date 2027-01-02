@@ -14,9 +14,12 @@ export default defineConfig({
       issues: { enabled: true },
     },
     triggers: [
-      // Every 30 minutes from 17:30 IST to 22:00 IST (12:00-16:30 UTC), Mon-Fri.
-      // Single cron trigger slot; short-circuits in <1 ms CPU / 0 KV writes once updated.
-      triggers.scheduled({ schedule: "0,30 12-16 * * 1-5" }),
+      // Cloudflare Cron Triggers use 1=SUN..7=SAT (not POSIX 0=SUN), so use explicit 3-letter names.
+      // Every 30 min from 17:30 IST to 00:00 IST (12:00-18:30 UTC), Mon-Fri, plus 08:30 IST Sat
+      // catch-up if NSE publishes Friday's Bhavcopy after midnight IST.
+      // Short-circuits in <1 ms CPU / 0 KV writes once KV already matches NSE MCP's latest date.
+      triggers.scheduled({ schedule: "0,30 12-18 * * mon-fri" }),
+      triggers.scheduled({ schedule: "0 3 * * sat" }),
     ],
     env: {
       LATTICE_EOD_KV: bindings.kv({ id: "799192c1e536456790d2c381eda4bff1" }),

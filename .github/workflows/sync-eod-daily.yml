@@ -3,7 +3,7 @@ name: Sync Static NSE EOD Fallback Snapshot
 on:
   schedule:
     # Daily market-day EOD updates are served live by Cloudflare Worker `lattice-eod-worker`
-    # (cron "0,30 12-16 * * 1-5" -> every 30 min 17:30-22:00 IST Mon-Fri into Workers KV).
+    # (crons "0,30 12-18 * * mon-fri" + "0 3 * * sat" -> 17:30-00:00 IST Mon-Fri + 08:30 IST Sat into Workers KV).
     # This GitHub workflow only refreshes the bundled offline fallback JSONs once a week on Sundays
     # (20:30 IST / 15:00 UTC) and remains available on-demand via workflow_dispatch.
     - cron: "0 15 * * 0"

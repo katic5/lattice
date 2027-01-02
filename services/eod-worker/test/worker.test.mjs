@@ -262,6 +262,9 @@ test("fetch handler serves CORS-enabled KV streams with ETag/304 and protects PO
   const healthJson = await healthRes.json();
   assert.equal(healthJson.status, "ready");
   assert.equal(healthJson.snapshot.indexDate, "2026-12-28");
+  assert.match(healthJson.scheduleUtc, /mon-fri/);
+  assert.match(healthJson.scheduleUtc, /sat/);
+  assert.doesNotMatch(healthJson.scheduleUtc, /\* \* 1-5/);
 
   // GET /v1/market-index.json
   const idxRes = await worker.fetch(new Request("https://worker.test/v1/market-index.json"), env, {});
@@ -291,4 +294,43 @@ test("fetch handler serves CORS-enabled KV streams with ETag/304 and protects PO
   // Timing-safe token check
   assert.equal(await verifyBearerToken("Bearer super-secret-token", "super-secret-token"), true);
   assert.equal(await verifyBearerToken("Bearer wrong-token", "super-secret-token"), false);
+});
+
+test("syncNseEodToKv retries transient get_cache_status probe failure without falling back to archives", async () => {
+  const kv = createMemoryKv();
+  const roster = makeFakeRoster(10);
+  const { fetchImpl: baseFetch } = makeMockMcpFetch({ tradeDate: "2027-01-01", niftyClose: 25275.5 });
+
+  let probeAttempts = 0;
+  let archiveCalls = 0;
+  const flakyFetch = async (url, init) => {
+    if (String(url).includes("nsearchives.nseindia.com")) {
+      archiveCalls += 1;
+      return new Response("Forbidden", { status: 403 });
+    }
+    const body = JSON.parse(init.body);
+    if (body.params?.name === "get_cache_status") {
+      probeAttempts += 1;
+      if (probeAttempts === 1) {
+        return new Response("Service Unavailable", { status: 503 });
+      }
+    }
+    return baseFetch(url, init);
+  };
+
+  const result = await syncNseEodToKv(
+    { LATTICE_EOD_KV: kv, LATTICE_DEPLOYMENT_MODE: "personal" },
+    { fetchImpl: flakyFetch, roster, minQuoteCount: 10, probeRetryDelayMs: 0 }
+  );
+
+  assert.equal(result.ok, true);
+  assert.equal(result.outcome, "updated");
+  assert.equal(result.indexDate, "2027-01-01");
+  assert.equal(result.stocksDate, "2027-01-01");
+  assert.equal(probeAttempts, 2);
+  assert.equal(archiveCalls, 0);
+  assert.deepEqual(result.warnings, []);
+  const meta = JSON.parse(kv.dump(KV_KEYS.META).value);
+  assert.equal(meta.indexUsedFallback, false);
+  assert.equal(meta.stocksUsedFallback, false);
 });
