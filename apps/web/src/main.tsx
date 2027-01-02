@@ -19,8 +19,13 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
     const base = import.meta.env.BASE_URL || "./";
     const swUrl = base.endsWith("/") ? `${base}sw.js` : `${base}/sw.js`;
-    navigator.serviceWorker.register(swUrl).catch(() => {
-      // Non-fatal in local preview or restricted contexts
-    });
+    navigator.serviceWorker
+      .register(swUrl, { updateViaCache: "none" })
+      .then((reg) => {
+        reg.update().catch(() => undefined);
+      })
+      .catch(() => {
+        // Non-fatal in local preview or restricted contexts
+      });
   });
 }

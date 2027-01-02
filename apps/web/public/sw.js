@@ -9,7 +9,7 @@
  *   with cache fallback; illustrations & static assets use stale-while-revalidate.
  */
 
-const CACHE_NAME = "lattice-atlas-v6-20261226";
+const CACHE_NAME = "lattice-atlas-v7-20270102";
 const APP_SHELL_RELATIVE_URLS = [
   "./",
   "./index.html",
@@ -26,7 +26,18 @@ self.addEventListener("install", (event) => {
   const scopeBase = getScopeBaseUrl();
   const precacheUrls = APP_SHELL_RELATIVE_URLS.map((rel) => new URL(rel, scopeBase).href);
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(precacheUrls)).catch(() => undefined)
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        Promise.all(
+          precacheUrls.map((url) =>
+            fetch(url, { cache: "reload" })
+              .then((res) => (res.ok ? cache.put(url, res) : undefined))
+              .catch(() => undefined)
+          )
+        )
+      )
+      .catch(() => undefined)
   );
   self.skipWaiting();
 });
@@ -55,10 +66,10 @@ self.addEventListener("fetch", (event) => {
     : `${scopeUrl.pathname}/`;
   const dataPrefix = `${scopePath}data/`;
 
-  // Network-first with cache fallback for JSON data snapshots & HTML shell
+  // Network-first (bypassing HTTP disk cache) with cache fallback for JSON data & HTML shell
   if (url.pathname.startsWith(dataPrefix) || request.mode === "navigate") {
     event.respondWith(
-      fetch(request, { cache: "no-cache" })
+      fetch(request, { cache: "reload" })
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
